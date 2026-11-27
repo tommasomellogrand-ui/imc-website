@@ -5,7 +5,7 @@
  */
 (function () {
     'use strict';
-    var VERSION = 'IMC-SCHEDULE-V3.6';
+    var VERSION = 'IMC-SCHEDULE-V3.7';
     var GATEWAY = 'https://www.italianmastersclub.it/imc-universal-gateway/';
     var old = document.getElementById('__imc_schedule_v3');
     if (old) return;
@@ -188,7 +188,7 @@
             throw new Error('Pagina SM: '+found+'. Hai scelto '+S.competition.name+'. Apri il calendario corretto e rilancia.');
         }
         if(wanted==='league' && /play[\s-]*off/i.test(round() || ''))throw new Error('Raggiunti i playoff: seleziona la competizione Playoff dal CORE.');
-        if((wanted==='league' || wanted==='playoff') && currentDivision()!==positive(S.competition.sm_division))throw new Error('Apri su SM la divisione della competizione selezionata: '+S.competition.name);
+        if(wanted==='league' && currentDivision()!==positive(S.competition.sm_division))throw new Error('Apri su SM la divisione della competizione selezionata: '+S.competition.name);
         return found;
     }
     async function fingerprint(row) {
@@ -250,13 +250,20 @@
         }
         throw new Error('Limite di lettura Schedule raggiunto');
     }
+    function sameScheduleCompetition(stored, expected) {
+        if(stored.competition_key===expected.competition_key)return true;
+        return expected.sm_action==='playoff' && stored.sm_action==='playoff' &&
+            clean(stored.competition_key).startsWith(expected.competition_key+'|') &&
+            positive(stored.sm_division)===positive(clean(stored.competition_key).split('|').pop()) &&
+            !!positive(stored.sm_division);
+    }
     async function store(rows) {
         setPhase('Controllo fixture già presenti');
         var fresh=[],localSkipped=0;
         for(var row of rows) {
             var found=S.existing.get(String(row.sm_fixture_id));
             if(found) {
-                var same=found.some(function(old){return clean(old.competition_key).replace(/\|S\d+\|/,'|')===baseKey(S.competition) && Number(old.imc_season)===S.season;});
+                var same=found.some(function(old){return Number(old.imc_season)===S.season && (sameScheduleCompetition(old,row) || clean(old.competition_key).replace(/\|S\d+\|/,'|')===baseKey(S.competition));});
                 if(!same)throw new Error('Fixture '+row.sm_fixture_id+' già presente con un’altra competizione o stagione. Nessuna sovrascrittura eseguita.');
                 S.skipped++;S.localSkip++;localSkipped++;log('SKIP · fixture '+row.sm_fixture_id+' già importata');continue;
             }
@@ -274,8 +281,14 @@
             setPhase('Verifica salvataggio');
             var check=await gateway(destination({action:'read',where:{match_date:batch[0].match_date},limit:10000}));
             for(var saved of batch) {
-                if(!rowsOf(check).some(function(x){return x.competition_key===saved.competition_key && Number(x.imc_season)===saved.imc_season && x.sm_action===saved.sm_action && (x.competition_group_name || null)===saved.competition_group_name;}))throw new Error('Fixture '+saved.sm_fixture_id+': identità salvata diversa dalla selezione. Importazione fermata.');
-                S.existing.set(String(saved.sm_fixture_id),[saved]);S.saved++;S.lastBatch.written++;
+                var persisted=rowsOf(check).find(function(x){
+                    return Number(x.sm_fixture_id)===saved.sm_fixture_id && sameScheduleCompetition(x,saved) &&
+                        Number(x.imc_season)===saved.imc_season && x.sm_action===saved.sm_action &&
+                        (x.competition_group_name || null)===saved.competition_group_name;
+                });
+                if(!persisted)throw new Error('Fixture '+saved.sm_fixture_id+': identità salvata diversa dalla selezione. Importazione fermata.');
+                if(saved.sm_action==='playoff' && !positive(persisted.sm_division))log('PLAYOFF · fixture '+saved.sm_fixture_id+' salvata, divisione non determinata dal database');
+                S.existing.set(String(saved.sm_fixture_id),[persisted]);S.saved++;S.lastBatch.written++;
             }
             log('WRITE · '+S.lastBatch.written+' fixture salvate e verificate · '+S.lastBatch.skipped+' skip');update();
         }
@@ -436,10 +449,15 @@
     }
     function showCompetitions(group) {
         badge('COMPETIZIONE');body('<h3>'+esc(group)+'</h3><p>Scegli la competizione da importare.</p><div id="__imc_v3_competitions"></div>'+button('Indietro','__imc_v3_back')+'<p id="__imc_v3_error"></p>');
-        var leagueAdded=false,choices=[];
+        var leagueAdded=false,playoffAdded=false,choices=[];
         S.catalog.filter(function(c){return c.group===group;}).forEach(function(c){
             var league=group==='DOMESTIC' && action(c.sm_action)==='league';
             if(league && leagueAdded)return;if(league)leagueAdded=true;
+            if(group==='DOMESTIC' && action(c.sm_action)==='playoff') {
+                if(!playoffAdded)choices.push({competition:{key:S.world.id+'|DOMESTIC|playoff',group:group,sm_action:'playoff',name:'Playoff'},league:false,label:'Playoff'});
+                playoffAdded=true;
+                return;
+            }
             choices.push({competition:c,league:league,label:league?'League':c.name});
         });
         choices.forEach(function(choice,i){q('#__imc_v3_competitions').insertAdjacentHTML('beforeend',button(choice.label,'__imc_v3_comp_'+i));on('__imc_v3_comp_'+i,function(){return chooseCompetition(choice.competition,choice.league);});});
@@ -491,7 +509,7 @@
     }
     var overlay=document.createElement('div');overlay.id='__imc_schedule_v3';
     overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(18,22,34,.30);backdrop-filter:blur(2px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171b2a;padding:6px;box-sizing:border-box';
-    overlay.innerHTML='<style>#__imc_schedule_v3 *{box-sizing:border-box}#__imc_schedule_v3 .imc-v3-button{display:block;width:100%;min-height:48px;padding:12px;margin:7px 0;border:1px solid #dedced;border-radius:13px;background:#fff;color:#473c83;font:700 13px Inter,-apple-system,sans-serif;cursor:pointer}#__imc_schedule_v3 .imc-v3-button:disabled{opacity:.4;cursor:default}#__imc_schedule_v3 .imc-v3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#__imc_schedule_v3 select{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #dedced;border-radius:12px;background:white}#__imc_v3_error{color:#b7463e;overflow-wrap:anywhere}</style><div style="width:min(100%,420px);height:100%;margin:auto;background:#f8f8fd;border:1px solid #e3e4ec;border-radius:22px;box-shadow:0 14px 44px rgba(20,24,40,.32);overflow:hidden;display:flex;flex-direction:column"><div style="background:white;padding:15px;border-bottom:1px solid #e5e6ee"><div style="font-size:10px;letter-spacing:2px;font-weight:900;color:#7153d8">IMC · SCHEDULE IMPORT</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><strong style="font-size:20px">SCHEDULE V3.6</strong><span id="__imc_v3_badge" style="font-size:9px;background:#eee8ff;color:#6548c8;padding:8px;border-radius:99px">PRONTO</span><button id="__imc_v3_dismiss" aria-label="Chiudi" style="border:0;background:none;font-size:20px">×</button></div></div><div id="__imc_v3_body" style="padding:14px;overflow:auto;flex:1"></div></div>';
+    overlay.innerHTML='<style>#__imc_schedule_v3 *{box-sizing:border-box}#__imc_schedule_v3 .imc-v3-button{display:block;width:100%;min-height:48px;padding:12px;margin:7px 0;border:1px solid #dedced;border-radius:13px;background:#fff;color:#473c83;font:700 13px Inter,-apple-system,sans-serif;cursor:pointer}#__imc_schedule_v3 .imc-v3-button:disabled{opacity:.4;cursor:default}#__imc_schedule_v3 .imc-v3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#__imc_schedule_v3 select{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #dedced;border-radius:12px;background:white}#__imc_v3_error{color:#b7463e;overflow-wrap:anywhere}</style><div style="width:min(100%,420px);height:100%;margin:auto;background:#f8f8fd;border:1px solid #e3e4ec;border-radius:22px;box-shadow:0 14px 44px rgba(20,24,40,.32);overflow:hidden;display:flex;flex-direction:column"><div style="background:white;padding:15px;border-bottom:1px solid #e5e6ee"><div style="font-size:10px;letter-spacing:2px;font-weight:900;color:#7153d8">IMC · SCHEDULE IMPORT</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><strong style="font-size:20px">SCHEDULE V3.7</strong><span id="__imc_v3_badge" style="font-size:9px;background:#eee8ff;color:#6548c8;padding:8px;border-radius:99px">PRONTO</span><button id="__imc_v3_dismiss" aria-label="Chiudi" style="border:0;background:none;font-size:20px">×</button></div></div><div id="__imc_v3_body" style="padding:14px;overflow:auto;flex:1"></div></div>';
     document.body.appendChild(overlay);
     q('#__imc_v3_dismiss').onclick=function(){if(S.running)requestStop();else overlay.remove();};
     S.loggedManager=positive(q('#scid') && (q('#scid').value || text(q('#scid')))) || positive(window.CUSTOMERID);
