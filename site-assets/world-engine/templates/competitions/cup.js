@@ -14,7 +14,8 @@ function competitionHeader(){
  const main=document.querySelector('main.cup-wrap');if(!main)return;
  const image=main.querySelector('img.cup-banner'),heading=main.querySelector(':scope > h1');
  const name=settings?.name||heading?.textContent?.trim()||image?.alt||document.title;
- const banner=document.createElement('section');banner.className='competition-banner'+(settings?' competition-banner-world':' competition-banner-art');banner.setAttribute('aria-label',name);
+ const variant=settings?.featuredArtwork?'featured':settings?'world':'art';
+ const banner=document.createElement('section');banner.className='competition-banner competition-banner-'+variant;banner.setAttribute('aria-label',name);
  if(image){image.replaceWith(banner);banner.append(image);}else main.prepend(banner);
  if(settings||!image){const title=document.createElement('h1');title.textContent=name;banner.append(title);}
  main.querySelectorAll(':scope > .cup-back,:scope > .cup-world-nav,:scope > h1').forEach(el=>el.remove());
@@ -25,6 +26,9 @@ body[data-competition] .imc-section-plate{display:none!important}
 .competition-banner .cup-banner{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:cover;object-position:center bottom}
 .competition-banner-world:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,15,26,.88),rgba(5,15,26,.35));z-index:1}
 .competition-banner h1{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:12px;color:#fff;font:800 clamp(20px,4.8vw,52px)/1.15 Inter,sans-serif;overflow-wrap:anywhere}
+.competition-banner-featured{min-height:0;padding:0;aspect-ratio:2061/763}
+.competition-banner-featured .cup-banner{object-position:center}
+.competition-banner-featured h1{clip-path:inset(50%)}
 .competition-banner-art{aspect-ratio:6/1}
 .competition-banner-art .cup-banner{object-fit:contain;object-position:center}
 .competition-banner+.cup-context{padding:12px 0 0}
