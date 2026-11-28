@@ -5,7 +5,8 @@ window.showLeaguePage=async function({world,base,competition,seasons,season}){
  const cover=document.querySelector('.world-entry-static img');
  const internationalArtwork=new Map([
   ['smfacup','smfa-champions.webp'],
-  ['smfashield','smfa-shield.webp']
+  ['smfashield','smfa-shield.webp'],
+  ['supercup','smfa-super-cup.webp']
  ]);
  const artwork=competition.competition_group==='INTERNATIONAL'?internationalArtwork.get(competition.sm_action):null;
  const back=document.createElement('a');back.className='cup-back';back.href=base+'?'+new URLSearchParams({season,group:competition.competition_group});back.textContent='← Competizioni';
