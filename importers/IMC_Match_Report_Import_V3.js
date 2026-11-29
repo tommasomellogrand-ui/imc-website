@@ -2,7 +2,7 @@
     "use strict";
 
     const BACKFILL = false;
-    const RELEASE = "V3.7";
+    const RELEASE = "V3.8";
     const VERSION = "IMC-MATCH-REPORT-" + RELEASE + (BACKFILL ? "-BACKFILL" : "") + "-CORE-SCHEDULE";
     var SCANNER = "IMC_MATCH_REPORT_IMPORT_V1";
 
@@ -146,11 +146,11 @@
         await readIdentityRows("IMC Results", S.gw + "_Results", (row) => index(S.results, row));
         await readIdentityRows("IMC Schedule", S.gw + "_Schedule", (row) => index(S.schedule, row));
         log(
-            "CORE · " +
+            "CORE \u00b7 " +
                 S.competition.name +
-                " · S" +
+                " \u00b7 S" +
                 String(S.season).padStart(2, "0") +
-                " · identità fixture caricate",
+                " \u00b7 identit\u00e0 fixture caricate",
             "ok"
         );
     }
@@ -160,7 +160,7 @@
         (rows || []).forEach((row) => {
             var season = Number(row.imc_season);
             if (!Number.isSafeInteger(season) || season < 1 || !row.competition_key)
-                throw new Error("Identità incompleta per fixture " + id);
+                throw new Error("Identit\u00e0 incompleta per fixture " + id);
             var key = competitionKey({ key: row.competition_key }, season),
                 keySeason = clean(row.competition_key).match(/\|S(\d+)\|/);
             if (keySeason && Number(keySeason[1]) !== season)
@@ -223,10 +223,17 @@
         }
         var result = sourceIdentity(S.results.get(id), id),
             schedule = sourceIdentity(S.schedule.get(id), id);
+        const playoffKey = S.gw + "|DOMESTIC|playoff";
+        const isPlayoff = c.sm_action === "playoff" && c.group === "DOMESTIC";
+        const genericPlayoff = (row) => row && baseKey(row.competition_key) === playoffKey;
+        const classifiedPlayoff = (row) => row && baseKey(row.competition_key).startsWith(playoffKey + "|") &&
+            /\|[1-9]\d*$/.test(baseKey(row.competition_key));
+        const compatiblePlayoffs = isPlayoff &&
+            ((genericPlayoff(result) && classifiedPlayoff(schedule)) || (genericPlayoff(schedule) && classifiedPlayoff(result)));
         if (
             result &&
             schedule &&
-            (result.competition_key !== schedule.competition_key || result.imc_season !== schedule.imc_season)
+            ((result.competition_key !== schedule.competition_key && !compatiblePlayoffs) || result.imc_season !== schedule.imc_season)
         )
             throw new Error(
                 "Fixture " + id + ": Results e Schedule assegnati a competizioni o stagioni diverse"
@@ -241,15 +248,17 @@
             if (result.match_date && schedule.match_date && result.match_date !== schedule.match_date)
                 throw new Error("Fixture " + id + ": date discordanti tra Results e Schedule");
         }
-        var source = result || schedule;
-        if (source && baseKey(source.competition_key) !== baseKey(c.key))
+        var source = compatiblePlayoffs && classifiedPlayoff(schedule) ? schedule : result || schedule;
+        if (isPlayoff && !classifiedPlayoff(source))
+            throw new Error("Playoff: divisione assente in Results e Schedule per la fixture " + id);
+        if (source && baseKey(source.competition_key) !== baseKey(c.key) && !(isPlayoff && classifiedPlayoff(source)))
             throw new Error(
                 "Fixture " + id + ": hai scelto " + c.name + " ma risulta " + source.competition_key
             );
         if (c.sm_action === "worldcup" && !worldCupKnockout(result)) {
             if (!result)
                 throw new Error("World Cup: importa prima il risultato ufficiale della fixture " + id);
-            throw new Error("World Cup: usa l’importer della partita singola per i gironi");
+            throw new Error("World Cup: usa l\u2019importer della partita singola per i gironi");
         }
         var found = normalizedAction(raw.sm_action);
         if (
@@ -366,7 +375,7 @@
         return Number(raw);
     }
     function reportMinute(raw) {
-        var m = clean(raw).match(/^(\d{1,3})(?:\s*\+\s*(\d{1,2}))?['’]?$/);
+        var m = clean(raw).match(/^(\d{1,3})(?:\s*\+\s*(\d{1,2}))?['\u2019]?$/);
         return m ? Number(m[1]) + Number(m[2] || 0) : null;
     }
     function jsonValue(value) {
@@ -474,7 +483,7 @@
         expected.imc_season = Number(expected.imc_season);
         if (!completeReport(expected))
             throw new Error("Non tutti i dati mancanti sono recuperabili dal report");
-        setPhase("Completo report già presente");
+        setPhase("Completo report gi\u00e0 presente");
         var reply = await gateway({ ...envelope, action: "repair_report", row });
         if (
             reply.database !== dest.database ||
@@ -500,7 +509,7 @@
             table: dest.table,
             trace_id: reply.trace_id || null
         };
-        log("Fixture " + row.sm_fixture_id + " · UPDATED · report completato senza duplicarlo", "ok");
+        log("Fixture " + row.sm_fixture_id + " \u00b7 UPDATED \u00b7 report completato senza duplicarlo", "ok");
         updateUI();
         return 1;
     }
@@ -534,7 +543,7 @@
             saved.fingerprint !== row.fingerprint
         )
             throw new Error(
-                "Identità o contenuto salvati non corrispondenti: verifica il database prima di riprovare"
+                "Identit\u00e0 o contenuto salvati non corrispondenti: verifica il database prima di riprovare"
             );
         [
             "competition_group",
@@ -693,11 +702,11 @@
         if (!m) return { match_date: null, competition_stage: null, competition_round: null };
         const date =
             m[3] + "-" + String(MONTH[m[2]]).padStart(2, "0") + "-" + String(Number(m[1])).padStart(2, "0");
-        const prefix = clean(text.slice(0, text.toLowerCase().indexOf(m[0])).replace(/[:·\-]\s*$/, ""));
+        const prefix = clean(text.slice(0, text.toLowerCase().indexOf(m[0])).replace(/[:\u00b7\-]\s*$/, ""));
         let stage = null;
         let round = null;
         if (prefix) {
-            const leg = prefix.match(/^(.*?)(?:\s+|[-·])\b(Andata|Ritorno)\b$/i);
+            const leg = prefix.match(/^(.*?)(?:\s+|[-\u00b7])\b(Andata|Ritorno)\b$/i);
             if (leg) {
                 stage = clean(leg[1]) || null;
                 round = clean(leg[2]) || null;
@@ -744,11 +753,19 @@
                 }))
             );
             const choices = [];
-            let leagueAdded = false;
+            let leagueAdded = false, playoffAdded = false;
             for (const c of S.catalog.filter((c) => c.group === group)) {
                 const league = group === "DOMESTIC" && c.sm_action === "league";
                 if (league && leagueAdded) continue;
                 if (league) leagueAdded = true;
+                if (group === "DOMESTIC" && c.sm_action === "playoff") {
+                    if (!playoffAdded) choices.push({ label: "Playoff", value: {
+                        competition: { key: S.gw + "|DOMESTIC|playoff", name: "Playoff", group, sm_action: "playoff", sm_division: null },
+                        league: false
+                    } });
+                    playoffAdded = true;
+                    continue;
+                }
                 choices.push({ label: league ? "League" : c.name, value: { competition: c, league } });
             }
             choices.push({ label: "Indietro", value: null });
@@ -771,17 +788,17 @@
             const panel = document.querySelector("#__imc_body");
             panel.replaceChildren();
             const summary = document.createElement("p");
-            summary.textContent = (S.leagueMode ? "League" : S.competition.name) + " · " + group;
+            summary.textContent = (S.leagueMode ? "League" : S.competition.name) + " \u00b7 " + group;
             panel.appendChild(summary);
             const label = document.createElement("label");
-            label.textContent = "IMC Season dell’edizione";
+            label.textContent = "IMC Season dell\u2019edizione";
             const select = document.createElement("select");
             select.id = "__imc_mr_season";
             select.style.cssText = "display:block;width:100%;margin:10px 0;padding:10px";
             for (const s of S.seasons) {
                 const o = document.createElement("option");
                 o.value = s.imc_season;
-                o.textContent = "S" + String(s.imc_season).padStart(2, "0") + " · dal " + s.start;
+                o.textContent = "S" + String(s.imc_season).padStart(2, "0") + " \u00b7 dal " + s.start;
                 select.appendChild(o);
             }
             select.value = String(S.season);
@@ -792,7 +809,7 @@
             panel.appendChild(label);
             const note = document.createElement("p");
             note.textContent =
-                "Le fixture presenti nella Schedule manterranno la chiave e la stagione già registrate.";
+                "Le fixture presenti nella Schedule manterranno la chiave e la stagione gi\u00e0 registrate.";
             panel.appendChild(note);
             const start = document.createElement("button");
             start.id = "__imc_mr_start";
@@ -1066,14 +1083,14 @@
 
         var icon =
             type === "ok"
-                ? "✅"
+                ? "\u2705"
                 : type === "error"
-                  ? "❌"
+                  ? "\u274c"
                   : type === "warn"
-                    ? "⚠️"
+                    ? "\u26a0\ufe0f"
                     : type === "skip"
-                      ? "↪️"
-                      : "•";
+                      ? "\u21aa\ufe0f"
+                      : "\u2022";
 
         var row = document.createElement("div");
         row.style.marginBottom = "3px";
@@ -1101,11 +1118,11 @@
         overlay.innerHTML =
             '<div style="width:min(100%,420px);max-width:100%;height:100%;margin:0 auto;background:#f8f8fd;border:1px solid #e3e4ec;border-radius:22px;box-shadow:0 14px 44px rgba(20,24,40,.32);overflow:hidden;display:flex;flex-direction:column;">' +
             '<div style="background:#fff;padding:13px 15px 12px;border-bottom:1px solid #e5e6ee;flex:0 0 auto;">' +
-            '<div style="font-size:9px;letter-spacing:2.3px;font-weight:950;color:#7153d8;margin-bottom:4px;">IMC · MATCH REPORT IMPORT</div>' +
+            '<div style="font-size:9px;letter-spacing:2.3px;font-weight:950;color:#7153d8;margin-bottom:4px;">IMC \u00b7 MATCH REPORT IMPORT</div>' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:7px;">' +
             '<div style="font-size:18px;line-height:1;font-weight:900;letter-spacing:-.4px;">MATCH REPORT ' +
             RELEASE +
-            (BACKFILL ? " · CON BACKFILL" : " · SENZA BACKFILL") +
+            (BACKFILL ? " \u00b7 CON BACKFILL" : " \u00b7 SENZA BACKFILL") +
             "</div>" +
             '<div id="__imc_badge" style="background:#eee8ff;color:#6548c8;padding:8px 11px;border-radius:999px;font-weight:950;font-size:9px;white-space:nowrap;">PRONTO</div>' +
             "</div>" +
@@ -1169,7 +1186,7 @@
             '<div style="min-width:0;background:linear-gradient(145deg,#ffffff,#f5f2ff);border:1px solid #e4def8;border-radius:17px;padding:11px 12px;">' +
             '<div style="font-size:7px;letter-spacing:1.2px;font-weight:900;color:#8f88a7;">GAME WORLD</div>' +
             '<div style="font-size:22px;font-weight:900;margin-top:5px;">' +
-            esc(STATE.gameWorld + " · " + STATE.worldName) +
+            esc(STATE.gameWorld + " \u00b7 " + STATE.worldName) +
             "</div>" +
             '<div id="__imc_route" style="font-size:8px;font-weight:700;color:#777d8f;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>' +
             "</div>" +
@@ -1200,7 +1217,7 @@
             '<div style="background:linear-gradient(145deg,#fffaf7,#fff3ed);border:1px solid #f1ded4;border-radius:15px;padding:9px 10px;min-width:0;">' +
             '<div style="font-size:6.5px;letter-spacing:1px;font-weight:900;color:#a57966;">SKIP LOCALI</div>' +
             '<div id="__imc_local_skip" style="font-size:21px;font-weight:900;color:#8b5c49;margin-top:5px;">0</div>' +
-            '<div style="font-size:7.5px;font-weight:700;color:#9b7868;margin-top:3px;">fixture già importate</div>' +
+            '<div style="font-size:7.5px;font-weight:700;color:#9b7868;margin-top:3px;">fixture gi\u00e0 importate</div>' +
             "</div>" +
             '<div style="background:#fff;border:1px solid #e3e5ec;border-radius:15px;padding:9px 10px;min-width:0;">' +
             '<div style="font-size:6.5px;letter-spacing:1px;font-weight:900;color:#969bad;">REPORT</div>' +
@@ -1228,7 +1245,7 @@
 
         q("#__imc_stop").onclick = function () {
             STATE.stopped = true;
-            setBadge("ARRESTO…", "#fff1dc", "#a96700");
+            setBadge("ARRESTO\u2026", "#fff1dc", "#a96700");
             setPhase("STOP richiesto");
         };
 
@@ -1263,12 +1280,12 @@
     }
 
     function updateUI() {
-        setText("#__imc_filter_stats", "Già presenti: " + STATE.localSkipReports);
+        setText("#__imc_filter_stats", "Gi\u00e0 presenti: " + STATE.localSkipReports);
         setText(
             "#__imc_core_status",
-            "CORE · " +
+            "CORE \u00b7 " +
                 (S.competition?.name || "competizione da scegliere") +
-                " · S" +
+                " \u00b7 S" +
                 String(S.season || "-").padStart(2, "0")
         );
         setText("#__imc_scope", (STATE.currentCountry || "-") + " / " + (STATE.currentDivision || "-"));
@@ -1286,17 +1303,17 @@
 
         setText("#__imc_report_meta", STATE.reportsOpened + " aperti");
 
-        setText("#__imc_rows_meta", STATE.rowsSaved + " nuove · " + STATE.rowsUpdated + " updated");
+        setText("#__imc_rows_meta", STATE.rowsSaved + " nuove \u00b7 " + STATE.rowsUpdated + " updated");
 
         setText(
             "#__imc_context_meta",
-            ["fixture " + (STATE.currentFixture || "-"), "GW " + (STATE.gameWorld || "-")].join(" · ")
+            ["fixture " + (STATE.currentFixture || "-"), "GW " + (STATE.gameWorld || "-")].join(" \u00b7 ")
         );
 
         try {
             var explicit = explicitMatchReportDestination();
 
-            setText("#__imc_route", explicit.database + " · " + explicit.table);
+            setText("#__imc_route", explicit.database + " \u00b7 " + explicit.table);
         } catch (_) {
             setText("#__imc_route", "routing non configurato");
         }
@@ -1306,7 +1323,7 @@
         setText(
             "#__imc_batch_state",
             batch.sent
-                ? batch.written + (batch.updated ? " updated · " : " written · ") + batch.skipped + " skip"
+                ? batch.written + (batch.updated ? " updated \u00b7 " : " written \u00b7 ") + batch.skipped + " skip"
                 : "batch -"
         );
 
@@ -1319,13 +1336,13 @@
             batch.database && batch.table
                 ? "db " +
                       batch.database +
-                      " · sent " +
+                      " \u00b7 sent " +
                       batch.sent +
-                      (batch.updated ? " · updated " : " · written ") +
+                      (batch.updated ? " \u00b7 updated " : " \u00b7 written ") +
                       batch.written +
-                      " · skip " +
+                      " \u00b7 skip " +
                       batch.skipped +
-                      " · trace " +
+                      " \u00b7 trace " +
                       (batch.trace_id || "-")
                 : "NON ANCORA DISPONIBILE"
         );
@@ -1363,11 +1380,11 @@
 
         setPhase(
             STATE.reportsSaved +
-                " salvati · " +
+                " salvati \u00b7 " +
                 STATE.reportsUpdated +
-                " updated · " +
+                " updated \u00b7 " +
                 STATE.reportsSkipped +
-                " saltati · " +
+                " saltati \u00b7 " +
                 STATE.errors +
                 " errori"
         );
@@ -1413,7 +1430,7 @@
             throw new Error(
                 "Gateway " +
                     response.status +
-                    " · " +
+                    " \u00b7 " +
                     ((json && (json.detail || json.sql_error || json.message || json.error)) ||
                         raw ||
                         "Risposta non valida")
@@ -1475,7 +1492,7 @@
             if (!Number.isSafeInteger(next) || next <= offset) throw new Error("Paginazione READ non valida");
             offset = next;
         }
-        log("LOCAL SKIP READY · Match Report esistenti " + STATE.existingReports.size, "ok");
+        log("LOCAL SKIP READY \u00b7 Match Report esistenti " + STATE.existingReports.size, "ok");
         updateUI();
     }
 
@@ -1557,13 +1574,13 @@
         };
 
         log(
-            "WRITE · " +
+            "WRITE \u00b7 " +
                 explicit.database +
-                " · " +
+                " \u00b7 " +
                 explicit.table +
-                " · written " +
+                " \u00b7 written " +
                 written +
-                " · skip " +
+                " \u00b7 skip " +
                 skipped,
             "ok"
         );
@@ -1880,9 +1897,9 @@
             document.body.appendChild(retry);
             try { await realClick(retry); } finally { retry.remove(); }
             if (await waitResultsReady(function (state) { return state !== before; }, 22000)) return true;
-            log("PRECEDENTI · caricamento fallito " + attempt + "/3", "warn");
+            log("PRECEDENTI \u00b7 caricamento fallito " + attempt + "/3", "warn");
         }
-        throw new Error("PRECEDENTI: tre caricamenti falliti · salto divisione/nazione");
+        throw new Error("PRECEDENTI: tre caricamenti falliti \u00b7 salto divisione/nazione");
     }
 
     function countrySelect() {
@@ -2025,7 +2042,7 @@
                 var live = kind === "country" ? countrySelect() : divisionSelect();
                 return live && String(live.value) === String(target.value);
             }, 18000)) return;
-            log("Cambio " + kind + " · caricamento fallito " + attempt + "/3", "warn");
+            log("Cambio " + kind + " \u00b7 caricamento fallito " + attempt + "/3", "warn");
         }
         throw new Error("Cambio " + kind + " fallito dopo tre caricamenti");
     }
@@ -2096,7 +2113,7 @@
                 clubs.map((club) => Number(club.world_id)).filter((id) => Number.isSafeInteger(id) && id > 0)
             );
         }
-        // La riga Results è già selezionata per mondo e fixture. I nomi servono
+        // La riga Results \u00e8 gi\u00e0 selezionata per mondo e fixture. I nomi servono
         // solo ad arricchire il report; MENU_connectGWDraw contiene un ID connessione.
         if (identity.hasResult) {
             var candidates = clubIds(fixtureName || name);
@@ -2875,7 +2892,7 @@
 
     async function buildReportRow(fixtureId) {
         var identity = STATE.currentIdentity;
-        if (!identity) throw new Error("Identità fixture non verificata");
+        if (!identity) throw new Error("Identit\u00e0 fixture non verificata");
         var home = reportTeamMeta("home");
         var away = reportTeamMeta("away");
         if (
@@ -2943,7 +2960,7 @@
             };
         });
 
-        // Identità verificata prima dell’apertura; dati tecnici letti dal report.
+        // Identit\u00e0 verificata prima dell\u2019apertura; dati tecnici letti dal report.
         var main = {
             game_world_id: STATE.gameWorld,
             sm_fixture_id: Number(fixtureId),
@@ -3033,7 +3050,7 @@
             if (!button) {
                 STATE.errors++;
 
-                log("Fixture " + fixtureId + " · matchResult scomparso", "error");
+                log("Fixture " + fixtureId + " \u00b7 matchResult scomparso", "error");
 
                 updateUI();
                 continue;
@@ -3041,7 +3058,7 @@
 
             var label = "Fixture " + fixtureId;
 
-            setCurrent(label, "Fixture " + fixtureId + " · " + (index + 1) + "/" + original.length);
+            setCurrent(label, "Fixture " + fixtureId + " \u00b7 " + (index + 1) + "/" + original.length);
 
             try {
                 if (S.competition.sm_action === "worldcup") {
@@ -3052,7 +3069,7 @@
                         !worldCupKnockout(source)
                     ) {
                         STATE.reportsSkipped++;
-                        log(label + " · gironi World Cup: usa l’importer della partita singola", "skip");
+                        log(label + " \u00b7 gironi World Cup: usa l\u2019importer della partita singola", "skip");
                         updateUI();
                         continue;
                     }
@@ -3068,7 +3085,7 @@
                     throw new Error("Report esistente assegnato a una competizione o stagione diversa");
             } catch (error) {
                 STATE.errors++;
-                log(label + " · " + clean(error.message), "error");
+                log(label + " \u00b7 " + clean(error.message), "error");
                 updateUI();
                 continue;
             }
@@ -3076,7 +3093,7 @@
                 STATE.reportsSkipped++;
                 STATE.localSkipReports++;
 
-                log(label + " · già importato · LOCAL SKIP", "skip");
+                log(label + " \u00b7 gi\u00e0 importato \u00b7 LOCAL SKIP", "skip");
 
                 updateUI();
                 continue;
@@ -3110,19 +3127,19 @@
                     log(
                         label +
                             (STATE.lastBatch.updated
-                                ? " · UPDATED · 1 riga esistente"
-                                : " · SALVATO · 1 nuova riga"),
+                                ? " \u00b7 UPDATED \u00b7 1 riga esistente"
+                                : " \u00b7 SALVATO \u00b7 1 nuova riga"),
                         "ok"
                     );
                 } else {
                     STATE.reportsSkipped++;
 
-                    log(label + " · SKIP GATEWAY", "skip");
+                    log(label + " \u00b7 SKIP GATEWAY", "skip");
                 }
             } catch (error) {
                 STATE.errors++;
 
-                log(label + " · " + clean(error && error.message ? error.message : String(error)), "error");
+                log(label + " \u00b7 " + clean(error && error.message ? error.message : String(error)), "error");
             }
 
             if (STATE.stopped) throw new Error("Importazione interrotta");
@@ -3147,7 +3164,7 @@
         } catch (error) {
             if (STATE.stopped) throw error;
             STATE.errors++;
-            log(clean(error.message) + " · SKIP divisione", "warn");
+            log(clean(error.message) + " \u00b7 SKIP divisione", "warn");
             updateUI();
         }
     }
@@ -3159,7 +3176,7 @@
             try {
                 var page = await waitResultsReady(null, 18000);
                 if (!page) throw new Error("Pagina Results non disponibile");
-                if (seenPages.has(page)) throw new Error("Pagina Results già percorsa: interrompo questo storico");
+                if (seenPages.has(page)) throw new Error("Pagina Results gi\u00e0 percorsa: interrompo questo storico");
                 seenPages.add(page);
                 await processCurrentResultsPage();
                 setPhase("PRECEDENTI");
@@ -3167,7 +3184,7 @@
             } catch (error) {
                 if (STATE.stopped) throw error;
                 STATE.errors++;
-                log(clean(error.message) + " · SKIP contesto · proseguo con divisione/nazione successiva", "warn");
+                log(clean(error.message) + " \u00b7 SKIP contesto \u00b7 proseguo con divisione/nazione successiva", "warn");
                 updateUI();
                 return;
             }
@@ -3210,7 +3227,7 @@
                 } catch (error) {
                     if (STATE.stopped) throw error;
                     STATE.errors++;
-                    log(error.message + " · SKIP " + target.text, "warn");
+                    log(error.message + " \u00b7 SKIP " + target.text, "warn");
                     updateUI();
                     continue;
                 }
@@ -3220,7 +3237,7 @@
 
             updateUI();
 
-            log("DIVISIONE · " + target.text, "ok");
+            log("DIVISIONE \u00b7 " + target.text, "ok");
 
             await runMatchdays();
         }
@@ -3257,9 +3274,9 @@
         await loadContext();
 
         log(
-            "START · " +
+            "START \u00b7 " +
                 STATE.gameWorld +
-                " · IMC Universal Gateway · logged_manager_id " +
+                " \u00b7 IMC Universal Gateway \u00b7 logged_manager_id " +
                 (STATE.loggedManagerId == null ? "NULL" : STATE.loggedManagerId),
             "ok"
         );
