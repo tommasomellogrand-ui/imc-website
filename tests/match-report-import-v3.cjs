@@ -1,11 +1,12 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 const {JSDOM}=require(process.env.IMC_TEST_NODE_MODULES+'/jsdom');
 const source=fs.readFileSync(process.env.IMC_MR_SOURCE||'importers/IMC_Match_Report_Import_V3.js','utf8'),old=fs.readFileSync('tests/fixtures/match-report-import-v20.js','utf8');
-const withoutBackfill=source.replace(fs.readFileSync('tests/fixtures/match-report-backfill-navigation.js','utf8'),'');
+const decodeNonAscii=s=>s.replace(/\\u([0-9a-f]{4})/gi,(match,hex)=>parseInt(hex,16)>127?String.fromCharCode(parseInt(hex,16)):match);
+const withoutBackfill=decodeNonAscii(source).replace(fs.readFileSync('tests/fixtures/match-report-backfill-navigation.js','utf8'),'');
 const cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const navigation=s=>cut(s,'    function buttons()','    function teamIdFromResultAnchor(').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n[ \t]*\n+/g,'\n').trim();
 assert.equal(navigation(withoutBackfill),navigation(old),'SM navigation is unchanged');
-assert.equal(cut(source,'    function reportTeamMeta(side) {','    function reportManagerMeta(side) {').replace("\n        if(STATE.currentIdentity?.competition_group==='IMC')return imcConnectionTeamMeta(side);",''),cut(old,'    function reportTeamMeta(side) {','    function reportManagerMeta(side) {'),'Non-IMC team parser is byte-identical');
+assert.equal(cut(decodeNonAscii(source),'    function reportTeamMeta(side) {','    function reportManagerMeta(side) {').replace("\n        if(STATE.currentIdentity?.competition_group==='IMC')return imcConnectionTeamMeta(side);",''),cut(old,'    function reportTeamMeta(side) {','    function reportManagerMeta(side) {'),'Non-IMC team parser is byte-identical');
 const dom=new JSDOM('<div id="currentScreenA"><div id="leagueResultsContainer"><div class="scheduleScreen-Heading">Turno 1 · mar 17 novembre 2026</div><div id="ResultsprevWeek_click"><a action="friendly"></a></div><table><tr><td><a id="matchResult" onclick="MATCHREPORT_downloadScoreCentre(101)">1-2</a></td></tr></table></div></div>',{url:'https://it.soccermanager.com',runScripts:'dangerously'});
 const w=dom.window,d=w.document;w.HTMLElement.prototype.getBoundingClientRect=()=>({width:100,height:10});w.completion=()=>{};const style=w.getComputedStyle.bind(w);w.getComputedStyle=e=>{const s=style(e);return{display:s.display,visibility:s.visibility,opacity:s.opacity||'1'};};
 const exported=['S','STATE','reportIdentity','sourceIdentity','baseKey','competitionKey','applyGoalMinutes','reportMinute','parseScorers','buildReportRow','verifyStoredReport','completeReport','chooseCatalog','buildUI','prepareReportImport','insertReport','processCurrentResultsPage','mergeMissing','reportTeamMeta','renderProgressUI','finish'];
