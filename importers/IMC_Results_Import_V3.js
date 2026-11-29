@@ -1,8 +1,8 @@
 /* ================================================================
-   IMC | RESULTS IMPORT V3.4 · SENZA BACKFILL · CORE + SCHEDULE
+   IMC | RESULTS IMPORT V3.5 \u00b7 SENZA BACKFILL \u00b7 CORE + SCHEDULE
    Manager ID esclusi: assegnazione demandata ai trigger del database.
    REPOSITORY: IMC Results
-   Girone per fixture; custom D1–D5; playoff e nazionali; solo MySQL3.
+   Girone per fixture; custom D1\u2013D5; playoff e nazionali; solo MySQL3.
    Solo pagina corrente per divisione. Nessun click su Precedenti.
    ================================================================ */
 
@@ -84,7 +84,7 @@ function buildUI(){
   <div style="position:sticky;top:0;z-index:3;padding:13px;background:rgba(255,255,255,.96);border-bottom:1px solid #eef1f5;backdrop-filter:blur(12px)">
    <div style="font-size:8px;letter-spacing:1.7px;font-weight:950;color:#7357df">ITALIAN MASTERS CLUB</div>
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-    <strong style="font-size:20px;letter-spacing:-.4px">Results V3.4 · Senza backfill</strong>
+    <strong style="font-size:20px;letter-spacing:-.4px">Results V3.5 \u00b7 Senza backfill</strong>
     <span id="badge" style="font-size:9px;font-weight:950;padding:7px 10px;border-radius:999px;background:#f1edff;color:#6847dc">PRONTO</span>
    </div>
   </div>
@@ -154,14 +154,14 @@ function log(text,type="info"){
  let color="#394052";let bg="transparent";
  if(type==="new"){color="#16784f";bg="#edf9f3";}else if(type==="skip"){color="#ad6815";bg="#fff6e8";}else if(type==="error"){color="#b54040";bg="#fff0f0";}
  row.style.cssText="padding:4px 6px;margin:2px 0;border-radius:8px;font-weight:850;color:"+color+";background:"+bg;
- row.textContent="• "+clean(text);e.appendChild(row);e.scrollTop=e.scrollHeight;
+ row.textContent="\u2022 "+clean(text);e.appendChild(row);e.scrollTop=e.scrollHeight;
 }
 function updateUI(){
  if(!S.gw)return;let c={};const d=dateInfo();try{c=S.competition?recordContext(context(),d):context()}catch(_){}const dest=destination();
- setText("gw",S.gw+" · "+S.worldName);setText("phase",S.phase);setText("country",S.competition?c.name+' · '+c.group+' · S'+String(S.season).padStart(2,'0'):(c.competition_group||"—"));setText("division",c.sm_division||"—");setText("action",c.sm_action||"—");
- setText("date",[d.match_date,d.competition_stage,d.competition_round].filter(Boolean).join(" · ")||"—");
+ setText("gw",S.gw+" \u00b7 "+S.worldName);setText("phase",S.phase);setText("country",S.competition?c.name+' \u00b7 '+c.group+' \u00b7 S'+String(S.season).padStart(2,'0'):(c.competition_group||"\u2014"));setText("division",c.sm_division||"\u2014");setText("action",c.sm_action||"\u2014");
+ setText("date",[d.match_date,d.competition_stage,d.competition_round].filter(Boolean).join(" \u00b7 ")||"\u2014");
  setText("scanned",String(S.scanned));setText("fresh",String(S.fresh));setText("skip",String(S.skip));setText("saved",String(S.saved));
- setText("dest",(dest.database||"Routing Gateway")+" · "+dest.table);setText("errors","ERRORI "+S.errors);
+ setText("dest",(dest.database||"Routing Gateway")+" \u00b7 "+dest.table);setText("errors","ERRORI "+S.errors);
 }
 function finish(status){setBadge(status);setPhase(status);const stop=document.getElementById("stop");const close=document.getElementById("close");if(stop)stop.style.display="none";if(close)close.style.display="block";}
 
@@ -169,7 +169,7 @@ function finish(status){setBadge(status);setPhase(status);const stop=document.ge
 async function gateway(body,signal){
  const response=await fetch(GATEWAY_URL,{signal,method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","X-IMC-Channel":"IMPORT"},body:JSON.stringify({...body,channel:"IMPORT"})});
  const raw=await response.text();let json=null;try{json=raw?JSON.parse(raw):{};}catch(_){}
- if(!response.ok||!json||json.ok===false){const detail=(json&&(json.message||json.error))||raw||("HTTP "+response.status);throw Error("Gateway "+response.status+" · "+detail);}
+ if(!response.ok||!json||json.ok===false){const detail=(json&&(json.message||json.error))||raw||("HTTP "+response.status);throw Error("Gateway "+response.status+" \u00b7 "+detail);}
  if(body.repository===RESULTS && (body.action==="read"||body.action==="insert_many")){
   const dest=destination();
   if(json.database!==dest.database||json.physical_table!==dest.table||json.table!==dest.table||json.IMC_WORLD_ID?.replace("-","")!==S.gw)
@@ -191,13 +191,13 @@ async function preloadSeasons(){
   .map(r=>({imc_season:Number(r.imc_season),start:clean(r.imc_season_start_date),end:clean(r.imc_season_end_date)||null}))
   .filter(r=>Number.isSafeInteger(r.imc_season)&&r.imc_season>0&&r.start).sort((a,b)=>a.start.localeCompare(b.start));
  if(!S.seasons.length)throw Error("Nessuna IMC Season configurata per "+S.gw);
- log("IMC Season locali caricate · "+S.seasons.length);
+ log("IMC Season locali caricate \u00b7 "+S.seasons.length);
 }
 function imcSeasonForDate(matchDate){
  const d=clean(matchDate);
  if(!d)return null;
  const hit=S.seasons.find(r=>d>=r.start&&(!r.end||d<=r.end));
- if(!hit)throw Error("IMC Season non trovata per "+S.gw+" · "+d);
+ if(!hit)throw Error("IMC Season non trovata per "+S.gw+" \u00b7 "+d);
  return hit.imc_season;
 }
 
@@ -211,12 +211,12 @@ async function preloadExisting(){
   rows.forEach(r=>{const id=Number(r.sm_fixture_id);if(Number.isSafeInteger(id)&&id>0){S.existingIds.add(id);const matches=S.existingRows.get(id)||[];matches.push(r);S.existingRows.set(id,matches);}if(clean(r.fingerprint))S.existingFingerprints.add(clean(r.fingerprint));});
   if(!json.has_more)break;const next=Number(json.next_offset);if(!Number.isFinite(next)||next<=offset)throw Error("Paginazione READ non valida");offset=next;
  }
- log("DB caricato · "+S.existingIds.size+" fixture già presenti");
+ log("DB caricato \u00b7 "+S.existingIds.size+" fixture gi\u00e0 presenti");
 }
 function splitExisting(rows){
  const fresh=[];const skipped=[];
  rows.forEach(r=>{const id=Number(r.sm_fixture_id);
-  for(const old of S.existingRows.get(id)||[]){if(baseKey(old.competition_key)!==baseKey(r.competition_key)||Number(old.imc_season)!==r.imc_season)throw Error('Fixture '+id+' già presente nei Results con competizione o stagione diversa');}
+  for(const old of S.existingRows.get(id)||[]){if(!sameCompetition(old.competition_key,r.competition_key)||Number(old.imc_season)!==r.imc_season)throw Error('Fixture '+id+' gi\u00e0 presente nei Results con competizione o stagione diversa');}
   const existsById=Number.isFinite(id)&&S.existingIds.has(id);const existsByFingerprint=clean(r.fingerprint)&&(S.existingFingerprints.has(clean(r.fingerprint))||S.existingFingerprints.has(legacyFingerprint(r)));if(existsById||existsByFingerprint)skipped.push(r);else fresh.push(r);});
  return{fresh,skipped};
 }
@@ -230,18 +230,20 @@ async function insertRows(rows){
   // The World Cup registry stores its base key and the edition in imc_season.
   const worldCupKey=r.sm_action==='worldcup'&&r.competition_group==='NATIONS'
    ? S.gw+'|NATIONS|worldcup' : null;
-  const matches=(reply.rows||[]).some(old=>{
-   const sameKey=old.competition_key===r.competition_key||(worldCupKey!==null&&old.competition_key===worldCupKey);
+  const persisted=(reply.rows||[]).find(old=>{
+   const sameKey=old.competition_key===r.competition_key||(worldCupKey!==null&&old.competition_key===worldCupKey)||
+    (r.sm_action==='playoff'&&baseKey(r.competition_key)===S.gw+'|DOMESTIC|playoff'&&sameCompetition(old.competition_key,r.competition_key));
    return sameKey&&Number(old.imc_season)===r.imc_season
     &&old.sm_action===r.sm_action&&old.competition_group===r.competition_group;
   });
-  if(reply.has_more||!matches)throw Error('Fixture '+r.sm_fixture_id+': identità salvata diversa da quella inviata. Verifica il database prima di riprovare.');
+  if(reply.has_more||!persisted)throw Error('Fixture '+r.sm_fixture_id+': identit\u00e0 salvata diversa da quella inviata. Verifica il database prima di riprovare.');
+  if(r.sm_action==='playoff'&&!normalizedDivision(persisted.sm_division))log('Playoff: divisione non determinata per la fixture '+r.sm_fixture_id,'error');
  }
  rows.forEach(r=>{const id=Number(r.sm_fixture_id);if(Number.isFinite(id)){S.existingIds.add(id);S.existingRows.set(id,[r]);}if(clean(r.fingerprint))S.existingFingerprints.add(clean(r.fingerprint));});
  S.saved+=written;return written;
 }
 
-/* CORE + identità della Schedule. Non esegue comandi di navigazione SM. */
+/* CORE + identit\u00e0 della Schedule. Non esegue comandi di navigazione SM. */
 function baseKey(value){
  let key=clean(value).replace(/^IMC-(\d{3})(?=[|_])/,'IMC$1');
  if(S.legacyGw&&key.startsWith(S.legacyGw+'|'))key=S.gw+key.slice(S.legacyGw.length);
@@ -249,6 +251,11 @@ function baseKey(value){
  key=key.replace(/^(IMC\d{3})\|S\d+\|/,'$1|');
  if(!key.startsWith(S.gw+'|'))throw Error('Competition key incompatibile con il mondo scelto');
  return key;
+}
+function sameCompetition(left,right){
+ const a=baseKey(left),b=baseKey(right),playoff=S.gw+'|DOMESTIC|playoff';
+ const classified=key=>key.startsWith(playoff+'|')&&/\|[1-9]\d*$/.test(key);
+ return a===b||(a===playoff&&classified(b))||(b===playoff&&classified(a));
 }
 function knockoutRound(value){return /\b(?:ottavi|quarti|sedicesimi|semi[\s-]*final(?:e|i|s)?|quarter[\s-]*finals?|finale|final|knock[\s-]*out|eliminazione(?:\s+diretta)?|round\s+of\s+\d+)\b/i.test(clean(value));}
 async function catalogChoice(title,choices){
@@ -264,10 +271,14 @@ async function chooseCatalog(){
  while(true){
   setBadge('TIPO COMPETIZIONE');
   const group=await catalogChoice('TIPO COMPETIZIONE',['DOMESTIC','INTERNATIONAL','IMC','NATIONS'].map(g=>({label:g,value:g,disabled:!S.catalog.some(c=>c.group===g)})));
-  const choices=[];let leagueAdded=false;
+  const choices=[];let leagueAdded=false,playoffAdded=false;
   for(const c of S.catalog.filter(c=>c.group===group)){
    const league=group==='DOMESTIC'&&c.sm_action==='league';
    if(league&&leagueAdded)continue;if(league)leagueAdded=true;
+   if(group==='DOMESTIC'&&c.sm_action==='playoff'){
+    if(!playoffAdded)choices.push({label:'Playoff',value:{competition:{key:S.gw+'|DOMESTIC|playoff',name:'Playoff',group,sm_action:'playoff',sm_division:null},league:false}});
+    playoffAdded=true;continue;
+   }
    choices.push({label:league?'League':c.name,value:{competition:c,league}});
   }
   choices.push({label:'Indietro',value:null});setBadge('COMPETIZIONE');
@@ -281,12 +292,12 @@ async function chooseCatalog(){
   }
   setBadge('IMC SEASON');
   const panel=document.querySelector('#__imc_results_clean #body');panel.replaceChildren();
-  const summary=document.createElement('p');summary.textContent=(S.leagueMode?'League':S.competition.name)+' · '+group;panel.appendChild(summary);
-  const label=document.createElement('label');label.textContent='IMC Season dell’edizione';
+  const summary=document.createElement('p');summary.textContent=(S.leagueMode?'League':S.competition.name)+' \u00b7 '+group;panel.appendChild(summary);
+  const label=document.createElement('label');label.textContent='IMC Season dell\u2019edizione';
   const select=document.createElement('select');select.id='__imc_results_season';select.style.cssText='display:block;width:100%;margin:10px 0;padding:10px';
-  for(const s of S.seasons){const o=document.createElement('option');o.value=s.imc_season;o.textContent='S'+String(s.imc_season).padStart(2,'0')+' · dal '+s.start;select.appendChild(o);}
+  for(const s of S.seasons){const o=document.createElement('option');o.value=s.imc_season;o.textContent='S'+String(s.imc_season).padStart(2,'0')+' \u00b7 dal '+s.start;select.appendChild(o);}
   select.value=String(S.season);select.onchange=()=>{S.season=Number(select.value);};label.appendChild(select);panel.appendChild(label);
-  const note=document.createElement('p');note.textContent='Le fixture presenti nella Schedule manterranno la chiave e la stagione già registrate.';panel.appendChild(note);
+  const note=document.createElement('p');note.textContent='Le fixture presenti nella Schedule manterranno la chiave e la stagione gi\u00e0 registrate.';panel.appendChild(note);
   const start=document.createElement('button');start.id='__imc_results_start';start.textContent='AVVIA IMPORTAZIONE';start.style.cssText='width:100%;min-height:46px;border:1px solid #dedfed;border-radius:13px;background:#fff;color:#4e4191;font-weight:900';panel.appendChild(start);
   await new Promise(resolve=>{start.onclick=resolve;});
   if(S.leagueMode){
@@ -304,7 +315,7 @@ async function preloadSchedule(){
   const reply=await gateway({action:'read',game_world_id:S.gw,repository:'IMC Schedule',target_database:DATABASE,target_table:S.gw+'_Schedule',route_mode:'explicit',limit:5000,offset});
   if(reply.database!==DATABASE||(reply.physical_table||reply.table)!==S.gw+'_Schedule')throw Error('Destinazione Schedule non corrispondente');
   for(const row of reply.rows||[]){const id=Number(row.sm_fixture_id);if(!Number.isSafeInteger(id)||id<1)continue;const rows=S.schedule.get(id)||[];rows.push(row);S.schedule.set(id,rows);}
-  if(!reply.has_more){log('Schedule caricate · '+S.schedule.size+' fixture');return;}
+  if(!reply.has_more){log('Schedule caricate \u00b7 '+S.schedule.size+' fixture');return;}
   const next=Number(reply.next_offset);if(!Number.isSafeInteger(next)||next<=offset)throw Error('Paginazione Schedule non valida');offset=next;
  }
  throw Error('Troppe pagine Schedule');
@@ -320,19 +331,19 @@ function recordContext(raw,date){
  const found=normalizedAction(raw.sm_action),wanted=c.sm_action;
  if(found&&c.group!=='IMC'&&found!==wanted&&!(wanted==='worldcup'&&found==='interqualifier')&&!(wanted==='playoff'&&found==='league'&&/play[\s-]*off/i.test([date.competition_stage,date.competition_round].join(' '))))throw Error('Pagina SM '+found+' incompatibile con '+c.name);
  if(wanted==='league'&&/play[\s-]*off/i.test([date.competition_stage,date.competition_round].join(' ')))throw Error('Pagina Playoff: seleziona la competizione Playoff');
- if(c.group!=='IMC'&&(wanted==='league'||wanted==='playoff')&&normalizedDivision(raw.sm_division)!==c.sm_division)throw Error('Divisione SM diversa dalla selezione CORE');
+ if(c.group!=='IMC'&&wanted==='league'&&normalizedDivision(raw.sm_division)!==c.sm_division)throw Error('Divisione SM diversa dalla selezione CORE');
  return c;
 }
 function fixtureIdentity(id,c,date){
  const matches=S.schedule.get(Number(id))||[];let identity=null;
  for(const row of matches){
   const season=Number(row.imc_season),key=clean(row.competition_key);
-  if(!Number.isSafeInteger(season)||season<1||!key)throw Error('Identità Schedule incompleta per fixture '+id);
-  if(baseKey(key)!==baseKey(c.key))throw Error('Fixture '+id+' già assegnata in Schedule a un’altra competizione');
+  if(!Number.isSafeInteger(season)||season<1||!key)throw Error('Identit\u00e0 Schedule incompleta per fixture '+id);
+  if(!sameCompetition(key,c.key))throw Error('Fixture '+id+' gi\u00e0 assegnata in Schedule a un\u2019altra competizione');
   if(row.match_date&&date.match_date&&row.match_date!==date.match_date)throw Error('Data Schedule diversa per fixture '+id);
   const keySeason=key.match(/\|S(\d+)\|/);if(keySeason&&Number(keySeason[1])!==season)throw Error('Chiave e stagione Schedule discordanti per fixture '+id);
-  const next={key:keySeason?key:competitionKey(c,season),season,sm_action:clean(row.sm_action)||c.sm_action,sm_division:normalizedDivision(row.sm_division),competition_group:clean(row.competition_group)||c.group,group_name:row.competition_group_name,stage:row.competition_stage,round:row.competition_round};
-  if(identity&&(identity.key!==next.key||identity.season!==next.season))throw Error('Schedule duplicate con identità discordanti per fixture '+id);identity=next;
+  const next={key:keySeason?key:competitionKey({key},season),season,sm_action:clean(row.sm_action)||c.sm_action,sm_division:normalizedDivision(row.sm_division),competition_group:clean(row.competition_group)||c.group,group_name:row.competition_group_name,stage:row.competition_stage,round:row.competition_round};
+  if(identity&&(identity.key!==next.key||identity.season!==next.season))throw Error('Schedule duplicate con identit\u00e0 discordanti per fixture '+id);identity=next;
  }
  return identity||{key:competitionKey(c),season:S.season,sm_action:c.sm_action,sm_division:c.sm_division,competition_group:c.group};
 }
@@ -428,7 +439,7 @@ function normalizedResultContext(button,raw,date){
    const ds=divisionSelect();
    division=normalizedDivision(ds&&ds.options[ds.selectedIndex]?.textContent)||normalizedDivision(ds&&ds.value);
   }
-  if(!division||Number(division)>5)throw Error("Divisione mancante o fuori intervallo 1–5 per "+action);
+  if(!division||Number(division)>5)throw Error("Divisione mancante o fuori intervallo 1\u20135 per "+action);
  }
  return{sm_action:action,sm_country:country,sm_division:division,competition_group:group,competition_group_name:fixtureGroupName(button)};
 }
@@ -443,10 +454,10 @@ function dateInfo(){
  const m=text.toLowerCase().match(/(?:lun|mar|mer|gio|ven|sab|dom)?\s*(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(\d{4})/);
  if(!m)return{match_date:null,competition_stage:null,competition_round:null};
  const date=m[3]+"-"+String(MONTH[m[2]]).padStart(2,"0")+"-"+String(Number(m[1])).padStart(2,"0");
- const prefix=clean(text.slice(0,text.toLowerCase().indexOf(m[0])).replace(/[:·\-]\s*$/, ""));
+ const prefix=clean(text.slice(0,text.toLowerCase().indexOf(m[0])).replace(/[:\u00b7\-]\s*$/, ""));
  let stage=null;let round=null;
  if(prefix){
-  const leg=prefix.match(/^(.*?)(?:\s+|[-·])\b(Andata|Ritorno)\b$/i);
+  const leg=prefix.match(/^(.*?)(?:\s+|[-\u00b7])\b(Andata|Ritorno)\b$/i);
   if(leg){stage=clean(leg[1])||null;round=clean(leg[2])||null;}
   else if(/finale|semifinale|quarti|ottavi|sedicesimi|qualificazion|finals|finali/i.test(prefix)){stage=prefix;}
   else{round=prefix;}
@@ -489,9 +500,9 @@ function decision(row,homeName,awayName){
  while(next){if(next.querySelector&&next.querySelector('[id="matchResult"]'))break;const t=clean(next.textContent);if(t)textParts.push(t);next=next.nextElementSibling;}
  const text=clean(textParts.join(" "));
  const out={penalty_home_score:null,penalty_away_score:null,aggregate_home_score:null,aggregate_away_score:null};
- let m=text.match(/La squadra\s+(.+?)\s+vince ai rigori con il punteggio di\s+(\d+)\s*[-–]\s*(\d+)/i);
+ let m=text.match(/La squadra\s+(.+?)\s+vince ai rigori con il punteggio di\s+(\d+)\s*[-\u2013]\s*(\d+)/i);
  if(m){const winner=clean(m[1]);const a=Number(m[2]);const b=Number(m[3]);if(norm(winner)===norm(homeName)){out.penalty_home_score=a;out.penalty_away_score=b;}else if(norm(winner)===norm(awayName)){out.penalty_home_score=b;out.penalty_away_score=a;}}
- m=text.match(/La squadra\s+(.+?)\s+vince con il punteggio aggregato di\s+(\d+)\s*[-–]\s*(\d+)/i);
+ m=text.match(/La squadra\s+(.+?)\s+vince con il punteggio aggregato di\s+(\d+)\s*[-\u2013]\s*(\d+)/i);
  if(m){const winner=clean(m[1]);const a=Number(m[2]);const b=Number(m[3]);if(norm(winner)===norm(homeName)){out.aggregate_home_score=a;out.aggregate_away_score=b;}else if(norm(winner)===norm(awayName)){out.aggregate_home_score=b;out.aggregate_away_score=a;}}
  return out;
 }
@@ -514,7 +525,7 @@ function resultRows(){
   const c=recordContext(raw,d);const identity=fixtureIdentity(fixtureId(button),c,d);const key=identity.key;
   const row=button.closest("tr")||button.parentElement;
   const home=team(row,"home");const away=team(row,"away");
-  const score=clean(button.textContent).match(/(\d+)\s*[-–]\s*(\d+)/);const extra=decision(row,home.name,away.name);
+  const score=clean(button.textContent).match(/(\d+)\s*[-\u2013]\s*(\d+)/);const extra=decision(row,home.name,away.name);
   const result={
    game_world_id:S.gw,sm_fixture_id:fixtureId(button),competition_key:key,
    sm_action:identity.sm_action,sm_division:identity.sm_division,
@@ -530,7 +541,7 @@ function resultRows(){
   if(!result.match_date||!result.sm_fixture_id||!home.name||!away.name)throw Error('Risultato incompleto: nessuna riga della pagina inviata');
   const ko=knockoutRound([result.competition_stage,result.competition_round].filter(Boolean).join(' '));
   if(ko){
-   if(knockoutRound(result.competition_stage)&&!knockoutRound(result.competition_round))result.competition_round=[result.competition_stage,result.competition_round].filter(Boolean).join(' · ');
+   if(knockoutRound(result.competition_stage)&&!knockoutRound(result.competition_round))result.competition_round=[result.competition_stage,result.competition_round].filter(Boolean).join(' \u00b7 ');
    result.competition_group_name=null;result.competition_stage='Knockout Stage';
   }
   else if(result.competition_group_name)result.competition_stage=result.sm_action==='interqualifier'?'Qualificazioni':'Group Stage';
@@ -625,11 +636,11 @@ async function processPage(){
  setPhase("LETTURA RESULTS");const rows=resultRows();const split=splitExisting(rows);
  S.scanned+=rows.length;S.fresh+=split.fresh.length;S.skip+=split.skipped.length;updateUI();
  const c=context();const d=dateInfo();
- if(split.skipped.length)log("SKIP "+split.skipped.length+" · "+(c.sm_country||"-")+" · "+(c.sm_division||"-")+" · "+(d.match_date||"-"),"skip");
+ if(split.skipped.length)log("SKIP "+split.skipped.length+" \u00b7 "+(c.sm_country||"-")+" \u00b7 "+(c.sm_division||"-")+" \u00b7 "+(d.match_date||"-"),"skip");
  if(split.fresh.length){
   setPhase("SALVATAGGIO");const written=await insertRows(split.fresh);
-  log("NUOVI "+split.fresh.length+" · SALVATI "+written+" · "+(c.sm_country||"-")+" · "+(c.sm_division||"-")+" · "+(d.match_date||"-"),"new");
- }else if(rows.length){log("Pagina già importata · "+(c.sm_country||"-")+" · "+(c.sm_division||"-")+" · "+(d.match_date||"-"),"skip");}
+  log("NUOVI "+split.fresh.length+" \u00b7 SALVATI "+written+" \u00b7 "+(c.sm_country||"-")+" \u00b7 "+(c.sm_division||"-")+" \u00b7 "+(d.match_date||"-"),"new");
+ }else if(rows.length){log("Pagina gi\u00e0 importata \u00b7 "+(c.sm_country||"-")+" \u00b7 "+(c.sm_division||"-")+" \u00b7 "+(d.match_date||"-"),"skip");}
  updateUI();return pageIds();
 }
 async function processSection(){
@@ -638,10 +649,10 @@ async function processSection(){
  const ids=pageIds();
  if(!ids.length){
   if(!noResultsPage())throw Error('Pagina risultati non pronta');
-  log('SEZIONE SALTATA · nessun risultato');
+  log('SEZIONE SALTATA \u00b7 nessun risultato');
  }else{
   await processPage();
-  log('PAGINA COMPLETATA · senza backfill');
+  log('PAGINA COMPLETATA \u00b7 senza backfill');
  }
  S.done++;updateUI();
 }
@@ -666,7 +677,7 @@ async function selectWorld(){
  const panel=document.querySelector("#__imc_results_clean #body");
  while(true){
   setBadge("CARICAMENTO MONDI");
-  panel.textContent="Lettura del registro mondi IMC…";
+  panel.textContent="Lettura del registro mondi IMC\u2026";
   try{
    await loadWorlds();
   }catch(error){
@@ -688,11 +699,11 @@ async function main(){
   const world=await selectWorld();S.gw=world.id;S.legacyGw=world.legacy;S.worldName=world.name;
   if(!resultButtons().length&&!document.getElementById("resultsTableTab"))throw Error("Apri una pagina RISULTATI valida di Soccer Manager");
   S.importedAt=stamp();setBadge("IN CORSO");setPhase("AVVIO");
-  const dest=destination();log("START "+S.gw+" · "+(dest.database||"Routing Gateway")+" · "+dest.table);
+  const dest=destination();log("START "+S.gw+" \u00b7 "+(dest.database||"Routing Gateway")+" \u00b7 "+dest.table);
   await preloadSeasons();await chooseCatalog();progressUI();await preloadExisting();await preloadSchedule();
   if(S.leagueMode)await run();else await processSection();
   if(S.stop){finish("FERMATO");return;}
-  finish("COMPLETATO");log("COMPLETATO · scansionati "+S.scanned+" · nuovi "+S.fresh+" · skip "+S.skip+" · salvati "+S.saved,"new");
+  finish("COMPLETATO");log("COMPLETATO \u00b7 scansionati "+S.scanned+" \u00b7 nuovi "+S.fresh+" \u00b7 skip "+S.skip+" \u00b7 salvati "+S.saved,"new");
  }catch(error){S.errors++;if(!document.getElementById("log")){const e=document.createElement("div");e.textContent=error.message||String(error);document.querySelector("#__imc_results_clean #body")?.replaceChildren(e);}else{updateUI();log(error.message||String(error),"error");}finish(S.stop?"FERMATO":"ERRORE");}
 }
 buildUI();main();completeShortcutImmediately();
