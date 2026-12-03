@@ -5,6 +5,7 @@ on:
     paths:
       - 'imc-universal-gateway/daily-player.php'
       - 'site-assets/js/daily-player-import.js'
+      - 'site-data/players/daily.php'
       - '.github/workflows/daily-player-import.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +21,7 @@ jobs:
       - name: Validate PHP
         run: |
           php -l imc-universal-gateway/daily-player.php
+          php -l site-data/players/daily.php
           php -l sensiblesocceracademy/playercodex/daily.php
           node --check sensiblesocceracademy/playercodex/directory.js
           node --check site-assets/js/daily-player-import.js
@@ -32,7 +34,7 @@ jobs:
           import io, os, ssl, secrets, hashlib, time, urllib.request, json
           from ftplib import FTP_TLS, error_perm
           from pathlib import Path
-          files=["imc-universal-gateway/daily-player.php","roadtohistory/players/index.html","roadtohistory/players/directory.js","roadtohistory/players/daily.php","halloffamers/playercodex/index.html","halloffamers/playercodex/directory.js","halloffamers/playercodex/daily.php","kickoff/playercodex/index.html","kickoff/playercodex/directory.js","kickoff/playercodex/daily.php","subbuteosuperleague/playercodex/index.html","subbuteosuperleague/playercodex/directory.js","subbuteosuperleague/playercodex/daily.php","worldleague/playercodex/index.html","worldleague/playercodex/directory.js","worldleague/playercodex/daily.php","masterleagueworld/playercodex/index.html","masterleagueworld/playercodex/directory.js","masterleagueworld/playercodex/daily.php","scudetto/playercodex/index.html","scudetto/playercodex/directory.js","scudetto/playercodex/daily.php","site-assets/js/daily-player-import.js","sensiblesocceracademy/playercodex/daily.php","sensiblesocceracademy/playercodex/directory.js","sensiblesocceracademy/playercodex/index.html"]
+          files=["site-data/players/daily.php","imc-universal-gateway/daily-player.php","roadtohistory/players/index.html","roadtohistory/players/directory.js","roadtohistory/players/daily.php","halloffamers/playercodex/index.html","halloffamers/playercodex/directory.js","halloffamers/playercodex/daily.php","kickoff/playercodex/index.html","kickoff/playercodex/directory.js","kickoff/playercodex/daily.php","subbuteosuperleague/playercodex/index.html","subbuteosuperleague/playercodex/directory.js","subbuteosuperleague/playercodex/daily.php","worldleague/playercodex/index.html","worldleague/playercodex/directory.js","worldleague/playercodex/daily.php","masterleagueworld/playercodex/index.html","masterleagueworld/playercodex/directory.js","masterleagueworld/playercodex/daily.php","scudetto/playercodex/index.html","scudetto/playercodex/directory.js","scudetto/playercodex/daily.php","site-assets/js/daily-player-import.js","sensiblesocceracademy/playercodex/daily.php","sensiblesocceracademy/playercodex/directory.js","sensiblesocceracademy/playercodex/index.html"]
           root='/www.italianmastersclub.it'
           ctx=ssl.create_default_context()
           ctx.check_hostname=False # Existing Aruba FTPS alias policy; CA validation remains enabled.
