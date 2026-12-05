@@ -2,12 +2,17 @@
 $cups = [
     'u21-premier' => ['IMC005|IMC|risingstarsleague|premier', 'Rising Stars Premier'],
     'u21-challenger' => ['IMC005|IMC|risingstarsleague|challenger', 'Rising Stars Challenger'],
-    'u18-premier' => ['IMC005|IMC|nextgenleague|premier', 'Next Gen Premier'],
-    'u18-challenger' => ['IMC005|IMC|nextgenleague|challenger', 'Next Gen Challenger'],
+    'u18' => ['IMC005|IMC|nextgenleague|premier', 'Next Gen'],
     'club-world-cup' => ['IMC005|IMC|clubworldcup', 'Club World Cup'],
 ];
 $pool = ($_GET['pool'] ?? 'premier') === 'challenger' ? 'challenger' : 'premier';
-$selected = isset($league) ? ($league === 'cup' ? 'club-world-cup' : $league.'-'.$pool) : ($_GET['coppa'] ?? 'u21-premier');
+$selected = match ($league ?? null) {
+    'cup' => 'club-world-cup',
+    'u18' => 'u18',
+    'u21' => 'u21-'.$pool,
+    default => $_GET['coppa'] ?? 'u21-premier',
+};
+if (in_array($selected, ['u18-premier', 'u18-challenger'], true)) $selected = 'u18';
 if (!is_string($selected) || !isset($cups[$selected])) { http_response_code(404); exit('Competizione sconosciuta'); }
 [$key, $title] = $cups[$selected];
 $league = substr($selected, 0, 3);
