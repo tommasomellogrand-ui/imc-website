@@ -306,7 +306,7 @@ if(!document.getElementById('nx-universal-nav')){
   const byTime=(a,b)=>String(a.match_time||'').localeCompare(String(b.match_time||''));
   const allLeagues=new Map(),other=new Map();
   for(const row of data.rows){
-   const league=row.sm_action==='league';
+   const league=row.sm_action==='league'&&row.competition_group==='DOMESTIC';
    if(!league&&matchDay(row)!==data.date)continue;
    const groups=league?allLeagues:other;
    const identity=(row.competition_key||row.competition_name)+'|'+(league?(row.sm_division??''):'');

@@ -35,12 +35,12 @@ try{
   if($home){
    // Find the latest played or earliest upcoming date independently for each division.
    $dateFn=$mode==='results'?'MAX':'MIN';
-   $rounds=imc_site_rows($db,"SELECT t.competition_key,t.sm_division,t.imc_season,".$dateFn."(DATE(t.match_date)) match_day FROM `".$table."` t WHERE ".$where." AND t.sm_action='league' GROUP BY t.competition_key,t.sm_division,t.imc_season ORDER BY t.imc_season DESC",$params);
+   $rounds=imc_site_rows($db,"SELECT t.competition_key,t.sm_division,t.imc_season,".$dateFn."(DATE(t.match_date)) match_day FROM `".$table."` t WHERE ".$where." AND t.sm_action='league' AND t.competition_group='DOMESTIC' GROUP BY t.competition_key,t.sm_division,t.imc_season ORDER BY t.imc_season DESC",$params);
    $picked=[];
    foreach($rounds as $round){
     $division=$round['competition_key'].'|'.$round['sm_division'];
     if(isset($picked[$division]))continue;$picked[$division]=true;
-    $daysSql[]="(t.sm_action='league' AND t.competition_key=? AND t.sm_division <=> ? AND t.imc_season=? AND DATE(t.match_date)=?)";
+    $daysSql[]="(t.sm_action='league' AND t.competition_group='DOMESTIC' AND t.competition_key=? AND t.sm_division <=> ? AND t.imc_season=? AND DATE(t.match_date)=?)";
     array_push($daysParams,$round['competition_key'],$round['sm_division'],$round['imc_season'],$round['match_day']);
    }
   }
