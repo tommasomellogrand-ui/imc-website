@@ -198,15 +198,118 @@ if(!document.getElementById('nx-universal-nav')){
  const root = document.getElementById('home-content');
  if (!root) return;
  const base = '/' + location.pathname.split('/')[1] + '/';
+
+ const dashboard=document.createElement('section');
+ dashboard.className='imc-home-dashboard';
+ dashboard.setAttribute('aria-labelledby','imc-home-dashboard-title');
+ const element=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e;};
+ const dashboardTitle=element('h2','imc-home-dashboard-title','Il mondo in breve');
+ dashboardTitle.id='imc-home-dashboard-title';
+ const dashGrid=element('div','imc-home-dashboard-grid');
+ dashboard.append(dashboardTitle,dashGrid);
+ const entry=document.querySelector('.world-entry-static');
+ if(entry) entry.insertBefore(dashboard,entry.querySelector(':scope > .top-magazine, :scope > nav'));
+ else root.prepend(dashboard);
+ const cards={};
+ for(const [key,title,href,action] of [
+  ['results','Ultimi risultati',base+'matchday/','Tutti i risultati'],
+  ['next','Prossime partite','#imc-home-upcoming','Tutte le prossime partite'],
+  ['spot','In evidenza',base+'competitions/','Apri competizione']
+ ]){
+  const card=element('article','imc-home-card');
+  if(key==='spot')card.classList.add('imc-home-spot');
+  const body=element('div','imc-home-card-body','Caricamento…');
+  const link=element('a','imc-home-card-action',action+' →');
+  link.href=href;if(key==='spot')link.hidden=true;
+  card.append(element('h3',null,title),body,link);dashGrid.append(card);cards[key]={body,link};
+ }
+ const dashStyle=document.createElement('style');dashStyle.textContent=`
+ .imc-home-dashboard{box-sizing:border-box;width:min(100%,1120px);padding:0 12px;margin:16px auto 20px;font-family:Inter,sans-serif;color:var(--text,#192b43)}
+ .imc-home-dashboard .imc-home-dashboard-title{font:800 clamp(18px,3vw,24px)/1.2 Inter,sans-serif;margin:0 0 10px;text-transform:none;letter-spacing:0}
+ .imc-home-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .imc-home-dashboard .imc-home-card{box-sizing:border-box;min-width:0;background:#fff;color:#192b43;border:1px solid #dce0e6;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px #192b4309}
+ .imc-home-dashboard .imc-home-card h3{margin:0;font:750 15px/1.3 Inter,sans-serif;text-transform:none;letter-spacing:0;color:#192b43}
+ .imc-home-dashboard .imc-home-card-body{font:550 13px/1.4 Inter,sans-serif;overflow-wrap:anywhere}
+ .imc-home-dashboard .imc-home-card-body>small{display:block;color:#546277;margin:0 0 4px;font-size:12px}
+ .imc-home-dashboard .imc-home-mini-match{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid #edf0f3;font-size:12px;line-height:1.25}
+ .imc-home-dashboard .imc-home-mini-match strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+ .imc-home-dashboard .imc-home-mini-match span:last-child{text-align:right}
+ .imc-home-dashboard .imc-home-card-action{margin-top:auto;color:#203a59;font:700 12px/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:2px;min-height:36px;align-content:center}
+ .imc-home-dashboard .imc-home-spot{grid-column:1/-1;border-left:3px solid var(--accent,#aa8841)}
+ .imc-home-dashboard .imc-home-spot .imc-home-card-body strong{display:block}
+ #imc-home-upcoming{scroll-margin-top:100px}
+ .imc-home-calendar>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:750 15px/1.3 Inter,sans-serif;padding:0 12px;background:#fff;color:#192b43;border:1px solid #dce0e6;border-radius:8px}
+ .imc-home-calendar>summary::before{content:'+';font-size:20px;line-height:1}
+ .imc-home-calendar[open]>summary::before{content:'−'}
+ .imc-home-calendar .imc-home-calendar-content{margin-top:14px}
+ @media(min-width:730px){.imc-home-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.imc-home-dashboard .imc-home-spot{grid-column:auto}.imc-home-dashboard .imc-home-card{padding:14px}.imc-home-dashboard .imc-home-mini-match{font-size:13px}}
+ @media(max-width:540px){.world-entry-static :is(.hero,.stadium-hero) img{max-height:180px;object-fit:contain;object-position:center}.imc-home-dashboard{margin:12px auto}.imc-home-dashboard .imc-home-card{padding:9px;gap:4px}.imc-home-dashboard .imc-home-card h3{font-size:14px}.imc-home-dashboard .imc-home-mini-match{font-size:11px}}
+ @media(max-width:355px){.imc-home-dashboard-grid{grid-template-columns:minmax(0,1fr)}}
+ `;document.head.append(dashStyle);
+ const fixtureSource=fetchFixtures();
+ const progressSource=read('competitions/progress.php');
+ const resultSource=read('matchday/data.php?mode=results');
+ const cardUnavailable='Dati temporaneamente non disponibili.';
+ const linkFor=(row,season)=>base+'competitions/view.html?'+new URLSearchParams({season:row.imc_season||season,competition:row.competition_key,group:row.competition_group});
+ const isFinal=row=>{
+  const phase=[row.turn?.label,row.turn?.number_label,row.turn?.phase_number_label,row.competition_round,row.competition_stage,row.round,row.stage].filter(Boolean).join(' ');
+  return /(?:^|[^\p{L}])(?:finale|final)(?:[^\p{L}]|$)/iu.test(phase)&&!/(?:quarti|ottavi|sedicesimi)\s+di\s+finale|quarter[- ]?final|semi[- ]?final|andata/i.test(phase);
+ };
+ const dateLabel=day=>/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day.split('-').reverse().join('/'):'';
+ const score=row=>{
+  if(row.penalty_home_score!=null&&row.penalty_away_score!=null)return row.home_score+'–'+row.away_score+' ('+row.penalty_home_score+'–'+row.penalty_away_score+' rig.)';
+  if(row.aggregate_home_score!=null&&row.aggregate_away_score!=null)return row.home_score+'–'+row.away_score+' (tot. '+row.aggregate_home_score+'–'+row.aggregate_away_score+')';
+  return row.home_score+'–'+row.away_score;
+ };
+ const mini=(row,display)=>{const e=element('div','imc-home-mini-match');e.append(element('span',null,row.home_name),element('strong',null,display),element('span',null,row.away_name));return e;};
+ const paintMatches=(key,day,rows,empty,render)=>{
+  const body=cards[key].body;if(!rows.length){body.textContent=empty;return;}
+  body.replaceChildren();if(dateLabel(day))body.append(element('small',null,dateLabel(day)));
+  for(const row of rows.slice(0,3))body.append(render(row));
+ };
+ fixtureSource.then(events=>paintMatches('next',events[0]?.day,events,'Nessuna partita in programma.',e=>mini(e.match,e.match.match_time?.slice(0,5)||'–'))).catch(()=>{cards.next.body.textContent=cardUnavailable;});
+ resultSource.then(data=>{
+  const rows=data.rows.filter(row=>row.home_score!=null&&row.away_score!=null).sort((a,b)=>Number(isFinal(b))-Number(isFinal(a)));
+  paintMatches('results',data.date,rows,'Nessun risultato disponibile.',row=>mini(row,row.home_score+'–'+row.away_score));
+ }).catch(()=>{cards.results.body.textContent=cardUnavailable;});
+ Promise.allSettled([resultSource,progressSource]).then(([result,progress])=>{
+  const localToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date());
+  const finalDay=result.value?.date;
+  const yesterday=new Date(localToday+'T12:00:00Z');yesterday.setUTCDate(yesterday.getUTCDate()-1);
+  const recentFinal=finalDay>=yesterday.toISOString().slice(0,10)&&result.value?.rows.find(isFinal);
+  const spot=cards.spot;
+  const highlight=(name,detail,href)=>{spot.body.replaceChildren(element('strong',null,name),element('small',null,detail));spot.link.href=href;spot.link.hidden=false;};
+  if(recentFinal&&recentFinal.competition_key&&recentFinal.competition_group){
+   highlight(recentFinal.competition_name+' · Finale',recentFinal.home_name+' '+score(recentFinal)+' '+recentFinal.away_name,linkFor(recentFinal,recentFinal.imc_season));
+   return;
+  }
+  if(progress.status==='fulfilled'){
+   const data=progress.value;
+   const ranking={IMC:0,NATIONS:1,INTERNATIONAL:2,DOMESTIC:3};
+   const next=data.rows.flatMap(row=>{
+    const p=data.progress[row.competition_key];if(!p||p.complete||row.sm_action==='friendly')return [];
+    return (p.calendar_turns||[p.next_turn]).filter(t=>t?.date&&t.date>=localToday).map(t=>({row,t}));
+   }).sort((a,b)=>a.t.date.localeCompare(b.t.date)||((ranking[a.row.competition_group]??4)-(ranking[b.row.competition_group]??4)));
+   const pick=next[0];
+   if(pick){highlight(pick.row.nexus_view,[dateLabel(pick.t.date),pick.t.label||pick.t.number_label].filter(Boolean).join(' · '),linkFor(pick.row,data.season));return;}
+  }
+  spot.body.textContent=progress.status==='rejected'?cardUnavailable:'Nessun evento da evidenziare.';
+ });
+
  const feed = document.createElement('div');
  feed.className = 'wrap imc-home-feed';
  const style=document.createElement('style');style.textContent='.imc-feed-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:20px 0}.imc-feed-tabs button{font:600 14px Inter,sans-serif;padding:14px 3px;background:white;color:#253347;border:1px solid #ccc;border-radius:3px}.imc-feed-tabs button[aria-selected="true"]{background:#253347;color:white;border-bottom:3px solid #b49248}.imc-home-feed section[hidden]{display:none!important}.imc-home-feed section{background:white;padding:12px 16px;border:1px solid #ddd;border-radius:4px;margin-bottom:24px}.imc-home-feed li{display:flex;align-items:center;gap:12px;min-height:80px}.imc-feed-images{display:flex;align-items:center;gap:6px;flex-shrink:0}.imc-feed-images img{width:36px;height:42px;object-fit:contain}.imc-feed-images img.portrait{width:48px;height:58px;object-fit:cover;object-position:top}.imc-feed-copy{min-width:0;overflow-wrap:anywhere}.imc-feed-copy div{font-size:13px;color:#566174;margin-top:6px}.imc-feed-more{font:600 14px Inter,sans-serif;padding:10px 18px;margin-top:12px;background:white;border:1px solid #bbb}';style.textContent+='.imc-home-feed{font-family:Inter,sans-serif!important;font-size:14px!important}.imc-home-feed .imc-upcoming-date{font:600 15px/1.4 Inter,sans-serif!important;padding:12px 14px;background:#f5f5f2;border:1px solid #ddd;margin:0 0 14px}.imc-home-feed .imc-upcoming-competition{display:block!important;min-height:0;border:1px solid #d8d8d4;border-radius:3px;overflow:hidden;margin:0 0 14px;padding:0}.imc-home-feed .imc-upcoming-heading{font:700 15px/1.4 Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin:0!important;padding:12px 14px;background:#f1f2ef;color:#253347!important;border-bottom:1px solid #ddd}.imc-home-feed .imc-upcoming-match{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:8px;padding:14px 10px;min-height:110px;border-bottom:1px solid #eee}.imc-home-feed .imc-upcoming-match:last-child{border-bottom:0}.imc-upcoming-team{display:grid;justify-items:center;text-align:center;gap:5px;min-width:0}.imc-home-feed .imc-upcoming-team img{width:32px;height:32px;object-fit:contain}.imc-home-feed .imc-upcoming-team strong{font:600 14px/1.35 Inter,sans-serif!important;overflow-wrap:anywhere}.imc-home-feed .imc-upcoming-team small{font:400 12px/1.4 Inter,sans-serif!important;color:#596477}.imc-home-feed .imc-upcoming-time{font:600 12px/1.4 Inter,sans-serif!important;text-align:center}';document.head.append(style);
  const tabs=document.createElement('div');tabs.className='imc-feed-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Aggiornamenti del mondo');feed.append(tabs);
  root.prepend(feed);
- const overview=document.createElement('section');overview.className='imc-home-turns';overview.setAttribute('aria-label','Turni delle competizioni');root.insertBefore(overview,feed);
+ const calendar=element('details','imc-home-turns imc-home-calendar');
+ const overview=element('div','imc-home-calendar-content');
+ overview.id='imc-home-calendar-content';
+ const calendarToggle=element('summary',null,'Vedi calendario');
+ calendarToggle.setAttribute('aria-controls',overview.id);
+ calendar.append(calendarToggle,overview);root.insertBefore(calendar,feed);
  const turnsStyle=document.createElement('style');turnsStyle.textContent=`
  .imc-home-turns{font-family:Inter,sans-serif;margin:20px auto;padding:0 12px;max-width:1120px;color:#192b43}
- .imc-home-turns>h2{font:750 19px/1.3 Inter,sans-serif;margin:0 0 18px}
+ .imc-home-turns .imc-home-calendar-content>h2{font:750 19px/1.3 Inter,sans-serif;margin:0 0 18px}
  .imc-home-turns .imc-calendar-day{margin:0 0 22px}.imc-home-turns .imc-calendar-date{font:750 15px/1.3 Inter,sans-serif;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #dce0e6;color:#192b43;text-transform:none;letter-spacing:0}
  .imc-home-turns .imc-turn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
  .imc-home-turns article{--category:#2d587c;--category-bg:#edf4fa;min-width:0;padding:0;background:#fff;border:1px solid #dce0e6;border-radius:9px;overflow:hidden;box-shadow:0 2px 6px #192b4306}
@@ -219,7 +322,7 @@ if(!document.getElementById('nx-universal-nav')){
  .imc-home-turns .imc-turn-divisions{display:block;border-top:1px solid #edf0f3;padding-top:6px;font:400 9px/1.4 Inter,sans-serif;color:#5b697c}
  @media(min-width:700px){.imc-home-turns .imc-turn-grid{gap:12px}.imc-home-turns h3{font-size:15px}.imc-home-turns .imc-calendar-card-head{padding:12px}.imc-home-turns .imc-calendar-card-body{font-size:13px;padding:12px}}
  `;document.head.append(turnsStyle);
- read('competitions/progress.php').then(data=>{
+ const renderCalendar=data=>{
   const heading=document.createElement('h2');heading.textContent='Calendario · Stagione '+data.season;overview.append(heading);
   const names={DOMESTIC:'Domestic',INTERNATIONAL:'International',IMC:'IMC',NATIONS:'Nations'},days=new Map();
   const calendarToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date());
@@ -253,7 +356,14 @@ if(!document.getElementById('nx-universal-nav')){
    overview.append(section);
   }
   if(!days.size){const empty=document.createElement('p');empty.textContent='Nessun turno in programma.';overview.append(empty);}
- }).catch(()=>{overview.textContent='Calendario temporaneamente non disponibile.';});
+ };
+ let calendarStarted=false;
+ calendar.addEventListener('toggle',()=>{
+  calendarToggle.textContent=calendar.open?'Chiudi calendario':'Vedi calendario';
+  if(!calendar.open||calendarStarted)return;
+  calendarStarted=true;overview.textContent='Caricamento…';
+  progressSource.then(data=>{overview.replaceChildren();renderCalendar(data);}).catch(()=>{overview.textContent='Calendario temporaneamente non disponibile.';});
+ });
  const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome'}).format(new Date());
  const clock = new Intl.DateTimeFormat('it-IT', {timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
  const formatDate = day => day.split('-').reverse().join('/');
@@ -264,7 +374,8 @@ if(!document.getElementById('nx-universal-nav')){
    if (!data.ok) throw Error('Dati non disponibili');
    return data;
  }
- async function fixtures() {
+ function fixtures(){return fixtureSource;}
+ async function fetchFixtures() {
    const path = 'matchday/data.php?mode=schedule';
    let data = await read(path);
    const dates = data.dates;
@@ -296,7 +407,7 @@ if(!document.getElementById('nx-universal-nav')){
    heading.textContent = label;
    const index=tabs.children.length;
    const tab=document.createElement('button');tab.type='button';tab.id='imc-feed-tab-'+index;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(index===0));tab.tabIndex=index===0?0:-1;tab.textContent=label;
-   box.id='imc-feed-panel-'+index;box.setAttribute('role','tabpanel');box.setAttribute('aria-labelledby',tab.id);tab.setAttribute('aria-controls',box.id);box.hidden=index!==0;
+   box.id=index===0?'imc-home-upcoming':'imc-feed-panel-'+index;box.setAttribute('role','tabpanel');box.setAttribute('aria-labelledby',tab.id);tab.setAttribute('aria-controls',box.id);box.hidden=index!==0;
    tab.onclick=()=>{for(const button of tabs.children){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;document.getElementById(button.getAttribute('aria-controls')).hidden=!active;}};
    tab.onkeydown=e=>{const buttons=Array.from(tabs.children);let next;if(e.key==='ArrowRight')next=(index+1)%buttons.length;if(e.key==='ArrowLeft')next=(index+buttons.length-1)%buttons.length;if(e.key==='Home')next=0;if(e.key==='End')next=buttons.length-1;if(next!==undefined){e.preventDefault();buttons[next].click();buttons[next].focus();}};
    tabs.append(tab);feed.append(box);
