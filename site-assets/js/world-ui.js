@@ -248,6 +248,8 @@ if(!document.getElementById('nx-universal-nav')){
  .imc-home-dashboard .imc-home-card{border:1px solid #e4e9ef;border-top:3px solid var(--home-accent);border-radius:14px;box-shadow:0 6px 20px #192b430a;padding:14px;gap:8px}
  .imc-home-dashboard .imc-home-card h3{font-size:16px}
  .imc-home-dashboard .imc-home-card-body>small{font-size:12px;color:#586579}
+ .imc-home-dashboard .imc-home-mini-competition{margin:7px 0 0;padding:4px 7px;border-left:2px solid var(--home-accent);background:#f0f3f7;border-radius:4px;color:#2c4157;font:700 11px/1.35 Inter,sans-serif;overflow-wrap:anywhere}
+ .imc-home-dashboard .imc-home-card-body>small+.imc-home-mini-competition{margin-top:5px}
  .imc-home-dashboard .imc-home-mini-match{gap:7px;min-height:42px;padding:7px 0;font-size:12px}
  .imc-home-dashboard .imc-home-mini-match strong{box-sizing:border-box;min-width:42px;padding:4px 5px;text-align:center;border-radius:6px;background:#edf1f7;color:#233c56;font-size:12px}
  .imc-home-dashboard .imc-home-team{display:flex;align-items:center;gap:6px;min-width:0;font-weight:650;line-height:1.2}
@@ -299,7 +301,17 @@ if(!document.getElementById('nx-universal-nav')){
  const paintMatches=(key,day,rows,empty,render)=>{
   const body=cards[key].body;if(!rows.length){body.textContent=empty;return;}
   body.replaceChildren();if(dateLabel(day))body.append(element('small',null,dateLabel(day)));
-  for(const row of rows.slice(0,3))body.append(render(row));
+  let previous=null;
+  for(const event of rows.slice(0,3)){
+   const row=event.match||event;
+   const label=row.competition_name||event.competitionName||'';
+   const key=row.competition_key||event.competition||label;
+   if(label&&key!==previous){
+    body.append(element('p','imc-home-mini-competition',label));
+   }
+   previous=key;
+   body.append(render(event));
+  }
  };
  fixtureSource.then(events=>paintMatches('next',events[0]?.day,events,'Nessuna partita in programma.',e=>mini(e.match,e.match.match_time?.slice(0,5)||'–'))).catch(()=>{cards.next.body.textContent=cardUnavailable;});
  resultSource.then(data=>{
