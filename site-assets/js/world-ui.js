@@ -207,9 +207,8 @@ if(!document.getElementById('nx-universal-nav')){
  dashboardTitle.id='imc-home-dashboard-title';
  const dashGrid=element('div','imc-home-dashboard-grid');
  dashboard.append(dashboardTitle,dashGrid);
- const entry=document.querySelector('.world-entry-static');
- if(entry) entry.insertBefore(dashboard,entry.querySelector(':scope > .top-magazine, :scope > nav'));
- else root.prepend(dashboard);
+ const worldAccent={roadtohistory:'#9c7836',halloffamers:'#865a2f',kickoff:'#2a684d',sensiblesocceracademy:'#244ab0',subbuteosuperleague:'#2b694e',worldleague:'#2c507c',masterleagueworld:'#673c7b',scudetto:'#28664c'};
+ dashboard.style.setProperty('--home-accent',worldAccent[base.split('/')[1]]||'#253347');
  const cards={};
  for(const [key,title,href,action] of [
   ['results','Ultimi risultati',base+'matchday/','Tutti i risultati'],
@@ -244,7 +243,27 @@ if(!document.getElementById('nx-universal-nav')){
  .imc-home-calendar .imc-home-calendar-content{margin-top:14px}
  @media(min-width:730px){.imc-home-dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.imc-home-dashboard .imc-home-spot{grid-column:auto}.imc-home-dashboard .imc-home-card{padding:14px}.imc-home-dashboard .imc-home-mini-match{font-size:13px}}
  @media(max-width:540px){.world-entry-static :is(.hero,.stadium-hero) img{max-height:180px;object-fit:contain;object-position:center}.imc-home-dashboard{margin:12px auto}.imc-home-dashboard .imc-home-card{padding:9px;gap:4px}.imc-home-dashboard .imc-home-card h3{font-size:14px}.imc-home-dashboard .imc-home-mini-match{font-size:11px}}
- @media(max-width:355px){.imc-home-dashboard-grid{grid-template-columns:minmax(0,1fr)}}
+
+ .imc-home-dashboard{margin:18px auto 16px}
+ .imc-home-dashboard .imc-home-card{border:1px solid #e4e9ef;border-top:3px solid var(--home-accent);border-radius:14px;box-shadow:0 6px 20px #192b430a;padding:14px;gap:8px}
+ .imc-home-dashboard .imc-home-card h3{font-size:16px}
+ .imc-home-dashboard .imc-home-card-body>small{font-size:12px;color:#586579}
+ .imc-home-dashboard .imc-home-mini-match{gap:7px;min-height:42px;padding:7px 0;font-size:12px}
+ .imc-home-dashboard .imc-home-mini-match strong{box-sizing:border-box;min-width:42px;padding:4px 5px;text-align:center;border-radius:6px;background:#edf1f7;color:#233c56;font-size:12px}
+ .imc-home-dashboard .imc-home-team{display:flex;align-items:center;gap:6px;min-width:0;font-weight:650;line-height:1.2}
+ .imc-home-dashboard .imc-home-team-name{min-width:0;overflow-wrap:anywhere}
+ .imc-home-dashboard .imc-home-team--away{flex-direction:row-reverse;text-align:right}
+ .imc-home-dashboard .imc-home-crest{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;position:relative;font-size:9px;font-weight:750;color:#64738a;background:#edf1f7;border-radius:6px}
+ .imc-home-dashboard .imc-home-crest--flag{height:20px}
+ .imc-home-dashboard .imc-home-crest img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;border-radius:4px}
+ .imc-home-dashboard .imc-home-spot{border-left:1px solid #e4e9ef;background:linear-gradient(150deg,#f3f6fa 0,#fff 68%)}
+ .imc-home-dashboard .imc-home-spot .imc-home-event-title{color:#172944;font-size:14px;margin-bottom:4px}
+ .imc-home-dashboard .imc-home-spot .imc-home-event-extra{margin-top:5px;font-weight:650;color:#354c65}
+ .imc-home-dashboard .imc-home-card-action{color:#1b3d60;border-top:1px solid #eef0f3;text-decoration:none;padding-top:4px}
+ .imc-home-dashboard .imc-home-card-action:is(:hover,:focus-visible){text-decoration:underline}
+ @media(max-width:729px){.imc-home-dashboard-grid{grid-template-columns:minmax(0,1fr)}.imc-home-dashboard .imc-home-spot{grid-column:auto}.imc-home-dashboard .imc-home-card{padding:10px 12px;gap:5px}.imc-home-dashboard .imc-home-card-action{min-height:40px}}
+ @media(prefers-reduced-motion:no-preference){html:has(#imc-home-upcoming:target){scroll-behavior:smooth}}
+ 
  `;document.head.append(dashStyle);
  const fixtureSource=fetchFixtures();
  const progressSource=read('competitions/progress.php');
@@ -256,12 +275,27 @@ if(!document.getElementById('nx-universal-nav')){
   return /(?:^|[^\p{L}])(?:finale|final)(?:[^\p{L}]|$)/iu.test(phase)&&!/(?:quarti|ottavi|sedicesimi)\s+di\s+finale|quarter[- ]?final|semi[- ]?final|andata/i.test(phase);
  };
  const dateLabel=day=>/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day.split('-').reverse().join('/'):'';
- const score=row=>{
-  if(row.penalty_home_score!=null&&row.penalty_away_score!=null)return row.home_score+'–'+row.away_score+' ('+row.penalty_home_score+'–'+row.penalty_away_score+' rig.)';
-  if(row.aggregate_home_score!=null&&row.aggregate_away_score!=null)return row.home_score+'–'+row.away_score+' (tot. '+row.aggregate_home_score+'–'+row.aggregate_away_score+')';
-  return row.home_score+'–'+row.away_score;
+
+ const team=(row,side)=>{
+  const name=row[side+'_name']||'—';
+  const unit=element('div','imc-home-team imc-home-team--'+side);
+  const isNation=row.competition_group==='NATIONS';
+  const crest=element('span','imc-home-crest'+(isNation?' imc-home-crest--flag':''),name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase());
+  crest.setAttribute('aria-hidden','true');
+  const src=row[side+'_logo_url'];
+  if(src){
+   try{
+    const url=new URL(src,location.origin);
+    if(url.protocol==='https:'){
+     const img=element('img');img.alt='';img.src=url.href;img.decoding='async';img.loading='lazy';
+     img.onerror=()=>img.remove();crest.append(img);
+    }
+   }catch{}
+  }
+  unit.append(crest,element('span','imc-home-team-name',name));
+  return unit;
  };
- const mini=(row,display)=>{const e=element('div','imc-home-mini-match');e.append(element('span',null,row.home_name),element('strong',null,display),element('span',null,row.away_name));return e;};
+ const mini=(row,display)=>{const e=element('div','imc-home-mini-match');e.append(team(row,'home'),element('strong',null,display),team(row,'away'));return e;};
  const paintMatches=(key,day,rows,empty,render)=>{
   const body=cards[key].body;if(!rows.length){body.textContent=empty;return;}
   body.replaceChildren();if(dateLabel(day))body.append(element('small',null,dateLabel(day)));
@@ -280,7 +314,15 @@ if(!document.getElementById('nx-universal-nav')){
   const spot=cards.spot;
   const highlight=(name,detail,href)=>{spot.body.replaceChildren(element('strong',null,name),element('small',null,detail));spot.link.href=href;spot.link.hidden=false;};
   if(recentFinal&&recentFinal.competition_key&&recentFinal.competition_group){
-   highlight(recentFinal.competition_name+' · Finale',recentFinal.home_name+' '+score(recentFinal)+' '+recentFinal.away_name,linkFor(recentFinal,recentFinal.imc_season));
+
+   const resultText=recentFinal.home_score+'–'+recentFinal.away_score;
+   spot.body.replaceChildren(element('strong','imc-home-event-title',recentFinal.competition_name+' · Finale'),mini(recentFinal,resultText));
+   if(recentFinal.penalty_home_score!=null&&recentFinal.penalty_away_score!=null){
+    spot.body.append(element('small','imc-home-event-extra','Ai rigori '+recentFinal.penalty_home_score+'–'+recentFinal.penalty_away_score));
+   }else if(recentFinal.aggregate_home_score!=null&&recentFinal.aggregate_away_score!=null){
+    spot.body.append(element('small','imc-home-event-extra','Totale '+recentFinal.aggregate_home_score+'–'+recentFinal.aggregate_away_score));
+   }
+   spot.link.href=linkFor(recentFinal,recentFinal.imc_season);spot.link.hidden=false;
    return;
   }
   if(progress.status==='fulfilled'){
@@ -307,7 +349,7 @@ if(!document.getElementById('nx-universal-nav')){
  overview.id='imc-home-calendar-content';
  const calendarToggle=element('summary',null,'Vedi calendario');
  calendarToggle.setAttribute('aria-controls',overview.id);
- calendar.append(calendarToggle,overview);root.insertBefore(calendar,feed);
+ calendar.append(calendarToggle,overview);root.insertBefore(calendar,feed);root.prepend(dashboard);
  const turnsStyle=document.createElement('style');turnsStyle.textContent=`
  .imc-home-turns{font-family:Inter,sans-serif;margin:20px auto;padding:0 12px;max-width:1120px;color:#192b43}
  .imc-home-turns .imc-home-calendar-content>h2{font:750 19px/1.3 Inter,sans-serif;margin:0 0 18px}
