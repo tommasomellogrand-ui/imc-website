@@ -31,7 +31,9 @@ try{
  if($day!==''&&!in_array($day,$dates,true))throw new InvalidArgumentException('invalid_date');
  $rows=[];
  if($day!==''){
-  $daysSql=['DATE(t.match_date)=?'];$daysParams=[$day];
+  // In Home, surface recent dates across competitions; Matchday remains one date at a time.
+  $recentDays=$home&&$mode==='results'?array_slice($dates,0,4):[$day];
+  $daysSql=['DATE(t.match_date) IN ('.implode(',',array_fill(0,count($recentDays),'?')).')'];$daysParams=$recentDays;
   if($home){
    // Find the latest played or earliest upcoming date independently for each division.
    $dateFn=$mode==='results'?'MAX':'MIN';

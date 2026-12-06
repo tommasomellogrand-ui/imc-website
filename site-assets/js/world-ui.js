@@ -304,17 +304,29 @@ if(!document.getElementById('nx-universal-nav')){
   const body=cards[key].body;if(!data.rows.length){body.textContent=empty;return;}
   const recent=key==='results';
   const byTime=(a,b)=>String(a.match_time||'').localeCompare(String(b.match_time||''));
+  const recentDates=new Set((data.dates||[data.date]).slice(0,4));
   const allLeagues=new Map(),other=new Map();
   for(const row of data.rows){
    const league=row.sm_action==='league'&&row.competition_group==='DOMESTIC';
-   if(!league&&matchDay(row)!==data.date)continue;
+   const day=matchDay(row);
+   if(!league&&!(recent?recentDates.has(day):day===data.date))continue;
    const groups=league?allLeagues:other;
-   const identity=(row.competition_key||row.competition_name)+'|'+(league?(row.sm_division??''):'');
+   const identity=(row.competition_key||row.competition_name)+'|'+(league?(row.sm_division??''):day);
    if(!groups.has(identity))groups.set(identity,[]);
    groups.get(identity).push(row);
   }
   const descriptors=[];
-  for(const rows of allLeagues.values()){
+  if(recent){
+   // Group by competition and date, not by competition alone.
+   for(const rows of allLeagues.values()){
+    const newest=rows.map(matchDay).sort().at(-1);
+    const dates=new Set(rows.map(matchDay).filter(day=>recentDates.has(day)||day===newest));
+    for(const day of dates){
+     const shown=rows.filter(r=>matchDay(r)===day).sort((a,b)=>byTime(b,a)).slice(0,2);
+     if(shown.length)descriptors.push({row:shown[0],day,shown,league:true});
+    }
+   }
+  }else for(const rows of allLeagues.values()){
    const season=Math.max(...rows.map(r=>Number(r.imc_season)||0));
    const candidates=rows.filter(r=>(Number(r.imc_season)||0)===season);
    const dates=candidates.map(matchDay).sort();
@@ -323,17 +335,18 @@ if(!document.getElementById('nx-universal-nav')){
    if(shown.length)descriptors.push({row:shown[0],day,shown,league:true});
   }
   descriptors.sort((a,b)=>(Number(a.row.sm_division)||0)-(Number(b.row.sm_division)||0)||String(a.row.competition_name).localeCompare(String(b.row.competition_name),'it'));
-  const groups=[...other.values()].sort((a,b)=>recent?Number(b.some(isFinal))-Number(a.some(isFinal)):byTime(a[0],b[0])).slice(0,3);
+  const groups=recent?[...other.values()]:[...other.values()].sort((a,b)=>byTime(a[0],b[0])).slice(0,3);
   for(const rows of groups){
-   const shown=rows.sort(recent?(a,b)=>Number(isFinal(b))-Number(isFinal(a))||byTime(a,b):byTime).slice(0,2);
-   descriptors.push({row:shown[0],day:data.date,shown,league:false});
+   const shown=rows.sort(recent?(a,b)=>byTime(b,a):byTime).slice(0,2);
+   descriptors.push({row:shown[0],day:matchDay(shown[0]),shown,league:false});
   }
+  if(recent)descriptors.sort((a,b)=>b.day.localeCompare(a.day)||byTime(b.row,a.row));
   body.replaceChildren();
   if(!descriptors.length){body.textContent=empty;return;}
   for(const {row,day,shown,league} of descriptors){
    const section=element('section','imc-home-fixture-group');
    const label=row.competition_name||'Partite';
-   const turn=league?(row.turn?.number_label||row.turn?.label||''):'';
+   const turn=league?(row.turn?.number_label||row.turn?.label||''):(row.sm_action==='playoff'&&isFinal(row)?'Finale':'');
    const sub=[dateLabel(day),turn].filter(Boolean).join(' · ');
    const head=element('header','imc-fixture-band');
    const title=element('h3');
