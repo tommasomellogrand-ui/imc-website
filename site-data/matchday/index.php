@@ -8,7 +8,9 @@ try{
  $mode=(string)($_GET['mode']??'results');
  if(!in_array($mode,['results','schedule'],true))throw new InvalidArgumentException('invalid_mode');
  $c=imc_site_config();$db=imc_site_db($c,imc_site_target($c,$gw));$core=imc_site_db($c,'core');
- $today=(new DateTimeImmutable('now',new DateTimeZone('Europe/Rome')))->format('Y-m-d');
+ $now=new DateTimeImmutable('now',new DateTimeZone('Europe/Rome'));
+ $today=$now->format('Y-m-d');
+ $home=($_GET['view']??'')==='home'&&!isset($_GET['date']);
  $rt=imc_site_table($gw,'Results');$st=imc_site_table($gw,'Schedule');$mt=imc_site_table($gw,'Match_Report');
  $table=$mode==='results'?$rt:$st;
  $where='1=1';$params=[];
@@ -18,12 +20,32 @@ try{
   // Results alone mark a competition turn played, even if Schedule IDs differ.
   $where.=' AND DATE(t.match_date)>=? AND NOT EXISTS (SELECT 1 FROM `'.$rt.'` r WHERE r.imc_season=t.imc_season AND r.competition_key=t.competition_key AND DATE(r.match_date)=DATE(t.match_date) AND r.home_score IS NOT NULL AND r.away_score IS NOT NULL)';
   $params[]=$today;
+  if($home){
+   $where.=" AND (DATE(t.match_date)>? OR t.match_time IS NULL OR CAST(t.match_time AS CHAR)='' OR LEFT(CAST(t.match_time AS CHAR),5)>=?)";
+   $params[]=$today;$params[]=$now->format('H:i');
+  }
  }
  $order=$mode==='results'?'DESC':'ASC';
  $dates=array_column(imc_site_rows($db,'SELECT DISTINCT DATE(t.match_date) match_date FROM `'.$table.'` t WHERE '.$where.' ORDER BY match_date '.$order.' LIMIT 30',$params),'match_date');
  $day=(string)($_GET['date']??($dates[0]??''));
  if($day!==''&&!in_array($day,$dates,true))throw new InvalidArgumentException('invalid_date');
- $rows=$day===''?[]:imc_site_rows($db,'SELECT t.* FROM `'.$table.'` t WHERE '.$where.' AND DATE(t.match_date)=? ORDER BY t.competition_key,t.sm_fixture_id',array_merge($params,[$day]));
+ $rows=[];
+ if($day!==''){
+  $daysSql=['DATE(t.match_date)=?'];$daysParams=[$day];
+  if($home){
+   // Find the latest played or earliest upcoming date independently for each division.
+   $dateFn=$mode==='results'?'MAX':'MIN';
+   $rounds=imc_site_rows($db,"SELECT t.competition_key,t.sm_division,t.imc_season,".$dateFn."(DATE(t.match_date)) match_day FROM `".$table."` t WHERE ".$where." AND t.sm_action='league' GROUP BY t.competition_key,t.sm_division,t.imc_season ORDER BY t.imc_season DESC",$params);
+   $picked=[];
+   foreach($rounds as $round){
+    $division=$round['competition_key'].'|'.$round['sm_division'];
+    if(isset($picked[$division]))continue;$picked[$division]=true;
+    $daysSql[]="(t.sm_action='league' AND t.competition_key=? AND t.sm_division <=> ? AND t.imc_season=? AND DATE(t.match_date)=?)";
+    array_push($daysParams,$round['competition_key'],$round['sm_division'],$round['imc_season'],$round['match_day']);
+   }
+  }
+  $rows=imc_site_rows($db,'SELECT t.* FROM `'.$table.'` t WHERE '.$where.' AND ('.implode(' OR ',$daysSql).') ORDER BY t.competition_key,t.sm_division,t.sm_fixture_id',array_merge($params,$daysParams));
+ }
  $labels=[];foreach(imc_site_rows($core,'SELECT competition_key,IMC_View AS nexus_view FROM `IMC Competition Nexus Mapping` WHERE game_world_id=?',[$gw]) as $r)$labels[$r['competition_key']]=$r['nexus_view'];
  // One season-scoped calendar per competition, shared by Home and Matchday.
  $definitions=[];

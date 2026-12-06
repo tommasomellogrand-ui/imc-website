@@ -1,0 +1,53 @@
+
+/* Home and Matchday share the fixture boxes, centred headings, and score badges. */
+.imc-home-dashboard .imc-fixture-heading,
+#matchday .tabs button{
+  margin:0;padding:10px 12px;font:800 clamp(14px,2.4vw,17px)/1.25 Inter,sans-serif;
+  text-align:center;text-transform:none;letter-spacing:0;border:1px solid #e0e6ec;border-radius:9px;
+  color:#182d46;background:#f1f5f9;overflow-wrap:anywhere
+}
+.imc-home-dashboard .imc-fixture-heading{min-height:44px;display:grid;place-items:center}
+#matchday .tabs{gap:8px;display:flex;justify-content:center;flex-wrap:wrap}
+#matchday .tabs button{flex:1 1 124px;max-width:230px;min-height:44px;box-shadow:none}
+#matchday .tabs [aria-selected=true]{border-color:var(--home-accent);background:#f1f5f9;box-shadow:inset 0 -3px var(--home-accent)}
+#matchday .tabs [aria-selected=false]{background:#fff}
+.imc-home-dashboard .imc-home-fixture-group,
+#matchday .md-group{
+  border:1px solid #e4e9ef;border-top:3px solid var(--home-accent);
+  border-radius:11px;background:#fff;margin:0 0 10px;overflow:hidden;color:#192b43
+}
+#matchday .md-group{margin:0 0 16px;box-shadow:0 6px 20px #192b430a}
+.imc-home-dashboard .imc-home-fixture-group:last-child{margin-bottom:0}
+.imc-home-dashboard .imc-fixture-band,#matchday .md-group-heading.imc-fixture-band{
+  display:grid;justify-items:center;text-align:center;gap:4px;padding:8px 10px;
+  border:0;border-bottom:1px solid #e4e9ef;background:#f1f5f9;color:#233c56;overflow-wrap:anywhere
+}
+.imc-home-dashboard .imc-fixture-band h3,#matchday .imc-fixture-band h3{
+  margin:0;color:inherit;font:800 clamp(13px,2.1vw,16px)/1.25 Inter,sans-serif;text-transform:none;letter-spacing:0
+}
+.imc-home-dashboard .imc-fixture-band a,#matchday .imc-fixture-band a{color:inherit;text-decoration:none}
+.imc-home-dashboard .imc-fixture-band a:hover,#matchday .imc-fixture-band a:hover{text-decoration:underline}
+.imc-home-dashboard .imc-fixture-band small,#matchday .imc-fixture-band small,#matchday .imc-fixture-band>span{
+  color:#4b5e74;text-align:center;font:650 11px/1.35 Inter,sans-serif
+}
+#matchday .imc-fixture-band small{display:block;margin-top:3px}
+#matchday .imc-fixture-band progress{display:block;width:min(180px,100%);height:6px;margin:5px auto 0;accent-color:var(--home-accent)}
+.imc-home-dashboard .imc-home-fixture-group .imc-home-mini-match{margin:0 8px}
+.imc-home-dashboard .imc-home-fixture-group .imc-home-mini-match:last-child{border-bottom:0}
+#matchday .md-games{padding:0 10px}
+#matchday .md-game:last-child{border-bottom:0}
+.imc-home-dashboard .imc-home-mini-match strong,#matchday .md-score.imc-fixture-score{
+  box-sizing:border-box;min-width:42px;padding:5px 6px;border-radius:6px;background:#edf1f7;
+  color:#233c56;white-space:nowrap;text-align:center;font:800 12px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums
+}
+#matchday .md-score small{margin-top:3px}
+#matchday .md-team.home{text-align:left}
+#matchday .md-team.away{text-align:right}
+#matchday .md-team.home .md-team-name{flex-direction:row}
+#matchday .md-team.away .md-team-name{flex-direction:row-reverse}
+#matchday .md-team-name .md-crest{
+  width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;position:relative;
+  border-radius:5px;background:#edf1f7;color:#526682;font:750 9px/1 Inter,sans-serif
+}
+#matchday .md-team-name .md-flag{height:20px}
+#matchday .md-crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px}

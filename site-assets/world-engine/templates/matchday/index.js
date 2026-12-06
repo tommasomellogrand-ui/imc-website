@@ -2,26 +2,18 @@
 'use strict';
 const root=document.getElementById('matchday'),panel=document.getElementById('match-content'),status=document.getElementById('match-status'),tabs=[...root.querySelectorAll('[role=tab]')];
 let mode='results',version=0,controller,loading=false;
+const accents={roadtohistory:'#9c7836',halloffamers:'#865a2f',kickoff:'#2a684d',sensiblesocceracademy:'#244ab0',subbuteosuperleague:'#2b694e',worldleague:'#2c507c',masterleagueworld:'#673c7b',scudetto:'#28664c'};
+root.style.setProperty('--home-accent',accents['__WORLD_SLUG__']||'#253347');
 const categoryNames={DOMESTIC:'Domestic',INTERNATIONAL:'International',IMC:'IMC',NATIONS:'Nations'};
-const boxStyle=document.createElement('style');boxStyle.textContent=`
- #matchday .md-group{border:1px solid #dce0e6;border-top:3px solid var(--world-accent,#b69b5d);border-radius:12px;background:#fff;margin:0 0 18px;overflow:hidden;box-shadow:0 3px 12px #192b4308;color:#192b43}
- #matchday .md-group-heading{display:grid;gap:10px;padding:16px;border:0;border-bottom:1px solid #edf0f3;background:#edf4fa;color:#2d587c}
- #matchday .md-group[data-group=INTERNATIONAL] .md-group-heading{background:#f2edfa;color:#65478d}#matchday .md-group[data-group=IMC] .md-group-heading{background:#fbf4e3;color:#956b19}#matchday .md-group[data-group=NATIONS] .md-group-heading{background:#eaf5ee;color:#24644d}
- #matchday .md-category-label{font:650 10px/1.2 Inter,sans-serif}
- #matchday .md-group-heading h3{font:750 17px/1.3 Inter,sans-serif;margin:0}
- #matchday .md-group-heading>span{text-align:left;font:600 13px/1.4 Inter,sans-serif}
- #matchday .md-group-heading small{display:block;color:#5b697c;font:400 12px/1.4 Inter,sans-serif;margin-top:7px}
- #matchday .md-group-heading progress{display:block;width:100%;height:7px;margin-top:9px;accent-color:var(--world-accent,#b69b5d);border:0;border-radius:9px;overflow:hidden;background:#e7eaf0}
- #matchday .md-group-heading progress::-webkit-progress-bar{background:#e7eaf0}#matchday .md-group-heading progress::-webkit-progress-value{background:var(--world-accent,#b69b5d)}
- #matchday .md-games{padding:0 12px}#matchday .md-game{padding:14px 0}#matchday .md-game:last-child{border-bottom:0}
-`;document.head.append(boxStyle);
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayLabel=v=>new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(v+'T12:00:00'));
-const image=v=>/^(https:\/\/|\/(?!\/))/i.test(String(v||''))?'<img src="'+esc(v)+'" alt="" loading="lazy" width="30" height="30">':'';
+const image=v=>/^(https:\/\/|\/(?!\/))/i.test(String(v||''))?'<img src="'+esc(v)+'" alt="" loading="lazy" width="26" height="26">':'';
 function team(r,s){
  const national=r.competition_group==='NATIONS'||String(r.competition_key).includes('|NATIONS|'),id=r[s+'_sm_club_id']||r[s+'_sm_team_id'];
- const name='<span>'+esc(r[s+'_name']||'—')+'</span>',badge=image(r[s+'_logo_url'])+name;
+ const text=r[s+'_name']||'—',name='<span>'+esc(text)+'</span>';
+ const initials=text.trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();
+ const badge='<span class="md-crest'+(national?' md-flag':'')+'" aria-hidden="true">'+esc(initials)+image(r[s+'_logo_url'])+'</span>'+name;
  const link=id?'<a class="md-team-name" href="/__WORLD_SLUG__/'+(national?'nations':'clubs')+'/detail.html?id='+encodeURIComponent(id)+'">'+badge+'</a>':'<span class="md-team-name">'+badge+'</span>';
  const manager=r[s+'_imc_manager_id']?'<a class="md-manager" href="/__WORLD_SLUG__/managers/profile.html?manager='+encodeURIComponent(r[s+'_imc_manager_id'])+'">'+esc(r[s+'_imc_manager_name'])+'</a>':'';
  return '<div class="md-team '+s+'">'+link+manager+'</div>';
@@ -49,17 +41,17 @@ function render(d){
  status.hidden=true;
  if(!d.rows.length){panel.innerHTML='<p class="md-empty">'+(mode==='results'?'Nessun risultato disponibile.':'Nessuna partita in programma.')+'</p>';return}
  const groups=new Map;
- for(const r of d.rows){const k=r.competition_key+'|'+r.imc_season+'|'+roundLabel(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+ for(const r of d.rows){const k=r.competition_key+'|'+(r.sm_action==='league'?r.sm_division??'':'')+'|'+r.imc_season+'|'+roundLabel(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
  panel.innerHTML=[...groups.values()].map(rows=>{
   const first=rows[0];
-  return '<section class="md-group" data-group="'+esc(first.competition_group)+'"><div class="md-group-heading"><span class="md-category-label">'+esc(categoryNames[first.competition_group]||'')+'</span><h3><a href="'+esc(competitionUrl(first))+'">'+esc(first.competition_name)+'</a></h3><span>'+esc(roundLabel(first))+(first.turn_progress?.total_days?' <small>'+esc(first.turn_progress.played_days)+' di '+esc(first.turn_progress.total_days)+' turni giocati · '+esc(first.turn_progress.remaining_days)+' da giocare</small><progress aria-label="Turni giocati" max="'+esc(first.turn_progress.total_days)+'" value="'+esc(first.turn_progress.played_days)+'"></progress>':'')+'</span></div><div class="md-games">'+rows.map(r=>{
+  return '<section class="md-group" data-group="'+esc(first.competition_group)+'"><div class="md-group-heading imc-fixture-band"><span class="md-category-label">'+esc(categoryNames[first.competition_group]||'')+'</span><h3><a href="'+esc(competitionUrl(first))+'">'+esc(first.competition_name)+'</a></h3><span>'+esc(roundLabel(first))+(first.turn_progress?.total_days?' <small>'+esc(first.turn_progress.played_days)+' di '+esc(first.turn_progress.total_days)+' turni giocati · '+esc(first.turn_progress.remaining_days)+' da giocare</small><progress aria-label="Turni giocati" max="'+esc(first.turn_progress.total_days)+'" value="'+esc(first.turn_progress.played_days)+'"></progress>':'')+'</span></div><div class="md-games">'+rows.map(r=>{
    const played=mode==='results';let score=played?esc(r.home_score)+' – '+esc(r.away_score):esc(String(r.match_time||'').slice(0,5)||'—');
    if(played)for(const [p,label] of [['penalty','Rigori'],['aggregate','Totale']])if(r[p+'_home_score']!=null&&r[p+'_away_score']!=null)score+='<small>'+label+' '+esc(r[p+'_home_score'])+' – '+esc(r[p+'_away_score'])+'</small>';
    const report=played&&r.has_report?'<a class="md-report" aria-label="Match report: '+esc(r.home_name)+' – '+esc(r.away_name)+'" href="/__WORLD_SLUG__/competitions/match.html?fixture='+encodeURIComponent(r.sm_fixture_id)+'"></a>':'';
-   return '<article class="md-game">'+team(r,'home')+'<div class="md-score">'+score+'</div>'+team(r,'away')+report+'</article>';
+   return '<article class="md-game">'+team(r,'home')+'<div class="md-score imc-fixture-score">'+score+'</div>'+team(r,'away')+report+'</article>';
   }).join('')+'</div></section>';
  }).join('');
- panel.querySelectorAll('img').forEach(i=>i.onerror=()=>{i.hidden=true});
+ panel.querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());
 }
 async function load(selected='',background=false){
  const token=++version;if(controller)controller.abort();controller=new AbortController;loading=true;
