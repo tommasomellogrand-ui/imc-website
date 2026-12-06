@@ -300,6 +300,32 @@ if(!document.getElementById('nx-universal-nav')){
  };
  const mini=(row,display)=>{const e=element('div','imc-home-mini-match');e.append(team(row,'home'),element('strong',null,display),team(row,'away'));return e;};
  const matchDay=row=>String(row.match_date||'').slice(0,10);
+ const roundFor=(row,league=false)=>{
+  const t=row.turn||{};
+  const clean=value=>String(value??'').trim();
+  if(league)return clean(t.number_label||t.label);
+  if(row.sm_action==='friendly')return '';
+  const round=clean(row.competition_round||row.round),stage=clean(row.competition_stage);
+  const label=clean(t.label),name=stage+' '+round;
+  // A named round on the fixture is more precise than a turn shared by the whole date.
+  const phases=[[/ottav|round of 16/i,'Ottavi di finale'],[/quart|quarter.?final/i,'Quarti di finale'],[/semifinal|semi[- ]final|semi[- ]finali/i,'Semifinali'],[/\bfinal(?:e|s)?\b/i,'Finale']];
+  const named=phases.find(([pattern])=>pattern.test(name))||phases.find(([pattern])=>pattern.test(label));
+  if(named){
+   const leg=value=>/\b(?:andata|first leg)\b/i.test(value)?'Andata':/\b(?:ritorno|second leg)\b/i.test(value)?'Ritorno':'';
+   return [named[1],leg(name)||leg(label)].filter(Boolean).join(' · ');
+  }
+  if(/\bgironi\b|group stage/i.test(label||stage)){
+   if(label&&/\d/.test(label))return label;
+   const groupNumber=round.match(/^(?:(?:giornata|turno|round|matchday)\s*)?(\d+)$/i)?.[1];
+   const groupTurn=clean(t.phase_number_label)||(groupNumber?'Giornata '+groupNumber:'');
+   return ['Gironi',groupTurn].filter(Boolean).join(' · ');
+  }
+  if(label&& !/^(?:turno|in corso|in programma)$/i.test(label))return label;
+  const n=round.match(/^(?:(?:giornata|turno|round|matchday)\s*)?(\d+)$/i)?.[1];
+  if(t.number_label||n)return clean(t.number_label||'Turno '+n);
+  if(round&&!/^(?:turno|in corso|in programma)$/i.test(round))return round;
+  return '';
+ };
  const paintMatches=(key,data,empty,render)=>{
   const body=cards[key].body;if(!data.rows.length){body.textContent=empty;return;}
   const recent=key==='results';
@@ -311,7 +337,7 @@ if(!document.getElementById('nx-universal-nav')){
    const day=matchDay(row);
    if(!league&&!(recent?recentDates.has(day):day===data.date))continue;
    const groups=league?allLeagues:other;
-   const identity=(row.competition_key||row.competition_name)+'|'+(league?(row.sm_division??''):day);
+   const identity=(row.competition_key||row.competition_name)+'|'+(league?(row.sm_division??''):day+'|'+roundFor(row));
    if(!groups.has(identity))groups.set(identity,[]);
    groups.get(identity).push(row);
   }
@@ -346,7 +372,7 @@ if(!document.getElementById('nx-universal-nav')){
   for(const {row,day,shown,league} of descriptors){
    const section=element('section','imc-home-fixture-group');
    const label=row.competition_name||'Partite';
-   const turn=league?(row.turn?.number_label||row.turn?.label||''):(row.sm_action==='playoff'&&isFinal(row)?'Finale':'');
+   const turn=roundFor(row,league);
    const sub=[dateLabel(day),turn].filter(Boolean).join(' · ');
    const head=element('header','imc-fixture-band');
    const title=element('h3');
