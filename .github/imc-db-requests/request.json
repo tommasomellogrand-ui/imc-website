@@ -1,7 +1,7 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT COUNT(*) AS totale, COUNT(DISTINCT nome) AS nomi_distinti, SUM(stato_profilo='censito') AS censiti, SUM(JSON_CONTAINS_PATH(fonti_url,'one','$.\"febbraio/marzo 2026\"')) AS febbraio_marzo, SUM(JSON_CONTAINS_PATH(fonti_url,'one','$.\"settembre 2026\"')) AS settembre, SUM(JSON_LENGTH(fonti_url)=2) AS entrambe, MIN(brand_id) AS primo_id, MAX(brand_id) AS ultimo_id FROM milk_atlas_brand",
-  "request_id": "milk-brand-white-20261210-verify-v1",
-  "purpose": "Verifica conteggi e provenienza dei marchi caricati"
+  "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,COLUMN_KEY FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas_retail%' ORDER BY TABLE_NAME,ORDINAL_POSITION",
+  "request_id": "farfetch-228-schema-20261210",
+  "purpose": "Verifica struttura anagrafica retailer e fonti per le boutique Farfetch"
 }
