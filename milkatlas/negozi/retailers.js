@@ -36,10 +36,7 @@ function makeTable(rows, links = []) {
       const cell = row.insertCell();
       if (cell.cellIndex === 0 && links[index]) {
         const profile = node('a',value);
-        const url = new URL('./',location.href);
-        url.searchParams.set('vista','schede');
-        url.searchParams.set('profilo',links[index]);
-        profile.href = url.href;
+        profile.href = new URL('./'+encodeURIComponent(links[index])+'/',import.meta.url).href;
         cell.append(profile);
       } else cell.textContent = value || '—';
     }

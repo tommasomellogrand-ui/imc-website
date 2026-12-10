@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteRule ^sedi/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ scheda.php?tipo=sede&slug=$1 [L]
+RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/?$ scheda.php?tipo=profilo&slug=$1 [L]

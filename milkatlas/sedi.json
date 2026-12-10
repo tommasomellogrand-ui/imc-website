@@ -1,0 +1,144 @@
+{
+  "reti": {
+    "elements": {
+      "nome": "Pavin Elements",
+      "gruppo": "Pavin Group",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Accessori"
+      ],
+      "fonte": "https://www.pavingroup.com/boutiques/pavin-elements/"
+    },
+    "luxury": {
+      "nome": "Pavin Luxury Goods",
+      "gruppo": "Pavin Group",
+      "categorie": [
+        "Calzature",
+        "Borse",
+        "Accessori"
+      ],
+      "fonte": "https://www.pavingroup.com/boutiques/pavin-luxury-goods/"
+    },
+    "antonia": {
+      "nome": "Antonia",
+      "gruppo": "Antonia",
+      "categorie": [
+        "Abbigliamento",
+        "Calzature",
+        "Accessori"
+      ],
+      "fonte": "https://www.antonia.it/pages/locations"
+    }
+  },
+  "sedi": [
+    {
+      "rete": "elements",
+      "citta": "Padova",
+      "regione": "Veneto",
+      "indirizzo": "Via Santa Lucia 39",
+      "slug": "pavin-elements-padova"
+    },
+    {
+      "rete": "elements",
+      "citta": "Vicenza",
+      "regione": "Veneto",
+      "indirizzo": "Corso Palladio 108",
+      "slug": "pavin-elements-vicenza"
+    },
+    {
+      "rete": "elements",
+      "citta": "Verona",
+      "regione": "Veneto",
+      "indirizzo": "Via Giuseppe Mazzini 35",
+      "slug": "pavin-elements-verona"
+    },
+    {
+      "rete": "elements",
+      "citta": "Affi",
+      "regione": "Veneto",
+      "indirizzo": "Via Giovanni Pascoli 11",
+      "slug": "pavin-elements-affi"
+    },
+    {
+      "rete": "elements",
+      "citta": "Udine",
+      "regione": "Friuli-Venezia Giulia",
+      "indirizzo": "Piazza Giacomo Matteotti 10",
+      "slug": "pavin-elements-udine"
+    },
+    {
+      "rete": "elements",
+      "citta": "Bolzano",
+      "regione": "Trentino-Alto Adige",
+      "indirizzo": "Via Museo 13",
+      "slug": "pavin-elements-bolzano"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Padova",
+      "regione": "Veneto",
+      "indirizzo": "Via San Fermo 40",
+      "slug": "pavin-luxury-goods-padova"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Verona",
+      "regione": "Veneto",
+      "indirizzo": "Via Cappello 9",
+      "slug": "pavin-luxury-goods-verona"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Vicenza",
+      "regione": "Veneto",
+      "indirizzo": "Corso Palladio 27",
+      "slug": "pavin-luxury-goods-vicenza"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Treviso",
+      "regione": "Veneto",
+      "indirizzo": "Via XX Settembre 1",
+      "slug": "pavin-luxury-goods-treviso"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Trento",
+      "regione": "Trentino-Alto Adige",
+      "indirizzo": "Galleria Garbari 1",
+      "slug": "pavin-luxury-goods-trento"
+    },
+    {
+      "rete": "luxury",
+      "citta": "Torino",
+      "regione": "Piemonte",
+      "indirizzo": "Piazza San Carlo 208",
+      "slug": "pavin-luxury-goods-torino"
+    },
+    {
+      "rete": "antonia",
+      "citta": "Milano",
+      "regione": "Lombardia",
+      "indirizzo": "Via Cusani 5",
+      "slug": "antonia-milano-via-cusani-5"
+    },
+    {
+      "rete": "antonia",
+      "citta": "Milano",
+      "regione": "Lombardia",
+      "indirizzo": "Via Sant’Andrea 10",
+      "slug": "antonia-milano-via-sant-andrea-10"
+    }
+  ],
+  "canaliGruppo": {
+    "Pavin Group": {
+      "sito": "https://www.pavingroup.com/",
+      "instagram": "https://www.instagram.com/pavin_official/"
+    },
+    "Antonia": {
+      "sito": "https://www.antonia.it/",
+      "shop": "https://www.antonia.it/"
+    }
+  }
+}

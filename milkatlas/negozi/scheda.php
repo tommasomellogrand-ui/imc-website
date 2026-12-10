@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+ini_set('display_errors', '0');
+header('Content-Type: text/html; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+function h(string $value): string {
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+$directory = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
+$root = rtrim(dirname($directory), '/') . '/';
+$slug = $_GET['slug'] ?? '';
+$type = $_GET['tipo'] ?? '';
+$profile = null;
+$status = 404;
+$group = '';
+$canonical = '';
+
+try {
+    if (is_string($slug) && strlen($slug) <= 180 && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) {
+        if ($type === 'sede') {
+            $catalog = json_decode(file_get_contents(__DIR__ . '/../sedi.json'), true, 512, JSON_THROW_ON_ERROR);
+            foreach ($catalog['sedi'] as $store) {
+                if ($store['slug'] !== $slug) continue;
+                $network = $catalog['reti'][$store['rete']];
+                $group = $network['gruppo'];
+                $channels = $catalog['canaliGruppo'][$group];
+                $address = $store['indirizzo'] . ', ' . $store['citta'];
+                $sources = [['Sedi ufficiali', $network['fonte']], ['Sito del retailer', $channels['sito']]];
+                if (isset($channels['instagram'])) $sources[] = ['Instagram del gruppo', $channels['instagram']];
+                if (isset($channels['shop'])) $sources[] = ['E-commerce del gruppo', $channels['shop']];
+                $sources[] = ['Apri la mappa', 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($address . ', Italia')];
+                $profile = [
+                    'nome' => $network['nome'], 'citta' => $store['citta'], 'stato' => $store['indirizzo'],
+                    'categorie' => $network['categorie'], 'canali' => [],
+                    'fatti' => [['Indirizzo', $address . ' · ' . $store['regione'] . ', Italia'], ['Gruppo', $group]],
+                    'fonti' => $sources
+                ];
+                break;
+            }
+        } elseif ($type === 'profilo') {
+            require_once __DIR__ . '/../api/connection.php';
+            $query = connection()->prepare("SELECT p.profilo_pubblico, p.verificato_il
+                FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
+                WHERE p.slug = ? AND TRIM(r.insegna) <> ''");
+            $query->execute([$slug]);
+            if ($row = $query->fetch()) {
+                $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
+                $profile['data'] = $row['verificato_il'];
+            }
+        }
+        if ($profile !== null) {
+            $status = 200;
+            $canonical = $directory . ($type === 'sede' ? 'sedi/' : '') . $slug . '/';
+        }
+    }
+} catch (Throwable $e) {
+    $profile = null;
+    $status = 503;
+}
+http_response_code($status);
+header($status === 200 ? 'Cache-Control: public, max-age=60' : 'Cache-Control: no-store');
+$name = $profile['nome'] ?? ($status === 404 ? 'Scheda non trovata' : 'Scheda temporaneamente non disponibile');
+$title = $name;
+if ($profile) {
+    $title .= ' · ' . $profile['citta'];
+    if ($type === 'sede') $title .= ' · ' . $profile['stato'];
+}
+?>
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= h($title) ?> · Milk Atlas</title>
+<?php if ($profile): ?><link rel="canonical" href="<?= h($canonical) ?>"><?php endif; ?>
+<link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
+</head><body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
+<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','marchi/' => 'Marchi','territori/' => 'Territori'] as $path => $label): ?>
+<a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h($label) ?></a>
+<?php endforeach; ?></nav></div></header>
+<main id="contenuto"><div class="wrap intro boutique-intro">
+<a href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
+<h1><?= h($name) ?></h1>
+<?php if ($profile): ?><p><?= h($profile['citta']) ?> · <?= h($profile['stato']) ?></p><?php endif; ?>
+</div>
+<?php if ($profile): ?><div class="wrap section compact boutique-content">
+<?php if ($profile['categorie'] || $profile['canali']): ?><dl class="boutique-meta">
+<?php foreach (['categorie' => 'Categorie', 'canali' => 'Canali'] as $key => $label): if (!$profile[$key]) continue; ?>
+<div><dt><?= h($label) ?></dt><dd><?= h(implode(' · ', $profile[$key])) ?></dd></div>
+<?php endforeach; ?></dl><?php endif; ?>
+<?php foreach ($profile['fatti'] as [$label, $value]): ?><section class="boutique-fact"><h2><?= h($label) ?></h2><p><?= h($value) ?></p></section><?php endforeach; ?>
+<?php if ($group): ?><p><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
+<?php if ($profile['fonti']): ?><section class="boutique-fact"><h2>Fonti e link</h2><div class="sources">
+<?php foreach ($profile['fonti'] as [$label, $url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
+<a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?></a>
+<?php endforeach; ?></div></section><?php endif; ?>
+<?php if (!empty($profile['data'])): ?><p class="meta">Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/', array_reverse(explode('-', $profile['data'])))) ?></time></p><?php endif; ?>
+</div><?php endif; ?></main>
+<footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer>
+</body></html>

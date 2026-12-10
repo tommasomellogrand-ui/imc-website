@@ -10,3 +10,10 @@
 .brand-pages { justify-content:center; flex-wrap:wrap; padding-top:2rem; }
 @media(min-width:701px){.links{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:390px){.mast nav{flex-wrap:wrap;justify-content:flex-start;column-gap:.8rem}}
+
+.boutique-intro h1{margin-top:1.2rem;overflow-wrap:anywhere}
+.boutique-content p,.boutique-meta{max-width:76ch}
+.boutique-meta{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:0 0 1.5rem}
+.boutique-meta dt{font-weight:650}.boutique-meta dd{margin:0;color:var(--muted)}
+.boutique-fact{border-top:1px solid var(--line);padding:1.15rem 0;max-width:76ch}
+.boutique-fact h2{font-size:1.65rem;letter-spacing:-.03em;margin:0 0 .55rem}

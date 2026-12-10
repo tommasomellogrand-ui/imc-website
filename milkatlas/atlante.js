@@ -1,4 +1,4 @@
-import {fonti,reti,sedi,prodotti,designerPavin,gruppi,unici} from './catalogo.js?v=c5753aeaef';
+import {fonti,reti,sedi,prodotti,designerPavin,gruppi,unici} from './catalogo.js?v=schede-1';
 
 const page=document.body.dataset.page;
 const base=new URL('./',import.meta.url);
@@ -10,7 +10,6 @@ function link(route,params={}){
   return esc(u.href);
 }
 const fonte=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>';
-const maps=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.indirizzo,s.citta,'Italia'].join(', '));
 const conteggio=(n,s,p)=>n+' '+(n===1?s:p);
 const cities=unici(sedi.map(s=>s.citta));
 const regions=unici(sedi.map(s=>s.regione));
@@ -39,12 +38,11 @@ function filters(){
   form.addEventListener('input',refresh);
   form.addEventListener('reset',()=>setTimeout(refresh,0));
 }
+function storeRow(route,name,city,detail){
+  return '<div class="row"><div><h3><a href="'+link(route)+'">'+esc(name)+' · '+esc(city)+'</a></h3><p class="meta">'+esc(detail)+'</p></div></div>';
+}
 function contact(s){
-  const r=reti[s.rete],g=gruppi[r.gruppo];
-  const links=[fonte(r.fonte,'Fonte delle sedi'),fonte(g.sito,'Sito del retailer'),fonte(maps(s),'Apri la mappa')];
-  if(g.instagram) links.push(fonte(g.instagram,'Instagram del gruppo'));
-  if(g.shop) links.push(fonte(g.shop,'E-commerce'));
-  return '<details><summary>'+esc(r.nome)+' · '+esc(s.citta)+' <span class="meta">/ '+esc(s.indirizzo)+'</span></summary><p>'+esc(s.indirizzo)+', '+esc(s.citta)+' · '+esc(s.regione)+'</p><p>Categorie dell’insegna · '+esc(r.categorie.join(', '))+'</p><div class="sources">'+links.join('')+'</div><a class="pill" href="'+link('marchi',{gruppo:r.gruppo})+'">Marchi del retailer</a></details>';
+  return storeRow('negozi/sedi/'+s.slug,reti[s.rete].nome,s.citta,s.indirizzo);
 }
 function locations(f){
   return sedi.filter(s=>{
@@ -52,22 +50,15 @@ function locations(f){
     return (!f.rete||r.nome===f.rete)&&(!f.citta||s.citta===f.citta)&&(!f.categoria||r.categorie.includes(f.categoria))&&(!f.canale||f.canale==='Boutique'||(f.canale==='Instagram'?g.instagram:f.canale==='E-commerce'&&g.shop))&&clean([r.nome,r.gruppo,s.indirizzo,s.citta,s.regione].join(' ')).includes(clean(f.q||''));
   }).sort((a,b)=>a.citta.localeCompare(b.citta,'it')||a.rete.localeCompare(b.rete));
 }
-function profileCard(p, selected){
-  const facts=p.fatti.map(([label,info])=>'<p><b>'+esc(label)+'</b> · '+esc(info)+'</p>').join('');
-  const sources=p.fonti.filter(([,url])=>url.startsWith('https://')).map(([label,url])=>fonte(url,label)).join('');
-  const day=p.data.split('-').reverse().join('/');
-  return '<details id="scheda-'+esc(p.slug)+'"'+(selected?' open':'')+'><summary>'+esc(p.nome)+' · '+esc(p.citta)+' <span class="meta">/ '+esc(p.stato)+'</span></summary>'+facts+(sources?'<div class="sources">'+sources+'</div>':'')+'<p class="meta">Ricerca del '+esc(day)+'</p></details>';
-}
 function renderStores(f){
-  const selected=new URL(location.href).searchParams.get('profilo');
   const list=locations(f);
   const items=profili.filter(p=>(!f.rete||f.rete===p.nome)&&(!f.citta||f.citta===p.citta)&&(!f.categoria||p.categorie.includes(f.categoria))&&(!f.canale||p.canali.includes(f.canale))&&clean([p.nome,p.citta,...p.fatti.map(v=>v[1])].join(' ')).includes(clean(f.q||'')));
   count.textContent=conteggio(items.length,'profilo retailer','profili retailer')+' · '+conteggio(list.length,'scheda di sede','schede di sede');
-  const profiles=items.map(p=>profileCard(p,selected===p.slug)).join('');
+  const profiles=items.map(p=>storeRow('negozi/'+p.slug,p.nome,p.citta,p.stato)).join('');
   const message=erroreProfili?'<p role="status">Profili retailer temporaneamente non disponibili. <a href="">Ricarica la pagina</a></p>':'';
   return message+profiles+list.map(contact).join('');
 }
-async function loadStores(selected){
+async function loadStores(){
   try{
     const response=await fetch(new URL('api/retailers.php?profili=1',base));
     if(!response.ok) throw Error();
@@ -75,7 +66,6 @@ async function loadStores(selected){
     if(!Array.isArray(profili)) throw Error();
   }catch{profili=[];erroreProfili=true}
   filters();refresh();
-  if(selected) document.getElementById('scheda-'+selected)?.scrollIntoView({block:'start'});
 }
 function priceMatch(p,range){
   if(!range)return true;
@@ -133,7 +123,10 @@ if(page==='home'){
   }).catch(()=>{});
 }else if(page==='negozi'){
   const archive=document.querySelector('#archivio');
-  if(!archive){
+  const oldSlug=new URL(location.href).searchParams.get('profilo');
+  if(oldSlug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(oldSlug)){
+    location.replace(new URL('negozi/'+oldSlug+'/',base));
+  }else if(!archive){
     // Older cached store pages use different markup. Keep any selected filters.
     const current=new URL(location.href);
     const fresh=new URL('negozi/index.html',base);
@@ -146,6 +139,6 @@ if(page==='home'){
     document.querySelector('#archivio').hidden=curated;
     document.querySelector('#approfondimenti').hidden=!curated;
     document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
-    if(curated){count.textContent='Caricamento delle schede…';loadStores(params.get('profilo'))}else{import('./negozi/retailers.js?v=ffa94d3383')}
+    if(curated){count.textContent='Caricamento delle schede…';loadStores()}else{import('./negozi/retailers.js?v=schede-1')}
   }
 }else{filters();refresh()}
