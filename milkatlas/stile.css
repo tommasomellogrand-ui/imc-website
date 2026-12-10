@@ -2,3 +2,11 @@
 @media(max-width:700px){.mast{align-items:flex-start;flex-direction:column;gap:0;padding-top:.7rem}.mast nav{width:100%;justify-content:space-between;gap:.5rem}.mast nav a{padding:.75rem 0}.hero{grid-template-columns:1fr;padding-block:2rem;gap:1.7rem}.hero figure{width:min(65%,15rem);justify-self:center}.links{grid-template-columns:1fr;gap:.5rem}.stats{gap:.65rem;padding-block:1.4rem}.stats strong{font-size:2rem}.stats a{font-size:.88rem}.row{align-items:flex-start;flex-wrap:wrap;gap:.35rem 1rem}.filters label{flex-basis:42%}.filters label:first-child{flex-basis:100%}.foot{align-items:flex-start;flex-wrap:wrap}.intro{padding-top:2rem}}
 
 [hidden]{display:none!important}.viste{justify-content:flex-start;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}.viste a{padding:.48rem .9rem;text-decoration:none;border:1px solid var(--line);border-radius:1.3rem}.viste a[aria-current=page]{color:white;background:var(--forest)}#elenco-retailers{overflow-x:auto}.retailers{width:100%;border-collapse:collapse}.retailers th,.retailers td{text-align:left;padding:.8rem;border-bottom:1px solid var(--line)}.retailers th{background:var(--tint)}.retailers td:first-child{font-weight:600}.retailers td{overflow-wrap:anywhere;min-width:6.5rem}.retailers td:first-child{min-width:10rem}#pagine-retailers{margin-top:1rem;justify-content:flex-start}.btn:disabled{opacity:.45;cursor:default}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.brand-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1.75rem 2rem; }
+.brand-entry { border-top:2px solid var(--forest); padding-top:1rem; min-width:0; }
+.brand-entry h2 { font-size:1.65rem; line-height:1.12; letter-spacing:-.03em; overflow-wrap:anywhere; margin:0 0 .4rem; }
+.brand-entry details { border:0; padding:.7rem 0 0; font-size:.9rem; }
+.brand-pages { justify-content:center; flex-wrap:wrap; padding-top:2rem; }
+@media(min-width:701px){.links{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:390px){.mast nav{flex-wrap:wrap;justify-content:flex-start;column-gap:.8rem}}

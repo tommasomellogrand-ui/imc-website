@@ -121,13 +121,14 @@ function refresh(){
   results.innerHTML=render(filters)||'<p class="empty">Nessun risultato. Modifica la ricerca o azzera i filtri.</p>';
 }
 if(page==='home'){
-  const stats=[[sedi.length,'sedi approfondite','negozi'],[brands.length,'marchi censiti','marchi'],[cities.length,'città coperte','territori']];
+  const stats=[[sedi.length,'sedi approfondite','negozi'],[cities.length,'città coperte','territori']];
   const statsBox=document.querySelector('#stats');
   statsBox.innerHTML=stats.map(([n,label,route])=>'<a href="'+link(route,route==='negozi'?{vista:'schede'}:{})+'"><strong>'+n+'</strong><u>'+label+'</u></a>').join('');
   fetch(new URL('api/retailers.php?riepilogo=1',base)).then(response=>{
     if(!response.ok) throw Error();
     return response.json();
   }).then(data=>{
+    if(Number.isInteger(data.brand_totale)) statsBox.insertAdjacentHTML('beforeend','<a href="'+link('brand')+'"><strong>'+data.brand_totale.toLocaleString('it-IT')+'</strong><u>brand censiti</u></a>');
     if(Number.isInteger(data.totale)) statsBox.insertAdjacentHTML('afterbegin','<a href="'+link('negozi')+'"><strong>'+data.totale.toLocaleString('it-IT')+'</strong><u>retailer con insegna</u></a>');
   }).catch(()=>{});
 }else if(page==='negozi'){

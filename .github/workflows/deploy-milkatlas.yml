@@ -21,6 +21,8 @@ jobs:
           node --check milkatlas/atlante.js
           node --check milkatlas/catalogo.js
           node --check milkatlas/negozi/retailers.js
+          php -l milkatlas/api/connection.php
+          php -l milkatlas/brand/index.php
           php -l milkatlas/api/retailers.php
           for path in index.html negozi/index.html marchi/index.html territori/index.html stile.css logo.webp; do test -s "milkatlas/$path"; done
       - name: Publish and verify the site
@@ -83,7 +85,11 @@ jobs:
                   try:
                       with urlopen(url, timeout=30) as response:
                           body = response.read()
-                          if route == 'api/retailers.php':
+                          if route == 'brand/index.php':
+                              assert b'<h1>Brand</h1>' in body and b'class="brand-entry"' in body
+                          elif route == 'api/connection.php':
+                              assert not body.strip()
+                          elif route == 'api/retailers.php':
                               data = json.loads(body)
                               public = {'insegna','citta','provincia','regione','paese_iso'}
                               if data['totale'] <= 0 or not data['retailers'] or not all(set(row) == public for row in data['retailers']):
