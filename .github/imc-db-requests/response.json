@@ -1,13 +1,13 @@
 {
-  "request_id": "farfetch-cenere-gaudenzi-sedi-lookup-1",
-  "completed_at": "2026-12-10T11:31:00.022941+00:00",
+  "request_id": "farfetch-cenere-gaudenzi-fatti-1",
+  "completed_at": "2026-12-10T11:31:44.393538+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT 'retailer' AS tipo,retailer_id AS codice,CONCAT_WS(' | ',insegna,citta,paese_iso) AS valore FROM milk_atlas_retailers WHERE retailer_id IN ('RET-002581','RET-025665') OR (paese_iso='IT' AND (insegna LIKE '%Gaudenzi%' OR ragione_sociale LIKE '%Gaudenzi%') AND (citta LIKE '%Cattolica%' OR citta LIKE '%Riccione%')) UNION ALL SELECT 'schema', TABLE_NAME,GROUP_CONCAT(COLUMN_NAME ORDER BY ORDINAL_POSITION) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas%' GROUP BY TABLE_NAME UNION ALL SELECT 'farfetch',CAST(farfetch_id AS CHAR),retailer_id FROM milk_atlas_retailer_farfetch WHERE farfetch_id IN (10012,9442)",
-    "request_id": "farfetch-cenere-gaudenzi-sedi-lookup-1",
-    "purpose": "Individua le anagrafiche Cenere e Gaudenzi e la struttura per le sedi confermate"
+    "sql": "SELECT retailer_id, JSON_EXTRACT(profilo_pubblico,'$.fatti') AS fatti FROM milk_atlas_retailer_profili WHERE retailer_id IN ('RET-002581','RET-025665')",
+    "request_id": "farfetch-cenere-gaudenzi-fatti-1",
+    "purpose": "Controlla le sedi già pubblicate nelle due schede prima di integrarle"
   },
   "response": {
     "ok": true,
@@ -17,55 +17,18 @@
     "result": {
       "rows": [
         {
-          "tipo": "retailer",
-          "codice": "RET-002581",
-          "valore": "CENERE G.B. | BASSANO DEL GRAPPA | IT"
+          "retailer_id": "RET-002581",
+          "fatti": "[[\"Rete\", \"Camera Buyer Italia\"], [\"Sedi pubblicate da Camera Buyer Italia\", \"Cenere Donna Via Jacopo Da Ponte, 18/20 - 36061 Bassano del Grappa (VI) · Cenere Uomo Via Jacopo Da Ponte, 25 - 36061 Bassano del Grappa (VI) · Cenerino Kids Via Jacopo Da Ponte, 31 - 36061 Bassano del Grappa (VI)\"], [\"Profilo commerciale\", \"A Bassano l’insegna ha affiancato alla boutique storica Cenere 25 e, nel 2017, Cenerino Kids.\"], [\"Flag\", \"Camera Buyer\"]]"
         },
         {
-          "tipo": "retailer",
-          "codice": "RET-025665",
-          "valore": "GAUDENZI | Riccione | IT"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_associazioni_retailer",
-          "valore": "associazione,nome_associato,retailer_id,principale,fonte_url,verificato_il"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_brand",
-          "valore": "brand_id,nome,paese_iso,sito_web,instagram,stato_profilo,fonte,fonti_url,verificato_il"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_retailer_brand",
-          "valore": "retailer_id,brand_id,nome_catalogo,fonte_url,tipo_fonte,verificato_il"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_retailer_farfetch",
-          "valore": "farfetch_id,retailer_id,nome_farfetch,citta_farfetch,fonte_verifica,verificato_il"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_retailer_profili",
-          "valore": "retailer_id,slug,verificato_il,profilo_pubblico"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_retailer_verifiche",
-          "valore": "retailer_id,campo,valore,fonte,verificato_il"
-        },
-        {
-          "tipo": "schema",
-          "codice": "milk_atlas_retailers",
-          "valore": "retailer_id,ragione_sociale,insegna,partita_iva,citta,provincia,regione,paese_iso,camera_buyer"
+          "retailer_id": "RET-025665",
+          "fatti": "[[\"Rete\", \"Camera Buyer Italia\"], [\"Sedi pubblicate da Camera Buyer Italia\", \"GAUDENZI 11 Viale Nievo, 11 - 47838 Riccione (RN) · GAUDENZI Uomo Viale Ceccarini, 5 - 47838 Riccione (RN) · GAUDENZI Kids Viale Corridoni, 33 - 47838 Riccione (RN) · GAUDENZI Viale Bovio, 74 - 47841 Cattolica (RN) · GAUDENZI Spot Via Mancini C., 10 - 47841 Cattolica (RN) · Gaudenzi Ravenna Via Diaz, 16 - 48121 Ravenna (RA)\"], [\"Profilo commerciale\", \"Alla rete di Riccione e Cattolica si è aggiunta nel 2021 una boutique a Ravenna.\"], [\"Flag\", \"Camera Buyer\"]]"
         }
       ],
-      "returned_rows": 9,
-      "total_rows": 9,
+      "returned_rows": 2,
+      "total_rows": 2,
       "truncated": false,
-      "duration_ms": 61
+      "duration_ms": 1
     }
   }
 }
