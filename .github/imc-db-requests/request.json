@@ -1,7 +1,11 @@
 {
-  "request_id": "bonzi-portraits-20261210-check",
-  "purpose": "Verify Federico Bonzi portrait fields and the existing manager URL format",
-  "action": "query",
+  "request_id": "bonzi-portraits-20261210-plan",
+  "action": "plan_migration",
+  "purpose": "Associate the approved face and bust with Federico Bonzi MNG012",
   "target": "core",
-  "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE full_name IN ('Federico Bonzi','Max Zanoni')"
+  "migration_id": "federico_bonzi_portraits_20261210",
+  "data_migration": true,
+  "statements": [
+    "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/federico-bonzi.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/federico-bonzi.jpg' WHERE manager_id='MNG012' AND full_name='Federico Bonzi' AND face_image_url IS NULL AND bust_image_url IS NULL"
+  ]
 }
