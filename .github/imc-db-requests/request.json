@@ -1,6 +1,6 @@
 {
-  "request_id": "bonzi-portraits-20261210-plan",
-  "action": "plan_migration",
+  "request_id": "bonzi-portraits-20261210-apply",
+  "action": "execute_migration",
   "purpose": "Associate the approved face and bust with Federico Bonzi MNG012",
   "target": "core",
   "migration_id": "federico_bonzi_portraits_20261210",
