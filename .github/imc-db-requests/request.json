@@ -1,7 +1,7 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT 'retailer' AS tipo,retailer_id AS codice,CONCAT_WS(' | ',insegna,citta,paese_iso) AS valore FROM milk_atlas_retailers WHERE retailer_id IN ('RET-002581','RET-025665') OR (paese_iso='IT' AND (insegna LIKE '%Gaudenzi%' OR ragione_sociale LIKE '%Gaudenzi%') AND (citta LIKE '%Cattolica%' OR citta LIKE '%Riccione%')) UNION ALL SELECT 'schema', TABLE_NAME,GROUP_CONCAT(COLUMN_NAME ORDER BY ORDINAL_POSITION) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas%' GROUP BY TABLE_NAME UNION ALL SELECT 'farfetch',CAST(farfetch_id AS CHAR),retailer_id FROM milk_atlas_retailer_farfetch WHERE farfetch_id IN (10012,9442)",
-  "request_id": "farfetch-cenere-gaudenzi-sedi-lookup-1",
-  "purpose": "Individua le anagrafiche Cenere e Gaudenzi e la struttura per le sedi confermate"
+  "sql": "SELECT retailer_id, JSON_EXTRACT(profilo_pubblico,'$.fatti') AS fatti FROM milk_atlas_retailer_profili WHERE retailer_id IN ('RET-002581','RET-025665')",
+  "request_id": "farfetch-cenere-gaudenzi-fatti-1",
+  "purpose": "Controlla le sedi già pubblicate nelle due schede prima di integrarle"
 }
