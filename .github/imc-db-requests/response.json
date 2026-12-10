@@ -1,14 +1,14 @@
 {
-  "request_id": "farfetch-228-recents-20261210",
-  "completed_at": "2026-12-10T11:20:16.392642+00:00",
+  "request_id": "farfetch-228-exactlive-20261210",
+  "completed_at": "2026-12-10T11:21:58.630441+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE retailer_id > 'RET-025648' ORDER BY retailer_id",
-    "limit": 1000,
-    "request_id": "farfetch-228-recents-20261210",
-    "purpose": "Riconcilia boutique Farfetch con i retailer aggiunti dopo l’estrazione"
+    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(insegna),' ',''),'.',''),'''',''),'’',''),'-',''),'&','') IN ('4','400m2','amr','angelovintage','adekuver','adelaidejp','aetossrl','alsatexgroup','amore','anatolia','andréopticas','anemibrands','annameglio','antoniamacau','antonioli','antora','aparterre','aprangaestonia','apropostheconceptstore','aquerreta1964sl','arias','ateliercologne','atelierny','babyliberdade','barcode23','bernardelli','birbas','bonvicini','boutiqueantonialage','boutiquedosrelogios','boutiquegalianoacanfora','boutiqueoffwhite','brandcoparis','brunarosso','bugattidonna','bugattiuomo','cacciapuotiboutique','callisto','cammisottojr','cara','carinakindermode','cenere','charme','chiesaserafinostore','childsplayclothing','chronext','closetcasedubai','collectorsquare','colognese1882','concrete','corner','couturekids','crea','cuccuini','cumini','cuminicasa','curio','d2','danielarnedo','delfinmaria','delloglio','departamento','dibel','diamondsznstreetwear','distintoboutique','diva','divo','domustore','dressingfactoryvintage','edo','edvboutique','ekademe','ekohstudio','ekseptionmarbella','eleonorabonucci','elephants','elevastor','ellitealtea','eraldo','family30','fashiongallery','feliciotto','feuilleluxury','firstfemme','firsthomme','five','florissima','frankstore','frankbros','galiano','gate','gaudenzi','geppetto','gioiadeibimbi','gisa','glasseson','grace','gschwantler','hvn','hannover1998','heaven','helme','hopenclo','htown','huesken','iamnue','icon','idconceptstore','ilduomo','ilsellaio','impactmood','indice','insight','intervista','irisboutique','italiani','jennifergibson','jewelleryatelier','juniorcouture','kershkicks','ketypaniagua','kidsaround','kultboutique','lacomercial','lapomalapera','labelclothing','le22lunetier','leblockbysolis','lelunetiermilano','le9','leoni','levelshoes','lindamendes','lncc','lopez','lowet','ltdedition','maisonassoulineuk','malibuconceptstore','mantovani','marcos','marfranc','mariastore','marissacollections','markaride','mayurka','mde','mediterraneo','megusta','michaelmeyerkampen','michaelmeyerkitzbuehel','michelefranzese','minetti','minoxboutique','missbabyasselta','modedevue','modemignon','modewagener','moliera2','monti','mossi','mygemma','natacha','newsix','newseum','north42','nubian','nugnes1920','numberi','oneoff','opticadiagonalcentral','opticadochiado','opulencevintage','otticafoppa','otticagiulianelli','otticatullino','palazzobelli','paulzeist','peterpanlaboutiquedelbambino','piccololord1996','plaza','poloavenue','pozzileicrema','pp','pragnell','prm','quaqua','rewindvintageaffairs','russocapri','s1','satù','shugastore','signofthetimes','sigrunwoehrstuttgart','silviaboutique','simplecaracters','skala','sketch','spaziopritelli','sportcouture','stadiumgoods3pus','suit','tanagrauae','terminaloffashion','tessabit','thesquareberlin','thecornercombiarritz','tnt','tomorrowland','tonspittsburgh','tops!lithuania','trendbox','twistnscout','twominds','ultimachaussuresaccessoires','ultimafemme','ultimahomme','velashop','veritas','versoknokke','vietticransmontana','vinicioit','vitale','vitkac','wdlt117','wendelavandijk','zanettibimbi','zero','caron','angelovintageclothing','additionadelaide','creajunior','ceneregb','offwhite','helmèboutique','tntthenewtrend','casacumini','cammisotto','antonia','paleariabbigliamento','giannicuccuini','antoraselection','francaleoni','nivelshoes','marissa','guerrastore','angelominetti','satùboutique','d2store','vinicio','nugnes','levelshoesdistrict','silviaboutique1989') ORDER BY retailer_id",
+    "limit": 500,
+    "request_id": "farfetch-228-exactlive-20261210",
+    "purpose": "Verifica in tempo reale insegne e varianti delle boutique candidate"
   },
   "response": {
     "ok": true,
@@ -18,22 +18,202 @@
     "result": {
       "rows": [
         {
-          "retailer_id": "RET-025649",
-          "insegna": "Kottmann Herrenmode",
-          "citta": "Sursee",
+          "retailer_id": "RET-000550",
+          "insegna": "PALEARI ABBIGLIAMENTO",
+          "citta": "SEVESO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-001478",
+          "insegna": "MARISSA",
+          "citta": "NAPLES",
+          "paese_iso": "US"
+        },
+        {
+          "retailer_id": "RET-001617",
+          "insegna": "ANTONIOLI",
+          "citta": "Lugano",
           "paese_iso": "CH"
         },
         {
-          "retailer_id": "RET-025650",
-          "insegna": "2 Soeurs",
-          "citta": "Brasschaat",
+          "retailer_id": "RET-002579",
+          "insegna": "Caron",
+          "citta": "ARONA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-002581",
+          "insegna": "CENERE G.B.",
+          "citta": "BASSANO DEL GRAPPA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-003544",
+          "insegna": "DIVA",
+          "citta": "PONTECAGNANO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-003984",
+          "insegna": "DIVA",
+          "citta": "OSTIA LIDO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-004126",
+          "insegna": "A.N.G.E.L.O. VINTAGE CLOTHING",
+          "citta": "LUGO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-004315",
+          "insegna": "GRACE",
+          "citta": "OLBIA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-006037",
+          "insegna": "ZERO",
+          "citta": "MESTRE",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-006267",
+          "insegna": "DIVA",
+          "citta": "CAGLIARI",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-007710",
+          "insegna": "ANTORA SELECTION",
+          "citta": "BADEN-BADEN",
+          "paese_iso": "DE"
+        },
+        {
+          "retailer_id": "RET-009263",
+          "insegna": "P&P",
+          "citta": "ROMA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-009749",
+          "insegna": "HEAVEN",
+          "citta": "IBIZA",
+          "paese_iso": "ES"
+        },
+        {
+          "retailer_id": "RET-010050",
+          "insegna": "CHARME",
+          "citta": "ROMA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-011588",
+          "insegna": "CHARME",
+          "citta": "LEGNAGO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-011756",
+          "insegna": "ICON",
+          "citta": "BUCHAREST",
+          "paese_iso": "RO"
+        },
+        {
+          "retailer_id": "RET-012216",
+          "insegna": "DIVA",
+          "citta": "MONTEGROTTO TERME",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-012327",
+          "insegna": "CORNER",
+          "citta": "SALERNO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-014017",
+          "insegna": "ICON",
+          "citta": "BRUXELLES",
           "paese_iso": "BE"
         },
         {
-          "retailer_id": "RET-025651",
-          "insegna": "ALÁRA",
-          "citta": "Lagos",
-          "paese_iso": "NG"
+          "retailer_id": "RET-014374",
+          "insegna": "ANTONIA",
+          "citta": "MILANO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-015079",
+          "insegna": "CHARME",
+          "citta": "CANOSA DI PUGLIA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-016005",
+          "insegna": "TNT - THE NEW TREND",
+          "citta": "TORONTO",
+          "paese_iso": "CA"
+        },
+        {
+          "retailer_id": "RET-018561",
+          "insegna": "FASHION GALLERY",
+          "citta": "CASTELLAMMARE DI STABIA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-018985",
+          "insegna": "IN-SIGHT",
+          "citta": "MIAMI",
+          "paese_iso": "US"
+        },
+        {
+          "retailer_id": "RET-019195",
+          "insegna": "ICON",
+          "citta": "GELA",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-021148",
+          "insegna": "DIVA",
+          "citta": "BUSTO ARSIZIO",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-021227",
+          "insegna": "CARA",
+          "citta": "Drammen",
+          "paese_iso": "NO"
+        },
+        {
+          "retailer_id": "RET-023112",
+          "insegna": "HEAVEN",
+          "citta": "VANCOUVER",
+          "paese_iso": "CA"
+        },
+        {
+          "retailer_id": "RET-023355",
+          "insegna": "CHARME",
+          "citta": "Vicenza",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-024052",
+          "insegna": "Charme",
+          "citta": "Cordenons",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-024088",
+          "insegna": "SUIT",
+          "citta": "AMSTERDAM",
+          "paese_iso": "NL"
+        },
+        {
+          "retailer_id": "RET-025462",
+          "insegna": "GRACE",
+          "citta": "Buckinghamshire",
+          "paese_iso": "GB"
         },
         {
           "retailer_id": "RET-025652",
@@ -45,12 +225,6 @@
           "retailer_id": "RET-025653",
           "insegna": "ANGELO MINETTI",
           "citta": "Casale Monferrato",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025654",
-          "insegna": "BERNARDELLI STORES",
-          "citta": "Mantova",
           "paese_iso": "IT"
         },
         {
@@ -102,12 +276,6 @@
           "paese_iso": "IT"
         },
         {
-          "retailer_id": "RET-025663",
-          "insegna": "FRANZ KRALER",
-          "citta": "Cortina d'Ampezzo",
-          "paese_iso": "IT"
-        },
-        {
           "retailer_id": "RET-025664",
           "insegna": "GALIANO",
           "citta": "Napoli",
@@ -126,12 +294,6 @@
           "paese_iso": "IT"
         },
         {
-          "retailer_id": "RET-025667",
-          "insegna": "IDRESSMAP",
-          "citta": "Trapani",
-          "paese_iso": "IT"
-        },
-        {
           "retailer_id": "RET-025668",
           "insegna": "IL DUOMO",
           "citta": "Novara",
@@ -147,24 +309,6 @@
           "retailer_id": "RET-025670",
           "insegna": "ITALIANI",
           "citta": "Pescara",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025671",
-          "insegna": "JULIAN FASHION",
-          "citta": "Milano Marittima",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025672",
-          "insegna": "LATTUADA",
-          "citta": "San Vittore Olona",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025673",
-          "insegna": "MANTOVANI SHOP",
-          "citta": "San Giovanni Valdarno",
           "paese_iso": "IT"
         },
         {
@@ -198,18 +342,6 @@
           "paese_iso": "IT"
         },
         {
-          "retailer_id": "RET-025679",
-          "insegna": "PENELOPE",
-          "citta": "Brescia",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025680",
-          "insegna": "SUGAR",
-          "citta": "Arezzo",
-          "paese_iso": "IT"
-        },
-        {
           "retailer_id": "RET-025681",
           "insegna": "SUIT",
           "citta": "Lecce",
@@ -226,30 +358,12 @@
           "insegna": "VINICIO",
           "citta": "Legnano",
           "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025684",
-          "insegna": "WISE",
-          "citta": "Cremona",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-025685",
-          "insegna": "COLOGNESE 1882 ZAGREB",
-          "citta": "Zagreb",
-          "paese_iso": "HR"
-        },
-        {
-          "retailer_id": "RET-025686",
-          "insegna": "MAVENRY",
-          "citta": "Sliema",
-          "paese_iso": "MT"
         }
       ],
-      "returned_rows": 38,
-      "total_rows": 38,
+      "returned_rows": 57,
+      "total_rows": 57,
       "truncated": false,
-      "duration_ms": 1
+      "duration_ms": 76
     }
   }
 }
