@@ -1,0 +1,14 @@
+.location-box { align-content: center; padding: clamp(1.3rem, 3vw, 2.4rem); color: var(--forest); background: #dfe9ba; border-radius: .65rem; }
+.location-box strong { font: 400 clamp(1.9rem, 4vw, 3.25rem)/1.07 Georgia, serif; }
+.location-box p { margin-top: .8rem; }
+.fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; margin-block: 1.6rem; }
+.fact-box { padding: clamp(1.2rem, 2.8vw, 2rem); background: white; border: 1px solid var(--line); border-radius: .65rem; }
+.fact-box h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-bottom: .85rem; }
+.full { grid-column: 1 / -1; }
+.tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.tags li { max-width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: .4rem; padding: .3rem .6rem; }
+.brand-tags li { padding: 0; }
+.brand-tags a { display: block; padding: .4rem .7rem; color: var(--forest); text-decoration: none; }
+.brand-tags a:hover { background: var(--tint); text-decoration: underline; }
+.group-link { margin: 1rem 0; }
+@media(max-width: 42rem) { .fact-grid { grid-template-columns: 1fr; } }

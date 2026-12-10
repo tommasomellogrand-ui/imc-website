@@ -16,6 +16,7 @@ $type = $_GET['tipo'] ?? '';
 $profile = null;
 $status = 404;
 $group = '';
+$brandLinks = [];
 $canonical = '';
 
 try {
@@ -42,13 +43,23 @@ try {
             }
         } elseif ($type === 'profilo') {
             require_once __DIR__ . '/../api/connection.php';
-            $query = connection()->prepare("SELECT p.profilo_pubblico, p.verificato_il
+            $query = connection()->prepare("SELECT p.retailer_id, p.profilo_pubblico, p.verificato_il
                 FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
                 WHERE p.slug = ? AND TRIM(r.insegna) <> ''");
             $query->execute([$slug]);
             if ($row = $query->fetch()) {
                 $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
                 $profile['data'] = $row['verificato_il'];
+                $brands = connection()->prepare("SELECT b.brand_id, b.nome, rb.tipo_fonte
+                    FROM milk_atlas_retailer_brand rb JOIN milk_atlas_brand b ON b.brand_id=rb.brand_id
+                    WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
+                $brands->execute([$row['retailer_id']]);
+                foreach ($brands as $item) {
+                    $key = $item['tipo_fonte'];
+                    $section = $key === 'guida_settore' ? 'Marchi segnalati da guide di settore' :
+                        ($key === 'indice_senza_prodotti' ? 'Marchi elencati con zero prodotti online' : 'Marchi nel catalogo del negozio');
+                    $brandLinks[$section][] = $item;
+                }
             }
         }
         if ($profile !== null) {
@@ -75,29 +86,40 @@ if ($profile) {
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($profile): ?><link rel="canonical" href="<?= h($canonical) ?>"><?php endif; ?>
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
+<link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
+<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=1">
 </head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
 <nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','marchi/' => 'Marchi','territori/' => 'Territori'] as $path => $label): ?>
 <a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h($label) ?></a>
 <?php endforeach; ?></nav></div></header>
-<main id="contenuto"><div class="wrap intro boutique-intro">
-<a href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
-<h1><?= h($name) ?></h1>
-<?php if ($profile): ?><p><?= h($profile['citta']) ?> · <?= h($profile['stato']) ?></p><?php endif; ?>
+<main id="contenuto" class="wrap dossier retailer">
+<a class="back" href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
+<div class="opening"><section class="identity">
+<?php if ($profile): ?><p class="code"><?= $type === 'sede' ? 'Sede' : 'Boutique' ?></p><?php endif; ?>
+<h1><?= h($name) ?></h1></section>
+<?php if ($profile): ?><div class="location-box"><strong><?= h($profile['citta']) ?></strong><p><?= h($profile['stato']) ?></p></div><?php endif; ?></div>
+<?php if ($profile): ?><div class="fact-grid">
+<?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
+<section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
+<?php endforeach; ?>
+<?php foreach ($profile['fatti'] as [$label,$value]):
+    $section = preg_replace('/ \([0-9]+\)$/', '', $label);
+    if (isset($brandLinks[$section])) continue; ?>
+<section class="fact-box"><h2><?= h($label) ?></h2><p><?= h($value) ?></p></section>
+<?php endforeach; ?>
+<?php foreach ($brandLinks as $section=>$items): ?>
+<section class="fact-box full"><h2><?= h($section) ?> (<?= count($items) ?>)</h2><ul class="tags brand-tags">
+<?php foreach ($items as $item): ?><li><a href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?></a></li><?php endforeach; ?>
+</ul></section><?php endforeach; ?>
 </div>
-<?php if ($profile): ?><div class="wrap section compact boutique-content">
-<?php if ($profile['categorie'] || $profile['canali']): ?><dl class="boutique-meta">
-<?php foreach (['categorie' => 'Categorie', 'canali' => 'Canali'] as $key => $label): if (!$profile[$key]) continue; ?>
-<div><dt><?= h($label) ?></dt><dd><?= h(implode(' · ', $profile[$key])) ?></dd></div>
-<?php endforeach; ?></dl><?php endif; ?>
-<?php foreach ($profile['fatti'] as [$label, $value]): ?><section class="boutique-fact"><h2><?= h($label) ?></h2><p><?= h($value) ?></p></section><?php endforeach; ?>
-<?php if ($group): ?><p><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
-<?php if ($profile['fonti']): ?><section class="boutique-fact"><h2>Fonti e link</h2><div class="sources">
-<?php foreach ($profile['fonti'] as [$label, $url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
-<a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?></a>
+<?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
+<?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
+<?php if (!empty($profile['data'])): ?><p>Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/',array_reverse(explode('-',$profile['data'])))) ?></time></p><?php endif; ?></div><div class="source-links">
+<?php foreach ($profile['fonti'] as [$label,$url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
+<a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a>
 <?php endforeach; ?></div></section><?php endif; ?>
-<?php if (!empty($profile['data'])): ?><p class="meta">Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/', array_reverse(explode('-', $profile['data'])))) ?></time></p><?php endif; ?>
-</div><?php endif; ?></main>
+<?php endif; ?></main>
 <footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer>
 </body></html>
