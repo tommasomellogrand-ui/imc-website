@@ -1,34 +1,42 @@
 {
-  "request_id": "farfetch-cenere-gaudenzi-fatti-1",
-  "completed_at": "2026-12-10T11:31:44.393538+00:00",
+  "request_id": "farfetch-cenere-gaudenzi-plan-1",
+  "completed_at": "2026-12-10T11:32:28.599605+00:00",
   "http_status": 200,
   "request": {
-    "action": "query",
     "target": "imc",
-    "sql": "SELECT retailer_id, JSON_EXTRACT(profilo_pubblico,'$.fatti') AS fatti FROM milk_atlas_retailer_profili WHERE retailer_id IN ('RET-002581','RET-025665')",
-    "request_id": "farfetch-cenere-gaudenzi-fatti-1",
-    "purpose": "Controlla le sedi già pubblicate nelle due schede prima di integrarle"
+    "migration_id": "milk_farfetch_cenere_gaudenzi_20261210",
+    "allow_destructive": false,
+    "data_migration": true,
+    "statements": [
+      "INSERT INTO milk_atlas_retailer_farfetch (farfetch_id, retailer_id, nome_farfetch, citta_farfetch, fonte_verifica, verificato_il) VALUES (10012, 'RET-002581', 'CENERE', 'POVE DEL GRAPPA', 'https://www.ceneregb.com/it-GB/company', '2026-12-10'), (9442, 'RET-025665', 'GAUDENZI', 'Rimini', 'https://www.camerabuyer.it/it/stores/gaudenzi', '2026-12-10')"
+    ],
+    "action": "plan_migration",
+    "request_id": "farfetch-cenere-gaudenzi-plan-1",
+    "purpose": "Collega i partner Farfetch alle anagrafiche Cenere Bassano e Gaudenzi Riccione e Cattolica"
   },
   "response": {
     "ok": true,
-    "action": "query",
-    "target": "imc",
-    "database": "Sql1956795_5",
-    "result": {
-      "rows": [
-        {
-          "retailer_id": "RET-002581",
-          "fatti": "[[\"Rete\", \"Camera Buyer Italia\"], [\"Sedi pubblicate da Camera Buyer Italia\", \"Cenere Donna Via Jacopo Da Ponte, 18/20 - 36061 Bassano del Grappa (VI) · Cenere Uomo Via Jacopo Da Ponte, 25 - 36061 Bassano del Grappa (VI) · Cenerino Kids Via Jacopo Da Ponte, 31 - 36061 Bassano del Grappa (VI)\"], [\"Profilo commerciale\", \"A Bassano l’insegna ha affiancato alla boutique storica Cenere 25 e, nel 2017, Cenerino Kids.\"], [\"Flag\", \"Camera Buyer\"]]"
-        },
-        {
-          "retailer_id": "RET-025665",
-          "fatti": "[[\"Rete\", \"Camera Buyer Italia\"], [\"Sedi pubblicate da Camera Buyer Italia\", \"GAUDENZI 11 Viale Nievo, 11 - 47838 Riccione (RN) · GAUDENZI Uomo Viale Ceccarini, 5 - 47838 Riccione (RN) · GAUDENZI Kids Viale Corridoni, 33 - 47838 Riccione (RN) · GAUDENZI Viale Bovio, 74 - 47841 Cattolica (RN) · GAUDENZI Spot Via Mancini C., 10 - 47841 Cattolica (RN) · Gaudenzi Ravenna Via Diaz, 16 - 48121 Ravenna (RA)\"], [\"Profilo commerciale\", \"Alla rete di Riccione e Cattolica si è aggiunta nel 2021 una boutique a Ravenna.\"], [\"Flag\", \"Camera Buyer\"]]"
-        }
-      ],
-      "returned_rows": 2,
-      "total_rows": 2,
-      "truncated": false,
-      "duration_ms": 1
-    }
+    "action": "plan_migration",
+    "plan": {
+      "target": "imc",
+      "database": "Sql1956795_5",
+      "migration_id": "milk_farfetch_cenere_gaudenzi_20261210",
+      "allow_destructive": false,
+      "data_migration": true,
+      "statements": [
+        "INSERT INTO milk_atlas_retailer_farfetch (farfetch_id, retailer_id, nome_farfetch, citta_farfetch, fonte_verifica, verificato_il) VALUES (10012, 'RET-002581', 'CENERE', 'POVE DEL GRAPPA', 'https://www.ceneregb.com/it-GB/company', '2026-12-10'), (9442, 'RET-025665', 'GAUDENZI', 'Rimini', 'https://www.camerabuyer.it/it/stores/gaudenzi', '2026-12-10')"
+      ]
+    },
+    "analysis": [
+      {
+        "sql": "INSERT INTO milk_atlas_retailer_farfetch (farfetch_id, retailer_id, nome_farfetch, citta_farfetch, fonte_verifica, verificato_il) VALUES (10012, 'RET-002581', 'CENERE', 'POVE DEL GRAPPA', 'https://www.ceneregb.com/it-GB/company', '2026-12-10'), (9442, 'RET-025665', 'GAUDENZI', 'Rimini', 'https://www.camerabuyer.it/it/stores/gaudenzi', '2026-12-10')",
+        "kind": "INSERT",
+        "destructive": false,
+        "sha256": "dd16c8da9b2c2814f1de0cee0d0a17456c406e94a13881f11c44641ff2e42967"
+      }
+    ],
+    "plan_sha256": "406b3902b8c93e84687e01fcb7a94f6b5f2c93871fadeb56bccf9410ca6aed61",
+    "expires_at": "2026-12-10T11:47:28+00:00",
+    "confirmation_token": "1796903248.5eac643d7384d04e57132a523001986dc3e32eb4b00e05d36e450d824c16cbc5"
   }
 }
