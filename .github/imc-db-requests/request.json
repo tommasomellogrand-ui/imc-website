@@ -1,8 +1,8 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE ((insegna REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$' OR ragione_sociale REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$') AND (insegna NOT LIKE '%eden%' OR paese_iso='MC')) OR retailer_id=(SELECT MAX(retailer_id) FROM milk_atlas_retailers) ORDER BY retailer_id",
-  "limit": 500,
-  "request_id": "ff19_lookup_101226b",
-  "purpose": "Ricerca anagrafiche dei 19 partner Farfetch"
+  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE LOWER(insegna) REGEXP 'nubian|pritelli|acqua.?salata|moliera|atelier|frank.?bros|family|poma|piccolo.?lord|sheet.?1|factoria|barcode|^prm$|extra butter|eden|sneakerstudio|impact mood' AND (LOWER(citta) REGEXP 'tokyo|rimini|cattolica|wara|wars|vigevano|lisbon|lisboa|lleida|olot|empuri|sorrento|monaco|k.ln|cologne|avignon|krak|london|long island' OR retailer_id IN ('RET-009574','RET-010216')) ORDER BY retailer_id",
+  "limit": 450,
+  "request_id": "ff19_match_locations_1210c",
+  "purpose": "Controllo insegne e sedi identificate"
 }
