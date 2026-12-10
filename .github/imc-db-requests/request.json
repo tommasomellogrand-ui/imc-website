@@ -1,7 +1,7 @@
 {
-  "request_id": "bonzi-portraits-20261210-verify",
-  "purpose": "Read back Federico Bonzi's published manager portraits",
+  "request_id": "fioretti-portraits-20261210-check",
+  "purpose": "Verify current manager record before linking approved portraits",
   "action": "query",
   "target": "core",
-  "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE manager_id='MNG012' AND full_name='Federico Bonzi'"
+  "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE full_name='Marco Fioretti'"
 }
