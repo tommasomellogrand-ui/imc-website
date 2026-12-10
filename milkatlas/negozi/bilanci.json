@@ -1,0 +1,98 @@
+{
+  "negozi": {
+    "andriani-boutique-taranto": "Andriani Donna S.r.l.",
+    "porrini-moda-e-casa-besozzo": "Porrini Moda S.r.l.",
+    "scaglione-ischia": "Scaglione Group S.r.l.",
+    "suit-lecce": "Suit S.r.l.",
+    "tessabit-como": "Beat S.r.l.",
+    "vestil-torino": "Vestil S.r.l.",
+    "pavin-elements-padova": "Catalina S.r.l.",
+    "pavin-elements-vicenza": "Catalina S.r.l.",
+    "pavin-elements-verona": "Catalina S.r.l.",
+    "pavin-elements-affi": "Catalina S.r.l.",
+    "pavin-elements-udine": "Catalina S.r.l.",
+    "pavin-elements-bolzano": "Catalina S.r.l.",
+    "pavin-luxury-goods-padova": "Catalina S.r.l.",
+    "pavin-luxury-goods-verona": "Catalina S.r.l.",
+    "pavin-luxury-goods-vicenza": "Catalina S.r.l.",
+    "pavin-luxury-goods-treviso": "Catalina S.r.l.",
+    "pavin-luxury-goods-trento": "Catalina S.r.l.",
+    "pavin-luxury-goods-torino": "Catalina S.r.l."
+  },
+  "societa": {
+    "Andriani Donna S.r.l.": [
+      [
+        "2025",
+        "circa 3.200.000",
+        "",
+        "https://atoka.io/public/it/azienda/andriani-donna-srl/2276565aa70f"
+      ],
+      [
+        "2024",
+        "2939422",
+        "44331",
+        "https://www.aziende.it/andriani-donna-s-r-l"
+      ],
+      [
+        "2023",
+        "3005687",
+        "21292",
+        "https://www.aziende.it/andriani-donna-s-r-l"
+      ],
+      [
+        "2022",
+        "2583370",
+        "",
+        "https://www.aziende.it/andriani-donna-s-r-l"
+      ]
+    ],
+    "Porrini Moda S.r.l.": [
+      [
+        "2025",
+        "4430725",
+        "-211195",
+        "https://www.ufficiocamerale.it/7833/porrini-moda-srl"
+      ]
+    ],
+    "Scaglione Group S.r.l.": [
+      [
+        "2024",
+        "2373372",
+        "20526",
+        "https://www.ufficiocamerale.it/8826/scaglione-group-srl"
+      ]
+    ],
+    "Suit S.r.l.": [
+      [
+        "2025",
+        "19067826",
+        "513804",
+        "https://www.ufficiocamerale.it/2669/suit-srl"
+      ]
+    ],
+    "Beat S.r.l.": [
+      [
+        "2024",
+        "67234212",
+        "52790",
+        "https://www.ufficiocamerale.it/6575/sam-gp-srl"
+      ]
+    ],
+    "Vestil S.r.l.": [
+      [
+        "2024",
+        "3990441",
+        "55051",
+        "https://www.ufficiocamerale.it/7523/vestil-srl"
+      ]
+    ],
+    "Catalina S.r.l.": [
+      [
+        "2025",
+        "18223578",
+        "229771",
+        "https://www.ufficiocamerale.it/2073/catalina-srl"
+      ]
+    ]
+  }
+}

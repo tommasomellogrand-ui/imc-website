@@ -128,7 +128,7 @@ if ($profile) {
 <?php if ($profile): ?><link rel="canonical" href="<?= h($canonical) ?>"><?php endif; ?>
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
-<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=brand-grid-2">
+<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=dossier-tabs-3">
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
@@ -141,12 +141,43 @@ if ($profile) {
 <?php if ($profile): ?><p class="code"><?= $type === 'sede' ? 'Sede' : 'Boutique' ?></p><?php endif; ?>
 <h1><?= h($name) ?></h1></section>
 <?php if ($profile): ?><div class="location-box"><strong><?= h($profile['citta']) ?></strong><p><?= h($profile['stato']) ?></p></div><?php endif; ?></div>
-<?php if ($profile && $brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
+<?php if ($profile):
+$tabs = ['commerciale'=>'Commerciale','bilanci'=>'Fatturato e bilanci','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi e recensioni'];
+parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
+$requested = $publicQuery['tab'] ?? '';
+$active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
+function tabCampo(string $field): string {
+    if (preg_match('/prezz|shop diretto|prodotto/i',$field)) return 'prezzi';
+    if (preg_match('/^sedi?($| )|indirizzo|territorio|orar|recension|superficie|catasto/i',$field)) return 'sedi';
+    if (preg_match('/marchi|designer|maker/i',$field)) return 'brand';
+    return 'commerciale';
+}
+function euroBilancio($v): string {
+    if ($v === '') return 'Da verificare';
+    return (is_numeric($v) ? number_format((float)$v,0,',','.') : h($v)) . ' €';
+}
+$allDetails = json_decode(file_get_contents(__DIR__.'/dossier.json'),true)[$slug] ?? [];
+$details = array_filter($allDetails, static function($v) use ($active){return tabCampo($v[0]) === $active;});
+?>
+<nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
+<a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
+<section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
+<?php if ($active === 'bilanci'):
+$archive = json_decode(file_get_contents(__DIR__.'/bilanci.json'),true);
+$company = $archive['negozi'][$slug] ?? '';
+?>
+<section class="fact-box"><h2>Fatturato e bilanci</h2>
+<?php if ($company): ?><p><strong><?= h($company) ?></strong> · Dati della società. La ripartizione per punto vendita è da verificare.</p>
+<div class="financial-scroll"><table class="retailers"><thead><tr><th>Esercizio</th><th>Fatturato</th><th>Utile netto</th><th>Fonte</th></tr></thead><tbody>
+<?php foreach ($archive['societa'][$company] as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
+</tbody></table></div><p class="meta">Valori da repertori pubblici. Bilancio integrale depositato da acquisire.</p>
+<?php else: ?><p>Dati di bilancio da verificare per la società che gestisce questa boutique.</p><?php endif; ?></section><?php endif; ?>
+<?php if ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
 <div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h($section) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
 <?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h($section) ?></h3><ul class="designer-grid">
 <?php foreach ($items as $item): ?><li><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?><span aria-hidden="true">→</span></a>
 <?php if (parse_url($item['fonte_url'] ?? '',PHP_URL_SCHEME)==='https'): ?><a class="designer-source" href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per '.$item['nome']) ?>">Fonte ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section><?php endforeach; ?></section><?php endif; ?>
-<?php if ($profile): ?><div class="fact-grid">
+
 <?php
 $mapping = json_decode(file_get_contents(__DIR__ . '/mappatura.json'), true);
 $entry = $mapping[$slug] ?? [];
@@ -164,14 +195,15 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
 
 <?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
 </section>
-<?php $details = json_decode(file_get_contents(__DIR__.'/dossier.json'),true)[$slug] ?? []; ?>
-<?php if ($details): ?><section class="fact-box full"><h2>Informazioni sulla boutique</h2><dl>
+<?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
+<?php endif; ?><div class="fact-grid"><?php if ($details): ?><section class="fact-box full"><h2><?= h($tabs[$active]) ?></h2><dl>
 <?php foreach ($details as [$field,$value,$source]): ?><dt><strong><?= h($field) ?></strong></dt><dd><?= brandText($value,$linkedNames,$root) ?><?php if ($source): ?> · <a href="<?= h($source) ?>">Fonte</a><?php endif; ?></dd><?php endforeach; ?>
 </dl></section><?php endif; ?>
-<?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
+<?php if ($active === 'commerciale'): ?><?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
 <section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>
-<?php foreach ($profile['fatti'] as [$label,$value]):
+<?php endif; ?><?php foreach ($profile['fatti'] as [$label,$value]):
+    if (tabCampo($label) !== $active) continue;
     $section = preg_replace('/ \([0-9]+\)$/', '', $label);
     if (isset($brandLinks[$section]) || ($section === 'Marchi nel catalogo del negozio' &&
         (isset($brandLinks['Marchi con prodotti documentati']) || isset($brandLinks['Elenco designer del retailer'])))) continue; ?>
@@ -206,14 +238,13 @@ echo brandText(substr($value,$offset),$linkedNames,$root);
 if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">Cambio BCE del '.h(date('d/m/Y',strtotime($fx['date']))).'</a>';
 ?></p></section>
 <?php endforeach; ?>
-
-</div>
-<?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
-<?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
+<?php if (in_array($active,['prezzi','sedi'],true) && !$details && !array_filter($profile['fatti'],static function($v) use ($active){return tabCampo($v[0])===$active;})): ?>
+<p class="empty-box"><?= $active==='prezzi' ? 'Prezzi retail da verificare sul sito del negozio.' : 'Indirizzi, orari e recensioni da verificare.' ?></p><?php endif; ?>
+</div><?php if ($active === 'commerciale'): ?><?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
 <?php if (!empty($profile['data'])): ?><p>Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/',array_reverse(explode('-',$profile['data'])))) ?></time></p><?php endif; ?></div><div class="source-links">
 <?php foreach ($profile['fonti'] as [$label,$url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
 <a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a>
 <?php endforeach; ?></div></section><?php endif; ?>
-<?php endif; ?></main>
+<?php endif; ?></section><?php endif; ?></main>
 <footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer>
 </body></html>
