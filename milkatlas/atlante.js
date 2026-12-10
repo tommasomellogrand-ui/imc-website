@@ -1,4 +1,4 @@
-import {fonti,reti,sedi,prodotti,designerPavin,gruppi,unici} from './catalogo.js';
+import {fonti,reti,sedi,prodotti,designerPavin,gruppi,unici} from './catalogo.js?v=c5753aeaef';
 
 const page=document.body.dataset.page;
 const base=new URL('./',import.meta.url);
@@ -109,10 +109,20 @@ if(page==='home'){
     if(Number.isInteger(data.totale)) statsBox.insertAdjacentHTML('afterbegin','<a href="'+link('negozi')+'"><strong>'+data.totale.toLocaleString('it-IT')+'</strong><u>retailer con insegna</u></a>');
   }).catch(()=>{});
 }else if(page==='negozi'){
-  const params=new URL(location.href).searchParams;
-  const curated=params.get('vista')==='schede'||['rete','categoria','canale'].some(key=>params.has(key));
-  document.querySelector('#archivio').hidden=curated;
-  document.querySelector('#approfondimenti').hidden=!curated;
-  document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
-  if(curated){filters();refresh()}else{import('./negozi/retailers.js')}
+  const archive=document.querySelector('#archivio');
+  if(!archive){
+    // Older cached store pages use different markup. Keep any selected filters.
+    const current=new URL(location.href);
+    const fresh=new URL('negozi/index.html',base);
+    fresh.search=current.search;
+    fresh.searchParams.set('versione','archivio-2');
+    if(current.href!==fresh.href) location.replace(fresh.href);
+  }else{
+    const params=new URL(location.href).searchParams;
+    const curated=params.get('vista')==='schede'||['rete','categoria','canale'].some(key=>params.has(key));
+    document.querySelector('#archivio').hidden=curated;
+    document.querySelector('#approfondimenti').hidden=!curated;
+    document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
+    if(curated){filters();refresh()}else{import('./negozi/retailers.js?v=6c81426968')}
+  }
 }else{filters();refresh()}

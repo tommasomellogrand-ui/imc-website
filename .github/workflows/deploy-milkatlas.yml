@@ -75,6 +75,8 @@ jobs:
                   time.sleep(3)
           base = os.environ['SITE_URL'].rstrip('/') + '/'
           for p in paths:
+              if p.name == '.htaccess':
+                  continue
               route = p.relative_to(site).as_posix().removesuffix('index.html') if p.name == 'index.html' else p.relative_to(site).as_posix()
               url = base + route + '?v=' + os.environ['GITHUB_SHA'][:12]
               for attempt in range(3):
