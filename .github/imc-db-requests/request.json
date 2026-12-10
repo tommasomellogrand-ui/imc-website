@@ -1,8 +1,8 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE CONCAT_WS(' ',insegna,ragione_sociale) REGEXP 'auli sun|atelier k.ln|atelier archive|answear|eden monte|famil(le|y) ?3|piccolo.?lord|sheet.?one|stadium enterprises|the level group|impact.?mood|moliera|nubian' OR retailer_id=(SELECT MAX(retailer_id) FROM milk_atlas_retailers) ORDER BY retailer_id",
-  "limit": 150,
-  "request_id": "ff19_pre_esito_dec10",
-  "purpose": "Controllo finale delle identità prima di collegare i partner Farfetch"
+  "sql": "SELECT table_name,column_name,column_type,is_nullable FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('milk_atlas_retailer_verifiche','milk_atlas_retailers') AND (table_name='milk_atlas_retailer_verifiche' OR column_name IN ('citta','regione','insegna','provincia','paese_iso')) ORDER BY table_name,ordinal_position",
+  "request_id": "ff19_meta_citta",
+  "purpose": "Verifica campi disponibili per sede, canale e fonte",
+  "limit": 50
 }
