@@ -20,6 +20,8 @@ jobs:
         run: |
           node --check milkatlas/atlante.js
           node --check milkatlas/catalogo.js
+          node --check milkatlas/negozi/retailers.js
+          php -l milkatlas/api/retailers.php
           for path in index.html negozi/index.html marchi/index.html territori/index.html stile.css logo.webp; do test -s "milkatlas/$path"; done
       - name: Publish and verify the site
         env:
@@ -30,6 +32,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.MILK_ATLAS_FTP_PASSWORD || secrets.ARUBA_FTP_PASSWORD }}
         run: |
           python3 - <<'PY'
+          import json
           import hashlib
           import os
           import ssl
@@ -77,7 +80,14 @@ jobs:
               for attempt in range(3):
                   try:
                       with urlopen(url, timeout=30) as response:
-                          if hashlib.sha256(response.read()).digest() != hashlib.sha256(p.read_bytes()).digest():
+                          body = response.read()
+                          if route == 'api/retailers.php':
+                              data = json.loads(body)
+                              public = {'insegna','citta','provincia','regione','paese_iso'}
+                              if data['totale'] <= 0 or not data['retailers'] or not all(set(row) == public for row in data['retailers']):
+                                  raise ValueError('Archivio o campi pubblici non validi')
+                              print('Retailer pubblici verificati:', data['totale'])
+                          elif hashlib.sha256(body).digest() != hashlib.sha256(p.read_bytes()).digest():
                               raise ValueError('Contenuto pubblico diverso dal file previsto')
                       break
                   except Exception:
@@ -85,4 +95,29 @@ jobs:
                           raise
                       time.sleep(3)
               print('Verificato', route or '/')
+          PY
+      - name: Verify live directory filters
+        env:
+          SITE_URL: ${{ vars.MILK_ATLAS_URL || 'https://www.italianmastersclub.it/milkatlas/' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          base = os.environ['SITE_URL'].rstrip('/') + '/api/retailers.php?'
+          def get(**params):
+              with urlopen(base + urlencode(dict(params, v=os.environ['GITHUB_SHA'][:12])), timeout=30) as r:
+                  return json.load(r)
+          first = get(opzioni=1)
+          assert first['paesi'] and first['totale'] == get(riepilogo=1)['totale']
+          if first['pagine'] > 1:
+              second = get(pagina=2)
+              assert second['pagina'] == 2 and second['retailers'] != first['retailers']
+          country = first['paesi'][0]
+          narrowed = get(paese=country)
+          assert narrowed['totale'] and all(row['paese_iso'] == country for row in narrowed['retailers'])
+          term = first['retailers'][0]['insegna']
+          assert get(q=term)['totale'] >= 1
+          assert get(q='milk-atlas-no-match-' + os.environ['GITHUB_SHA'])['totale'] == 0
+          print('Ricerca, paesi, paginazione e conteggio verificati')
           PY
