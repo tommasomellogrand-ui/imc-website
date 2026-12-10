@@ -24,6 +24,7 @@ jobs:
           php -l milkatlas/api/connection.php
           php -l milkatlas/negozi/cambi.inc.php
           php -l milkatlas/negozi/scheda.php
+          php -l milkatlas/fiere/index.php
           php -l milkatlas/brand/index.php
           php -l milkatlas/brand/scheda.php
           php -l milkatlas/api/retailers.php
@@ -96,6 +97,8 @@ jobs:
                               assert b'<h1>Antonia</h1>' in body and b'Via Cusani 5' in body
                           elif route == 'brand/brd-000001/':
                               assert b'BRD-000001' in body and b'Boutique collegate' in body
+                          elif route == 'fiere/index.php':
+                              assert b'<h1>Fiere</h1>' in body and b'MIPEL' in body
                           elif route == 'brand/index.php':
                               assert b'<h1>Brand</h1>' in body and b'class="brand-entry"' in body
                           elif route in ('api/connection.php', 'api/fonti.inc.php', 'negozi/cambi.inc.php'):

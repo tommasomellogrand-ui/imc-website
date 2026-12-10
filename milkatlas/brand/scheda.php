@@ -10,6 +10,7 @@ function publicUrl($s): bool {
 $id = $_GET['id'] ?? '';
 $brand = null;
 $stores = [];
+$fiere = [];
 $status = 404;
 if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
     try {
@@ -23,6 +24,9 @@ if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
             $stores = array_values(array_filter($q->fetchAll(), static function($store){
                 return $store['tipo_fonte'] !== 'guida_settore' && fonteRetailer($store['slug'],$store['fonte_url']);
             }));
+            $fairQuery=$db->prepare('SELECT f.nome,f.slug,e.id,e.dal,e.al,e.citta FROM milk_atlas_fiere_brand r JOIN milk_atlas_fiere_edizioni e ON e.id=r.edizione_id JOIN milk_atlas_fiere f ON f.slug=e.fiera WHERE r.brand_id=? ORDER BY e.dal DESC,f.nome');
+            $fairQuery->execute([$brand['brand_id']]);
+            $fiere=$fairQuery->fetchAll();
             $status = 200;
         }
     } catch (Throwable $e) { $brand = null; $status = 503; }
@@ -50,7 +54,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
 <link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"></head><body>
-<a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Negozi</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
+<a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Negozi</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
 <main id="contenuto" class="wrap dossier">
 <a class="back" href="<?= $base ?>brand/">← Tutti i brand</a>
 <div class="opening">
@@ -74,7 +78,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
     <div class="evidence"><?php if (publicUrl($r['fonte_url'])): ?><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?> ↗</a><?php else: ?><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?><?php endif; ?></div>
   </li>
 <?php endforeach; ?></ul><?php endif; ?></section><?php endif; ?>
-<section class="source-box"><div><h2>Fonti del marchio</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
+<?php if ($brand['brand_id']): ?><details class="store-section" id="fiere"><summary><strong>Fiere (<?= count($fiere) ?>)</strong></summary><?php if (!$fiere): ?><p>Nessuna presenza fieristica censita.</p><?php else: ?><ul class="store-grid"><?php foreach ($fiere as $f): ?><li class="store-box"><a href="<?= $base ?>fiere/?fiera=<?= rawurlencode($f['slug']) ?>&amp;edizione=<?= rawurlencode($f['id']) ?>"><?= h($f['nome']) ?></a><p><?= h($f['citta']) ?> · <?= h(date('d/m/Y',strtotime($f['dal']))) ?> – <?= h(date('d/m/Y',strtotime($f['al']))) ?></p></li><?php endforeach; ?></ul><?php endif; ?></details><?php endif; ?><section class="source-box"><div><h2>Fonti del marchio</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
 <div><strong><?= h($brand['fonte']) ?></strong><div class="source-links">
 <?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?> ↗</a><?php endif; endforeach; ?>
 </div></div></section><?php endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>

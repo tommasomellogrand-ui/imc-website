@@ -132,7 +132,7 @@ if ($profile) {
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
-<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','territori/' => 'Territori'] as $path => $label): ?>
+<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
 <a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h($label) ?></a>
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
