@@ -1,13 +1,13 @@
 {
-  "request_id": "farfetch-228-controllo",
-  "completed_at": "2026-12-10T11:27:12.645102+00:00",
+  "request_id": "farfetch-cenere-gaudenzi-sedi-lookup-1",
+  "completed_at": "2026-12-10T11:31:00.022941+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT COUNT(*) AS voci_farfetch, COUNT(DISTINCT f.retailer_id) AS retailer_distinti, COUNT(DISTINCT CASE WHEN f.retailer_id BETWEEN 'RET-025687' AND 'RET-025840' THEN f.retailer_id END) AS nuovi, SUM(r.retailer_id IS NULL OR NULLIF(TRIM(r.insegna),'') IS NULL) AS senza_insegna, SUM(NULLIF(f.fonte_verifica,'') IS NULL) AS senza_fonte FROM milk_atlas_retailer_farfetch f LEFT JOIN milk_atlas_retailers r ON r.retailer_id=f.retailer_id WHERE f.verificato_il='2026-12-10'",
-    "request_id": "farfetch-228-controllo",
-    "purpose": "Verifica totale pubblicabile, anagrafiche uniche e fonti Farfetch"
+    "sql": "SELECT 'retailer' AS tipo,retailer_id AS codice,CONCAT_WS(' | ',insegna,citta,paese_iso) AS valore FROM milk_atlas_retailers WHERE retailer_id IN ('RET-002581','RET-025665') OR (paese_iso='IT' AND (insegna LIKE '%Gaudenzi%' OR ragione_sociale LIKE '%Gaudenzi%') AND (citta LIKE '%Cattolica%' OR citta LIKE '%Riccione%')) UNION ALL SELECT 'schema', TABLE_NAME,GROUP_CONCAT(COLUMN_NAME ORDER BY ORDINAL_POSITION) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas%' GROUP BY TABLE_NAME UNION ALL SELECT 'farfetch',CAST(farfetch_id AS CHAR),retailer_id FROM milk_atlas_retailer_farfetch WHERE farfetch_id IN (10012,9442)",
+    "request_id": "farfetch-cenere-gaudenzi-sedi-lookup-1",
+    "purpose": "Individua le anagrafiche Cenere e Gaudenzi e la struttura per le sedi confermate"
   },
   "response": {
     "ok": true,
@@ -17,17 +17,55 @@
     "result": {
       "rows": [
         {
-          "voci_farfetch": "207",
-          "retailer_distinti": "204",
-          "nuovi": "154",
-          "senza_insegna": "0",
-          "senza_fonte": "0"
+          "tipo": "retailer",
+          "codice": "RET-002581",
+          "valore": "CENERE G.B. | BASSANO DEL GRAPPA | IT"
+        },
+        {
+          "tipo": "retailer",
+          "codice": "RET-025665",
+          "valore": "GAUDENZI | Riccione | IT"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_associazioni_retailer",
+          "valore": "associazione,nome_associato,retailer_id,principale,fonte_url,verificato_il"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_brand",
+          "valore": "brand_id,nome,paese_iso,sito_web,instagram,stato_profilo,fonte,fonti_url,verificato_il"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_retailer_brand",
+          "valore": "retailer_id,brand_id,nome_catalogo,fonte_url,tipo_fonte,verificato_il"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_retailer_farfetch",
+          "valore": "farfetch_id,retailer_id,nome_farfetch,citta_farfetch,fonte_verifica,verificato_il"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_retailer_profili",
+          "valore": "retailer_id,slug,verificato_il,profilo_pubblico"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_retailer_verifiche",
+          "valore": "retailer_id,campo,valore,fonte,verificato_il"
+        },
+        {
+          "tipo": "schema",
+          "codice": "milk_atlas_retailers",
+          "valore": "retailer_id,ragione_sociale,insegna,partita_iva,citta,provincia,regione,paese_iso,camera_buyer"
         }
       ],
-      "returned_rows": 1,
-      "total_rows": 1,
+      "returned_rows": 9,
+      "total_rows": 9,
       "truncated": false,
-      "duration_ms": 5
+      "duration_ms": 61
     }
   }
 }
