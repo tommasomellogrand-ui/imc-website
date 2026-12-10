@@ -219,8 +219,10 @@ $iso = strtoupper(trim($country ?? ($verified['paese'] ?? '')));
 $vat = strtoupper(preg_replace('/[.\s-]+/', '', (string)($row['partita_iva'] ?? '')));
 if ($iso && substr($vat,0,2) === $iso) $vat = substr($vat,2);
 $key = $vat !== '' && preg_match('/^[A-Z]{2}$/D',$iso) ? hash('sha256',$iso.':'.$vat) : '';
-$conflict = $verified && (($iso !== '' && $verified['paese'] !== $iso) || ($key !== '' && $key !== $verified['chiave']));
-if (!$key && !$conflict && $verified) $key = $verified['chiave'];
+$conflict = $verified && $iso !== '' && $verified['paese'] !== $iso;
+$registryMismatch = !$conflict && $verified && $key !== '' && $key !== $verified['chiave'];
+// L'identità riscontrata sul sito del retailer prevale sull'anagrafica storica dello stesso Paese.
+if ($verified && !$conflict) $key = $verified['chiave'];
 $entity = $conflict ? null : ($archive['societa'][$key] ?? null);
 $identified = $entity !== null;
 if (!$identified && !$conflict && $iso === 'IT' && preg_match('/^\d{11}$/D',$vat)
@@ -237,6 +239,7 @@ $years = $entity['esercizi'] ?? [];
 $state = $years ? 'Bilancio disponibile' : ($identified ? 'Società identificata · bilancio da reperire' : 'Società da identificare');
 ?>
 <section class="fact-box"><h2>Fatturato e bilanci</h2><p class="financial-status"><strong><?= h($state) ?></strong></p>
+<?php if ($registryMismatch): ?><p class="meta">Gestore verificato sulla <a href="<?= h($verified['fonte']) ?>">fonte del retailer</a>. Anagrafica storica da riallineare.</p><?php endif; ?>
 <?php if ($years): ?><p><strong><?= h($entity['nome']) ?></strong> · Valori complessivi della società per esercizio. La ripartizione per punto vendita è da verificare.</p>
 <div class="financial-scroll"><table class="retailers"><thead><tr><th>Esercizio</th><th>Fatturato</th><th>Utile netto</th><th>Fonte</th></tr></thead><tbody>
 <?php foreach ($years as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
