@@ -1,14 +1,14 @@
 {
-  "request_id": "ff19_pre_esito_dec10",
-  "completed_at": "2026-12-10T11:44:03.667349+00:00",
+  "request_id": "ff19_meta_citta",
+  "completed_at": "2026-12-10T11:44:28.045391+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE CONCAT_WS(' ',insegna,ragione_sociale) REGEXP 'auli sun|atelier k.ln|atelier archive|answear|eden monte|famil(le|y) ?3|piccolo.?lord|sheet.?one|stadium enterprises|the level group|impact.?mood|moliera|nubian' OR retailer_id=(SELECT MAX(retailer_id) FROM milk_atlas_retailers) ORDER BY retailer_id",
-    "limit": 150,
-    "request_id": "ff19_pre_esito_dec10",
-    "purpose": "Controllo finale delle identità prima di collegare i partner Farfetch"
+    "sql": "SELECT table_name,column_name,column_type,is_nullable FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('milk_atlas_retailer_verifiche','milk_atlas_retailers') AND (table_name='milk_atlas_retailer_verifiche' OR column_name IN ('citta','regione','insegna','provincia','paese_iso')) ORDER BY table_name,ordinal_position",
+    "request_id": "ff19_meta_citta",
+    "purpose": "Verifica campi disponibili per sede, canale e fonte",
+    "limit": 50
   },
   "response": {
     "ok": true,
@@ -18,34 +18,70 @@
     "result": {
       "rows": [
         {
-          "retailer_id": "RET-009574",
-          "insegna": null,
-          "citta": "TOKYO",
-          "paese_iso": "JP"
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO"
         },
         {
-          "retailer_id": "RET-016556",
-          "insegna": "MOLIERA2.COM",
-          "citta": "WARSAW",
-          "paese_iso": "PL"
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "campo",
+          "COLUMN_TYPE": "varchar(32)",
+          "IS_NULLABLE": "NO"
         },
         {
-          "retailer_id": "RET-016991",
-          "insegna": "ANSWEAR.COM",
-          "citta": "KRAKOW",
-          "paese_iso": "PL"
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "valore",
+          "COLUMN_TYPE": "varchar(512)",
+          "IS_NULLABLE": "NO"
         },
         {
-          "retailer_id": "RET-025840",
-          "insegna": "ZERO",
-          "citta": "Verbier",
-          "paese_iso": "CH"
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "fonte",
+          "COLUMN_TYPE": "varchar(2048)",
+          "IS_NULLABLE": "NO"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "IS_NULLABLE": "NO"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "insegna",
+          "COLUMN_TYPE": "varchar(512)",
+          "IS_NULLABLE": "YES"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "citta",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "provincia",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "regione",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "paese_iso",
+          "COLUMN_TYPE": "char(2)",
+          "IS_NULLABLE": "YES"
         }
       ],
-      "returned_rows": 4,
-      "total_rows": 4,
+      "returned_rows": 10,
+      "total_rows": 10,
       "truncated": false,
-      "duration_ms": 431
+      "duration_ms": 4
     }
   }
 }
