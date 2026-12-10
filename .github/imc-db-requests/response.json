@@ -1,13 +1,13 @@
 {
-  "request_id": "milk-brand-white-20261210-verify-v1",
-  "completed_at": "2026-12-10T10:33:48.429597+00:00",
+  "request_id": "farfetch-228-schema-20261210",
+  "completed_at": "2026-12-10T11:18:41.655263+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT COUNT(*) AS totale, COUNT(DISTINCT nome) AS nomi_distinti, SUM(stato_profilo='censito') AS censiti, SUM(JSON_CONTAINS_PATH(fonti_url,'one','$.\"febbraio/marzo 2026\"')) AS febbraio_marzo, SUM(JSON_CONTAINS_PATH(fonti_url,'one','$.\"settembre 2026\"')) AS settembre, SUM(JSON_LENGTH(fonti_url)=2) AS entrambe, MIN(brand_id) AS primo_id, MAX(brand_id) AS ultimo_id FROM milk_atlas_brand",
-    "request_id": "milk-brand-white-20261210-verify-v1",
-    "purpose": "Verifica conteggi e provenienza dei marchi caricati"
+    "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,COLUMN_KEY FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas_retail%' ORDER BY TABLE_NAME,ORDINAL_POSITION",
+    "request_id": "farfetch-228-schema-20261210",
+    "purpose": "Verifica struttura anagrafica retailer e fonti per le boutique Farfetch"
   },
   "response": {
     "ok": true,
@@ -17,20 +17,194 @@
     "result": {
       "rows": [
         {
-          "totale": "589",
-          "nomi_distinti": "589",
-          "censiti": "589",
-          "febbraio_marzo": "288",
-          "settembre": "427",
-          "entrambe": "126",
-          "primo_id": "BRD-000001",
-          "ultimo_id": "BRD-000589"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "brand_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "nome_catalogo",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "fonte_url",
+          "COLUMN_TYPE": "varchar(1000)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "tipo_fonte",
+          "COLUMN_TYPE": "varchar(30)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "slug",
+          "COLUMN_TYPE": "varchar(80)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "UNI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "profilo_pubblico",
+          "COLUMN_TYPE": "json",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "campo",
+          "COLUMN_TYPE": "varchar(32)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "valore",
+          "COLUMN_TYPE": "varchar(512)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "fonte",
+          "COLUMN_TYPE": "varchar(2048)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_verifiche",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": "PRI"
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "ragione_sociale",
+          "COLUMN_TYPE": "varchar(512)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "insegna",
+          "COLUMN_TYPE": "varchar(512)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "partita_iva",
+          "COLUMN_TYPE": "varchar(64)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "citta",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "provincia",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "regione",
+          "COLUMN_TYPE": "varchar(255)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailers",
+          "COLUMN_NAME": "paese_iso",
+          "COLUMN_TYPE": "char(2)",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null,
+          "COLUMN_KEY": ""
         }
       ],
-      "returned_rows": 1,
-      "total_rows": 1,
+      "returned_rows": 23,
+      "total_rows": 23,
       "truncated": false,
-      "duration_ms": 4
+      "duration_ms": 2
     }
   }
 }
