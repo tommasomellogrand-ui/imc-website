@@ -1,7 +1,8 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,COLUMN_KEY FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas_retail%' ORDER BY TABLE_NAME,ORDINAL_POSITION",
-  "request_id": "farfetch-228-schema-20261210",
-  "purpose": "Verifica struttura anagrafica retailer e fonti per le boutique Farfetch"
+  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE retailer_id > 'RET-025648' ORDER BY retailer_id",
+  "limit": 1000,
+  "request_id": "farfetch-228-recents-20261210",
+  "purpose": "Riconcilia boutique Farfetch con i retailer aggiunti dopo l’estrazione"
 }
