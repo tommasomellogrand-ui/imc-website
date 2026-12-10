@@ -57,7 +57,7 @@ try {
             }
         } elseif ($type === 'profilo') {
             require_once __DIR__ . '/../api/connection.php';
-            $query = connection()->prepare("SELECT r.paese_iso, p.retailer_id, p.profilo_pubblico, p.verificato_il
+            $query = connection()->prepare("SELECT r.paese_iso, r.partita_iva, r.ragione_sociale, p.retailer_id, p.profilo_pubblico, p.verificato_il
                 FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
                 WHERE p.slug = ? AND TRIM(r.insegna) <> ''");
             $query->execute([$slug]);
@@ -214,14 +214,34 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <?php endif; ?>
 <?php if ($active === 'bilanci'):
 $archive = json_decode(file_get_contents(__DIR__.'/bilanci.json'),true);
-$company = $archive['negozi'][$slug] ?? '';
+$verified = $archive['identita_verificate'][$slug] ?? null;
+$iso = strtoupper(trim($country ?? ($verified['paese'] ?? '')));
+$vat = strtoupper(preg_replace('/[.\s-]+/', '', (string)($row['partita_iva'] ?? '')));
+if ($iso && substr($vat,0,2) === $iso) $vat = substr($vat,2);
+$key = $vat !== '' && preg_match('/^[A-Z]{2}$/D',$iso) ? hash('sha256',$iso.':'.$vat) : '';
+$conflict = $verified && (($iso !== '' && $verified['paese'] !== $iso) || ($key !== '' && $key !== $verified['chiave']));
+if (!$key && !$conflict && $verified) $key = $verified['chiave'];
+$entity = $conflict ? null : ($archive['societa'][$key] ?? null);
+$identified = $entity !== null;
+if (!$identified && !$conflict && $iso === 'IT' && preg_match('/^\d{11}$/D',$vat)
+    && trim((string)($row['ragione_sociale'] ?? '')) !== '' && count(array_unique(str_split($vat))) > 1) {
+    $sum = 0;
+    for ($i=0; $i<11; $i++) {
+        $digit = (int)$vat[$i];
+        if ($i % 2 === 1) $digit = $digit < 5 ? $digit*2 : $digit*2-9;
+        $sum += $digit;
+    }
+    $identified = $sum % 10 === 0;
+}
+$years = $entity['esercizi'] ?? [];
+$state = $years ? 'Bilancio disponibile' : ($identified ? 'Società identificata · bilancio da reperire' : 'Società da identificare');
 ?>
-<section class="fact-box"><h2>Fatturato e bilanci</h2>
-<?php if ($company): ?><p><strong><?= h($company) ?></strong> · Dati della società. La ripartizione per punto vendita è da verificare.</p>
+<section class="fact-box"><h2>Fatturato e bilanci</h2><p class="financial-status"><strong><?= h($state) ?></strong></p>
+<?php if ($years): ?><p><strong><?= h($entity['nome']) ?></strong> · Valori complessivi della società per esercizio. La ripartizione per punto vendita è da verificare.</p>
 <div class="financial-scroll"><table class="retailers"><thead><tr><th>Esercizio</th><th>Fatturato</th><th>Utile netto</th><th>Fonte</th></tr></thead><tbody>
-<?php foreach ($archive['societa'][$company] as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
+<?php foreach ($years as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
 </tbody></table></div><p class="meta">Valori da repertori pubblici. Bilancio integrale depositato da acquisire.</p>
-<?php else: ?><p>Dati di bilancio da verificare per la società che gestisce questa boutique.</p><?php endif; ?></section><?php endif; ?>
+<?php else: ?><p><?= $identified ? 'Identità fiscale associata. Nessun esercizio documentato in archivio.' : ($conflict ? 'I dati fiscali delle fonti richiedono un controllo.' : 'Occorre confermare l’identità fiscale del gestore.') ?></p><?php endif; ?></section><?php endif; ?>
 <?php if ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
 <div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h($section) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
 <?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h($section) ?></h3><ul class="designer-grid">

@@ -1,98 +1,228 @@
 {
-  "negozi": {
-    "andriani-boutique-taranto": "Andriani Donna S.r.l.",
-    "porrini-moda-e-casa-besozzo": "Porrini Moda S.r.l.",
-    "scaglione-ischia": "Scaglione Group S.r.l.",
-    "suit-lecce": "Suit S.r.l.",
-    "tessabit-como": "Beat S.r.l.",
-    "vestil-torino": "Vestil S.r.l.",
-    "pavin-elements-padova": "Catalina S.r.l.",
-    "pavin-elements-vicenza": "Catalina S.r.l.",
-    "pavin-elements-verona": "Catalina S.r.l.",
-    "pavin-elements-affi": "Catalina S.r.l.",
-    "pavin-elements-udine": "Catalina S.r.l.",
-    "pavin-elements-bolzano": "Catalina S.r.l.",
-    "pavin-luxury-goods-padova": "Catalina S.r.l.",
-    "pavin-luxury-goods-verona": "Catalina S.r.l.",
-    "pavin-luxury-goods-vicenza": "Catalina S.r.l.",
-    "pavin-luxury-goods-treviso": "Catalina S.r.l.",
-    "pavin-luxury-goods-trento": "Catalina S.r.l.",
-    "pavin-luxury-goods-torino": "Catalina S.r.l."
+  "identita_verificate": {
+    "porrini-moda-e-casa-besozzo": {
+      "paese": "IT",
+      "chiave": "a5d5ad461952b5c22e2de31b56c64213c18babf54150f5b097de73fb895fc716",
+      "fonte": "https://porrinimodaecasa.it/"
+    },
+    "scaglione-ischia": {
+      "paese": "IT",
+      "chiave": "c0fda26d6ea8ab1a5609b19eb61b28aac045eb38d527dd29b2100a4ced8dca0f",
+      "fonte": "https://scaglioneischia.com/"
+    },
+    "suit-lecce": {
+      "paese": "IT",
+      "chiave": "73cfcdaeae04196c6371b188e31e9b1f1789142144d176bcd382077c668eee6d",
+      "fonte": "https://suitnegozi.com/"
+    },
+    "tessabit-como": {
+      "paese": "IT",
+      "chiave": "62eeaa256fd8c32d9258b6c3d04d929ccb93238e1c5ef1c981b0db56bdeb46ea",
+      "fonte": "https://tessabit.com/"
+    },
+    "valtellini-rovato": {
+      "paese": "IT",
+      "chiave": "5b0f2c2362bce14f0910aac463d7d17b39de4acfd51fe209e548b0198562dd6b",
+      "fonte": "https://valtellini.com/"
+    },
+    "vestil-torino": {
+      "paese": "IT",
+      "chiave": "f3fd22bb4af3a914d366f16c1ac8eadbc41b0e71c76fbf225e5169cbe02d2c6a",
+      "fonte": "https://vestil.it/"
+    },
+    "white-7-lecce": {
+      "paese": "IT",
+      "chiave": "3f577c87fde77b79ea6ff0f7ca83df587fff78def6761e46a3de9060293cf8ce",
+      "fonte": "https://white7.it/"
+    },
+    "pavin-elements-padova": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-elements-vicenza": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-elements-verona": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-elements-affi": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-elements-udine": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-elements-bolzano": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-padova": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-verona": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-vicenza": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-treviso": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-trento": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "pavin-luxury-goods-torino": {
+      "paese": "IT",
+      "chiave": "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863",
+      "fonte": "https://pavingroup.com/"
+    },
+    "andriani-boutique-taranto": {
+      "paese": "IT",
+      "chiave": "13f2845dd814c27a050ae6a7eec050ac28783ca091bf6ec3f6be0dc7f5a5f590",
+      "fonte": "https://www.andrianistore.it/"
+    }
   },
   "societa": {
-    "Andriani Donna S.r.l.": [
-      [
-        "2025",
-        "circa 3.200.000",
-        "",
-        "https://atoka.io/public/it/azienda/andriani-donna-srl/2276565aa70f"
-      ],
-      [
-        "2024",
-        "2939422",
-        "44331",
-        "https://www.aziende.it/andriani-donna-s-r-l"
-      ],
-      [
-        "2023",
-        "3005687",
-        "21292",
-        "https://www.aziende.it/andriani-donna-s-r-l"
-      ],
-      [
-        "2022",
-        "2583370",
-        "",
-        "https://www.aziende.it/andriani-donna-s-r-l"
+    "a5d5ad461952b5c22e2de31b56c64213c18babf54150f5b097de73fb895fc716": {
+      "nome": "Porrini Moda S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "4430725",
+          "-211195",
+          "https://www.ufficiocamerale.it/7833/porrini-moda-srl"
+        ]
       ]
-    ],
-    "Porrini Moda S.r.l.": [
-      [
-        "2025",
-        "4430725",
-        "-211195",
-        "https://www.ufficiocamerale.it/7833/porrini-moda-srl"
+    },
+    "c0fda26d6ea8ab1a5609b19eb61b28aac045eb38d527dd29b2100a4ced8dca0f": {
+      "nome": "Scaglione Group S.r.l.",
+      "esercizi": [
+        [
+          "2024",
+          "2373372",
+          "20526",
+          "https://www.ufficiocamerale.it/8826/scaglione-group-srl"
+        ]
       ]
-    ],
-    "Scaglione Group S.r.l.": [
-      [
-        "2024",
-        "2373372",
-        "20526",
-        "https://www.ufficiocamerale.it/8826/scaglione-group-srl"
+    },
+    "73cfcdaeae04196c6371b188e31e9b1f1789142144d176bcd382077c668eee6d": {
+      "nome": "Suit S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "19067826",
+          "513804",
+          "https://www.ufficiocamerale.it/2669/suit-srl"
+        ]
       ]
-    ],
-    "Suit S.r.l.": [
-      [
-        "2025",
-        "19067826",
-        "513804",
-        "https://www.ufficiocamerale.it/2669/suit-srl"
+    },
+    "62eeaa256fd8c32d9258b6c3d04d929ccb93238e1c5ef1c981b0db56bdeb46ea": {
+      "nome": "Beat S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "50782208",
+          "25705",
+          "https://www.ufficiocamerale.it/6575/sam-gp-srl"
+        ],
+        [
+          "2024",
+          "67234212",
+          "52790",
+          "https://www.ufficiocamerale.it/6575/sam-gp-srl"
+        ]
       ]
-    ],
-    "Beat S.r.l.": [
-      [
-        "2024",
-        "67234212",
-        "52790",
-        "https://www.ufficiocamerale.it/6575/sam-gp-srl"
+    },
+    "5b0f2c2362bce14f0910aac463d7d17b39de4acfd51fe209e548b0198562dd6b": {
+      "nome": "Valtellini",
+      "esercizi": []
+    },
+    "f3fd22bb4af3a914d366f16c1ac8eadbc41b0e71c76fbf225e5169cbe02d2c6a": {
+      "nome": "Vestil S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "3672083",
+          "25937",
+          "https://www.ufficiocamerale.it/7523/vestil-srl"
+        ],
+        [
+          "2024",
+          "3990441",
+          "55051",
+          "https://www.ufficiocamerale.it/7523/vestil-srl"
+        ]
       ]
-    ],
-    "Vestil S.r.l.": [
-      [
-        "2024",
-        "3990441",
-        "55051",
-        "https://www.ufficiocamerale.it/7523/vestil-srl"
+    },
+    "3f577c87fde77b79ea6ff0f7ca83df587fff78def6761e46a3de9060293cf8ce": {
+      "nome": "Contreboutiques.com S.r.l.",
+      "esercizi": [
+        [
+          "2024",
+          "1078200",
+          "30487",
+          "https://www.aziende.it/contreboutiques-com-s-r-l"
+        ]
       ]
-    ],
-    "Catalina S.r.l.": [
-      [
-        "2025",
-        "18223578",
-        "229771",
-        "https://www.ufficiocamerale.it/2073/catalina-srl"
+    },
+    "461a3edd71f39a4c53b727118bfb25c3de7b24d1184e11b5065c070f0da18863": {
+      "nome": "Catalina S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "18223578",
+          "229771",
+          "https://www.ufficiocamerale.it/2073/catalina-srl"
+        ]
       ]
-    ]
+    },
+    "13f2845dd814c27a050ae6a7eec050ac28783ca091bf6ec3f6be0dc7f5a5f590": {
+      "nome": "Andriani Donna S.r.l.",
+      "esercizi": [
+        [
+          "2025",
+          "circa 3.200.000",
+          "",
+          "https://atoka.io/public/it/azienda/andriani-donna-srl/2276565aa70f"
+        ],
+        [
+          "2024",
+          "2939422",
+          "44331",
+          "https://www.aziende.it/andriani-donna-s-r-l"
+        ],
+        [
+          "2023",
+          "3005687",
+          "21292",
+          "https://www.aziende.it/andriani-donna-s-r-l"
+        ],
+        [
+          "2022",
+          "2583370",
+          "",
+          "https://www.aziende.it/andriani-donna-s-r-l"
+        ]
+      ]
+    }
   }
 }
