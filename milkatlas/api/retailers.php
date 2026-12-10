@@ -55,6 +55,18 @@ try {
     }
 
     $db = connection();
+    if (param('profili') === '1') {
+        $items = [];
+        $profiles = $db->query("SELECT p.slug, p.verificato_il, p.profilo_pubblico
+            FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
+            WHERE TRIM(r.insegna) <> '' ORDER BY r.insegna, r.citta, r.retailer_id");
+        foreach ($profiles as $row) {
+            $item = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
+            $items[] = ['slug' => $row['slug'], 'data' => $row['verificato_il']] +
+                array_intersect_key($item, array_flip(['nome','citta','stato','categorie','canali','fatti','fonti']));
+        }
+        reply(['profili' => $items]);
+    }
     $source = " FROM milk_atlas_retailers WHERE insegna IS NOT NULL AND TRIM(insegna) <> ''";
     $args = [];
     if ($country !== '') {
@@ -81,9 +93,16 @@ try {
     $page = min(max(1, (int)$page), $last);
     $offset = ($page - 1) * $size;
     $publicFields = 'insegna, citta, provincia, regione, paese_iso';
-    $rows = $db->prepare('SELECT ' . $publicFields . $source . ' ORDER BY insegna, citta, retailer_id LIMIT ' . $size . ' OFFSET ' . $offset);
+    $rows = $db->prepare('SELECT ' . $publicFields . ', (SELECT p.slug FROM milk_atlas_retailer_profili p WHERE p.retailer_id = milk_atlas_retailers.retailer_id) AS scheda' . $source . ' ORDER BY insegna, citta, retailer_id LIMIT ' . $size . ' OFFSET ' . $offset);
     $rows->execute($args);
-    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $rows->fetchAll()];
+    $records = [];
+    $links = [];
+    foreach ($rows as $record) {
+        $links[] = $record['scheda'];
+        unset($record['scheda']);
+        $records[] = $record;
+    }
+    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $records, 'schede' => $links];
     if (param('opzioni') === '1') {
         $data['paesi'] = $db->query("SELECT DISTINCT paese_iso FROM milk_atlas_retailers WHERE TRIM(insegna) <> '' AND paese_iso IS NOT NULL AND paese_iso <> '' ORDER BY paese_iso")->fetchAll(PDO::FETCH_COLUMN);
     }

@@ -20,7 +20,7 @@ function node(tag, value) {
   element.textContent = value;
   return element;
 }
-function makeTable(rows) {
+function makeTable(rows, links = []) {
   const table = document.createElement('table');
   table.className = 'retailers';
   const header = table.createTHead().insertRow();
@@ -30,10 +30,18 @@ function makeTable(rows) {
     header.append(cell);
   }
   const body = table.createTBody();
-  for (const record of rows) {
+  for (const [index, record] of rows.entries()) {
     const row = body.insertRow();
     for (const value of [record.insegna, record.citta, record.provincia, record.regione, countryName(record.paese_iso)]) {
-      row.insertCell().textContent = value || '—';
+      const cell = row.insertCell();
+      if (cell.cellIndex === 0 && links[index]) {
+        const profile = node('a',value);
+        const url = new URL('./',location.href);
+        url.searchParams.set('vista','schede');
+        url.searchParams.set('profilo',links[index]);
+        profile.href = url.href;
+        cell.append(profile);
+      } else cell.textContent = value || '—';
     }
   }
   return table;
@@ -78,7 +86,7 @@ async function load() {
     }
     page = data.pagina;
     status.textContent = data.totale ? number.format(data.totale)+' anagrafiche con insegna · Pagina '+number.format(page)+' di '+number.format(data.pagine) : 'Nessun risultato. Modifica i filtri di ricerca.';
-    if (data.retailers.length) results.append(makeTable(data.retailers));
+    if (data.retailers.length) results.append(makeTable(data.retailers,data.schede));
     if (data.pagine > 1) pages.append(button('Precedente',()=>{page--;load()},page===1),button('Successiva',()=>{page++;load()},page===data.pagine));
   } catch (error) {
     if (controller.signal.aborted) return;

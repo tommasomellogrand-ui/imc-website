@@ -121,5 +121,10 @@ jobs:
           term = first['retailers'][0]['insegna']
           assert get(q=term)['totale'] >= 1
           assert get(q='milk-atlas-no-match-' + os.environ['GITHUB_SHA'])['totale'] == 0
+          profiles = get(profili=1)['profili']
+          linked = {p['slug'] for p in profiles}
+          assert len(linked) >= 10 and all(set(p) == {'slug','data','nome','citta','stato','categorie','canali','fatti','fonti'} for p in profiles)
+          assert 'andshop-aoyama-tokyo' in get(q='&SHOP', paese='JP')['schede']
+          assert all(slug in linked for slug in first['schede'] if slug)
           print('Ricerca, paesi, paginazione e conteggio verificati')
           PY
