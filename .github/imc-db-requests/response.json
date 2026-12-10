@@ -1,32 +1,25 @@
 {
-  "request_id": "fioretti-portraits-20261210-verify",
-  "completed_at": "2026-12-10T07:24:07.586764+00:00",
+  "request_id": "milk-brand-white-20261210-precheck-v1",
+  "completed_at": "2026-12-10T10:32:38.656420+00:00",
   "http_status": 200,
   "request": {
-    "request_id": "fioretti-portraits-20261210-verify",
-    "purpose": "Verify the published portraits associated with Marco Fioretti",
     "action": "query",
-    "target": "core",
-    "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE manager_id='MNG015' AND full_name='Marco Fioretti'"
+    "target": "imc",
+    "sql": "SHOW TABLES LIKE 'milk_atlas_brand'",
+    "request_id": "milk-brand-white-20261210-precheck-v1",
+    "purpose": "Verifica tabella brand prima del caricamento WHITE"
   },
   "response": {
     "ok": true,
     "action": "query",
-    "target": "core",
-    "database": "Sql1956795_1",
+    "target": "imc",
+    "database": "Sql1956795_5",
     "result": {
-      "rows": [
-        {
-          "manager_id": "MNG015",
-          "full_name": "Marco Fioretti",
-          "face_image_url": "https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg",
-          "bust_image_url": "https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg"
-        }
-      ],
-      "returned_rows": 1,
-      "total_rows": 1,
+      "rows": [],
+      "returned_rows": 0,
+      "total_rows": 0,
       "truncated": false,
-      "duration_ms": 0
+      "duration_ms": 4
     }
   }
 }
