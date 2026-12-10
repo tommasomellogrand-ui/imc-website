@@ -70,7 +70,7 @@ header('Content-Type: text/html; charset=utf-8');
 <a href="#contenuto" class="skip">Vai al contenuto</a>
 <header><div class="wrap mast">
   <a class="brand" aria-label="Milk Atlas, home" href="../">MILK<span> ATLAS</span></a>
-  <nav aria-label="Navigazione principale"><a href="../">Atlante</a><a href="../negozi/">Negozi</a><a href="./" aria-current="page">Brand</a><a href="../marchi/">Marchi</a><a href="../territori/">Territori</a></nav>
+  <nav aria-label="Navigazione principale"><a href="../">Atlante</a><a href="../negozi/">Negozi</a><a href="./" aria-current="page">Brand</a><a href="../territori/">Territori</a></nav>
 </div></header>
 <main id="contenuto">
   <div class="wrap intro"><h1>Brand</h1><p>L’anagrafica dei marchi censiti da Milk Atlas, con le fonti di ogni scheda.</p></div>

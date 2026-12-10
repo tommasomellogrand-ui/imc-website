@@ -72,7 +72,7 @@ try {
     $status = 503;
 }
 http_response_code($status);
-header($status === 200 ? 'Cache-Control: public, max-age=60' : 'Cache-Control: no-store');
+header('Cache-Control: no-cache, no-store, must-revalidate');
 $name = $profile['nome'] ?? ($status === 404 ? 'Scheda non trovata' : 'Scheda temporaneamente non disponibile');
 $title = $name;
 if ($profile) {
@@ -91,7 +91,7 @@ if ($profile) {
 </head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
-<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','marchi/' => 'Marchi','territori/' => 'Territori'] as $path => $label): ?>
+<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','territori/' => 'Territori'] as $path => $label): ?>
 <a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h($label) ?></a>
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
