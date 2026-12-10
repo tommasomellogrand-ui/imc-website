@@ -1,0 +1,23 @@
+<?php
+function fonteRetailer($slug,$url): bool {
+    static $canali;
+    if ($canali === null) $canali = json_decode(file_get_contents(__DIR__.'/../negozi/canali-ufficiali.json'),true);
+    if (!is_string($url) || parse_url($url,PHP_URL_SCHEME) !== 'https') return false;
+    $host = preg_replace('/^www\./','',strtolower((string)parse_url($url,PHP_URL_HOST)));
+    if (in_array($host,['instagram.com','facebook.com'],true)) {
+        $path = trim((string)parse_url($url,PHP_URL_PATH),'/');
+        $host .= '/' . explode('/',$path)[0];
+    }
+    return in_array($host,$canali[$slug] ?? [],true);
+}
+function datiRetailer($slug,array $profilo): array {
+    $exclude=['Marchi storici','Marchi segnalati','Marchi nel catalogo','Marchi elencati','Pista documentata','Marketplace'];
+    $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude) {
+        foreach ($exclude as $start) if (strpos($fact[0],$start)===0) return false;
+        return true;
+    }));
+    $profilo['fonti']=array_values(array_filter($profilo['fonti'] ?? [], static function($source) use($slug) {
+        return fonteRetailer($slug,$source[1]) || !preg_match('/marchi|designer|guida di settore|scheda marchio/i',$source[0]);
+    }));
+    return $profilo;
+}

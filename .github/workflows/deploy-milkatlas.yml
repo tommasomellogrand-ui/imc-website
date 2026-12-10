@@ -98,7 +98,7 @@ jobs:
                               assert b'BRD-000001' in body and b'Boutique collegate' in body
                           elif route == 'brand/index.php':
                               assert b'<h1>Brand</h1>' in body and b'class="brand-entry"' in body
-                          elif route in ('api/connection.php', 'negozi/cambi.inc.php'):
+                          elif route in ('api/connection.php', 'api/fonti.inc.php', 'negozi/cambi.inc.php'):
                               assert not body.strip()
                           elif route == 'api/retailers.php':
                               data = json.loads(body)

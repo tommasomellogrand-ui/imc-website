@@ -12,14 +12,50 @@
     "pavin-luxury-goods-treviso": "pavin",
     "pavin-luxury-goods-trento": "pavin",
     "pavin-luxury-goods-torino": "pavin",
-    "antonia-milano-via-cusani-5": "antonia-milano-via-cusani-5",
     "antonia-milano-via-sant-andrea-10": "antonia-milano-via-sant-andrea-10",
-    "virgola-32-milano": "virgola-32-milano",
     "andshop-aoyama-tokyo": "andshop-aoyama-tokyo",
-    "it-and-more-milano": "it-and-more-milano",
-    "and-style-istanbul": "and-style-istanbul",
     "ergon-mykonos": "ergon-mykonos",
-    "na-too-shanghai": "na-too-shanghai"
+    "10-corso-como-milano": "10-corso-como-milano",
+    "amr-chiavari": "amr-chiavari",
+    "avant-garde-andria": "avant-garde-andria",
+    "biffi-milano": "biffi-milano",
+    "bruna-rosso-cuneo": "bruna-rosso-cuneo",
+    "peter-ci-como": "peter-ci-como",
+    "chirico-store-messina": "chirico-store-messina",
+    "colognese-1882-montebelluna": "colognese-1882-montebelluna",
+    "cumini-gemona-del-friuli": "cumini-gemona-del-friuli",
+    "daniello-villaricca": "daniello-villaricca",
+    "delloglio-palermo": "delloglio-palermo",
+    "divincenzo-sant-anastasia": "divincenzo-sant-anastasia",
+    "divo-santa-maria-a-monte": "divo-santa-maria-a-monte",
+    "eleonora-bonucci-viterbo": "eleonora-bonucci-viterbo",
+    "emerson-renaldi-nurnberg": "emerson-renaldi-nurnberg",
+    "eraldo-ceggia": "eraldo-ceggia",
+    "flanella-bologna": "flanella-bologna",
+    "franz-kraler-cortina-d-ampezzo": "franz-kraler-cortina-d-ampezzo",
+    "galiano-napoli": "galiano-napoli",
+    "guarino-roma": "guarino-roma",
+    "il-conte-terni": "il-conte-terni",
+    "il-duomo-novara": "il-duomo-novara",
+    "il-sellaio-casatenovo": "il-sellaio-casatenovo",
+    "j-berry-alessandria": "j-berry-alessandria",
+    "julian-fashion-milano-marittima": "julian-fashion-milano-marittima",
+    "lattuada-san-vittore-olona": "lattuada-san-vittore-olona",
+    "macciocu-sassari": "macciocu-sassari",
+    "mantovani-shop-san-giovanni-valdarno": "mantovani-shop-san-giovanni-valdarno",
+    "michele-franzese-napoli": "michele-franzese-napoli",
+    "noha-brindisi": "noha-brindisi",
+    "nugnes-trani": "nugnes-trani",
+    "pizzolante-trani": "pizzolante-trani",
+    "santa-eulalia-barcelona": "santa-eulalia-barcelona",
+    "scaglione-ischia": "scaglione-ischia",
+    "suit-lecce": "suit-lecce",
+    "boutique-tricot-chianciano-terme": "boutique-tricot-chianciano-terme",
+    "verso-antwerp": "verso-antwerp",
+    "vietti-arona": "vietti-arona",
+    "vinicio-legnano": "vinicio-legnano",
+    "white-7-lecce": "white-7-lecce",
+    "wise-cremona": "wise-cremona"
   },
   "gruppi": {
     "pavin": {
@@ -151,42 +187,12 @@
       ],
       "url": "https://www.pavingroup.com/designers/"
     },
-    "antonia-milano-via-cusani-5": {
-      "section": "Segnalazione di settore",
-      "names": [
-        "Nike",
-        "New Balance",
-        "ASICS",
-        "Gucci"
-      ],
-      "url": "https://shopwithin.co/directory/milan/boutiques/antonia"
-    },
     "antonia-milano-via-sant-andrea-10": {
       "section": "Evento in sede · 2026",
       "names": [
         "Nike"
       ],
       "url": "https://www.antonia.it/blogs/limited-antonia/nike-acg-exclusively-at-antonia-in-a-worldwide-preview"
-    },
-    "virgola-32-milano": {
-      "section": "Segnalazione di settore",
-      "names": [
-        "Barena",
-        "Campomaggi",
-        "Flower Mountain",
-        "Forte_Forte",
-        "Frida Zazou",
-        "Giorgio Brato",
-        "Humanoid",
-        "Lovat & Green",
-        "Myths",
-        "Newtone",
-        "Purotatto",
-        "Riccardo Forconi",
-        "Silvano Sassetti",
-        "True NYC"
-      ],
-      "url": "https://www.flashionshop.com/negozi/virgola-32/"
     },
     "andshop-aoyama-tokyo": {
       "section": "Maker della boutique",
@@ -218,24 +224,6 @@
       ],
       "url": "https://arts-science.com/en/stores/shop-aoyama/"
     },
-    "it-and-more-milano": {
-      "section": "Selezione storica · 2015",
-      "names": [
-        "Dr. Denim",
-        "Appletree",
-        "Federica Moretti"
-      ],
-      "url": "https://www.alfemminile.com/stili-e-tendenze/negozi-per-lo-shopping-a-milano-durante-expo-2015/"
-    },
-    "and-style-istanbul": {
-      "section": "Selezione storica · 2012",
-      "names": [
-        "Scotch & Soda",
-        "Franklin Marshall",
-        "Frank New York"
-      ],
-      "url": "https://www.myfikirler.org/style-magazalari-franchise-veriyor.html"
-    },
     "ergon-mykonos": {
       "section": "Marchio del retailer",
       "names": [
@@ -243,12 +231,292 @@
       ],
       "url": "https://ergonofficial.com/contact-us/"
     },
-    "na-too-shanghai": {
-      "section": "Identità da verificare",
+    "10-corso-como-milano": {
+      "section": "Prodotto sul sito ufficiale",
       "names": [
-        "FAKE NATOO"
+        "STONE ISLAND"
       ],
-      "url": "https://coolhunting.com/style/fake-natoo/"
+      "url": "https://10corsocomo.com/products/stone-island-outerwear-v0029-000036888"
+    },
+    "amr-chiavari": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "MAISON MARGIELA"
+      ],
+      "url": "https://amrstore.com/products/pants-5-pockets-5"
+    },
+    "avant-garde-andria": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "ORTIGIA"
+      ],
+      "url": "https://avant-gardeandria.it/products/vassoio-ortigia-tiger-blue"
+    },
+    "biffi-milano": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "7 For All Mankind"
+      ],
+      "url": "https://www.biffi.com/products/low-lotta-tailorless-jeans-7uiy0b86-u743w"
+    },
+    "bruna-rosso-cuneo": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Campomaggi"
+      ],
+      "url": "https://www.brunarosso.com/products/porzia-crossbody-bag-1"
+    },
+    "peter-ci-como": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Peter Ci"
+      ],
+      "url": "https://peterci.com/products/cashmere-cap-lago-di-como"
+    },
+    "chirico-store-messina": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Caruso"
+      ],
+      "url": "https://chiricostore.com/products/caruso-completo-overshirt"
+    },
+    "colognese-1882-montebelluna": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "konges sløjd"
+      ],
+      "url": "https://www.colognese.com/products/maternity-package-gots"
+    },
+    "cumini-gemona-del-friuli": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "GUCCI"
+      ],
+      "url": "https://www.cumini.com/products/sciarpa-in-lana-gg-in-lana-blu-836264-4g386-1468-1"
+    },
+    "daniello-villaricca": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "SAINT LAURENT"
+      ],
+      "url": "https://daniello.com/products/saint-laurent-women-691563-y15269018"
+    },
+    "delloglio-palermo": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "GUCCI"
+      ],
+      "url": "https://doboutique.com/products/gg-jacquard-black-white-cardigan-798157-xkejp-1070"
+    },
+    "divincenzo-sant-anastasia": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "THE ATTICO"
+      ],
+      "url": "https://www.divincenzoboutique.com/products/the-attico-top-piume-con-paillettes-in-argento-capwci00050emb045ra-065"
+    },
+    "divo-santa-maria-a-monte": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "TORY BURCH"
+      ],
+      "url": "https://www.divoboutique.com/products/tory-burch-orecchini-con-strass-argento-donna-158535-042"
+    },
+    "eleonora-bonucci-viterbo": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "A.P.C."
+      ],
+      "url": "https://eleonorabonucci.com/products/a-p-c-pxcex-f61924-lzz-nero"
+    },
+    "emerson-renaldi-nurnberg": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "FENDI"
+      ],
+      "url": "https://emerson-renaldi.com/products/fendi-leather-low-top-sneaker-grey-7e1688-aq6i-f1r71"
+    },
+    "eraldo-ceggia": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Salvatore Santoro"
+      ],
+      "url": "https://www.eraldo.com/products/salvatore-santoro-jackets-346055"
+    },
+    "flanella-bologna": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "DEPARTMENT 5"
+      ],
+      "url": "https://www.flanella.com/products/department-5-department-5-jeans-up541-2ds0086-083-812-blu"
+    },
+    "franz-kraler-cortina-d-ampezzo": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "MIU MIU"
+      ],
+      "url": "https://franzkraler.com/products/5e760e-fksf0161"
+    },
+    "galiano-napoli": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "ESSENTIAL PARFUMS"
+      ],
+      "url": "https://www.galianostore.com/products/essential-parfums-orange-x-santal-sapone-mani-corpo-500ml-esp002b25-essential-parfums"
+    },
+    "guarino-roma": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "GUARINO"
+      ],
+      "url": "https://guarinostore.com/products/guarino-girocollo-green-cashmere-marmotta-62706705"
+    },
+    "il-conte-terni": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Andy Tauer KAON"
+      ],
+      "url": "https://ilconte.style/products/andy-tauer-50ml-edp-geranium-absolue"
+    },
+    "il-duomo-novara": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "SAINT LAURENT"
+      ],
+      "url": "https://www.ilduomo.it/products/saint-laurent-belt-1"
+    },
+    "il-sellaio-casatenovo": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "GOLDEN GOOSE"
+      ],
+      "url": "https://ilsellaio.it/products/golden-goose-t-shirt-grey-1"
+    },
+    "j-berry-alessandria": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "PARIS TEXAS"
+      ],
+      "url": "https://jberryalessandria.com/products/jane-boot-60-calf-leather"
+    },
+    "julian-fashion-milano-marittima": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "GANNI"
+      ],
+      "url": "https://www.julian-fashion.com/products/borsa-a-spalla-ganni-con-placca-butterfly"
+    },
+    "lattuada-san-vittore-olona": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "VICTORIA BECKHAM"
+      ],
+      "url": "https://www.lattuadaboutique.it/products/cintura-dorian-b-finite-2cm-a047560"
+    },
+    "macciocu-sassari": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "AUTRY"
+      ],
+      "url": "https://www.macciocu.com/products/medalist-low-goat-e-suede-5"
+    },
+    "mantovani-shop-san-giovanni-valdarno": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "LACOSTE"
+      ],
+      "url": "https://mantovanishop.it/products/sf7612-70v-lacoste"
+    },
+    "michele-franzese-napoli": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Franzese Collection"
+      ],
+      "url": "https://michelefranzesemoda.com/products/t-shirt-oversize-skateball-new-york-聳-arte-gotica-m04-black-franzese-collection"
+    },
+    "noha-brindisi": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "AFTER LABEL"
+      ],
+      "url": "https://nohamoda.it/products/piumino-uomo-pinzolo-a00027-pinzolon081-999-nero-after-label"
+    },
+    "nugnes-trani": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "CARHARTT WIP"
+      ],
+      "url": "https://nugnes1920.com/products/carhartt-wip-action-t-shirt-with-striped-pattern-black-i037735-42vxx-000057179"
+    },
+    "pizzolante-trani": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Pizzolante 1911 - Trani"
+      ],
+      "url": "https://pizzolante.it/products/buono-regalo"
+    },
+    "santa-eulalia-barcelona": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Miu Miu"
+      ],
+      "url": "https://www.santaeulalia.com/products/miu-miu-shorts-tcnicos-logo-762-000613-01"
+    },
+    "scaglione-ischia": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Weekend Max Mara"
+      ],
+      "url": "https://scaglioneischia.com/products/cappello-con-visiera-wkapomposa-cammello-weekend-max-mara-donna"
+    },
+    "suit-lecce": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Alaia"
+      ],
+      "url": "https://suitnegozi.com/products/alaia_ballerine-in-rete-laminata-e-pelle-verniciata_metallico_aa3a029tk028-090argentblanc"
+    },
+    "boutique-tricot-chianciano-terme": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "POLO RALPH LAUREN"
+      ],
+      "url": "https://boutiquetricot.com/products/logo-embroidered-baseball-cap-710548524005-nubuck-relay-blue-polo-ralph-lauren"
+    },
+    "verso-antwerp": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "ANAPSARA"
+      ],
+      "url": "https://www.verso.com/products/anapsara-small-dragonfly-ring-2"
+    },
+    "vietti-arona": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "Miu Miu"
+      ],
+      "url": "https://viettishop.com/products/women-miu-miu-new-balance-x-miu-miu-530-l-low-top-sneakers-5e165e-27522838"
+    },
+    "vinicio-legnano": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "LONGCHAMP"
+      ],
+      "url": "https://vinicio.com/products/longchamp-pochette-le-pliage-originale-con-manico-34175089-p71"
+    },
+    "white-7-lecce": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "HARRIS WHARF LONDON"
+      ],
+      "url": "https://white7.it/products/harris-wharf-london-parka-in-lana-pressata-e-boucle-kaki-scuro"
+    },
+    "wise-cremona": {
+      "section": "Prodotto sul sito ufficiale",
+      "names": [
+        "FORTELA"
+      ],
+      "url": "https://www.wiseboutique.com/products/camicia-in-flanella-stampata"
     }
   }
 }

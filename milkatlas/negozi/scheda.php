@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/../api/fonti.inc.php';
 ini_set('display_errors', '0');
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -69,6 +70,7 @@ try {
                     WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
                 $brands->execute([$row['retailer_id']]);
                 foreach ($brands as $item) {
+                    if (!fonteRetailer($slug,$item['fonte_url']) || $item['tipo_fonte']==='guida_settore') continue;
                     $key = $item['tipo_fonte'];
                     $sections = ['prodotto'=>'Marchi con prodotti documentati','indice_negozio'=>'Elenco designer del retailer',
                         'indice_senza_prodotti'=>'Marchi elencati con zero prodotti online','guida_settore'=>'Marchi segnalati da guide di settore'];
@@ -80,7 +82,7 @@ try {
         if ($profile) {
             $supplement = json_decode(file_get_contents(__DIR__ . '/designer.json'),true);
             $set = $supplement['gruppi'][$supplement['negozi'][$slug] ?? ''] ?? null;
-            if ($set) {
+            if ($set && fonteRetailer($slug,$set['url'])) {
                 require_once __DIR__ . '/../api/connection.php';
                 $names = $set['names'];
                 $query = connection()->prepare('SELECT nome,brand_id FROM milk_atlas_brand WHERE nome IN (' . implode(',',array_fill(0,count($names),'?')) . ') ORDER BY brand_id');
@@ -88,12 +90,18 @@ try {
                 $ids = [];
                 foreach ($query as $item) $ids[strtolower($item['nome'])] = $item['brand_id'];
                 foreach ($names as $name) {
+                    $duplicate = false;
+                    foreach ($brandLinks as $items) foreach ($items as $item) {
+                        if (strcasecmp($item['nome'],$name)===0) $duplicate = true;
+                    }
+                    if ($duplicate) continue;
                     $brandLinks[$set['section']][] = ['nome'=>$name,'fonte_url'=>$set['url'],
                         'brand_id'=>$ids[strtolower($name)] ?? 'designer-' . substr(hash('sha256',$name),0,24)];
                 }
             }
         }
         if ($profile !== null) {
+            $profile = datiRetailer($slug,$profile);
             $status = 200;
             $canonical = $directory . ($type === 'sede' ? 'sedi/' : '') . $slug . '/';
         }
@@ -142,7 +150,7 @@ if ($profile) {
 <?php
 $mapping = json_decode(file_get_contents(__DIR__ . '/mappatura.json'), true);
 $entry = $mapping[$slug] ?? [];
-$mode = $entry['mode'] ?? 'Assortimento da verificare';
+$mode = $brandLinks ? ($entry['mode'] ?? 'Fonte ufficiale del retailer') : 'Catalogo ufficiale da verificare';
 if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Marchi con prodotti documentati'])) {
     $mode = 'Assortimento documentato dal retailer';
 } elseif (isset($brandLinks['Marchi segnalati da guide di settore'])) {
@@ -156,6 +164,10 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
 
 <?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
 </section>
+<?php $details = json_decode(file_get_contents(__DIR__.'/dossier.json'),true)[$slug] ?? []; ?>
+<?php if ($details): ?><section class="fact-box full"><h2>Informazioni sulla boutique</h2><dl>
+<?php foreach ($details as [$field,$value,$source]): ?><dt><strong><?= h($field) ?></strong></dt><dd><?= brandText($value,$linkedNames,$root) ?><?php if ($source): ?> · <a href="<?= h($source) ?>">Fonte</a><?php endif; ?></dd><?php endforeach; ?>
+</dl></section><?php endif; ?>
 <?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
 <section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>

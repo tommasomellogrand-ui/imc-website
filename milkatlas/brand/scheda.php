@@ -3,6 +3,7 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/../api/connection.php';
 function h($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+require_once __DIR__.'/../api/fonti.inc.php';
 function publicUrl($s): bool {
     return is_string($s) && filter_var($s, FILTER_VALIDATE_URL) && in_array(parse_url($s, PHP_URL_SCHEME), ['http','https'], true);
 }
@@ -19,7 +20,9 @@ if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
         if ($brand) {
             $q = $db->prepare("SELECT r.insegna,r.citta,p.slug, p.profilo_pubblico->>'$.nome' AS profilo_nome, rb.tipo_fonte,rb.fonte_url FROM milk_atlas_retailer_brand rb JOIN milk_atlas_retailers r ON r.retailer_id=rb.retailer_id LEFT JOIN milk_atlas_retailer_profili p ON p.retailer_id=r.retailer_id WHERE rb.brand_id=? ORDER BY COALESCE(profilo_nome,r.insegna),r.citta");
             $q->execute([$brand['brand_id']]);
-            $stores = $q->fetchAll();
+            $stores = array_values(array_filter($q->fetchAll(), static function($store){
+                return $store['tipo_fonte'] !== 'guida_settore' && fonteRetailer($store['slug'],$store['fonte_url']);
+            }));
             $status = 200;
         }
     } catch (Throwable $e) { $brand = null; $status = 503; }

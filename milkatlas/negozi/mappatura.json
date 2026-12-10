@@ -1,19 +1,11 @@
 {
-  "virgola-32-milano": {
-    "review": 1,
-    "mode": "Guida di settore",
-    "note": "Flashionshop elenca i designer della boutique. La stagione e la disponibilità dei singoli articoli restano da accertare."
-  },
+  "virgola-32-milano": {},
   "bang-bang-bologna": {
     "review": 1,
     "mode": "Catalogo da reperire",
     "note": "Le guide identificano il negozio. Occorre una fonte recente del retailer per attribuire i marchi."
   },
-  "it-and-more-milano": {
-    "review": 2,
-    "mode": "Documentazione storica",
-    "note": "I nomi e i prezzi documentati si riferiscono alla Milano di Expo 2015."
-  },
+  "it-and-more-milano": {},
   "sabbie-napoli": {
     "review": 0,
     "mode": "Identità da verificare",
@@ -29,21 +21,13 @@
     "mode": "Shop del marchio",
     "note": "Lo shop documenta la collezione del marchio. La disponibilità nella sede storica di Mykonos resta da verificare."
   },
-  "na-too-shanghai": {
-    "review": 1,
-    "mode": "Identità da verificare",
-    "note": "Le fonti descrivono un marchio. Resta da identificare il punto vendita di Shanghai."
-  },
+  "na-too-shanghai": {},
   "archivio-crema": {
     "review": 0,
     "mode": "Identità da verificare",
     "note": "La sola città di Crema e l’insegna incompleta impediscono un abbinamento affidabile."
   },
-  "and-style-istanbul": {
-    "review": 2,
-    "mode": "Documentazione storica di rete",
-    "note": "Le segnalazioni di marchi risalgono al 2012 e riguardano la rete di Istanbul."
-  },
+  "and-style-istanbul": {},
   "andshop-aoyama-tokyo": {
     "review": 5,
     "mode": "Elenco ufficiale della sede",
@@ -170,13 +154,7 @@
   },
   "guarini-pescara": {
     "review": 1,
-    "mentions": [
-      {
-        "url": "https://www.flashionshop.com/negozi/guarini-concept/",
-        "count": 42,
-        "scope": "Guida di settore"
-      }
-    ]
+    "mentions": []
   },
   "guarino-roma": {
     "review": 5,
@@ -213,13 +191,7 @@
   },
   "kilto-brescia": {
     "review": 3,
-    "mentions": [
-      {
-        "url": "https://www.ilovecomm.com/negozi/kilto",
-        "count": 42,
-        "scope": "Guida di settore"
-      }
-    ]
+    "mentions": []
   },
   "kottmann-herrenmode-sursee": {
     "review": 3,
@@ -254,11 +226,6 @@
         "url": "https://www.marinotticortina.it/it/stores/marinotti-160",
         "count": 1,
         "scope": "Sito del retailer"
-      },
-      {
-        "url": "https://www.flashionshop.com/negozi/marinotti/",
-        "count": 20,
-        "scope": "Guida di settore"
       }
     ]
   },
@@ -329,13 +296,7 @@
   },
   "spinazze-san-dona-di-piave": {
     "review": 5,
-    "mentions": [
-      {
-        "url": "https://www.flashionshop.com/negozi/spinazze-3/",
-        "count": 23,
-        "scope": "Guida di settore"
-      }
-    ]
+    "mentions": []
   },
   "tagiuri-ravenna": {
     "review": 0
@@ -448,12 +409,7 @@
     "url": "https://www.pavingroup.com/designers/",
     "label": "Designer del gruppo Pavin"
   },
-  "antonia-milano-via-cusani-5": {
-    "mode": "Segnalazione di settore · assortimento del sito",
-    "note": "La guida Within associa via Cusani 5 a Nike, New Balance, ASICS e Gucci sulla base del sito Antonia del 18 ottobre 2026. La disponibilità fisica resta da verificare.",
-    "url": "https://shopwithin.co/directory/milan/boutiques/antonia",
-    "label": "Within · fonte e data"
-  },
+  "antonia-milano-via-cusani-5": {},
   "antonia-milano-via-sant-andrea-10": {
     "mode": "Evento documentato nella sede",
     "note": "Durante la Milano Design Week 2026 Antonia ha presentato Nike ACG in via Sant’Andrea. La sede comprende spazi uomo e donna e cinque corner monomarca a rotazione.",

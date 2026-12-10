@@ -21,6 +21,7 @@ function param(string $key): string {
 }
 
 require_once __DIR__ . '/connection.php';
+require_once __DIR__.'/fonti.inc.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
@@ -45,6 +46,7 @@ try {
             WHERE TRIM(r.insegna) <> '' ORDER BY r.insegna, r.citta, r.retailer_id");
         foreach ($profiles as $row) {
             $item = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
+            $item = datiRetailer($row['slug'],$item);
             $items[] = ['slug' => $row['slug'], 'data' => $row['verificato_il']] +
                 array_intersect_key($item, array_flip(['nome','citta','stato','categorie','canali','fatti','fonti']));
         }
