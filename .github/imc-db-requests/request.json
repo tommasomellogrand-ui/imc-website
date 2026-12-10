@@ -1,7 +1,11 @@
 {
-  "request_id": "fioretti-portraits-20261210-check",
-  "purpose": "Verify current manager record before linking approved portraits",
-  "action": "query",
+  "request_id": "fioretti-portraits-20261210-plan",
+  "action": "plan_migration",
   "target": "core",
-  "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE full_name='Marco Fioretti'"
+  "migration_id": "marco_fioretti_portraits_20261210",
+  "purpose": "Associate Marco Fioretti with his two published portraits",
+  "data_migration": true,
+  "statements": [
+    "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL"
+  ]
 }
