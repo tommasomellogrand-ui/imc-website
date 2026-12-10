@@ -9,6 +9,19 @@ function h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function brandText(string $text, array $names, string $root): string {
+    if (!$names || $text === '') return h($text);
+    $keys = array_keys($names);
+    usort($keys, static function($a,$b){ return strlen((string)$b) <=> strlen((string)$a); });
+    $pattern = '~(?<![\pL\pN])(' . implode('|',array_map(static function($v){return preg_quote((string)$v,'~');},$keys)) . ')(?![\pL\pN])~u';
+    $pieces = preg_split($pattern,$text,-1,PREG_SPLIT_DELIM_CAPTURE);
+    $html = '';
+    foreach ($pieces as $i=>$piece) {
+        $html .= ($i % 2) ? '<a href="' . h($root) . 'brand/' . rawurlencode(strtolower($names[$piece])) . '/">' . h($piece) . '</a>' : h($piece);
+    }
+    return $html;
+}
+
 $directory = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
 $root = rtrim(dirname($directory), '/') . '/';
 $slug = $_GET['slug'] ?? '';
@@ -43,13 +56,14 @@ try {
             }
         } elseif ($type === 'profilo') {
             require_once __DIR__ . '/../api/connection.php';
-            $query = connection()->prepare("SELECT p.retailer_id, p.profilo_pubblico, p.verificato_il
+            $query = connection()->prepare("SELECT r.paese_iso, p.retailer_id, p.profilo_pubblico, p.verificato_il
                 FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
                 WHERE p.slug = ? AND TRIM(r.insegna) <> ''");
             $query->execute([$slug]);
             if ($row = $query->fetch()) {
                 $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
                 $profile['data'] = $row['verificato_il'];
+                $country = $row['paese_iso'];
                 $brands = connection()->prepare("SELECT b.brand_id, b.nome, rb.tipo_fonte, rb.fonte_url
                     FROM milk_atlas_retailer_brand rb JOIN milk_atlas_brand b ON b.brand_id=rb.brand_id
                     WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
@@ -60,6 +74,22 @@ try {
                         'indice_senza_prodotti'=>'Marchi elencati con zero prodotti online','guida_settore'=>'Marchi segnalati da guide di settore'];
                     $section = $sections[$key] ?? 'Altre segnalazioni da verificare';
                     $brandLinks[$section][] = $item;
+                }
+            }
+        }
+        if ($profile) {
+            $supplement = json_decode(file_get_contents(__DIR__ . '/designer.json'),true);
+            $set = $supplement['gruppi'][$supplement['negozi'][$slug] ?? ''] ?? null;
+            if ($set) {
+                require_once __DIR__ . '/../api/connection.php';
+                $names = $set['names'];
+                $query = connection()->prepare('SELECT nome,brand_id FROM milk_atlas_brand WHERE nome IN (' . implode(',',array_fill(0,count($names),'?')) . ') ORDER BY brand_id');
+                $query->execute($names);
+                $ids = [];
+                foreach ($query as $item) $ids[strtolower($item['nome'])] = $item['brand_id'];
+                foreach ($names as $name) {
+                    $brandLinks[$set['section']][] = ['nome'=>$name,'fonte_url'=>$set['url'],
+                        'brand_id'=>$ids[strtolower($name)] ?? 'designer-' . substr(hash('sha256',$name),0,24)];
                 }
             }
         }
@@ -76,6 +106,8 @@ http_response_code($status);
 header('Cache-Control: no-cache, no-store, must-revalidate');
 $name = $profile['nome'] ?? ($status === 404 ? 'Scheda non trovata' : 'Scheda temporaneamente non disponibile');
 $title = $name;
+$linkedNames = [];
+foreach ($brandLinks as $items) foreach ($items as $item) $linkedNames[$item['nome']] = $item['brand_id'];
 if ($profile) {
     $title .= ' · ' . $profile['citta'];
     if ($type === 'sede') $title .= ' · ' . $profile['stato'];
@@ -88,8 +120,8 @@ if ($profile) {
 <?php if ($profile): ?><link rel="canonical" href="<?= h($canonical) ?>"><?php endif; ?>
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
-<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=1">
-</head><body>
+<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=brand-grid-2">
+<script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
 <nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','territori/' => 'Territori'] as $path => $label): ?>
@@ -101,6 +133,11 @@ if ($profile) {
 <?php if ($profile): ?><p class="code"><?= $type === 'sede' ? 'Sede' : 'Boutique' ?></p><?php endif; ?>
 <h1><?= h($name) ?></h1></section>
 <?php if ($profile): ?><div class="location-box"><strong><?= h($profile['citta']) ?></strong><p><?= h($profile['stato']) ?></p></div><?php endif; ?></div>
+<?php if ($profile && $brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
+<div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h($section) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
+<?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h($section) ?></h3><ul class="designer-grid">
+<?php foreach ($items as $item): ?><li><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?><span aria-hidden="true">→</span></a>
+<?php if (parse_url($item['fonte_url'] ?? '',PHP_URL_SCHEME)==='https'): ?><a class="designer-source" href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per '.$item['nome']) ?>">Fonte ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section><?php endforeach; ?></section><?php endif; ?>
 <?php if ($profile): ?><div class="fact-grid">
 <?php
 $mapping = json_decode(file_get_contents(__DIR__ . '/mappatura.json'), true);
@@ -113,10 +150,10 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
 }
 ?>
 <section class="fact-box full"><h2>Mappatura dell’assortimento</h2><p><strong><?= h($mode) ?></strong></p>
-<?php if (!empty($entry['note'])): ?><p><?= h($entry['note']) ?></p><?php endif; ?>
+<?php if (!empty($entry['note'])): ?><p><?= brandText($entry['note'],$linkedNames,$root) ?></p><?php endif; ?>
 <?php if (!empty($entry['url'])): ?><p><a href="<?= h($entry['url']) ?>"><?= h($entry['label']) ?> ↗</a></p><?php endif; ?>
 <?php foreach (($entry['mentions'] ?? []) as $match): ?><p>Marchi già censiti il cui nome compare nella fonte consultata il 10/12/2026: <?= (int)$match['count'] ?> · <a href="<?= h($match['url']) ?>"><?= h($match['scope']) ?></a></p><?php endforeach; ?>
-<?php if ($type === 'sede' && !empty($channels['marchi'])): ?><details><summary>Designer del gruppo (<?= count($channels['marchi']) ?>)</summary><p><?= h(implode(' · ', $channels['marchi'])) ?></p></details><?php endif; ?>
+
 <?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
 </section>
 <?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
@@ -126,12 +163,38 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
     $section = preg_replace('/ \([0-9]+\)$/', '', $label);
     if (isset($brandLinks[$section]) || ($section === 'Marchi nel catalogo del negozio' &&
         (isset($brandLinks['Marchi con prodotti documentati']) || isset($brandLinks['Elenco designer del retailer'])))) continue; ?>
-<section class="fact-box"><h2><?= h($label) ?></h2><p><?= h($value) ?></p></section>
+<section class="fact-box"><h2><?= h($label) ?></h2><p><?php
+$localCodes = ['JP'=>'JPY','CN'=>'CNY','US'=>'USD','CA'=>'CAD','AU'=>'AUD','HK'=>'HKD','NZ'=>'NZD','SG'=>'SGD','GB'=>'GBP','TR'=>'TRY','CH'=>'CHF'];
+$local = $localCodes[$country ?? ''] ?? '';
+$symbols = ['¥'=>in_array($local,['JPY','CNY'],true)?$local:'','£'=>'GBP','₺'=>'TRY','$'=>in_array($local,['USD','CAD','AUD','HKD','NZD','SGD'],true)?$local:''];
+$unit = '(?:JPY|CHF|GBP|USD|TRY|CNY|CAD|AUD|HKD|NZD|SGD|SEK|NOK|DKK|PLN|CZK|HUF|INR|BRL|MXN|ZAR|KRW|THB|IDR|ILS|RON|MYR|PHP|ISK|[¥£₺$])';
+$amount = '[0-9]+(?:[.,][0-9]+)*';
+$pattern = '~(?<![\pL\pN])('.$unit.')\s*('.$amount.')|('.$amount.')\s*('.$unit.')(?![\pL\pN])~u';
+preg_match_all($pattern,$value,$hits,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+$offset = 0;
+$converted = false;
+foreach ($hits as $hit) {
+    [$original,$start] = $hit[0];
+    echo brandText(substr($value,$offset,$start-$offset),$linkedNames,$root);
+    $prefix = $hit[1][1] >= 0;
+    $symbol = $prefix ? $hit[1][0] : $hit[4][0];
+    $code = $symbols[$symbol] ?? $symbol;
+    $number = $prefix ? $hit[2][0] : $hit[3][0];
+    require_once __DIR__ . '/cambi.inc.php';
+    $fx = $fx ?? cambiEuro();
+    if (isset($fx['rates'][$code])) {
+        $plain = preg_replace('/[.,](?=\d{3}(?:[.,]|$))/','',$number);
+        $eur = (float)str_replace(',','.',$plain) / $fx['rates'][$code];
+        echo '<strong>'.number_format($eur,2,',','.').' €</strong> ('.h($number.' '.$code).')';
+        $converted = true;
+    } else echo h($original);
+    $offset = $start + strlen($original);
+}
+echo brandText(substr($value,$offset),$linkedNames,$root);
+if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">Cambio BCE del '.h(date('d/m/Y',strtotime($fx['date']))).'</a>';
+?></p></section>
 <?php endforeach; ?>
-<?php foreach ($brandLinks as $section=>$items): ?>
-<section class="fact-box full"><h2><?= h($section) ?> (<?= count($items) ?>)</h2><ul class="tags brand-tags">
-<?php foreach ($items as $item): ?><li><a href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?></a><?php if (parse_url($item['fonte_url'] ?? '', PHP_URL_SCHEME) === 'https'): ?> <a href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per ' . $item['nome']) ?>">↗</a><?php endif; ?></li><?php endforeach; ?>
-</ul></section><?php endforeach; ?>
+
 </div>
 <?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
 <?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>

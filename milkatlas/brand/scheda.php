@@ -24,6 +24,18 @@ if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
         }
     } catch (Throwable $e) { $brand = null; $status = 503; }
 }
+if (is_string($id) && preg_match('/^designer-[0-9a-f]{24}$/D', $id)) {
+    $extra = json_decode(file_get_contents(__DIR__ . '/../negozi/designer.json'), true);
+    foreach ($extra['gruppi'] as $set) {
+        foreach ($set['names'] as $name) {
+            if ('designer-' . substr(hash('sha256', $name),0,24) !== $id) continue;
+            $brand = ['brand_id'=>'','nome'=>$name,'fonte'=>$set['section'],'fonti_url'=>json_encode([$set['url']]),
+                'verificato_il'=>'2026-12-10','paese_iso'=>'','sito_web'=>'','instagram'=>''];
+            $status = 200;
+            break 2;
+        }
+    }
+}
 http_response_code($status);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
@@ -46,10 +58,10 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
       <a class="channel" href="<?= h($brand[$field]) ?>"><?= h($label) ?> ↗</a>
     <?php endif; endforeach; endif; ?>
   </section>
-  <?php if ($brand): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($stores) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
+  <?php if ($brand && $brand['brand_id']): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($stores) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
 </div>
 <?php if ($brand): ?>
-<section id="boutique" class="store-section"><h2>Boutique</h2>
+<?php if ($brand['brand_id']): ?><section id="boutique" class="store-section"><h2>Boutique</h2>
 <?php if (!$stores): ?><p class="empty-box">Nessuna boutique ancora collegata in Milk Atlas.</p>
 <?php else: ?><ul class="store-grid">
 <?php foreach ($stores as $r): ?>
@@ -58,7 +70,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
     <h3><?php if ($r['slug']): ?><a href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/"><?= h($r['profilo_nome'] ?: $r['insegna']) ?></a><?php else: ?><?= h($r['insegna']) ?><?php endif; ?></h3>
     <div class="evidence"><?php if (publicUrl($r['fonte_url'])): ?><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?> ↗</a><?php else: ?><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?><?php endif; ?></div>
   </li>
-<?php endforeach; ?></ul><?php endif; ?></section>
+<?php endforeach; ?></ul><?php endif; ?></section><?php endif; ?>
 <section class="source-box"><div><h2>Fonti del marchio</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
 <div><strong><?= h($brand['fonte']) ?></strong><div class="source-links">
 <?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?> ↗</a><?php endif; endforeach; ?>

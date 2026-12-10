@@ -1,2 +1,3 @@
 RewriteEngine On
 RewriteRule ^(brd-[0-9]{6})/?$ scheda.php?id=$1 [L]
+RewriteRule ^(designer-[0-9a-f]{24})/?$ scheda.php?id=$1 [L]
