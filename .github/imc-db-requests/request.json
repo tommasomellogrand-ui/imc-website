@@ -1,8 +1,8 @@
 {
   "action": "query",
   "target": "imc",
-  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE LOWER(insegna) REGEXP 'nubian|pritelli|acqua.?salata|moliera|atelier|frank.?bros|family|poma|piccolo.?lord|sheet.?1|factoria|barcode|^prm$|extra butter|eden|sneakerstudio|impact mood' AND (LOWER(citta) REGEXP 'tokyo|rimini|cattolica|wara|wars|vigevano|lisbon|lisboa|lleida|olot|empuri|sorrento|monaco|k.ln|cologne|avignon|krak|london|long island' OR retailer_id IN ('RET-009574','RET-010216')) ORDER BY retailer_id",
+  "sql": "SELECT retailer_id,insegna,citta,paese_iso,ragione_sociale FROM milk_atlas_retailers WHERE CONCAT_WS(' ',insegna,ragione_sociale) REGEXP 'alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|moliera|new six|six london|nubian|piccolo lord|sheet.?1|pritelli|acqua.?salata|stadium goods|sneakerstudio|(^| )prm($| )' OR retailer_id IN ('RET-009574','RET-023363','RET-025429') ORDER BY retailer_id",
   "limit": 450,
-  "request_id": "ff19_match_locations_1210c",
-  "purpose": "Controllo insegne e sedi identificate"
+  "request_id": "ff19_match_legal_1210d",
+  "purpose": "Riscontro di insegne e denominazioni aziendali per i 19 partner"
 }
