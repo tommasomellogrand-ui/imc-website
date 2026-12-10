@@ -24,6 +24,7 @@ jobs:
           php -l milkatlas/api/connection.php
           php -l milkatlas/negozi/scheda.php
           php -l milkatlas/brand/index.php
+          php -l milkatlas/brand/scheda.php
           php -l milkatlas/api/retailers.php
           for path in index.html negozi/index.html marchi/index.html territori/index.html stile.css logo.webp; do test -s "milkatlas/$path"; done
       - name: Publish and verify the site
@@ -83,6 +84,8 @@ jobs:
               route = p.relative_to(site).as_posix().removesuffix('index.html') if p.name == 'index.html' else p.relative_to(site).as_posix()
               if route == 'negozi/scheda.php':
                   route = 'negozi/sedi/antonia-milano-via-cusani-5/'
+              if route == 'brand/scheda.php':
+                  route = 'brand/brd-000001/'
               url = base + route + '?v=' + os.environ['GITHUB_SHA'][:12]
               for attempt in range(3):
                   try:
@@ -90,6 +93,8 @@ jobs:
                           body = response.read()
                           if route == 'negozi/sedi/antonia-milano-via-cusani-5/':
                               assert b'<h1>Antonia</h1>' in body and b'Via Cusani 5' in body
+                          elif route == 'brand/brd-000001/':
+                              assert b'BRD-000001' in body and b'Boutique collegate' in body
                           elif route == 'brand/index.php':
                               assert b'<h1>Brand</h1>' in body and b'class="brand-entry"' in body
                           elif route == 'api/connection.php':
