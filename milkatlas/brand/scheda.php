@@ -33,15 +33,32 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
-<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"></head><body>
+<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Negozi</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>marchi/">Marchi</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
-<main id="contenuto"><div class="wrap intro"><a href="<?= $base ?>brand/">Tutti i brand</a><h1><?= h($title) ?></h1>
-<?php if ($brand): ?><p><?= h($brand['brand_id']) ?><?php if ($brand['paese_iso']): ?> · <?= h($brand['paese_iso']) ?><?php endif; ?></p>
-<?php foreach (['sito_web'=>'Sito ufficiale','instagram'=>'Instagram'] as $field=>$label): if (publicUrl($brand[$field])): ?><a href="<?= h($brand[$field]) ?>"><?= h($label) ?></a> <?php endif; endforeach; ?></div>
-<section class="wrap section compact"><h2>Boutique collegate (<?= count($stores) ?>)</h2>
-<?php if (!$stores): ?><p>Nessuna boutique ancora collegata in Milk Atlas.</p><?php else: ?><ul>
-<?php foreach ($stores as $r): ?><li><strong><?php if ($r['slug']): ?><a href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/"><?= h($r['profilo_nome'] ?: $r['insegna']) ?></a><?php else: ?><?= h($r['insegna']) ?><?php endif; ?></strong> · <?= h($r['citta']) ?> · <?php if (publicUrl($r['fonte_url'])): ?><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?></a><?php else: ?><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?><?php endif; ?></li>
+<main id="contenuto" class="wrap dossier">
+<a class="back" href="<?= $base ?>brand/">← Tutti i brand</a>
+<div class="opening">
+  <section class="identity">
+    <?php if ($brand): ?><p class="code"><?= h($brand['brand_id']) ?><?php if ($brand['paese_iso']): ?> · <?= h($brand['paese_iso']) ?><?php endif; ?></p><?php endif; ?>
+    <h1><?= h($title) ?></h1>
+    <?php if ($brand): foreach (['sito_web'=>'Sito ufficiale','instagram'=>'Instagram'] as $field=>$label): if (publicUrl($brand[$field])): ?>
+      <a class="channel" href="<?= h($brand[$field]) ?>"><?= h($label) ?> ↗</a>
+    <?php endif; endforeach; endif; ?>
+  </section>
+  <?php if ($brand): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($stores) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
+</div>
+<?php if ($brand): ?>
+<section id="boutique" class="store-section"><h2>Boutique</h2>
+<?php if (!$stores): ?><p class="empty-box">Nessuna boutique ancora collegata in Milk Atlas.</p>
+<?php else: ?><ul class="store-grid">
+<?php foreach ($stores as $r): ?>
+  <li class="store-box">
+    <p class="city"><?= h($r['citta']) ?></p>
+    <h3><?php if ($r['slug']): ?><a href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/"><?= h($r['profilo_nome'] ?: $r['insegna']) ?></a><?php else: ?><?= h($r['insegna']) ?><?php endif; ?></h3>
+    <div class="evidence"><?php if (publicUrl($r['fonte_url'])): ?><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?> ↗</a><?php else: ?><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?><?php endif; ?></div>
+  </li>
 <?php endforeach; ?></ul><?php endif; ?></section>
-<section class="wrap section compact"><h2>Fonti del marchio</h2><p><?= h($brand['fonte']) ?><?php if ($brand['verificato_il']): ?> · Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?><?php endif; ?></p><div class="sources">
-<?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?></a><?php endif; endforeach; ?>
-</div></section><?php else: ?></div><?php endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>
+<section class="source-box"><div><h2>Fonti del marchio</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
+<div><strong><?= h($brand['fonte']) ?></strong><div class="source-links">
+<?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?> ↗</a><?php endif; endforeach; ?>
+</div></div></section><?php endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>

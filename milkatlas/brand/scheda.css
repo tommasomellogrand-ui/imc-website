@@ -1,0 +1,34 @@
+.dossier { padding-block: 1.5rem 4rem; overflow-wrap: anywhere; }
+.back { display: inline-block; margin-bottom: 1.25rem; font-size: .9rem; }
+.opening, .store-grid, .source-box { display: grid; gap: .85rem; }
+.opening { grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr); }
+.identity, .store-count, .source-box, .store-box, .empty-box { border-radius: .65rem; }
+.identity, .store-count { padding: clamp(1.5rem, 4vw, 3.5rem); }
+.identity { background: var(--forest); color: white; align-content: center; min-height: 14rem; }
+.identity h1 { font-size: clamp(2.8rem, 6vw, 5.9rem); }
+.code, .city { font: 650 .77rem/1.5 Inter, Arial, sans-serif; letter-spacing: .08em; }
+.code { color: #d7e4c9; margin-bottom: 1.15rem; }
+.channel { display: inline-block; margin: 1rem 1rem 0 0; }
+.store-count { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .8rem; color: var(--forest); background: #dfe9ba; text-decoration: none; }
+.store-count strong { font: 400 clamp(3.2rem, 6vw, 6rem)/1 Georgia, serif; }
+.down { position: absolute; right: 1.2rem; bottom: 1.2rem; }
+.store-count:hover { background: #d4e4a6; }
+.store-section { margin: 2.8rem 0 2rem; scroll-margin-top: 1rem; }
+.store-section h2, .source-box h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
+.store-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); padding: 0; margin: 1.1rem 0 0; list-style: none; }
+.store-box, .empty-box { background: white; border: 1px solid var(--line); padding: 1.2rem; }
+.store-box { display: flex; flex-direction: column; }
+.city { color: var(--muted); text-transform: uppercase; }
+.store-box h3 { margin: .45rem 0 1.25rem; line-height: 1.2; }
+.store-box h3 a { text-decoration-thickness: 1px; }
+.evidence { margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--line); font-size: .86rem; }
+.empty-box { margin-top: 1rem; }
+.source-box { padding: clamp(1.3rem, 3vw, 2.4rem); grid-template-columns: 1fr 1fr; background: var(--tint); align-items: center; }
+.source-box p, .source-links { margin-top: .5rem; }
+.source-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+@media(max-width: 42rem) {
+  .opening, .store-grid, .source-box { grid-template-columns: 1fr; }
+  .identity { min-height: 10rem; }
+  .store-count { flex-direction: row; align-items: center; padding: 1rem 3rem 1rem 1.5rem; }
+  .store-count strong { font-size: 2.8rem; }
+}
