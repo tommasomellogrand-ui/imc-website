@@ -1,32 +1,41 @@
 {
-  "request_id": "fioretti-portraits-20261210-check",
-  "completed_at": "2026-12-10T07:22:24.360824+00:00",
+  "request_id": "fioretti-portraits-20261210-plan",
+  "completed_at": "2026-12-10T07:23:09.982635+00:00",
   "http_status": 200,
   "request": {
-    "request_id": "fioretti-portraits-20261210-check",
-    "purpose": "Verify current manager record before linking approved portraits",
-    "action": "query",
+    "request_id": "fioretti-portraits-20261210-plan",
+    "action": "plan_migration",
     "target": "core",
-    "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE full_name='Marco Fioretti'"
+    "migration_id": "marco_fioretti_portraits_20261210",
+    "purpose": "Associate Marco Fioretti with his two published portraits",
+    "data_migration": true,
+    "statements": [
+      "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL"
+    ]
   },
   "response": {
     "ok": true,
-    "action": "query",
-    "target": "core",
-    "database": "Sql1956795_1",
-    "result": {
-      "rows": [
-        {
-          "manager_id": "MNG015",
-          "full_name": "Marco Fioretti",
-          "face_image_url": null,
-          "bust_image_url": null
-        }
-      ],
-      "returned_rows": 1,
-      "total_rows": 1,
-      "truncated": false,
-      "duration_ms": 1
-    }
+    "action": "plan_migration",
+    "plan": {
+      "target": "core",
+      "database": "Sql1956795_1",
+      "migration_id": "marco_fioretti_portraits_20261210",
+      "allow_destructive": false,
+      "data_migration": true,
+      "statements": [
+        "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL"
+      ]
+    },
+    "analysis": [
+      {
+        "sql": "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL",
+        "kind": "UPDATE",
+        "destructive": false,
+        "sha256": "07963a0d10732689b070d46e0bf64646331cb9835babdae7d745c6114e3200fc"
+      }
+    ],
+    "plan_sha256": "cb7d1f27f885054c59e33f118e482211354682fb0bac089d02763b95f41fd34f",
+    "expires_at": "2026-12-10T07:38:09+00:00",
+    "confirmation_token": "1796888289.396bbea0cf715c6f99226e9400423afaf0310bf7de7b3942cca96826b091a614"
   }
 }
