@@ -87,7 +87,7 @@ header('Content-Type: text/html; charset=utf-8');
       <div class="brand-grid">
       <?php foreach ($records as $brand): ?>
         <article class="brand-entry">
-          <h2><?= escape($brand['nome']) ?></h2>
+          <h2><a href="./<?= escape(strtolower($brand['brand_id'])) ?>/"><?= escape($brand['nome']) ?></a></h2>
           <p class="meta"><?= escape($brand['brand_id']) ?></p>
           <details><summary>Fonti</summary>
             <p><?= escape($brand['fonte']) ?></p>

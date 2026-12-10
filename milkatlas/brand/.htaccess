@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^(brd-[0-9]{6})/?$ scheda.php?id=$1 [L]
