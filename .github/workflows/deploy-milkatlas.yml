@@ -1,0 +1,86 @@
+name: Deploy Milk Atlas to Aruba
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'milkatlas/**'
+      - '.github/workflows/deploy-milkatlas.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: milkatlas-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate site
+        run: |
+          node --check milkatlas/atlante.js
+          node --check milkatlas/catalogo.js
+          for path in index.html negozi/index.html marchi/index.html territori/index.html stile.css logo.webp; do test -s "milkatlas/$path"; done
+      - name: Publish and verify the site
+        env:
+          FTP_HOST: ${{ vars.MILK_ATLAS_FTP_HOST || 'ftp.italianmastersclub.it' }}
+          FTP_ROOT: ${{ vars.MILK_ATLAS_FTP_ROOT || '/www.italianmastersclub.it/milkatlas' }}
+          SITE_URL: ${{ vars.MILK_ATLAS_URL || 'https://www.italianmastersclub.it/milkatlas/' }}
+          FTP_USER: ${{ secrets.MILK_ATLAS_FTP_USERNAME || secrets.ARUBA_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.MILK_ATLAS_FTP_PASSWORD || secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import ssl
+          import time
+          from ftplib import FTP_TLS, error_perm
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          site = Path('milkatlas')
+          paths = sorted((p for p in site.rglob('*') if p.is_file()),
+                         key=lambda p: (p.name == 'index.html', p == site / 'index.html', str(p)))
+          remote = os.environ['FTP_ROOT'].rstrip('/')
+          def enter(ftp, directory):
+              ftp.cwd('/')
+              for part in directory.strip('/').split('/'):
+                  if part:
+                      try:
+                          ftp.cwd(part)
+                      except error_perm:
+                          ftp.mkd(part)
+                          ftp.cwd(part)
+          for attempt in range(3):
+              try:
+                  with FTP_TLS(context=ssl.create_default_context(), timeout=45) as ftp:
+                      ftp.connect(os.environ['FTP_HOST'])
+                      ftp.login(os.environ['FTP_USER'], os.environ['FTP_PASSWORD'])
+                      ftp.prot_p()
+                      for p in paths:
+                          folder = p.relative_to(site).parent.as_posix()
+                          enter(ftp, remote if folder == '.' else remote + '/' + folder)
+                          with p.open('rb') as f:
+                              ftp.storbinary('STOR ' + p.name + '.uploading', f)
+                          ftp.rename(p.name + '.uploading', p.name)
+                  break
+              except Exception:
+                  if attempt == 2:
+                      raise
+                  time.sleep(3)
+          base = os.environ['SITE_URL'].rstrip('/') + '/'
+          for p in paths:
+              route = p.relative_to(site).as_posix().removesuffix('index.html') if p.name == 'index.html' else p.relative_to(site).as_posix()
+              url = base + route + '?v=' + os.environ['GITHUB_SHA'][:12]
+              for attempt in range(3):
+                  try:
+                      with urlopen(url, timeout=30) as response:
+                          if hashlib.sha256(response.read()).digest() != hashlib.sha256(p.read_bytes()).digest():
+                              raise ValueError('Contenuto pubblico diverso dal file previsto')
+                      break
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(3)
+              print('Verificato', route or '/')
+          PY
