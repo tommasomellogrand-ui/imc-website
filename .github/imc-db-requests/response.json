@@ -1,14 +1,14 @@
 {
-  "request_id": "ff19_match_locations_1210c",
-  "completed_at": "2026-12-10T11:40:25.701718+00:00",
+  "request_id": "ff19_match_legal_1210d",
+  "completed_at": "2026-12-10T11:41:00.916885+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE LOWER(insegna) REGEXP 'nubian|pritelli|acqua.?salata|moliera|atelier|frank.?bros|family|poma|piccolo.?lord|sheet.?1|factoria|barcode|^prm$|extra butter|eden|sneakerstudio|impact mood' AND (LOWER(citta) REGEXP 'tokyo|rimini|cattolica|wara|wars|vigevano|lisbon|lisboa|lleida|olot|empuri|sorrento|monaco|k.ln|cologne|avignon|krak|london|long island' OR retailer_id IN ('RET-009574','RET-010216')) ORDER BY retailer_id",
+    "sql": "SELECT retailer_id,insegna,citta,paese_iso,ragione_sociale FROM milk_atlas_retailers WHERE CONCAT_WS(' ',insegna,ragione_sociale) REGEXP 'alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|moliera|new six|six london|nubian|piccolo lord|sheet.?1|pritelli|acqua.?salata|stadium goods|sneakerstudio|(^| )prm($| )' OR retailer_id IN ('RET-009574','RET-023363','RET-025429') ORDER BY retailer_id",
     "limit": 450,
-    "request_id": "ff19_match_locations_1210c",
-    "purpose": "Controllo insegne e sedi identificate"
+    "request_id": "ff19_match_legal_1210d",
+    "purpose": "Riscontro di insegne e denominazioni aziendali per i 19 partner"
   },
   "response": {
     "ok": true,
@@ -21,31 +21,56 @@
           "retailer_id": "RET-001055",
           "insegna": "GRUPPO PRITELLI",
           "citta": "CATTOLICA",
-          "paese_iso": "IT"
+          "paese_iso": "IT",
+          "ragione_sociale": "GRUPPO PRITELLI SRL"
+        },
+        {
+          "retailer_id": "RET-009574",
+          "insegna": null,
+          "citta": "TOKYO",
+          "paese_iso": "JP",
+          "ragione_sociale": "NUBIAN VAPORS"
+        },
+        {
+          "retailer_id": "RET-009681",
+          "insegna": "LN-CC LATE NIGHT CAMELEON CAFE",
+          "citta": "LONDON",
+          "paese_iso": "GB",
+          "ragione_sociale": "LN-CC LONDON"
         },
         {
           "retailer_id": "RET-010216",
           "insegna": "SPAZIO PRITELLI UOMO",
           "citta": "FERRARA",
-          "paese_iso": "IT"
-        },
-        {
-          "retailer_id": "RET-014191",
-          "insegna": "L'ATELIER FENETRE",
-          "citta": "TOKYO",
-          "paese_iso": "JP"
+          "paese_iso": "IT",
+          "ragione_sociale": "GRUPPO PRITELLI"
         },
         {
           "retailer_id": "RET-016556",
           "insegna": "MOLIERA2.COM",
           "citta": "WARSAW",
-          "paese_iso": "PL"
+          "paese_iso": "PL",
+          "ragione_sociale": "IT FASHION SP. ZOO"
+        },
+        {
+          "retailer_id": "RET-023363",
+          "insegna": "EXTRA BUTTER",
+          "citta": "New York",
+          "paese_iso": "US",
+          "ragione_sociale": "EXTRA BUTTER"
+        },
+        {
+          "retailer_id": "RET-025429",
+          "insegna": "SIX LONDON",
+          "citta": "London",
+          "paese_iso": "GB",
+          "ragione_sociale": "B STORE"
         }
       ],
-      "returned_rows": 4,
-      "total_rows": 4,
+      "returned_rows": 7,
+      "total_rows": 7,
       "truncated": false,
-      "duration_ms": 222
+      "duration_ms": 1043
     }
   }
 }
