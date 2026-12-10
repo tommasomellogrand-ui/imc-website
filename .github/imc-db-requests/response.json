@@ -1,13 +1,13 @@
 {
-  "request_id": "bonzi-portraits-20261210-verify",
-  "completed_at": "2026-12-10T07:18:25.320788+00:00",
+  "request_id": "fioretti-portraits-20261210-check",
+  "completed_at": "2026-12-10T07:22:24.360824+00:00",
   "http_status": 200,
   "request": {
-    "request_id": "bonzi-portraits-20261210-verify",
-    "purpose": "Read back Federico Bonzi's published manager portraits",
+    "request_id": "fioretti-portraits-20261210-check",
+    "purpose": "Verify current manager record before linking approved portraits",
     "action": "query",
     "target": "core",
-    "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE manager_id='MNG012' AND full_name='Federico Bonzi'"
+    "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE full_name='Marco Fioretti'"
   },
   "response": {
     "ok": true,
@@ -17,16 +17,16 @@
     "result": {
       "rows": [
         {
-          "manager_id": "MNG012",
-          "full_name": "Federico Bonzi",
-          "face_image_url": "https://www.italianmastersclub.it/assets/managers/faces/federico-bonzi.jpg",
-          "bust_image_url": "https://www.italianmastersclub.it/assets/managers/busts/federico-bonzi.jpg"
+          "manager_id": "MNG015",
+          "full_name": "Marco Fioretti",
+          "face_image_url": null,
+          "bust_image_url": null
         }
       ],
       "returned_rows": 1,
       "total_rows": 1,
       "truncated": false,
-      "duration_ms": 0
+      "duration_ms": 1
     }
   }
 }
