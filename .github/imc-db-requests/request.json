@@ -1,7 +1,7 @@
 {
-  "request_id": "fioretti-portraits-20261210-verify",
-  "purpose": "Verify the published portraits associated with Marco Fioretti",
   "action": "query",
-  "target": "core",
-  "sql": "SELECT manager_id,full_name,face_image_url,bust_image_url FROM `IMC Manager Codex Global` WHERE manager_id='MNG015' AND full_name='Marco Fioretti'"
+  "target": "imc",
+  "sql": "SHOW TABLES LIKE 'milk_atlas_brand'",
+  "request_id": "milk-brand-white-20261210-precheck-v1",
+  "purpose": "Verifica tabella brand prima del caricamento WHITE"
 }
