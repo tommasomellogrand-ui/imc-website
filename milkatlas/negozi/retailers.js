@@ -9,6 +9,7 @@ const names = new Intl.DisplayNames(['it'], {type:'region'});
 const number = new Intl.NumberFormat('it');
 const countryName = code => /^[A-Z]{2}$/.test(code || '') ? names.of(code) : '—';
 const initialCountry = params.get('paese') || '';
+form.elements.farfetch.value = params.get('farfetch') === '1' ? '1' : '';
 form.elements.q.value = params.get('q') || '';
 form.elements.citta.value = params.get('citta') || '';
 if (/^[A-Z]{2}$/.test(initialCountry)) country.add(new Option(countryName(initialCountry), initialCountry, true, true));
@@ -20,7 +21,7 @@ function node(tag, value) {
   element.textContent = value;
   return element;
 }
-function makeTable(rows, links = []) {
+function makeTable(rows, links = [], farfetch = []) {
   const table = document.createElement('table');
   table.className = 'retailers';
   const header = table.createTHead().insertRow();
@@ -39,6 +40,11 @@ function makeTable(rows, links = []) {
         profile.href = new URL('./'+encodeURIComponent(links[index])+'/',import.meta.url).href;
         cell.append(profile);
       } else cell.textContent = value || '—';
+      if (cell.cellIndex === 0 && farfetch[index]) {
+        const badge = node('span', 'Farfetch');
+        badge.className = 'flag-farfetch';
+        cell.append(' ', badge);
+      }
     }
   }
   return table;
@@ -83,7 +89,7 @@ async function load() {
     }
     page = data.pagina;
     status.textContent = data.totale ? number.format(data.totale)+' anagrafiche con insegna · Pagina '+number.format(page)+' di '+number.format(data.pagine) : 'Nessun risultato. Modifica i filtri di ricerca.';
-    if (data.retailers.length) results.append(makeTable(data.retailers,data.schede));
+    if (data.retailers.length) results.append(makeTable(data.retailers,data.schede,data.farfetch));
     if (data.pagine > 1) pages.append(button('Precedente',()=>{page--;load()},page===1),button('Successiva',()=>{page++;load()},page===data.pagine));
   } catch (error) {
     if (controller.signal.aborted) return;

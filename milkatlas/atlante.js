@@ -139,6 +139,6 @@ if(page==='home'){
     document.querySelector('#archivio').hidden=curated;
     document.querySelector('#approfondimenti').hidden=!curated;
     document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
-    if(curated){count.textContent='Caricamento delle schede…';loadStores()}else{import('./negozi/retailers.js?v=schede-1')}
+    if(curated){count.textContent='Caricamento delle schede…';loadStores()}else{import('./negozi/retailers.js?v=farfetch-1')}
   }
 }else{filters();refresh()}

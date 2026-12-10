@@ -52,6 +52,10 @@ try {
     }
     $source = " FROM milk_atlas_retailers WHERE insegna IS NOT NULL AND TRIM(insegna) <> ''";
     $args = [];
+    $farfetch = 'EXISTS (SELECT 1 FROM milk_atlas_retailer_farfetch f WHERE f.retailer_id = milk_atlas_retailers.retailer_id)';
+    if (param('farfetch') === '1') {
+        $source .= ' AND ' . $farfetch;
+    }
     if ($country !== '') {
         $source .= ' AND paese_iso = ?';
         $args[] = $country;
@@ -77,16 +81,18 @@ try {
     $page = min(max(1, (int)$page), $last);
     $offset = ($page - 1) * $size;
     $publicFields = 'insegna, citta, provincia, regione, paese_iso';
-    $rows = $db->prepare('SELECT ' . $publicFields . ', (SELECT p.slug FROM milk_atlas_retailer_profili p WHERE p.retailer_id = milk_atlas_retailers.retailer_id) AS scheda' . $source . ' ORDER BY insegna, citta, retailer_id LIMIT ' . $size . ' OFFSET ' . $offset);
+    $rows = $db->prepare('SELECT ' . $publicFields . ', ' . $farfetch . ' AS farfetch, (SELECT p.slug FROM milk_atlas_retailer_profili p WHERE p.retailer_id = milk_atlas_retailers.retailer_id) AS scheda' . $source . ' ORDER BY insegna, citta, retailer_id LIMIT ' . $size . ' OFFSET ' . $offset);
     $rows->execute($args);
     $records = [];
     $links = [];
+    $flags = [];
     foreach ($rows as $record) {
         $links[] = $record['scheda'];
-        unset($record['scheda']);
+        $flags[] = (bool)$record['farfetch'];
+        unset($record['scheda'], $record['farfetch']);
         $records[] = $record;
     }
-    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $records, 'schede' => $links];
+    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $records, 'schede' => $links, 'farfetch' => $flags];
     if (param('opzioni') === '1') {
         $data['paesi'] = $db->query("SELECT DISTINCT paese_iso FROM milk_atlas_retailers WHERE TRIM(insegna) <> '' AND paese_iso IS NOT NULL AND paese_iso <> '' ORDER BY paese_iso")->fetchAll(PDO::FETCH_COLUMN);
     }

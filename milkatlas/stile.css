@@ -17,3 +17,5 @@
 .boutique-meta dt{font-weight:650}.boutique-meta dd{margin:0;color:var(--muted)}
 .boutique-fact{border-top:1px solid var(--line);padding:1.15rem 0;max-width:76ch}
 .boutique-fact h2{font-size:1.65rem;letter-spacing:-.03em;margin:0 0 .55rem}
+
+.flag-farfetch{display:inline-block;margin-inline-start:.35rem;padding:.12rem .45rem;border:1px solid #c0d0c7;border-radius:.35rem;background:#edf4ef;color:#224535;font:600 .75rem/1.35 system-ui,sans-serif;vertical-align:middle}

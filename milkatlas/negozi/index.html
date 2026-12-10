@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18362c"><meta name="description" content="Consulta l’archivio dei retailer e le schede delle boutique approfondite da Milk Atlas."><title>Negozi · Milk Atlas</title><link rel="icon" href="../logo.webp"><link rel="stylesheet" href="../stile.css?v=86e2bc9239"><script type="module" src="../atlante.js?v=schede-1"></script></head>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18362c"><meta name="description" content="Consulta l’archivio dei retailer e le schede delle boutique approfondite da Milk Atlas."><title>Negozi · Milk Atlas</title><link rel="icon" href="../logo.webp"><link rel="stylesheet" href="../stile.css?v=farfetch-1"><script type="module" src="../atlante.js?v=farfetch-1"></script></head>
 <body data-page="negozi"><a href="#contenuto" class="skip">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="../">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="../">Atlante</a><a href="../negozi/" aria-current="page">Negozi</a><a href="../brand/">Brand</a><a href="../territori/">Territori</a></nav></div></header><main id="contenuto"><div class="wrap intro"><h1>Negozi</h1><p>Consulta l’archivio dei retailer e le schede delle boutique approfondite da Milk Atlas.</p></div><nav class="wrap viste" aria-label="Sezioni negozi"><a id="link-archivio" href="./">Archivio retailer</a><a id="link-schede" href="?vista=schede">Boutique approfondite</a></nav>
 <section id="archivio" class="wrap section compact" aria-label="Archivio retailer">
 <form class="filters" id="ricerca-retailers" role="search">
 <label>Cerca nell’archivio<input type="search" name="q" maxlength="100" placeholder="Insegna, città, provincia o regione"></label>
 <label>Città esatta<input name="citta" maxlength="100" placeholder="Tutte le città"></label>
 <label>Paese<select name="paese"><option value="">Tutti i paesi</option></select></label>
+<label>Fonte<select name="farfetch"><option value="">Tutte le fonti</option><option value="1">Farfetch</option></select></label>
 <button type="reset" class="reset">Azzera filtri</button></form>
 <p id="stato-retailers" class="count" role="status">Caricamento delle anagrafiche…</p>
 <div id="elenco-retailers" tabindex="0" role="region" aria-label="Elenco retailer"></div><nav id="pagine-retailers" aria-label="Pagine dell’archivio"></nav></section>
