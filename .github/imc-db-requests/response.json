@@ -1,14 +1,14 @@
 {
-  "request_id": "ff19_lookup_101226b",
-  "completed_at": "2026-12-10T11:39:23.163643+00:00",
+  "request_id": "ff19_match_locations_1210c",
+  "completed_at": "2026-12-10T11:40:25.701718+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE ((insegna REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$' OR ragione_sociale REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$') AND (insegna NOT LIKE '%eden%' OR paese_iso='MC')) OR retailer_id=(SELECT MAX(retailer_id) FROM milk_atlas_retailers) ORDER BY retailer_id",
-    "limit": 500,
-    "request_id": "ff19_lookup_101226b",
-    "purpose": "Ricerca anagrafiche dei 19 partner Farfetch"
+    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE LOWER(insegna) REGEXP 'nubian|pritelli|acqua.?salata|moliera|atelier|frank.?bros|family|poma|piccolo.?lord|sheet.?1|factoria|barcode|^prm$|extra butter|eden|sneakerstudio|impact mood' AND (LOWER(citta) REGEXP 'tokyo|rimini|cattolica|wara|wars|vigevano|lisbon|lisboa|lleida|olot|empuri|sorrento|monaco|k.ln|cologne|avignon|krak|london|long island' OR retailer_id IN ('RET-009574','RET-010216')) ORDER BY retailer_id",
+    "limit": 450,
+    "request_id": "ff19_match_locations_1210c",
+    "purpose": "Controllo insegne e sedi identificate"
   },
   "response": {
     "ok": true,
@@ -18,16 +18,10 @@
     "result": {
       "rows": [
         {
-          "retailer_id": "RET-003486",
-          "insegna": "YOAHM",
-          "citta": "PARIS",
-          "paese_iso": "FR"
-        },
-        {
-          "retailer_id": "RET-009681",
-          "insegna": "LN-CC LATE NIGHT CAMELEON CAFE",
-          "citta": "LONDON",
-          "paese_iso": "GB"
+          "retailer_id": "RET-001055",
+          "insegna": "GRUPPO PRITELLI",
+          "citta": "CATTOLICA",
+          "paese_iso": "IT"
         },
         {
           "retailer_id": "RET-010216",
@@ -36,40 +30,22 @@
           "paese_iso": "IT"
         },
         {
-          "retailer_id": "RET-010227",
-          "insegna": "ROCKSHOP",
-          "citta": "ST. BATHELEMY FRENCH WEST INDIES",
-          "paese_iso": "GP"
+          "retailer_id": "RET-014191",
+          "insegna": "L'ATELIER FENETRE",
+          "citta": "TOKYO",
+          "paese_iso": "JP"
         },
         {
           "retailer_id": "RET-016556",
           "insegna": "MOLIERA2.COM",
           "citta": "WARSAW",
           "paese_iso": "PL"
-        },
-        {
-          "retailer_id": "RET-023363",
-          "insegna": "EXTRA BUTTER",
-          "citta": "New York",
-          "paese_iso": "US"
-        },
-        {
-          "retailer_id": "RET-025429",
-          "insegna": "SIX LONDON",
-          "citta": "London",
-          "paese_iso": "GB"
-        },
-        {
-          "retailer_id": "RET-025840",
-          "insegna": "ZERO",
-          "citta": "Verbier",
-          "paese_iso": "CH"
         }
       ],
-      "returned_rows": 8,
-      "total_rows": 8,
+      "returned_rows": 4,
+      "total_rows": 4,
       "truncated": false,
-      "duration_ms": 1035
+      "duration_ms": 222
     }
   }
 }
