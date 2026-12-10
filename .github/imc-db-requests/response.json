@@ -1,13 +1,14 @@
 {
-  "request_id": "farfetch-228-schema-20261210",
-  "completed_at": "2026-12-10T11:18:41.655263+00:00",
+  "request_id": "farfetch-228-recents-20261210",
+  "completed_at": "2026-12-10T11:20:16.392642+00:00",
   "http_status": 200,
   "request": {
     "action": "query",
     "target": "imc",
-    "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,COLUMN_KEY FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE 'milk_atlas_retail%' ORDER BY TABLE_NAME,ORDINAL_POSITION",
-    "request_id": "farfetch-228-schema-20261210",
-    "purpose": "Verifica struttura anagrafica retailer e fonti per le boutique Farfetch"
+    "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE retailer_id > 'RET-025648' ORDER BY retailer_id",
+    "limit": 1000,
+    "request_id": "farfetch-228-recents-20261210",
+    "purpose": "Riconcilia boutique Farfetch con i retailer aggiunti dopo l’estrazione"
   },
   "response": {
     "ok": true,
@@ -17,194 +18,238 @@
     "result": {
       "rows": [
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025649",
+          "insegna": "Kottmann Herrenmode",
+          "citta": "Sursee",
+          "paese_iso": "CH"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "brand_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025650",
+          "insegna": "2 Soeurs",
+          "citta": "Brasschaat",
+          "paese_iso": "BE"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "nome_catalogo",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025651",
+          "insegna": "ALÁRA",
+          "citta": "Lagos",
+          "paese_iso": "NG"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "fonte_url",
-          "COLUMN_TYPE": "varchar(1000)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025652",
+          "insegna": "AMR",
+          "citta": "Chiavari",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "tipo_fonte",
-          "COLUMN_TYPE": "varchar(30)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025653",
+          "insegna": "ANGELO MINETTI",
+          "citta": "Casale Monferrato",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_brand",
-          "COLUMN_NAME": "verificato_il",
-          "COLUMN_TYPE": "date",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025654",
+          "insegna": "BERNARDELLI STORES",
+          "citta": "Mantova",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025655",
+          "insegna": "BRUNA ROSSO",
+          "citta": "Cuneo",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "slug",
-          "COLUMN_TYPE": "varchar(80)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "UNI"
+          "retailer_id": "RET-025656",
+          "insegna": "COLOGNESE 1882",
+          "citta": "Montebelluna",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "verificato_il",
-          "COLUMN_TYPE": "date",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025657",
+          "insegna": "CUMINI",
+          "citta": "Gemona del Friuli",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "profilo_pubblico",
-          "COLUMN_TYPE": "json",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025658",
+          "insegna": "DELL’OGLIO",
+          "citta": "Palermo",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_verifiche",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025659",
+          "insegna": "DIVO",
+          "citta": "Santa Maria a Monte",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_verifiche",
-          "COLUMN_NAME": "campo",
-          "COLUMN_TYPE": "varchar(32)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025660",
+          "insegna": "ELEONORA BONUCCI",
+          "citta": "Viterbo",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_verifiche",
-          "COLUMN_NAME": "valore",
-          "COLUMN_TYPE": "varchar(512)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025661",
+          "insegna": "ERALDO",
+          "citta": "Ceggia",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_verifiche",
-          "COLUMN_NAME": "fonte",
-          "COLUMN_TYPE": "varchar(2048)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025662",
+          "insegna": "FRANCA LEONI",
+          "citta": "Forlì",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailer_verifiche",
-          "COLUMN_NAME": "verificato_il",
-          "COLUMN_TYPE": "date",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025663",
+          "insegna": "FRANZ KRALER",
+          "citta": "Cortina d'Ampezzo",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": "PRI"
+          "retailer_id": "RET-025664",
+          "insegna": "GALIANO",
+          "citta": "Napoli",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "ragione_sociale",
-          "COLUMN_TYPE": "varchar(512)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025665",
+          "insegna": "GAUDENZI",
+          "citta": "Riccione",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "insegna",
-          "COLUMN_TYPE": "varchar(512)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025666",
+          "insegna": "GIANNI CUCCUINI",
+          "citta": "Livorno",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "partita_iva",
-          "COLUMN_TYPE": "varchar(64)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025667",
+          "insegna": "IDRESSMAP",
+          "citta": "Trapani",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "citta",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025668",
+          "insegna": "IL DUOMO",
+          "citta": "Novara",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "provincia",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025669",
+          "insegna": "IL SELLAIO",
+          "citta": "Casatenovo",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "regione",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025670",
+          "insegna": "ITALIANI",
+          "citta": "Pescara",
+          "paese_iso": "IT"
         },
         {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "paese_iso",
-          "COLUMN_TYPE": "char(2)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "COLUMN_KEY": ""
+          "retailer_id": "RET-025671",
+          "insegna": "JULIAN FASHION",
+          "citta": "Milano Marittima",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025672",
+          "insegna": "LATTUADA",
+          "citta": "San Vittore Olona",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025673",
+          "insegna": "MANTOVANI SHOP",
+          "citta": "San Giovanni Valdarno",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025674",
+          "insegna": "MARCOS",
+          "citta": "Mondovì",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025675",
+          "insegna": "MICHELE FRANZESE",
+          "citta": "Napoli",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025676",
+          "insegna": "MODE MIGNON",
+          "citta": "Lucca",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025677",
+          "insegna": "MONTI",
+          "citta": "Cesena",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025678",
+          "insegna": "NUGNES",
+          "citta": "Trani",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025679",
+          "insegna": "PENELOPE",
+          "citta": "Brescia",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025680",
+          "insegna": "SUGAR",
+          "citta": "Arezzo",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025681",
+          "insegna": "SUIT",
+          "citta": "Lecce",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025682",
+          "insegna": "TESSABIT",
+          "citta": "Como",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025683",
+          "insegna": "VINICIO",
+          "citta": "Legnano",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025684",
+          "insegna": "WISE",
+          "citta": "Cremona",
+          "paese_iso": "IT"
+        },
+        {
+          "retailer_id": "RET-025685",
+          "insegna": "COLOGNESE 1882 ZAGREB",
+          "citta": "Zagreb",
+          "paese_iso": "HR"
+        },
+        {
+          "retailer_id": "RET-025686",
+          "insegna": "MAVENRY",
+          "citta": "Sliema",
+          "paese_iso": "MT"
         }
       ],
-      "returned_rows": 23,
-      "total_rows": 23,
+      "returned_rows": 38,
+      "total_rows": 38,
       "truncated": false,
-      "duration_ms": 2
+      "duration_ms": 1
     }
   }
 }
