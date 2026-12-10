@@ -50,14 +50,15 @@ try {
             if ($row = $query->fetch()) {
                 $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
                 $profile['data'] = $row['verificato_il'];
-                $brands = connection()->prepare("SELECT b.brand_id, b.nome, rb.tipo_fonte
+                $brands = connection()->prepare("SELECT b.brand_id, b.nome, rb.tipo_fonte, rb.fonte_url
                     FROM milk_atlas_retailer_brand rb JOIN milk_atlas_brand b ON b.brand_id=rb.brand_id
                     WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
                 $brands->execute([$row['retailer_id']]);
                 foreach ($brands as $item) {
                     $key = $item['tipo_fonte'];
-                    $section = $key === 'guida_settore' ? 'Marchi segnalati da guide di settore' :
-                        ($key === 'indice_senza_prodotti' ? 'Marchi elencati con zero prodotti online' : 'Marchi nel catalogo del negozio');
+                    $sections = ['prodotto'=>'Marchi con prodotti documentati','indice_negozio'=>'Elenco designer del retailer',
+                        'indice_senza_prodotti'=>'Marchi elencati con zero prodotti online','guida_settore'=>'Marchi segnalati da guide di settore'];
+                    $section = $sections[$key] ?? 'Altre segnalazioni da verificare';
                     $brandLinks[$section][] = $item;
                 }
             }
@@ -101,17 +102,34 @@ if ($profile) {
 <h1><?= h($name) ?></h1></section>
 <?php if ($profile): ?><div class="location-box"><strong><?= h($profile['citta']) ?></strong><p><?= h($profile['stato']) ?></p></div><?php endif; ?></div>
 <?php if ($profile): ?><div class="fact-grid">
+<?php
+$mapping = json_decode(file_get_contents(__DIR__ . '/mappatura.json'), true);
+$entry = $mapping[$slug] ?? [];
+$mode = $entry['mode'] ?? 'Assortimento da verificare';
+if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Marchi con prodotti documentati'])) {
+    $mode = 'Assortimento documentato dal retailer';
+} elseif (isset($brandLinks['Marchi segnalati da guide di settore'])) {
+    $mode = 'Marchi segnalati da fonti di settore';
+}
+?>
+<section class="fact-box full"><h2>Mappatura dell’assortimento</h2><p><strong><?= h($mode) ?></strong></p>
+<?php if (!empty($entry['note'])): ?><p><?= h($entry['note']) ?></p><?php endif; ?>
+<?php if (!empty($entry['url'])): ?><p><a href="<?= h($entry['url']) ?>"><?= h($entry['label']) ?> ↗</a></p><?php endif; ?>
+<?php foreach (($entry['mentions'] ?? []) as $match): ?><p>Marchi già censiti il cui nome compare nella fonte consultata il 10/12/2026: <?= (int)$match['count'] ?> · <a href="<?= h($match['url']) ?>"><?= h($match['scope']) ?></a></p><?php endforeach; ?>
+<?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
+</section>
 <?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
 <section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>
 <?php foreach ($profile['fatti'] as [$label,$value]):
     $section = preg_replace('/ \([0-9]+\)$/', '', $label);
-    if (isset($brandLinks[$section])) continue; ?>
+    if (isset($brandLinks[$section]) || ($section === 'Marchi nel catalogo del negozio' &&
+        (isset($brandLinks['Marchi con prodotti documentati']) || isset($brandLinks['Elenco designer del retailer'])))) continue; ?>
 <section class="fact-box"><h2><?= h($label) ?></h2><p><?= h($value) ?></p></section>
 <?php endforeach; ?>
 <?php foreach ($brandLinks as $section=>$items): ?>
 <section class="fact-box full"><h2><?= h($section) ?> (<?= count($items) ?>)</h2><ul class="tags brand-tags">
-<?php foreach ($items as $item): ?><li><a href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?></a></li><?php endforeach; ?>
+<?php foreach ($items as $item): ?><li><a href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?></a><?php if (parse_url($item['fonte_url'] ?? '', PHP_URL_SCHEME) === 'https'): ?> <a href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per ' . $item['nome']) ?>">↗</a><?php endif; ?></li><?php endforeach; ?>
 </ul></section><?php endforeach; ?>
 </div>
 <?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>

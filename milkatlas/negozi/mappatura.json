@@ -1,0 +1,461 @@
+{
+  "virgola-32-milano": {
+    "review": 1,
+    "mode": "Guida di settore",
+    "note": "Flashionshop elenca i designer della boutique. La stagione e la disponibilità dei singoli articoli restano da accertare."
+  },
+  "bang-bang-bologna": {
+    "review": 1,
+    "mode": "Catalogo da reperire",
+    "note": "Le guide identificano il negozio. Occorre una fonte recente del retailer per attribuire i marchi."
+  },
+  "it-and-more-milano": {
+    "review": 2,
+    "mode": "Documentazione storica",
+    "note": "I nomi e i prezzi documentati si riferiscono alla Milano di Expo 2015."
+  },
+  "sabbie-napoli": {
+    "review": 0,
+    "mode": "Identità da verificare",
+    "note": "Per attribuire un catalogo serve un secondo identificativo, per esempio la via o la vecchia insegna."
+  },
+  "a-putechella-ischia": {
+    "review": 1,
+    "mode": "Documentazione storica",
+    "note": "Le testimonianze riguardano il negozio storico di Ischia. L’assortimento attuale resta da verificare."
+  },
+  "ergon-mykonos": {
+    "review": 2,
+    "mode": "Shop del marchio",
+    "note": "Lo shop documenta la collezione del marchio. La disponibilità nella sede storica di Mykonos resta da verificare."
+  },
+  "na-too-shanghai": {
+    "review": 1,
+    "mode": "Identità da verificare",
+    "note": "Le fonti descrivono un marchio. Resta da identificare il punto vendita di Shanghai."
+  },
+  "archivio-crema": {
+    "review": 0,
+    "mode": "Identità da verificare",
+    "note": "La sola città di Crema e l’insegna incompleta impediscono un abbinamento affidabile."
+  },
+  "and-style-istanbul": {
+    "review": 2,
+    "mode": "Documentazione storica di rete",
+    "note": "Le segnalazioni di marchi risalgono al 2012 e riguardano la rete di Istanbul."
+  },
+  "andshop-aoyama-tokyo": {
+    "review": 5,
+    "mode": "Elenco ufficiale della sede",
+    "note": "ARTS&SCIENCE elenca 23 maker per &SHOP Aoyama. La pagina indica apertura dalle 11 alle 19 e chiusura il martedì a partire da gennaio 2027."
+  },
+  "andriani-boutique-taranto": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.andrianistore.it/marche",
+        "count": 34,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "avant-garde-andria": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://avant-gardeandria.it/pages/chi-siamo",
+        "count": 62,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "botta-b-cuneo": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.bottaeb.it/it/manufacturer/all",
+        "count": 144,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "calabro-canicatti": {
+    "review": 6,
+    "mentions": [
+      {
+        "url": "https://www.calabromoda.com/en/brands",
+        "count": 59,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "caneppele-trento": {
+    "review": 0
+  },
+  "peter-ci-como": {
+    "review": 6,
+    "mentions": [
+      {
+        "url": "https://peterci.com/",
+        "count": 1,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "chirico-store-messina": {
+    "review": 6,
+    "mentions": [
+      {
+        "url": "https://chiricostore.com/collections/all?page=1",
+        "count": 94,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "chopper-chiavari": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://www.chopperspace.shop/collezione",
+        "count": 16,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "cupertino-fasano": {
+    "review": 1
+  },
+  "sergio-donati-perugia": {
+    "review": 4,
+    "mentions": [
+      {
+        "url": "https://www.donatiabbigliamento.it/prodotti.html",
+        "count": 40,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "farcoz-couture-courmayeur": {
+    "review": 0,
+    "note": "Nel catalogo compare una polo in lana e cashmere di Filippo De Laurentiis, proposta a 256 € rispetto al prezzo indicato di 320 €.",
+    "url": "https://www.farcozcouture.com/negozio/",
+    "label": "Shop Farcoz"
+  },
+  "felloni-ferrara": {
+    "review": 4,
+    "mentions": [
+      {
+        "url": "https://www.felloni.it/brands/",
+        "count": 81,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "ferretti-boutique-cattolica": {
+    "review": 1,
+    "mode": "Boutique storica · chiusura segnalata",
+    "note": "La chiusura segnalata riguarda viale Bovio 60. Il catalogo di altri negozi Ferretti richiede un riscontro specifico prima di attribuirlo a questa sede."
+  },
+  "flanella-bologna": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.flanella.com/pages/designer-a-z-woman_duke",
+        "count": 40,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "guarini-pescara": {
+    "review": 1,
+    "mentions": [
+      {
+        "url": "https://www.flashionshop.com/negozi/guarini-concept/",
+        "count": 42,
+        "scope": "Guida di settore"
+      }
+    ]
+  },
+  "guarino-roma": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://guarinostore.com/en/pages/designers",
+        "count": 53,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "marco-guerci-group-casteggio": {
+    "review": 1
+  },
+  "il-conte-terni": {
+    "review": 6,
+    "mentions": [
+      {
+        "url": "https://ilconte.style/pages/brand",
+        "count": 2,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "j-berry-alessandria": {
+    "review": 2,
+    "mentions": [
+      {
+        "url": "https://jberryalessandria.com/pages/designer",
+        "count": 59,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "kilto-brescia": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://www.ilovecomm.com/negozi/kilto",
+        "count": 42,
+        "scope": "Guida di settore"
+      }
+    ]
+  },
+  "kottmann-herrenmode-sursee": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://www.kottmannherrenmode.ch/marken",
+        "count": 18,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "lagostina-arona": {
+    "review": 0,
+    "note": "Lagostina cita Corneliani, Kiton, Inghirami, Harmont & Blaine, Hackett e Tramarossa per i negozi di Arona e Gravellona Toce. La fonte non ripartisce i marchi per sede.",
+    "url": "https://www.lagostinamoda.com/lagostina-moda",
+    "label": "Presentazione Lagostina"
+  },
+  "macciocu-sassari": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://www.macciocu.com/pages/brand-list",
+        "count": 100,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "marinotti-cortina-d-ampezzo": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.marinotticortina.it/it/stores/marinotti-160",
+        "count": 1,
+        "scope": "Sito del retailer"
+      },
+      {
+        "url": "https://www.flashionshop.com/negozi/marinotti/",
+        "count": 20,
+        "scope": "Guida di settore"
+      }
+    ]
+  },
+  "michele-inzerillo-palermo": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.inzerillo.it/en/manufacturer/all",
+        "count": 151,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "michi-d-amato-bari": {
+    "review": 0,
+    "note": "Il retailer indica due sedi a Bari, in via Nicolò Putignani 49 e 78. Il catalogo online riguarda l’insegna.",
+    "url": "https://www.michidamato.com/policies/contact-information",
+    "label": "Punti vendita ufficiali"
+  },
+  "modamica-valbrembo": {
+    "review": 0
+  },
+  "noha-brindisi": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://nohamoda.it/pages/brand",
+        "count": 22,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "oscar-boutique-reggio-emilia": {
+    "review": 1
+  },
+  "pizzolante-trani": {
+    "review": 3,
+    "mentions": [
+      {
+        "url": "https://pizzolante.it/collections",
+        "count": 53,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "porrini-moda-e-casa-besozzo": {
+    "review": 6,
+    "mentions": [
+      {
+        "url": "https://www.porrinimodaecasa.it/brand",
+        "count": 188,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "raffaele-panarelli-l-aquila": {
+    "review": 2
+  },
+  "scaglione-ischia": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://scaglioneischia.com/pages/brand",
+        "count": 80,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "spinazze-san-dona-di-piave": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.flashionshop.com/negozi/spinazze-3/",
+        "count": 23,
+        "scope": "Guida di settore"
+      }
+    ]
+  },
+  "tagiuri-ravenna": {
+    "review": 0
+  },
+  "tatum-la-spezia": {
+    "review": 1
+  },
+  "times-lignano-sabbiadoro": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://feelthefashion.it/sitemap/brands/",
+        "count": 57,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "valtellini-rovato": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://www.valtellini.com/marchi/",
+        "count": 72,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "vestil-torino": {
+    "review": 5
+  },
+  "white-7-lecce": {
+    "review": 5,
+    "mentions": [
+      {
+        "url": "https://white7.it/pages/designer-da-uomo",
+        "count": 67,
+        "scope": "Sito del retailer"
+      }
+    ]
+  },
+  "pavin-elements-padova": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-elements-vicenza": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-elements-verona": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-elements-affi": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-elements-udine": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-elements-bolzano": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-padova": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-verona": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-vicenza": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-treviso": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-trento": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "pavin-luxury-goods-torino": {
+    "mode": "Assortimento di gruppo",
+    "note": "Pavin pubblica i designer a livello di gruppo. Il collegamento alla singola sede resta da verificare.",
+    "url": "https://www.pavingroup.com/designers/",
+    "label": "Designer del gruppo Pavin"
+  },
+  "antonia-milano-via-cusani-5": {
+    "mode": "Segnalazione di settore · assortimento del sito",
+    "note": "La guida Within associa via Cusani 5 a Nike, New Balance, ASICS e Gucci sulla base del sito Antonia del 18 ottobre 2026. La disponibilità fisica resta da verificare.",
+    "url": "https://shopwithin.co/directory/milan/boutiques/antonia",
+    "label": "Within · fonte e data"
+  },
+  "antonia-milano-via-sant-andrea-10": {
+    "mode": "Evento documentato nella sede",
+    "note": "Durante la Milano Design Week 2026 Antonia ha presentato Nike ACG in via Sant’Andrea. La sede comprende spazi uomo e donna e cinque corner monomarca a rotazione.",
+    "url": "https://www.antonia.it/blogs/limited-antonia/nike-acg-exclusively-at-antonia-in-a-worldwide-preview",
+    "label": "Antonia · presentazione Nike ACG"
+  }
+}
