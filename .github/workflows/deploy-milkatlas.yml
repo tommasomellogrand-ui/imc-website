@@ -29,7 +29,8 @@ jobs:
           FTP_USER: ${{ secrets.MILK_ATLAS_FTP_USERNAME || secrets.ARUBA_FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.MILK_ATLAS_FTP_PASSWORD || secrets.ARUBA_FTP_PASSWORD }}
         run: |
-          python3 - <<'PY'
+          openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" </dev/null 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
+          python3 - <<'PY' 
           import hashlib
           import os
           import ssl
@@ -55,6 +56,8 @@ jobs:
               try:
                   with FTP_TLS(context=ssl.create_default_context(), timeout=45) as ftp:
                       ftp.connect(os.environ['FTP_HOST'])
+                      if os.environ['FTP_HOST'] == 'ftp.italianmastersclub.it':
+                          ftp.host = 'ftp.aruba.it'
                       ftp.login(os.environ['FTP_USER'], os.environ['FTP_PASSWORD'])
                       ftp.prot_p()
                       for p in paths:
