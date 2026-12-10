@@ -6,7 +6,7 @@
   "statements": [
     "INSERT INTO milk_atlas_retailer_farfetch (farfetch_id, retailer_id, nome_farfetch, citta_farfetch, fonte_verifica, verificato_il) VALUES (10012, 'RET-002581', 'CENERE', 'POVE DEL GRAPPA', 'https://www.ceneregb.com/it-GB/company', '2026-12-10'), (9442, 'RET-025665', 'GAUDENZI', 'Rimini', 'https://www.camerabuyer.it/it/stores/gaudenzi', '2026-12-10')"
   ],
-  "action": "plan_migration",
-  "request_id": "farfetch-cenere-gaudenzi-plan-1",
-  "purpose": "Collega i partner Farfetch alle anagrafiche Cenere Bassano e Gaudenzi Riccione e Cattolica"
+  "action": "execute_migration",
+  "request_id": "farfetch-cenere-gaudenzi-apply-1",
+  "purpose": "Applica il flag Farfetch alle due anagrafiche confermate"
 }
