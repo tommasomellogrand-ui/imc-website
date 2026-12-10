@@ -1,10 +1,10 @@
 {
-  "request_id": "fioretti-portraits-20261210-plan",
-  "completed_at": "2026-12-10T07:23:09.982635+00:00",
+  "request_id": "fioretti-portraits-20261210-apply",
+  "completed_at": "2026-12-10T07:23:43.924790+00:00",
   "http_status": 200,
   "request": {
-    "request_id": "fioretti-portraits-20261210-plan",
-    "action": "plan_migration",
+    "request_id": "fioretti-portraits-20261210-apply",
+    "action": "execute_migration",
     "target": "core",
     "migration_id": "marco_fioretti_portraits_20261210",
     "purpose": "Associate Marco Fioretti with his two published portraits",
@@ -15,27 +15,31 @@
   },
   "response": {
     "ok": true,
-    "action": "plan_migration",
-    "plan": {
-      "target": "core",
-      "database": "Sql1956795_1",
-      "migration_id": "marco_fioretti_portraits_20261210",
-      "allow_destructive": false,
-      "data_migration": true,
-      "statements": [
-        "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL"
-      ]
-    },
-    "analysis": [
-      {
-        "sql": "UPDATE `IMC Manager Codex Global` SET face_image_url='https://www.italianmastersclub.it/assets/managers/faces/marco-fioretti.jpg', bust_image_url='https://www.italianmastersclub.it/assets/managers/busts/marco-fioretti.jpg' WHERE manager_id='MNG015' AND full_name='Marco Fioretti' AND face_image_url IS NULL AND bust_image_url IS NULL",
-        "kind": "UPDATE",
-        "destructive": false,
-        "sha256": "07963a0d10732689b070d46e0bf64646331cb9835babdae7d745c6114e3200fc"
-      }
-    ],
+    "action": "execute_migration",
+    "target": "core",
+    "database": "Sql1956795_1",
+    "migration_id": "marco_fioretti_portraits_20261210",
+    "data_migration": true,
     "plan_sha256": "cb7d1f27f885054c59e33f118e482211354682fb0bac089d02763b95f41fd34f",
-    "expires_at": "2026-12-10T07:38:09+00:00",
-    "confirmation_token": "1796888289.396bbea0cf715c6f99226e9400423afaf0310bf7de7b3942cca96826b091a614"
+    "status": "success",
+    "statement_count": 1,
+    "duration_ms": 23,
+    "before": {
+      "tables": 14,
+      "columns": 134
+    },
+    "after": {
+      "tables": 14,
+      "columns": 134
+    },
+    "results": [
+      {
+        "statement": 1,
+        "sha256": "07963a0d10732689b070d46e0bf64646331cb9835babdae7d745c6114e3200fc",
+        "affected_rows": 1,
+        "insert_id": 0,
+        "duration_ms": 2
+      }
+    ]
   }
 }
