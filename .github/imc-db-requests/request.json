@@ -1,6 +1,6 @@
 {
-  "request_id": "fioretti-portraits-20261210-plan",
-  "action": "plan_migration",
+  "request_id": "fioretti-portraits-20261210-apply",
+  "action": "execute_migration",
   "target": "core",
   "migration_id": "marco_fioretti_portraits_20261210",
   "purpose": "Associate Marco Fioretti with his two published portraits",
