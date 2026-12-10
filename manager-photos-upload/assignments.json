@@ -368,5 +368,15 @@
       "path": "manager-photos-upload/inbox/busts/max-zanoni.jpg",
       "sha": "131e787598c37760d1d46b6c4d195fcc3e4026c7"
     }
+  },
+  "federico-bonzi": {
+    "faces": {
+      "path": "manager-photos-upload/inbox/faces/federico-bonzi.jpg",
+      "sha": "5a57a77a9c47668566df7cb17157e40040ded92b"
+    },
+    "busts": {
+      "path": "manager-photos-upload/inbox/busts/federico-bonzi.jpg",
+      "sha": "5d593cbfae6895e482092fc4c9835d90a690e77e"
+    }
   }
 }
