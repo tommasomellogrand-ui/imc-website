@@ -128,7 +128,7 @@ if ($profile) {
 <?php if ($profile): ?><link rel="canonical" href="<?= h($canonical) ?>"><?php endif; ?>
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
-<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=dossier-tabs-3">
+<link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
@@ -137,10 +137,52 @@ if ($profile) {
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
 <a class="back" href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
-<div class="opening"><section class="identity">
-<?php if ($profile): ?><p class="code"><?= $type === 'sede' ? 'Sede' : 'Boutique' ?></p><?php endif; ?>
-<h1><?= h($name) ?></h1></section>
-<?php if ($profile): ?><div class="location-box"><strong><?= h($profile['citta']) ?></strong><p><?= h($profile['stato']) ?></p></div><?php endif; ?></div>
+<?php
+$locations = [];
+$locationSource = '';
+$city = $profile['citta'] ?? '';
+$photos = [
+    'Taranto'=>['d/d6/Taranto_-_Ponte_Girevole.jpg','Ponte Girevole','Alessio Agrusti'],
+    'Milano'=>['7/71/Panoramic_view_from_Duomo,_Milan.jpg','Panorama dalle terrazze del Duomo','Góngora']
+];
+$photo = $photos[$city] ?? null;
+if ($profile && $type === 'sede') {
+    foreach ($catalog['sedi'] as $branch) {
+        if ($branch['rete'] === $store['rete']) {
+            $locations[] = [$branch['citta'], $branch['indirizzo'].', '.$branch['citta'], $directory.'sedi/'.$branch['slug'].'/'];
+        }
+    }
+    $locationSource = $network['fonte'];
+} elseif ($profile) {
+    foreach ($profile['fatti'] as [$label,$value]) {
+        if ($label !== 'Sedi pubblicate da Camera Buyer Italia') continue;
+        foreach (array_unique(explode(' · ', $value)) as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+            $heading = preg_match('/ - [0-9]{4,6} (.+?)(?: *\(|$)/u',$line,$m) ? trim($m[1]) : '';
+            $locations[] = [$heading,$line,''];
+        }
+        foreach ($profile['fonti'] as [$labelFonte,$url]) {
+            if (stripos($labelFonte,'Camera Buyer') !== false) $locationSource = $url;
+        }
+    }
+    if ($slug === 'andriani-boutique-taranto') {
+        $locations = [['Donna','Via Federico di Palma 107, Taranto',''],['Uomo','Via Federico di Palma 130, Taranto','']];
+        $locationSource = 'https://www.andrianistore.it/negozi';
+    } elseif ($slug === 'michi-d-amato-bari') {
+        $locations = [['Bari','Via Nicolò Putignani 49, Bari',''],['Bari','Via Nicolò Putignani 78, Bari','']];
+        $locationSource = 'https://www.michidamato.com/pages/contattaci';
+    }
+}
+?>
+<section class="retail-cover<?= $photo ? ' with-photo' : '' ?>">
+<div class="cover-copy"><?php if ($city): ?><p class="cover-place"><?= h($city) ?></p><?php endif; ?>
+<h1><?= h($name) ?></h1>
+<?php if ($profile): ?><p class="cover-status"><?= h($profile['stato']) ?></p>
+<a class="cover-link" href="<?= h($canonical) ?>?tab=sedi"><?= $locations ? count($locations).' '.(count($locations)===1?'sede censita':'sedi censite') : 'Sedi e orari' ?> <span aria-hidden="true">↗</span></a><?php endif; ?></div>
+<?php if ($photo): $file = basename($photo[0]); ?><figure class="city-view"><img src="<?= h('https://thumb.wikimedia.org/wikipedia/commons/thumb/'.$photo[0].'/960px-'.$file) ?>" alt="<?= h($city.' · '.$photo[1]) ?>">
+<figcaption><?= h($photo[1]) ?> · <a href="<?= h('https://commons.wikimedia.org/wiki/File:'.$file) ?>"><?= h($photo[2]) ?></a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a></figcaption></figure><?php endif; ?>
+</section>
 <?php if ($profile):
 $tabs = ['commerciale'=>'Commerciale','bilanci'=>'Fatturato e bilanci','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi e recensioni'];
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
@@ -162,6 +204,14 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
 <a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
 <section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
+<?php if ($active === 'sedi' && $locations): ?>
+<section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
+<?php if ($locationSource): ?><a href="<?= h($locationSource) ?>">Fonte delle sedi ↗</a><?php endif; ?></div>
+<ul><?php foreach ($locations as [$heading,$address,$url]): ?><li>
+<?php if ($heading): ?><h3><?= h($heading) ?></h3><?php endif; ?><p><?= h($address) ?></p>
+<div><a href="<?= h('https://www.google.com/maps/search/?api=1&query='.rawurlencode($address)) ?>">Apri mappa ↗</a>
+<?php if ($url && $url !== $canonical): ?><a href="<?= h($url) ?>">Scheda sede →</a><?php endif; ?></div></li><?php endforeach; ?></ul></section>
+<?php endif; ?>
 <?php if ($active === 'bilanci'):
 $archive = json_decode(file_get_contents(__DIR__.'/bilanci.json'),true);
 $company = $archive['negozi'][$slug] ?? '';
@@ -203,7 +253,7 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
 <section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>
 <?php endif; ?><?php foreach ($profile['fatti'] as [$label,$value]):
-    if (tabCampo($label) !== $active) continue;
+    if (tabCampo($label) !== $active || ($locations && $label === 'Sedi pubblicate da Camera Buyer Italia')) continue;
     $section = preg_replace('/ \([0-9]+\)$/', '', $label);
     if (isset($brandLinks[$section]) || ($section === 'Marchi nel catalogo del negozio' &&
         (isset($brandLinks['Marchi con prodotti documentati']) || isset($brandLinks['Elenco designer del retailer'])))) continue; ?>
@@ -238,7 +288,7 @@ echo brandText(substr($value,$offset),$linkedNames,$root);
 if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">Cambio BCE del '.h(date('d/m/Y',strtotime($fx['date']))).'</a>';
 ?></p></section>
 <?php endforeach; ?>
-<?php if (in_array($active,['prezzi','sedi'],true) && !$details && !array_filter($profile['fatti'],static function($v) use ($active){return tabCampo($v[0])===$active;})): ?>
+<?php if (in_array($active,['prezzi','sedi'],true) && !($active === 'sedi' && $locations) && !$details && !array_filter($profile['fatti'],static function($v) use ($active){return tabCampo($v[0])===$active;})): ?>
 <p class="empty-box"><?= $active==='prezzi' ? 'Prezzi retail da verificare sul sito del negozio.' : 'Indirizzi, orari e recensioni da verificare.' ?></p><?php endif; ?>
 </div><?php if ($active === 'commerciale'): ?><?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
 <?php if (!empty($profile['data'])): ?><p>Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/',array_reverse(explode('-',$profile['data'])))) ?></time></p><?php endif; ?></div><div class="source-links">

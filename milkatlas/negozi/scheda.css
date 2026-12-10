@@ -17,3 +17,28 @@
 .brand-board h3{margin:1.6rem 0 .7rem}.designer-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:.5rem}.designer-grid li{display:flex;flex-direction:column;background:#fff;border:1px solid #d5dacd;border-radius:.55rem;overflow:hidden}.designer-name{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem;padding:.85rem;flex:1;font-weight:650;text-decoration:none;overflow-wrap:anywhere}.designer-name span{color:#527044}.designer-name:hover,.designer-name:focus-visible{background:#e2eccf}.designer-source{padding:.25rem .85rem .55rem;font-size:.75rem;color:#48614d;align-self:start}.brand-board section{scroll-margin-top:1rem}@media(max-width:500px){.designer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .brand-tabs a[aria-current=true]{background:#cfdfa8;color:#18362c}.brand-tabs a[aria-current=true] b{color:#18362c}
 .dossier-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;margin:1.3rem 0;background:#e8ede1;border:1px solid var(--line);border-radius:.7rem;padding:.35rem}.dossier-tabs a{text-decoration:none;text-align:center;padding:.65rem .3rem;border-radius:.45rem;color:var(--forest);font-weight:650;align-content:center}.dossier-tabs a:hover{background:#dce7cf}.dossier-tabs a[aria-current=page]{background:#18362c;color:white}.financial-scroll{overflow:auto;margin:1rem 0}.dossier-panel>.fact-grid:empty{display:none}@media(max-width:640px){.dossier-tabs{grid-template-columns:repeat(6,1fr)}.dossier-tabs a{grid-column:span 2;font-size:.86rem}.dossier-tabs a:nth-last-child(-n+2){grid-column:span 3}}
+
+.retail-cover{display:grid;overflow:hidden;background:#173c36;color:#fff;border-radius:1rem}
+.retail-cover.with-photo{grid-template-columns:1fr 1fr}
+.cover-copy{padding:clamp(1.6rem,5vw,4.4rem);align-self:center;min-width:0}
+.cover-place{margin:0 0 .85rem;color:#d9e7bc;font:650 .83rem/1.3 Inter,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.retail-cover h1{margin:0;color:inherit;font:400 clamp(2.6rem,5.8vw,5.7rem)/.99 Georgia,serif;letter-spacing:-.048em;text-wrap:balance}
+.cover-status{max-width:48rem;margin:.9rem 0 0;color:#e3eae4;font-size:.95rem}
+.cover-link{display:inline-flex;align-items:center;gap:1.1rem;background:#e6edcc;color:#18392e;padding:.55rem .85rem;border-radius:2rem;margin-top:1.25rem;font-weight:650;text-decoration:none}
+.cover-link:hover,.cover-link:focus-visible{background:white}
+.city-view{position:relative;margin:0;min-height:14rem;background:#31584f}
+.city-view img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.city-view figcaption{position:absolute;bottom:0;right:0;left:0;padding:1.8rem .85rem .55rem;color:white;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.72rem;text-align:right}
+.city-view a{color:inherit}
+.branch-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:1.6rem 0 .85rem}
+.branch-heading h2{margin:0;font:400 clamp(2rem,4vw,3rem)/1.1 Georgia,serif}
+.branch-list ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin:0;padding:0;list-style:none}
+.branch-list li{display:flex;flex-direction:column;align-items:flex-start;padding:1.25rem;background:#fff;border:1px solid #d5ded2;border-top:3px solid #637956;border-radius:.65rem}
+.branch-list h3{margin:0;font:400 1.5rem/1.2 Georgia,serif;color:#254437}
+.branch-list li p{margin:.5rem 0 1rem}
+.branch-list li div{margin-top:auto;display:flex;flex-wrap:wrap;gap:.8rem}
+.branch-list a{font-size:.85rem;font-weight:650}
+.retailer .dossier-tabs{margin:1rem 0 1.6rem;background:white;border-color:#d5ded2}
+.retailer .fact-box dt~dt{border-top:1px solid #e1e6de;padding-top:.85rem;margin-top:.85rem}
+.retailer .fact-box dd{margin:.25rem 0 0}
+@media(max-width:44rem){.retail-cover.with-photo{grid-template-columns:1fr}.city-view{min-height:9.5rem}.cover-copy{padding:1.65rem}.retailer .dossier-tabs{grid-template-columns:repeat(6,1fr);gap:.2rem}.retailer .dossier-tabs a{grid-column:span 2;font-size:.85rem}.retailer .dossier-tabs a:nth-last-child(-n+2){grid-column:span 3}.branch-heading{flex-wrap:wrap}}
