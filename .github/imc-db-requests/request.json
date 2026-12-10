@@ -1,12 +1,8 @@
 {
+  "action": "query",
   "target": "imc",
-  "migration_id": "milk_farfetch_cenere_gaudenzi_20261210",
-  "allow_destructive": false,
-  "data_migration": true,
-  "statements": [
-    "INSERT INTO milk_atlas_retailer_farfetch (farfetch_id, retailer_id, nome_farfetch, citta_farfetch, fonte_verifica, verificato_il) VALUES (10012, 'RET-002581', 'CENERE', 'POVE DEL GRAPPA', 'https://www.ceneregb.com/it-GB/company', '2026-12-10'), (9442, 'RET-025665', 'GAUDENZI', 'Rimini', 'https://www.camerabuyer.it/it/stores/gaudenzi', '2026-12-10')"
-  ],
-  "action": "execute_migration",
-  "request_id": "farfetch-cenere-gaudenzi-apply-1",
-  "purpose": "Applica il flag Farfetch alle due anagrafiche confermate"
+  "sql": "SELECT retailer_id,insegna,citta,paese_iso FROM milk_atlas_retailers WHERE ((insegna REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$' OR ragione_sociale REGEXP 'eden|alsatex|atelier x|atelier cologne|factoria|barcode|codi de barres|extra butter|diamonds(z|e)|family 3|family3|frank.?bros|impact mood|la poma|la pera|ln.?cc|late night chameleon|moliera|new six|six london|nubian|piccolo lord|sheet.?1|spazio pritelli|acquasalata|stadium goods|^prm$') AND (insegna NOT LIKE '%eden%' OR paese_iso='MC')) OR retailer_id=(SELECT MAX(retailer_id) FROM milk_atlas_retailers) ORDER BY retailer_id",
+  "limit": 500,
+  "request_id": "ff19_lookup_101226b",
+  "purpose": "Ricerca anagrafiche dei 19 partner Farfetch"
 }
