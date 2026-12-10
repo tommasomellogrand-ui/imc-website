@@ -1,4 +1,14 @@
 {
+  "marco-fioretti": {
+    "faces": {
+      "path": "manager-photos-upload/inbox/faces/marco-fioretti.jpg",
+      "sha": "aa5252e5a3b9720c46be5a975e4c61695fc474cf"
+    },
+    "busts": {
+      "path": "manager-photos-upload/inbox/busts/marco-fioretti.jpg",
+      "sha": "84c291d4319c58fafc9c543fa7e56536121d28a4"
+    }
+  },
   "giorgio-grugni": {
     "faces": {
       "path": "manager-photos-upload/inbox/faces/65058893-2C9E-4E08-9C8B-36B00D71D391.png",
