@@ -18,7 +18,7 @@ export const prodotti = [
   {marchio:'The Row',nome:'Sneakers in suede nere',categoria:'Calzature',euro:1130,fonte:fonti.shop}
 ].map(p=>({...p,gruppo:'Antonia'}));
 
-export const designerPavin = ['Aquazzura','Aspesi','Barbour','Birkenstock','Canada Goose','Chloé','Fendi','Gucci','Herno','Hogan','Jil Sander','Jimmy Choo','Max Mara'];
+export const designerPavin = canaliGruppo['Pavin Group'].marchi;
 export const gruppi = {
   'Pavin Group':{...canaliGruppo['Pavin Group'],marchi:designerPavin},
   'Antonia':{...canaliGruppo.Antonia,marchi:prodotti.map(p=>p.marchio)}

@@ -116,6 +116,7 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
 <?php if (!empty($entry['note'])): ?><p><?= h($entry['note']) ?></p><?php endif; ?>
 <?php if (!empty($entry['url'])): ?><p><a href="<?= h($entry['url']) ?>"><?= h($entry['label']) ?> ↗</a></p><?php endif; ?>
 <?php foreach (($entry['mentions'] ?? []) as $match): ?><p>Marchi già censiti il cui nome compare nella fonte consultata il 10/12/2026: <?= (int)$match['count'] ?> · <a href="<?= h($match['url']) ?>"><?= h($match['scope']) ?></a></p><?php endforeach; ?>
+<?php if ($type === 'sede' && !empty($channels['marchi'])): ?><details><summary>Designer del gruppo (<?= count($channels['marchi']) ?>)</summary><p><?= h(implode(' · ', $channels['marchi'])) ?></p></details><?php endif; ?>
 <?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
 </section>
 <?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
