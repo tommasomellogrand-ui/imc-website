@@ -8,6 +8,7 @@
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
+      if (el.tagName !== 'OPTION' && node.parentElement.closest('option')) continue;
       if (node.parentElement.closest(skip) || /https?:\/\/|@/.test(node.data)) continue;
       const next = title(node.data);
       if (next !== node.data) node.data = next;
@@ -17,6 +18,7 @@
     if (el.matches(selector)) format(el);
     else el.querySelectorAll(selector).forEach(format);
   }
+  document.title = title(document.title);
   visit(document.body);
   new MutationObserver(records => {
     for (const record of records) for (const node of record.addedNodes) {

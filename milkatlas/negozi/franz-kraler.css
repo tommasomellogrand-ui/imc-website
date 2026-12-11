@@ -78,3 +78,5 @@
 .fk-mix .mix-filter{display:block;margin:1.5rem 0;padding:1.25rem}.mix-filter fieldset{margin:.75rem 0;border:0;padding:0}.mix-filter legend{font-size:.85rem;font-weight:700}
 .mix-options{display:flex;flex-wrap:wrap;gap:.4rem}.mix-options label{position:relative}.mix-options input{position:absolute;opacity:0}.mix-options span{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;background:white;border:1px solid #bbcaba;border-radius:.6rem;padding:.45rem .65rem;cursor:pointer}.mix-options input:checked+span{background:#193e31;color:white}.mix-options input:focus-visible+span{outline:3px solid #aa5912}.mix-filter>a{margin-left:1rem}
 @media(max-width:36rem){.fk-overmix th .mix-icon{display:block;margin:0 auto .12rem}.fk-mix .fk-metrics{grid-template-columns:1fr 1fr}.fk-mix .fk-metrics>div{display:block}.fk-mix .fk-metrics strong{font-size:1.45rem}}
+
+.fk-profile .cover-place{text-transform:none}
