@@ -10,6 +10,10 @@ function h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function labelBrand(string $text): string {
+    return preg_replace(['/\\bMarchi(?:o)?\\b/u','/\\bmarchi(?:o)?\\b/u'], ['Brand','brand'], $text);
+}
+
 function brandText(string $text, array $names, string $root): string {
     if (!$names || $text === '') return h($text);
     $keys = array_keys($names);
@@ -191,9 +195,6 @@ if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';
 $active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
-function labelBrand(string $text): string {
-    return preg_replace(['/\\bMarchi(?:o)?\\b/u','/\\bmarchi(?:o)?\\b/u'], ['Brand','brand'], $text);
-}
 function tabCampo(string $field): string {
     if (preg_match('/prezz|shop diretto|prodotto/i',$field)) return 'prezzi';
     if (preg_match('/^sedi?($| )|indirizzo|territorio|orar|recension|superficie|catasto/i',$field)) return 'sedi';
