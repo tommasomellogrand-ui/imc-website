@@ -15,6 +15,7 @@ const cities=unici(sedi.map(s=>s.citta));
 const regions=unici(sedi.map(s=>s.regione));
 const brands=unici(Object.values(gruppi).flatMap(g=>g.marchi));
 const euro=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const boutiqueAnalizzate=[{slug:'archivio-5245542d303032393038',nome:'Le Follie Shop',citta:'Affi'}];
 const boutiqueCertificate=[{slug:'franz-kraler-cortina-d-ampezzo',nome:'Franz Kraler',citta:'Cortina d’Ampezzo'}];
 const form=document.querySelector('#filters');
 const results=document.querySelector('#results');
@@ -35,8 +36,8 @@ function filters(){
   form.addEventListener('input',refresh);
   form.addEventListener('reset',()=>setTimeout(refresh,0));
 }
-function storeRow(route,name,city,detail){
-  return '<div class="row"><div><h3><a href="'+link(route)+'">'+esc(name)+' · '+esc(city)+'</a></h3><p class="meta">'+esc(detail)+'</p></div></div>';
+function storeRow(route,name,city,detail,params={}){
+  return '<div class="row"><div><h3><a href="'+link(route,params)+'">'+esc(name)+' · '+esc(city)+'</a></h3><p class="meta">'+esc(detail)+'</p></div></div>';
 }
 function locations(f){
   return sedi.filter(s=>{
@@ -44,9 +45,12 @@ function locations(f){
     return (!f.rete||r.nome===f.rete)&&(!f.citta||s.citta===f.citta)&&(!f.categoria||r.categorie.includes(f.categoria))&&(!f.canale||f.canale==='Boutique'||(f.canale==='Instagram'?g.instagram:f.canale==='E-commerce'&&g.shop))&&clean([r.nome,r.gruppo,s.indirizzo,s.citta,s.regione].join(' ')).includes(clean(f.q||''));
   }).sort((a,b)=>a.citta.localeCompare(b.citta,'it')||a.rete.localeCompare(b.rete));
 }
-function renderCertified(){
-  count.textContent=conteggio(boutiqueCertificate.length,'boutique certificata','boutique certificate');
-  results.innerHTML=boutiqueCertificate.map(p=>storeRow('negozi/'+p.slug,p.nome,p.citta,'Analisi completa Milk Atlas')).join('');
+function renderBoutiques(analizzate){
+  const list=analizzate?boutiqueAnalizzate:boutiqueCertificate;
+  const scope=document.querySelector('#scope');
+  if(scope) scope.textContent=analizzate?'Brand rilevati sul sito ufficiale e pubblicati nella scheda della boutique.':'Analisi completa di brand, prodotti, reparti, categorie e prezzi.';
+  count.textContent=analizzate?conteggio(list.length,'boutique analizzata','boutique analizzate'):conteggio(list.length,'boutique certificata','boutique certificate');
+  results.innerHTML=list.map(p=>storeRow('negozi/'+p.slug,p.nome,p.citta,analizzate?'Consulta i brand in catalogo':'Analisi completa Milk Atlas',analizzate?{tab:'brand'}:{})).join('');
 }
 function priceMatch(p,range){
   if(!range)return true;
@@ -92,9 +96,9 @@ function refresh(){
   results.innerHTML=render(filters)||'<p class="empty">Nessun risultato. Modifica la ricerca o azzera i filtri.</p>';
 }
 if(page==='home'){
-  const stats=[[boutiqueCertificate.length,boutiqueCertificate.length===1?'boutique certificata':'boutique certificate','negozi'],[cities.length,'città coperte','territori']];
+  const stats=[[boutiqueAnalizzate.length,boutiqueAnalizzate.length===1?'boutique analizzata':'boutique analizzate','negozi','analizzate'],[boutiqueCertificate.length,boutiqueCertificate.length===1?'boutique certificata':'boutique certificate','negozi','schede'],[cities.length,'città coperte','territori']];
   const statsBox=document.querySelector('#stats');
-  statsBox.innerHTML=stats.map(([n,label,route])=>'<a href="'+link(route,route==='negozi'?{vista:'schede'}:{})+'"><strong>'+n+'</strong><u>'+label+'</u></a>').join('');
+  statsBox.innerHTML=stats.map(([n,label,route,vista])=>'<a href="'+link(route,vista?{vista}:{})+'"><strong>'+n+'</strong><u>'+label+'</u></a>').join('');
   fetch(new URL('api/retailers.php?riepilogo=1',base)).then(response=>{
     if(!response.ok) throw Error();
     return response.json();
@@ -116,10 +120,11 @@ if(page==='home'){
     if(current.href!==fresh.href) location.replace(fresh.href);
   }else{
     const params=new URL(location.href).searchParams;
-    const curated=params.get('vista')==='schede';
+    const analizzate=params.get('vista')==='analizzate';
+    const curated=analizzate || params.get('vista')==='schede';
     document.querySelector('#archivio').hidden=curated;
     document.querySelector('#approfondimenti').hidden=!curated;
-    document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
-    if(curated){renderCertified()}else{import('./negozi/retailers.js?v=schede-base-1')}
+    document.querySelector(analizzate?'#link-analizzate':curated?'#link-schede':'#link-archivio')?.setAttribute('aria-current','page');
+    if(curated){renderBoutiques(analizzate)}else{import('./negozi/retailers.js?v=schede-base-1')}
   }
 }else{filters();refresh()}

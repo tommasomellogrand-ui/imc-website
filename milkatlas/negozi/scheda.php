@@ -168,7 +168,7 @@ if ($profile) {
 <a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h(labelBrand($label)) ?></a>
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
-<a class="back" href="<?= h($directory) ?><?= $franzPilot ? '?vista=schede' : '' ?>">← <?= $franzPilot ? 'Boutique certificate' : 'Archivio boutique' ?></a>
+<a class="back" href="<?= h($directory) ?><?= $franzPilot ? '?vista=schede' : (!empty($isFollie) ? '?vista=analizzate' : '') ?>">← <?= $franzPilot ? 'Boutique Certificate' : (!empty($isFollie) ? 'Boutique Analizzate' : 'Archivio Boutique') ?></a>
 <?php
 $locations = [];
 $locationSource = '';
