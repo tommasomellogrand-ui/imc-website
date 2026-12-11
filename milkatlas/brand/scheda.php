@@ -109,13 +109,13 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 $title = $brand ? $brand['nome'] : ($status===404 ? 'Brand non trovato' : 'Scheda temporaneamente non disponibile');
 $base = '/milkatlas/';
-$labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand del negozio','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
+$labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand della boutique','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
 ?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
 <link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($brand): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?></head><body<?= $brand ? ' class="fk-profile gucci-profile"' : '' ?>>
-<a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Negozi</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
+<a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Boutique</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
 <main id="contenuto" class="wrap dossier">
 <a class="back" href="<?= $base ?>brand/">← Tutti i brand</a>
 <div class="opening">

@@ -11,6 +11,7 @@ function h(string $value): string {
 }
 
 function labelBrand(string $text): string {
+    $text = strtr($text, ['del negozio'=>'della boutique', 'del retailer'=>'della boutique', 'dal retailer'=>'dalla boutique']);
     return preg_replace(['/\\bMarchi(?:o)?\\b/u','/\\bmarchi(?:o)?\\b/u'], ['Brand','brand'], $text);
 }
 
@@ -138,11 +139,11 @@ if ($profile) {
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
-<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
+<nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Boutique','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
 <a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h(labelBrand($label)) ?></a>
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
-<a class="back" href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
+<a class="back" href="<?= h($directory) ?><?= $franzPilot ? '?vista=schede' : '' ?>">← <?= $franzPilot ? 'Boutique certificate' : 'Archivio boutique' ?></a>
 <?php
 $locations = [];
 $locationSource = '';
@@ -427,7 +428,7 @@ if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/sta
 ?></p></section>
 <?php endforeach; ?>
 <?php if (in_array($active,['prezzi','sedi'],true) && !($active === 'sedi' && $locations) && !$details && !array_filter($profile['fatti'],static function($v) use ($active){return tabCampo($v[0])===$active;})): ?>
-<p class="empty-box"><?= $active==='prezzi' ? 'Prezzi retail da verificare sul sito del negozio.' : 'Indirizzi, orari e recensioni da verificare.' ?></p><?php endif; ?>
+<p class="empty-box"><?= $active==='prezzi' ? 'Prezzi retail da verificare sul sito della boutique.' : 'Indirizzi, orari e recensioni da verificare.' ?></p><?php endif; ?>
 </div><?php if ($active === 'commerciale'): ?><?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
 <?php if (!empty($profile['data'])): ?><p>Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/',array_reverse(explode('-',$profile['data'])))) ?></time></p><?php endif; ?></div><div class="source-links">
 <?php foreach ($profile['fonti'] as [$label,$url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
