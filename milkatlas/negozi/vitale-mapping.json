@@ -1,0 +1,1882 @@
+{
+ "brd-001883": {
+  "nome": "19 70",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=19%2070"
+   }
+  }
+ },
+ "brd-000593": {
+  "nome": "19-69",
+  "tags": {
+   "Altro": {
+    "dept": "Altro",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-lifestyle"
+   },
+   "Altro (Lifestyle) · Casa": {
+    "dept": "Altro",
+    "cat": "Casa",
+    "url": "https://www.vitaleboutique.it/collections/casa-lifestyle?filter.p.vendor=19-69"
+   }
+  }
+ },
+ "brd-000631": {
+  "nome": "Alberta Ferretti",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ALBERTA%20FERRETTI"
+   }
+  }
+ },
+ "brd-000647": {
+  "nome": "Alohas",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=ALOHAS"
+   }
+  }
+ },
+ "brd-000652": {
+  "nome": "Amaranto",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=AMARANTO"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=AMARANTO"
+   }
+  }
+ },
+ "brd-000700": {
+  "nome": "Aspesi",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=ASPESI"
+   }
+  }
+ },
+ "brd-000711": {
+  "nome": "Autry",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=AUTRY"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=AUTRY"
+   }
+  }
+ },
+ "brd-000724": {
+  "nome": "Barbour",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=BARBOUR"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=BARBOUR"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=BARBOUR"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=BARBOUR"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=BARBOUR"
+   },
+   "Uomo · Borse": {
+    "dept": "Uomo",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-uomo?filter.p.vendor=BARBOUR"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=BARBOUR"
+   }
+  }
+ },
+ "brd-000740": {
+  "nome": "Be Able",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=BE%20ABLE"
+   }
+  }
+ },
+ "brd-000760": {
+  "nome": "Birkenstock",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=BIRKENSTOCK"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=BIRKENSTOCK"
+   }
+  }
+ },
+ "brd-000783": {
+  "nome": "Borsalino",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=BORSALINO"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=BORSALINO"
+   }
+  }
+ },
+ "brd-000807": {
+  "nome": "Brunello Cucinelli",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=BRUNELLO%20CUCINELLI"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=BRUNELLO%20CUCINELLI"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=BRUNELLO%20CUCINELLI"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   }
+  }
+ },
+ "brd-000895": {
+  "nome": "C.P. Company",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=C.P.%20COMPANY"
+   }
+  }
+ },
+ "brd-000831": {
+  "nome": "Canali",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=CANALI"
+   }
+  }
+ },
+ "brd-000836": {
+  "nome": "Carhartt",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=CARHARTT"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=CARHARTT"
+   }
+  }
+ },
+ "brd-003409": {
+  "nome": "Clips",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=Clips"
+   }
+  }
+ },
+ "brd-000893": {
+  "nome": "Corneliani",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=CORNELIANI"
+   }
+  }
+ },
+ "brd-002250": {
+  "nome": "Del Carlo",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=DEL%20CARLO"
+   }
+  }
+ },
+ "brd-002281": {
+  "nome": "Dolce & Gabbana",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Uomo · Borse": {
+    "dept": "Uomo",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-uomo?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=DOLCE%20%26%20GABBANA"
+   }
+  }
+ },
+ "brd-000950": {
+  "nome": "Doucal's",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=DOUCAL'S"
+   }
+  }
+ },
+ "brd-000960": {
+  "nome": "Dr. Martens",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=DR.%20MARTENS"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=DR.%20MARTENS"
+   },
+   "Bambino": {
+    "dept": "Bambino",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-bambino"
+   }
+  }
+ },
+ "brd-000961": {
+  "nome": "Drole De Monsieur",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=DROLE%20DE%20MONSIEUR"
+   }
+  }
+ },
+ "brd-000980": {
+  "nome": "Eleventy",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ELEVENTY"
+   }
+  }
+ },
+ "brd-000982": {
+  "nome": "Elisabetta Franchi",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ELISABETTA%20FRANCHI"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=ELISABETTA%20FRANCHI"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=ELISABETTA%20FRANCHI"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=ELISABETTA%20FRANCHI"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=ELISABETTA%20FRANCHI"
+   }
+  }
+ },
+ "brd-001008": {
+  "nome": "Etro",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ETRO"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=ETRO"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=ETRO"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=ETRO"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=ETRO"
+   }
+  }
+ },
+ "brd-002344": {
+  "nome": "Etro Home",
+  "tags": {
+   "Altro": {
+    "dept": "Altro",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-lifestyle"
+   },
+   "Altro (Lifestyle) · Accessori": {
+    "dept": "Altro",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-lifestyle?filter.p.vendor=ETRO%20HOME"
+   },
+   "Altro (Lifestyle) · Casa": {
+    "dept": "Altro",
+    "cat": "Casa",
+    "url": "https://www.vitaleboutique.it/collections/casa-lifestyle?filter.p.vendor=ETRO%20HOME"
+   }
+  }
+ },
+ "brd-001020": {
+  "nome": "Fay",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=FAY"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=FAY"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=FAY"
+   }
+  }
+ },
+ "brd-001037": {
+  "nome": "Flabelus",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=FLABELUS"
+   }
+  }
+ },
+ "brd-001067": {
+  "nome": "Ganni",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=GANNI"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=GANNI"
+   }
+  }
+ },
+ "brd-002441": {
+  "nome": "Gold Hawk",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=GOLD%20HAWK"
+   }
+  }
+ },
+ "brd-001102": {
+  "nome": "Gran Sasso",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=GRAN%20SASSO"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=GRAN%20SASSO"
+   }
+  }
+ },
+ "brd-002484": {
+  "nome": "Heritage",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=HERITAGE"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=HERITAGE"
+   }
+  }
+ },
+ "brd-001129": {
+  "nome": "Herno",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=HERNO"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=HERNO"
+   }
+  }
+ },
+ "brd-001142": {
+  "nome": "Hogan",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=HOGAN"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=HOGAN"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=HOGAN"
+   }
+  }
+ },
+ "brd-001143": {
+  "nome": "Hoka",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=HOKA"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=HOKA"
+   }
+  }
+ },
+ "brd-001154": {
+  "nome": "Icon Denim",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ICON%20DENIM"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=ICON%20DENIM"
+   }
+  }
+ },
+ "brd-001177": {
+  "nome": "Iro Paris",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=IRO%20PARIS"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=IRO%20PARIS"
+   }
+  }
+ },
+ "brd-001179": {
+  "nome": "Isabel Marant",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=ISABEL%20MARANT"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=ISABEL%20MARANT"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=ISABEL%20MARANT"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=ISABEL%20MARANT"
+   }
+  }
+ },
+ "brd-001184": {
+  "nome": "Jacob Cohen",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=JACOB%20COHEN"
+   }
+  }
+ },
+ "brd-001205": {
+  "nome": "Jucca",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=JUCCA"
+   }
+  }
+ },
+ "brd-001218": {
+  "nome": "Kenzo",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=KENZO"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=KENZO"
+   },
+   "Uomo · Borse": {
+    "dept": "Uomo",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-uomo?filter.p.vendor=KENZO"
+   }
+  }
+ },
+ "brd-001244": {
+  "nome": "Laneus",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=LANEUS"
+   }
+  }
+ },
+ "brd-002630": {
+  "nome": "Le Silla",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=LE%20SILLA"
+   }
+  }
+ },
+ "brd-001273": {
+  "nome": "Liviana Conti",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=LIVIANA%20CONTI"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=LIVIANA%20CONTI"
+   }
+  }
+ },
+ "brd-001297": {
+  "nome": "Mackintosh",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=MACKINTOSH"
+   }
+  }
+ },
+ "brd-001314": {
+  "nome": "Maliparmi",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MALIPARMI"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=MALIPARMI"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=MALIPARMI"
+   }
+  }
+ },
+ "brd-002707": {
+  "nome": "Marant Etoile",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MARANT%20ETOILE"
+   }
+  }
+ },
+ "brd-001338": {
+  "nome": "Martha Louis",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MARTHA%20LOUIS"
+   }
+  }
+ },
+ "brd-001351": {
+  "nome": "Max Mara",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MAX%20MARA"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=MAX%20MARA"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=MAX%20MARA"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=MAX%20MARA"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=MAX%20MARA"
+   }
+  }
+ },
+ "brd-001352": {
+  "nome": "Max Mara Studio",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MAX%20MARA%20STUDIO"
+   }
+  }
+ },
+ "brd-001353": {
+  "nome": "Max Mara The Cube",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MAX%20MARA%20THE%20CUBE"
+   }
+  }
+ },
+ "brd-001356": {
+  "nome": "Mc2 Saint Barth",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MC2%20SAINT%20BARTH"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=MC2%20SAINT%20BARTH"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=MC2%20SAINT%20BARTH"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=MC2%20SAINT%20BARTH"
+   },
+   "Uomo · Borse": {
+    "dept": "Uomo",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-uomo?filter.p.vendor=MC2%20SAINT%20BARTH"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=MC2%20SAINT%20BARTH"
+   }
+  }
+ },
+ "brd-001382": {
+  "nome": "Missoni",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MISSONI"
+   }
+  }
+ },
+ "brd-001384": {
+  "nome": "Mizuno",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=MIZUNO"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=MIZUNO"
+   }
+  }
+ },
+ "brd-002800": {
+  "nome": "Mm6 Maison Margiela",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MM6%20MAISON%20MARGIELA"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=MM6%20MAISON%20MARGIELA"
+   }
+  }
+ },
+ "brd-001398": {
+  "nome": "Moon Boot",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=MOON%20BOOT"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=MOON%20BOOT"
+   },
+   "Bambino": {
+    "dept": "Bambino",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-bambino"
+   },
+   "Bambino · Scarpe": {
+    "dept": "Bambino",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-bambino?filter.p.vendor=MOON%20BOOT"
+   }
+  }
+ },
+ "brd-001399": {
+  "nome": "Moorer",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=MOORER"
+   }
+  }
+ },
+ "brd-001403": {
+  "nome": "Mother Women",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=MOTHER%20WOMEN"
+   }
+  }
+ },
+ "brd-001434": {
+  "nome": "Nnt Lab",
+  "tags": {
+   "Altro": {
+    "dept": "Altro",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-lifestyle"
+   },
+   "Altro (Lifestyle) · Casa": {
+    "dept": "Altro",
+    "cat": "Casa",
+    "url": "https://www.vitaleboutique.it/collections/casa-lifestyle?filter.p.vendor=NNT%20LAB"
+   }
+  }
+ },
+ "brd-001439": {
+  "nome": "Norma Kamali",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=NORMA%20KAMALI"
+   }
+  }
+ },
+ "brd-001414": {
+  "nome": "N°21",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=N%C2%B021"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=N%C2%B021"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=N%C2%B021"
+   }
+  }
+ },
+ "brd-001464": {
+  "nome": "Orciani",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=ORCIANI"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=ORCIANI"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=ORCIANI"
+   }
+  }
+ },
+ "brd-001498": {
+  "nome": "P.A.R.O.S.H.",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=P.A.R.O.S.H."
+   }
+  }
+ },
+ "brd-001535": {
+  "nome": "Pinko",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=PINKO"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=PINKO"
+   },
+   "Donna · Accessori": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-donna?filter.p.vendor=PINKO"
+   }
+  }
+ },
+ "brd-001545": {
+  "nome": "Polo Ralph Lauren",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=POLO%20RALPH%20LAUREN"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=POLO%20RALPH%20LAUREN"
+   },
+   "Uomo · Accessori": {
+    "dept": "Uomo",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-uomo?filter.p.vendor=POLO%20RALPH%20LAUREN"
+   }
+  }
+ },
+ "brd-001554": {
+  "nome": "Premiata",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=PREMIATA"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=PREMIATA"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=PREMIATA"
+   }
+  }
+ },
+ "brd-001562": {
+  "nome": "Pt Torino",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=PT%20TORINO"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=PT%20TORINO"
+   }
+  }
+ },
+ "brd-003028": {
+  "nome": "Raquel Diniz",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=RAQUEL%20DINIZ"
+   }
+  }
+ },
+ "brd-001673": {
+  "nome": "S Max Mara",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=S%20MAX%20MARA"
+   }
+  }
+ },
+ "brd-001658": {
+  "nome": "Semicouture",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=SEMICOUTURE"
+   }
+  }
+ },
+ "brd-001662": {
+  "nome": "Seventy",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=SEVENTY"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=SEVENTY"
+   }
+  }
+ },
+ "brd-000497": {
+  "nome": "Silk95five",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=SILK95FIVE"
+   }
+  }
+ },
+ "brd-003747": {
+  "nome": "Solotre",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=SOLOTRE"
+   }
+  }
+ },
+ "brd-001684": {
+  "nome": "Sportmax",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=SPORTMAX"
+   }
+  }
+ },
+ "brd-001695": {
+  "nome": "Stone Island",
+  "tags": {
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=STONE%20ISLAND"
+   }
+  }
+ },
+ "brd-003748": {
+  "nome": "Tessitura Toscana",
+  "tags": {
+   "Altro": {
+    "dept": "Altro",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-lifestyle"
+   },
+   "Altro (Lifestyle) · Accessori": {
+    "dept": "Altro",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-lifestyle?filter.p.vendor=TESSITURA%20TOSCANA"
+   },
+   "Altro (Lifestyle) · Casa": {
+    "dept": "Altro",
+    "cat": "Casa",
+    "url": "https://www.vitaleboutique.it/collections/casa-lifestyle?filter.p.vendor=TESSITURA%20TOSCANA"
+   }
+  }
+ },
+ "brd-001741": {
+  "nome": "The North Face",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=THE%20NORTH%20FACE"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Abbigliamento": {
+    "dept": "Uomo",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-uomo?filter.p.vendor=THE%20NORTH%20FACE"
+   },
+   "Bambino": {
+    "dept": "Bambino",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-bambino"
+   },
+   "Bambino · Abbigliamento": {
+    "dept": "Bambino",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-bambino?filter.p.vendor=THE%20NORTH%20FACE"
+   },
+   "Bambino · Accessori": {
+    "dept": "Bambino",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/accessori-bambino?filter.p.vendor=THE%20NORTH%20FACE"
+   }
+  }
+ },
+ "brd-001740": {
+  "nome": "Themoire'",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=THEMOIRE'"
+   }
+  }
+ },
+ "brd-003749": {
+  "nome": "Theverticaline",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=THEVERTICALINE"
+   }
+  }
+ },
+ "brd-001749": {
+  "nome": "Tod's",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=TOD'S"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=TOD'S"
+   }
+  }
+ },
+ "brd-001768": {
+  "nome": "Twin Set",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=TWIN%20SET"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=TWIN%20SET"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=TWIN%20SET"
+   }
+  }
+ },
+ "brd-001770": {
+  "nome": "Ugg",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=UGG"
+   },
+   "Uomo": {
+    "dept": "Uomo",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-uomo"
+   },
+   "Uomo · Scarpe": {
+    "dept": "Uomo",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-uomo?filter.p.vendor=UGG"
+   },
+   "Bambino": {
+    "dept": "Bambino",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-bambino"
+   },
+   "Bambino · Scarpe": {
+    "dept": "Bambino",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-bambino?filter.p.vendor=UGG"
+   }
+  }
+ },
+ "brd-001787": {
+  "nome": "Vic Matiē",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Scarpe": {
+    "dept": "Donna",
+    "cat": "Scarpe",
+    "url": "https://www.vitaleboutique.it/collections/scarpe-donna?filter.p.vendor=VIC%20MATI%C4%92"
+   }
+  }
+ },
+ "brd-001798": {
+  "nome": "Weekend Max Mara",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=WEEKEND%20MAX%20MARA"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=WEEKEND%20MAX%20MARA"
+   },
+   "Donna · Accessori (Gioielli)": {
+    "dept": "Donna",
+    "cat": "Accessori",
+    "url": "https://www.vitaleboutique.it/collections/gioielli?filter.p.vendor=WEEKEND%20MAX%20MARA"
+   }
+  }
+ },
+ "brd-000582": {
+  "nome": "Woc",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=WOC"
+   }
+  }
+ },
+ "brd-003379": {
+  "nome": "Wolford",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Abbigliamento": {
+    "dept": "Donna",
+    "cat": "Abbigliamento",
+    "url": "https://www.vitaleboutique.it/collections/abbigliamento-donna?filter.p.vendor=WOLFORD"
+   }
+  }
+ },
+ "brd-001811": {
+  "nome": "Zanellato",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   },
+   "Donna · Borse": {
+    "dept": "Donna",
+    "cat": "Borse",
+    "url": "https://www.vitaleboutique.it/collections/borse-donna?filter.p.vendor=ZANELLATO"
+   }
+  }
+ },
+ "brd-003402": {
+  "nome": "Zimmermann",
+  "tags": {
+   "Donna": {
+    "dept": "Donna",
+    "cat": "",
+    "url": "https://www.vitaleboutique.it/pages/designer-donna"
+   }
+  }
+ }
+}
