@@ -60,6 +60,20 @@
       ]
     },
     {
+      "slug": "bernardelli-stores-mantova",
+      "nome": "Bernardelli Stores",
+      "citta": "Mantova",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "biffi-milano",
+      "nome": "Biffi",
+      "citta": "Milano",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
       "slug": "botta-b-cuneo",
       "nome": "Botta & B",
       "citta": "Cuneo",
@@ -70,6 +84,20 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "boutique-tricot-chianciano-terme",
+      "nome": "Boutique Tricot",
+      "citta": "Chianciano Terme",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "bruna-rosso-cuneo",
+      "nome": "Bruna Rosso",
+      "citta": "Cuneo",
+      "rete": "Camera Buyer",
+      "categorie": []
     },
     {
       "slug": "calabro-canicatti",
@@ -94,6 +122,13 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "cenere-bassano-del-grappa",
+      "nome": "Cenere",
+      "citta": "Bassano del Grappa",
+      "rete": "Camera Buyer",
+      "categorie": []
     },
     {
       "slug": "chirico-store-messina",
