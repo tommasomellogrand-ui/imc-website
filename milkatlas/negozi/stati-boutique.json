@@ -375,6 +375,12 @@
       "nome": "Ferretti Boutique",
       "citta": "Cattolica",
       "motivo": "Via Bovio 60 · Sito proprietario con elenco brand non identificato"
+    },
+    {
+      "slug": "kilto-brescia",
+      "nome": "Kilto",
+      "citta": "Brescia",
+      "motivo": "Dominio indicato: kilto.it · Elenco brand proprietario non reperito"
     }
   ]
 }
