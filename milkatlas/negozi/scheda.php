@@ -287,7 +287,7 @@ usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp(
 <symbol id="fk-scarpe" viewBox="0 0 24 24"><path d="m3 8 4 2 3-3 3 4 3 2 4 1c1 .4 2 2 2 4H2V9l1-1Z M3 15.5c5 1 13 1 18 1 M11 11l2-1 M13 13l2-1"/></symbol>
 </defs></svg>
 <ul class="designer-grid">
-<?php foreach ($visible as [$record,$samples,$productCount]): ?><li>
+<?php foreach ($visible as [$record,$samples,$productCount]): ?><li<?= isset($record['links']['brd-002456']) ? ' id="gucci"' : '' ?>>
 <?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
 <?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
 <p class="fk-count"><strong><?= $productCount ?></strong> <?= $productCount === 1 ? 'prodotto online' : 'prodotti online' ?></p>
