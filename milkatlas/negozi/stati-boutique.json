@@ -349,6 +349,18 @@
       ]
     },
     {
+      "slug": "vestil-torino",
+      "nome": "Vestil",
+      "citta": "Torino",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
       "slug": "archivio-5245542d303235383336",
       "nome": "Vitale Boutique",
       "citta": "Crotone"
@@ -421,6 +433,12 @@
       "nome": "Spinazzè",
       "citta": "San Donà Di Piave",
       "motivo": "Sito ufficiale presente · Sedi documentate, elenco brand non individuato"
+    },
+    {
+      "slug": "tatum-la-spezia",
+      "nome": "Tatum",
+      "citta": "La Spezia",
+      "motivo": "Sito web proprietario con elenco brand non individuato"
     }
   ]
 }
