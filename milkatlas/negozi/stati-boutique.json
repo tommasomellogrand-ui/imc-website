@@ -347,5 +347,13 @@
       "nome": "Franz Kraler",
       "citta": "Cortina d’Ampezzo"
     }
+  ],
+  "senzaSitoWeb": [
+    {
+      "slug": "farcoz-couture-courmayeur",
+      "nome": "Farcoz Couture",
+      "citta": "Courmayeur",
+      "motivo": "Sito ufficiale presente · Elenco brand non individuato"
+    }
   ]
 }

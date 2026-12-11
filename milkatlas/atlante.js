@@ -122,10 +122,16 @@ if(page==='home'){
   }else{
     const params=new URL(location.href).searchParams;
     const analizzate=params.get('vista')==='analizzate';
-    const curated=analizzate || params.get('vista')==='schede';
+    const senzaSito=params.get('vista')==='senza-sito-web';
+    const curated=senzaSito || analizzate || params.get('vista')==='schede';
     document.querySelector('#archivio').hidden=curated;
     document.querySelector('#approfondimenti').hidden=!curated;
-    document.querySelector(analizzate?'#link-analizzate':curated?'#link-schede':'#link-archivio')?.setAttribute('aria-current','page');
-    if(curated){renderBoutiques(analizzate)}else{import('./negozi/retailers.js?v=schede-base-1')}
+    document.querySelector(senzaSito?'#link-senza-sito':analizzate?'#link-analizzate':curated?'#link-schede':'#link-archivio')?.setAttribute('aria-current','page');
+    if(senzaSito){
+      const elenco=statiBoutique.senzaSitoWeb || [];
+      document.querySelector('#scope').textContent='Boutique senza sito ufficiale oppure con un sito che non presenta un elenco brand consultabile.';
+      count.textContent=elenco.length+' boutique';
+      results.innerHTML=elenco.map(p=>storeRow('negozi/'+p.slug,p.nome,p.citta,p.motivo)).join('');
+    }else if(curated){renderBoutiques(analizzate)}else{import('./negozi/retailers.js?v=schede-base-1')}
   }
 }else{filters();refresh()}
