@@ -129,7 +129,9 @@ if ($profile) {
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
-<script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body>
+<?php $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
+<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=1"><?php endif; ?>
+<script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
 <nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
@@ -268,21 +270,22 @@ foreach ($catalog as $record) {
         $visible[] = [$record,$samples,$productCount];
     }
 }
+usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp($a[0]['name'],$b[0]['name']); });
 ?>
-<section class="brand-board" id="brand-boutique"><h2>Brand in catalogo</h2>
-<p>Shop online · Verificato l’11 dicembre 2026</p>
-<form method="get" action="#brand-boutique" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+<section class="brand-board fk-catalog" id="brand-boutique"><div class="fk-heading"><div><h2>Brand in catalogo</h2>
+<p>Shop online · Verificato l’11 dicembre 2026</p></div><div class="fk-totals"><div><strong><?= number_format($productTotal,0,',','.') ?></strong><span>Prodotti online</span></div><div><strong><?= count($visible) ?></strong><span>Voci in catalogo</span></div></div></div>
+<form method="get" action="#brand-boutique">
 <input type="hidden" name="tab" value="brand">
 <?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
-<label><?= h($label) ?><br><select name="<?= h($field) ?>" style="font:inherit;padding:.6em"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
-<?php endforeach; ?><button style="font:inherit;padding:.6em 1em">Applica filtri</button></form>
-<p><strong><?= number_format($productTotal,0,',','.') ?> prodotti online</strong> · <?= count($visible) ?> voci in catalogo</p>
+<label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
+<?php endforeach; ?><button>Applica filtri</button></form>
+
 <?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
 <ul class="designer-grid">
-<?php foreach ($visible as [$record,$samples,$productCount]): ?><li style="display:block">
+<?php foreach ($visible as [$record,$samples,$productCount]): ?><li>
 <?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
 <?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
-<p><strong><?= $productCount ?> <?= $productCount === 1 ? 'prodotto online' : 'prodotti online' ?></strong></p>
+<p class="fk-count"><strong><?= $productCount ?></strong> <?= $productCount === 1 ? 'prodotto online' : 'prodotti online' ?></p>
 <?php if ($samples): ?><details><summary>Prodotti per reparto</summary><?php foreach ($samples as $label=>$url): ?><a class="designer-source" href="<?= h($url) ?>"><?= h($label) ?> ↗</a><br><?php endforeach; ?></details>
 <?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
 <?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
