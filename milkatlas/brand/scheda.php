@@ -47,6 +47,21 @@ if (is_string($id) && preg_match('/^designer-[0-9a-f]{24}$/D', $id)) {
         }
     }
 }
+$pilotSlug = 'franz-kraler-cortina-d-ampezzo';
+$pilotCatalog = json_decode(file_get_contents(__DIR__.'/../negozi/franz-kraler.json'), true) ?? [];
+foreach ($pilotCatalog as $record) {
+    if (!is_string($id) || !isset($record['links'][$id])) continue;
+    $sample = reset($record['samples']);
+    $url = $sample ? 'https://franzkraler.com/products/'.rawurlencode($sample) : $record['designer'];
+    if (!$brand && strpos($id,'designer-') === 0) {
+        $brand = ['brand_id'=>'','nome'=>$record['links'][$id],'fonte'=>'Catalogo Franz Kraler','fonti_url'=>json_encode([$url]),'verificato_il'=>'2026-12-11','paese_iso'=>'','sito_web'=>'','instagram'=>''];
+        $status = 200;
+    }
+    if ($brand && !in_array($pilotSlug,array_column($stores,'slug'),true)) {
+        $stores[] = ['citta'=>'Shop online','slug'=>$pilotSlug,'profilo_nome'=>'Franz Kraler','insegna'=>'Franz Kraler','tipo_fonte'=>$sample?'prodotto':'indice_negozio','fonte_url'=>$url];
+    }
+    break;
+}
 http_response_code($status);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
@@ -69,10 +84,10 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
       <a class="channel" href="<?= h($brand[$field]) ?>"><?= h($label) ?> ↗</a>
     <?php endif; endforeach; endif; ?>
   </section>
-  <?php if ($brand && $brand['brand_id']): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($stores) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
+  <?php if ($brand && ($brand['brand_id'] || $stores)): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($stores) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
 </div>
 <?php if ($brand): ?>
-<?php if ($brand['brand_id']): ?><section id="boutique" class="store-section"><h2>Boutique</h2>
+<?php if ($brand['brand_id'] || $stores): ?><section id="boutique" class="store-section"><h2>Boutique</h2>
 <?php if (!$stores): ?><p class="empty-box">Nessuna boutique ancora collegata in Milk Atlas.</p>
 <?php else: ?><ul class="store-grid">
 <?php foreach ($stores as $r): ?>

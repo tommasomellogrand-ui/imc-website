@@ -245,7 +245,41 @@ $state = $years ? 'Bilancio disponibile' : ($identified ? 'Società identificata
 <?php foreach ($years as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
 </tbody></table></div><p class="meta">Valori da repertori pubblici. Bilancio integrale depositato da acquisire.</p>
 <?php else: ?><p><?= $identified ? 'Identità fiscale associata. Nessun esercizio documentato in archivio.' : ($conflict ? 'I dati fiscali delle fonti richiedono un controllo.' : 'Occorre confermare l’identità fiscale del gestore.') ?></p><?php endif; ?></section><?php endif; ?>
-<?php if ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
+<?php if ($active === 'brand' && $slug === 'franz-kraler-cortina-d-ampezzo'): ?>
+<?php
+$catalog = json_decode(file_get_contents(__DIR__ . '/franz-kraler.json'), true);
+$departments = ['Donna','Uomo','Bambino'];
+$categories = ['Abbigliamento','Borse','Scarpe','Accessori','Casa','Viaggio'];
+$department = in_array($publicQuery['reparto'] ?? '', $departments, true) ? $publicQuery['reparto'] : '';
+$category = in_array($publicQuery['categoria'] ?? '', $categories, true) ? $publicQuery['categoria'] : '';
+$visible = [];
+foreach ($catalog as $record) {
+    $samples = [];
+    foreach ($record['samples'] as $pair=>$handle) {
+        [$d,$c] = explode('|',$pair);
+        if (($department === '' || $department === $d) && ($category === '' || $category === $c)) {
+            $samples[$d.' · '.$c] = 'https://franzkraler.com/products/'.rawurlencode($handle);
+        }
+    }
+    if ($samples || ($department === '' && $category === '')) $visible[] = [$record,$samples];
+}
+?>
+<section class="brand-board" id="brand-boutique"><h2>Brand in catalogo</h2>
+<p>Shop online · Verificato l’11 dicembre 2026</p>
+<form method="get" action="#brand-boutique" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+<input type="hidden" name="tab" value="brand">
+<?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
+<label><?= h($label) ?><br><select name="<?= h($field) ?>" style="font:inherit;padding:.6em"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
+<?php endforeach; ?><button style="font:inherit;padding:.6em 1em">Applica filtri</button></form>
+<p><strong><?= count($visible) ?></strong> voci in catalogo</p>
+<?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
+<ul class="designer-grid">
+<?php foreach ($visible as [$record,$samples]): ?><li style="display:block">
+<?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
+<?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
+<?php if ($samples): ?><details><summary>Prodotti per reparto</summary><?php foreach ($samples as $label=>$url): ?><a class="designer-source" href="<?= h($url) ?>"><?= h($label) ?> ↗</a><br><?php endforeach; ?></details>
+<?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
+<?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
 <div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h($section) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
 <?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h($section) ?></h3><ul class="designer-grid">
 <?php foreach ($items as $item): ?><li><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?><span aria-hidden="true">→</span></a>
