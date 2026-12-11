@@ -253,6 +253,7 @@ $categories = ['Abbigliamento','Borse','Scarpe','Accessori','Casa','Viaggio'];
 $department = in_array($publicQuery['reparto'] ?? '', $departments, true) ? $publicQuery['reparto'] : '';
 $category = in_array($publicQuery['categoria'] ?? '', $categories, true) ? $publicQuery['categoria'] : '';
 $visible = [];
+$productTotal = 0;
 foreach ($catalog as $record) {
     $samples = [];
     foreach ($record['samples'] as $pair=>$handle) {
@@ -261,7 +262,11 @@ foreach ($catalog as $record) {
             $samples[$d.' · '.$c] = 'https://franzkraler.com/products/'.rawurlencode($handle);
         }
     }
-    if ($samples || ($department === '' && $category === '')) $visible[] = [$record,$samples];
+    if ($samples || ($department === '' && $category === '')) {
+        $productCount = $record['counts'][$department.'|'.$category] ?? 0;
+        $productTotal += $productCount;
+        $visible[] = [$record,$samples,$productCount];
+    }
 }
 ?>
 <section class="brand-board" id="brand-boutique"><h2>Brand in catalogo</h2>
@@ -271,12 +276,13 @@ foreach ($catalog as $record) {
 <?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
 <label><?= h($label) ?><br><select name="<?= h($field) ?>" style="font:inherit;padding:.6em"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
 <?php endforeach; ?><button style="font:inherit;padding:.6em 1em">Applica filtri</button></form>
-<p><strong><?= count($visible) ?></strong> voci in catalogo</p>
+<p><strong><?= number_format($productTotal,0,',','.') ?> prodotti online</strong> · <?= count($visible) ?> voci in catalogo</p>
 <?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
 <ul class="designer-grid">
-<?php foreach ($visible as [$record,$samples]): ?><li style="display:block">
+<?php foreach ($visible as [$record,$samples,$productCount]): ?><li style="display:block">
 <?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
 <?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
+<p><strong><?= $productCount ?> <?= $productCount === 1 ? 'prodotto online' : 'prodotti online' ?></strong></p>
 <?php if ($samples): ?><details><summary>Prodotti per reparto</summary><?php foreach ($samples as $label=>$url): ?><a class="designer-source" href="<?= h($url) ?>"><?= h($label) ?> ↗</a><br><?php endforeach; ?></details>
 <?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
 <?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
