@@ -217,7 +217,7 @@ foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productT
 ?>
 <h2>Panoramica</h2><p>Boutique a Cortina d’Ampezzo, Dobbiaco e Bolzano. Assortimento online verificato l’11 dicembre 2026.</p>
 <div class="fk-metrics"><?php foreach ([['brand',number_format($productTotal,0,',','.'),'Prodotti online'],['brand',$withProducts,'Marchi con prodotti'],['sedi',array_sum(array_map('count',$info['cities'])),'Sedi sul sito ufficiale']] as [$target,$value,$label]): ?>
-<a href="?tab=<?= h($target) ?>"><strong><?= h($value) ?></strong><?= h($label) ?> ↗</a><?php endforeach; ?></div>
+<a href="?tab=<?= h($target) ?>"><strong><?= h((string)$value) ?></strong><?= h($label) ?> ↗</a><?php endforeach; ?></div>
 <p>Altre <?= count($catalog)-$withProducts ?> voci figurano nell’indice designer.</p>
 <details class="fact-box fk-sources"><summary>Fonti e link</summary><p><a href="https://franzkraler.com/en-eu/pages/designer">Indice designer ↗</a> · <a href="https://franzkraler.com/pages/stores">Sedi ufficiali ↗</a> · <a href="https://www.camerabuyer.it/en/stores/franz-kraler">Camera Buyer Italia ↗</a></p></details>
 <?php elseif ($active==='sedi'): ?>
