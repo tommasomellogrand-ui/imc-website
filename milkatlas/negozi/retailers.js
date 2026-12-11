@@ -89,7 +89,7 @@ async function load() {
     }
     page = data.pagina;
     status.textContent = data.totale ? number.format(data.totale)+' anagrafiche con insegna · Pagina '+number.format(page)+' di '+number.format(data.pagine) : 'Nessun risultato. Modifica i filtri di ricerca.';
-    if (data.retailers.length) results.append(makeTable(data.retailers,data.schede,data.farfetch));
+    if (data.retailers.length) results.append(makeTable(data.retailers,data.schede.map((slug,i)=>slug || data.schede_base?.[i]),data.farfetch));
     if (data.pagine > 1) pages.append(button('Precedente',()=>{page--;load()},page===1),button('Successiva',()=>{page++;load()},page===data.pagine));
   } catch (error) {
     if (controller.signal.aborted) return;

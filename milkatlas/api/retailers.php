@@ -82,19 +82,22 @@ try {
     $last = max(1, (int)ceil($total / $size));
     $page = min(max(1, (int)$page), $last);
     $offset = ($page - 1) * $size;
-    $publicFields = 'insegna, citta, provincia, regione, paese_iso';
+    $publicFields = 'LOWER(HEX(CAST(retailer_id AS CHAR))) AS chiave, insegna, citta, provincia, regione, paese_iso';
     $rows = $db->prepare('SELECT ' . $publicFields . ', ' . $farfetch . ' AS farfetch, (SELECT p.slug FROM milk_atlas_retailer_profili p WHERE p.retailer_id = milk_atlas_retailers.retailer_id) AS scheda' . $source . ' ORDER BY insegna, citta, retailer_id LIMIT ' . $size . ' OFFSET ' . $offset);
     $rows->execute($args);
     $records = [];
     $links = [];
     $flags = [];
+    $baseLinks = [];
     foreach ($rows as $record) {
         $links[] = $record['scheda'];
+        $baseLinks[] = 'archivio-' . $record['chiave'];
+        unset($record['chiave']);
         $flags[] = (bool)$record['farfetch'];
         unset($record['scheda'], $record['farfetch']);
         $records[] = $record;
     }
-    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $records, 'schede' => $links, 'farfetch' => $flags];
+    $data = ['totale' => $total, 'pagina' => $page, 'pagine' => $last, 'retailers' => $records, 'schede' => $links, 'schede_base' => $baseLinks, 'farfetch' => $flags];
     if (param('opzioni') === '1') {
         $data['paesi'] = $db->query("SELECT DISTINCT paese_iso FROM milk_atlas_retailers WHERE TRIM(insegna) <> '' AND paese_iso IS NOT NULL AND paese_iso <> '' ORDER BY paese_iso")->fetchAll(PDO::FETCH_COLUMN);
     }

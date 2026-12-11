@@ -29,7 +29,7 @@ header('Cache-Control: no-cache, must-revalidate');
 $fontiCatalogo=json_decode(file_get_contents(__DIR__.'/cataloghi.json'),true);
 $title=$fiera['nome']??'Fiere';
 ?>
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($title)?> · Milk Atlas</title><link rel="icon" href="../logo.webp"><link rel="stylesheet" href="../stile.css"></head><body>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($title)?> · Milk Atlas</title><link rel="icon" href="../logo.webp"><link rel="stylesheet" href="../stile.css"><script defer src="../iniziali.js?v=1"></script></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="../">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="../">Atlante</a><a href="../negozi/">Boutique</a><a href="../brand/">Brand</a><a href="./" aria-current="page">Fiere</a><a href="../territori/">Territori</a></nav></div></header>
 <main id="contenuto"><div class="wrap intro"><?php if ($slug):?><a href="./">← Tutte le fiere</a><?php endif;?><h1><?=h($title)?></h1></div><section class="wrap section compact">
 <?php if ($error):?><p role="alert"><?=h($error)?></p>

@@ -65,7 +65,7 @@ header('Content-Type: text/html; charset=utf-8');
   <title>Brand · Milk Atlas</title>
   <link rel="icon" href="../logo.webp">
   <link rel="stylesheet" href="../stile.css?v=86e2bc9239">
-</head>
+<script defer src="../iniziali.js?v=1"></script></head>
 <body>
 <a href="#contenuto" class="skip">Vai al contenuto</a>
 <header><div class="wrap mast">

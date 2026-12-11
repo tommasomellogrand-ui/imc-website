@@ -120,6 +120,6 @@ if(page==='home'){
     document.querySelector('#archivio').hidden=curated;
     document.querySelector('#approfondimenti').hidden=!curated;
     document.querySelector(curated?'#link-schede':'#link-archivio').setAttribute('aria-current','page');
-    if(curated){renderCertified()}else{import('./negozi/retailers.js?v=farfetch-1')}
+    if(curated){renderCertified()}else{import('./negozi/retailers.js?v=schede-base-1')}
   }
 }else{filters();refresh()}

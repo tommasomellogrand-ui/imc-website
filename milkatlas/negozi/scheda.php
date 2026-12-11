@@ -66,7 +66,30 @@ try {
                 FROM milk_atlas_retailer_profili p JOIN milk_atlas_retailers r ON r.retailer_id = p.retailer_id
                 WHERE p.slug = ? AND TRIM(r.insegna) <> ''");
             $query->execute([$slug]);
-            if ($row = $query->fetch()) {
+            $row = $query->fetch();
+            if (!$row && preg_match('/^archivio-([a-f0-9]+)$/D', $slug, $match)) {
+                $baseQuery = connection()->prepare("SELECT retailer_id, insegna, citta, regione, provincia, paese_iso FROM milk_atlas_retailers WHERE retailer_id = UNHEX(?) AND TRIM(insegna) <> ''");
+                $baseQuery->execute([$match[1]]);
+                if ($baseRow = $baseQuery->fetch()) {
+                    $profile = ['nome'=>$baseRow['insegna'],'citta'=>$baseRow['citta'] ?? '', 'stato'=>'Boutique in archivio',
+                        'fonti'=>[],'categorie'=>[],'canali'=>[],'fatti'=>[]];
+                    $country = $baseRow['paese_iso'];
+                    $place = array_filter([$baseRow['citta'],$baseRow['provincia'],$baseRow['regione']]);
+                    if ($place) $profile['fatti'][] = ['Territorio',implode(' · ',array_unique($place))];
+                    $isFollie = strtoupper(trim($baseRow['insegna']))==='LE FOLLIE SHOP' && strtoupper(trim($baseRow['citta']))==='AFFI' && $country==='IT';
+                    if ($isFollie) {
+                        $profile['stato']='Analisi del catalogo in corso';
+                        $profile['data']='2026-12-11';
+                        $profile['categorie']=['Abbigliamento','Borse','Scarpe','Accessori'];
+                        $profile['canali']=['Boutique','Shop online'];
+                        $profile['fonti']=[['Shop ufficiale','https://www.lefollieshop.com/it/'],['Sedi ufficiali','https://www.lefollieshop.com/it/stores'],['Borse Donna','https://www.lefollieshop.com/it/donna-accessori-borse/c-138-0-0-1/']];
+                        $profile['fatti'][]=['Reparti online','Donna · Uomo'];
+                        $profile['fatti'][]=['Prezzi','Conteggi globali e fasce di prezzo in verifica.'];
+                        $profile['fatti'][]=['Brand osservati nelle borse donna','Bb Couture · Cuoieria Fiorentina · Coccinelle · Loristella · Twin Set · Gianni Chiarini · Twin Set Actitude · Kurt Geiger · The Bridge · Rue Madam Paris'];
+                    }
+                }
+            }
+            if ($row) {
                 $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
                 $profile['data'] = $row['verificato_il'];
                 $country = $row['paese_iso'];
@@ -135,8 +158,8 @@ if ($profile) {
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
 <?php $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
-<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=5"><?php endif; ?>
-<script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
+<link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=5">
+<script defer src="<?= h($directory) ?>selezioni.js?v=1"></script><script defer src="<?= h($root) ?>iniziali.js?v=1"></script></head><body class="fk-profile">
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
 <nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Boutique','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
@@ -173,7 +196,10 @@ if ($profile && $type === 'sede') {
             if (stripos($labelFonte,'Camera Buyer') !== false) $locationSource = $url;
         }
     }
-    if ($slug === 'andriani-boutique-taranto') {
+    if (!empty($isFollie)) {
+        $locations = [['Le Follie Affi','Via Pascoli 36, Affi',''],['Le Follie Outlet Affi','Via Crivellin 9, Affi',''],['Le Follie Verona','Via S. Rocchetto 13b, Verona',''],['Le Follie Bardolino · Chiuso','Via Manzoni 10, Bardolino','']];
+        $locationSource='https://www.lefollieshop.com/it/stores';
+    } elseif ($slug === 'andriani-boutique-taranto') {
         $locations = [['Donna','Via Federico di Palma 107, Taranto',''],['Uomo','Via Federico di Palma 130, Taranto','']];
         $locationSource = 'https://www.andrianistore.it/negozi';
     } elseif ($slug === 'michi-d-amato-bari') {
@@ -191,8 +217,7 @@ if ($profile && $type === 'sede') {
 <figcaption><?= h($photo[1]) ?> · <a href="<?= h('https://commons.wikimedia.org/wiki/File:'.$file) ?>"><?= h($photo[2]) ?></a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a></figcaption></figure><?php endif; ?>
 </section>
 <?php if ($profile):
-$tabs = ['commerciale'=>'Commerciale','bilanci'=>'Fatturato e bilanci','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi e recensioni'];
-if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Brand Mix','sedi'=>'Sedi'];
+$tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Brand Mix','sedi'=>'Sedi'];
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';
 $active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
