@@ -71,6 +71,9 @@ if ($gucciPilot) {
     $categories = ['Abbigliamento','Borse','Scarpe'];
     $department = in_array($filters['reparto'] ?? '',$departments,true) ? $filters['reparto'] : '';
     $category = in_array($filters['categoria'] ?? '',$categories,true) ? $filters['categoria'] : '';
+    $assortment = ($filters['vista'] ?? '') === 'assortimento' || (!isset($filters['vista']) && ($department || $category));
+    if (!$assortment) { $department = ''; $category = ''; }
+    $catalogs = array_filter([$pilotSlug=>$pilotRecord,'suit-lecce'=>json_decode(file_get_contents(__DIR__.'/gucci-suit.json'),true)]);
     $countries = $cities = $shops = [];
     foreach ($stores as $r) {
         $key = $r['slug'] ?: $r['retailer_id'];
@@ -78,7 +81,7 @@ if ($gucciPilot) {
         $country = $isPilot ? 'IT' : strtoupper(trim((string)$r['paese_iso']));
         if ($country !== '') $countries[$country] = $country;
         $places = $isPilot ? ["Cortina d’Ampezzo",'Dobbiaco','Bolzano'] : array_filter([trim((string)$r['citta'])]);
-        if (!isset($shops[$key])) $shops[$key] = ['store'=>$r,'places'=>[],'country'=>$country,'measured'=>$isPilot && $pilotRecord !== null];
+        if (!isset($shops[$key])) $shops[$key] = ['store'=>$r,'places'=>[],'country'=>$country,'measured'=>isset($catalogs[$r['slug']])];
         foreach ($places as $place) {
             $shops[$key]['places'][$place] = $place;
             $cities[$place] = $place;
@@ -91,11 +94,12 @@ if ($gucciPilot) {
     foreach ($shops as $shop) {
         if ($countryFilter !== '' && $countryFilter !== $shop['country']) continue;
         if ($cityFilter !== '' && !isset($shop['places'][$cityFilter])) continue;
-        $shop['count'] = $shop['measured'] ? (int)($pilotRecord['counts'][$department.'|'.$category] ?? 0) : null;
-        if (($department !== '' || $category !== '') && !$shop['count']) continue;
+        if ($assortment && !$shop['measured']) continue;
+        $shop['count'] = $shop['measured'] ? (int)($catalogs[$shop['store']['slug']]['counts'][$department.'|'.$category] ?? 0) : null;
         $visibleShops[] = $shop;
     }
-    usort($visibleShops,static function($a,$b){
+    usort($visibleShops,static function($a,$b) use ($assortment){
+        if (!$assortment) return strcmp($a['country'],$b['country']) ?: strcasecmp(implode(',',$a['places']),implode(',',$b['places'])) ?: strcasecmp($a['store']['insegna'],$b['store']['insegna']);
         return (($b['count'] ?? -1) <=> ($a['count'] ?? -1)) ?: strcasecmp($a['store']['insegna'],$b['store']['insegna']);
     });
 }
@@ -109,7 +113,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
-<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($gucciPilot): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=1"><?php endif; ?></head><body<?= $gucciPilot ? ' class="fk-profile gucci-profile"' : '' ?>>
+<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($gucciPilot): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?></head><body<?= $gucciPilot ? ' class="fk-profile gucci-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Negozi</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
 <main id="contenuto" class="wrap dossier">
 <a class="back" href="<?= $base ?>brand/">← Tutti i brand</a>
@@ -125,9 +129,15 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
 </div>
 <?php if ($brand): ?>
 <?php if ($gucciPilot): ?>
-<section id="boutique" class="fk-catalog store-section"><div class="fk-heading"><h2>Boutique Gucci</h2><div class="fk-totals"><div><strong><?= count($countries) ?></strong><span>Paesi censiti</span></div><div><strong><?= count(array_filter(array_column($shops,'measured'))) ?></strong><span>Cataloghi conteggiati</span></div></div></div>
-<form method="get" action="#boutique">
-<?php foreach ([['paese','Paese',$countries,$countryFilter],['citta','Città',$cities,$cityFilter],['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
+<section id="boutique" class="fk-catalog store-section">
+<?php $geo=array_filter(['paese'=>$countryFilter,'citta'=>$cityFilter]); ?>
+<nav class="gucci-views" aria-label="Viste Gucci"><?php foreach (['distribuzione'=>'Distribuzione','assortimento'=>'Assortimento online'] as $value=>$label): ?>
+<a href="?<?= h(http_build_query(['vista'=>$value]+$geo)) ?>#boutique" <?= ($assortment === ($value === 'assortimento')) ? 'aria-current="page"' : '' ?>><?= h($label) ?></a><?php endforeach; ?></nav>
+<div class="fk-heading"><h2><?= $assortment ? 'Assortimento online' : 'Distribuzione' ?></h2><p><?= count($countries) ?> paesi · Catalogo conteggiato per <strong><?= count(array_filter(array_column($shops,'measured'))) ?> boutique su <?= count($shops) ?></strong></p></div>
+<form method="get" action="#boutique"><input type="hidden" name="vista" value="<?= $assortment?'assortimento':'distribuzione' ?>">
+<?php $fields=[['paese','Paese',$countries,$countryFilter],['citta','Città',$cities,$cityFilter]];
+if ($assortment) $fields=array_merge($fields,[['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]]);
+foreach ($fields as [$field,$label,$options,$selected]): ?>
 <label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
 <?php endforeach; ?><button>Applica filtri</button></form>
 <p><?= count($visibleShops) ?> boutique nella selezione</p>
@@ -136,13 +146,21 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi d
 <symbol id="fk-borse" viewBox="0 0 24 24"><path d="M4.5 8h15l1 12h-17l1-12Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
 <symbol id="fk-scarpe" viewBox="0 0 24 24"><path d="m3 8 4 2 3-3 3 4 3 2 4 1c1 .4 2 2 2 4H2V9l1-1Z M3 15.5c5 1 13 1 18 1 M11 11l2-1 M13 13l2-1"/></symbol>
 </defs></svg>
-<ul class="store-grid"><?php foreach ($visibleShops as $shop): $r = $shop['store']; ?>
+<?php $countryNames=['IT'=>'Italia','ES'=>'Spagna','DE'=>'Germania','US'=>'Stati Uniti','GB'=>'Regno Unito','FR'=>'Francia','CA'=>'Canada','CH'=>'Svizzera']; $groups=[];
+foreach ($visibleShops as $shop) $groups[$assortment?'':$shop['country']][]=$shop;
+foreach ($groups as $country=>$group): ?>
+<?php if (!$assortment): ?><h3 class="country-title"><?= h($countryNames[$country] ?? $country) ?></h3><?php endif; ?>
+<ul class="store-grid"><?php foreach ($group as $shop): $r = $shop['store']; ?>
 <li class="store-box"><p class="city"><?= h(implode(' · ',$shop['places'])) ?> · <?= h($shop['country']) ?></p>
-<h3><?php if ($r['slug']): ?><a href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/?tab=brand<?= $shop['measured'] ? '&amp;'.h(http_build_query(['reparto'=>$department,'categoria'=>$category])).'#gucci' : '' ?>"><?= h($r['profilo_nome'] ?: $r['insegna']) ?></a><?php else: ?><?= h($r['insegna']) ?><?php endif; ?></h3>
-<?php if ($shop['measured']): $record=$pilotRecord; $samples=[]; foreach ($record['samples'] as $pair=>$handle) $samples[$pair]='https://franzkraler.com/products/'.rawurlencode($handle); ?>
+<h3><?php if ($r['slug']): ?><a href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/?tab=brand<?= $r['slug']===$pilotSlug ? '&amp;'.h(http_build_query(['reparto'=>$department,'categoria'=>$category])).'#gucci' : '' ?>"><?= h($r['profilo_nome'] ?: $r['insegna']) ?></a><?php else: ?><?= h($r['insegna']) ?><?php endif; ?></h3>
+<?php if ($r['slug']): ?><a class="shop-locations" href="<?= $base ?>negozi/<?= rawurlencode($r['slug']) ?>/?tab=sedi">Vedi sedi ↗</a><?php endif; ?>
+<?php if ($assortment): $record=$catalogs[$r['slug']]; $samples=[]; $domain=$r['slug']===$pilotSlug?'franzkraler.com':'suitnegozi.com';
+foreach ($record['samples'] as $pair=>$handle) $samples[$pair]='https://'.$domain.'/products/'.rawurlencode($handle); ?>
+<p class="verification">Shop online dell’insegna · 11 dicembre 2026</p>
 <p class="fk-count"><strong><?= $shop['count'] ?></strong> prodotti Gucci online</p>
-<?php if ($department || $category): ?><p><?= (int)$record['counts']['|'] ?> prodotti Gucci complessivi</p><?php endif; ?><p class="verification">Shop online · 11 dicembre 2026</p>
-<details class="fk-breakdown"><summary>Prodotti per reparto</summary>
+<?php if ($department || $category): ?><p><?= (int)$record['counts']['|'] ?> prodotti Gucci complessivi</p><?php endif; ?><?php if ($category): $den=(int)($record['counts'][$department.'|'] ?? 0); if ($den): ?>
+<p class="shop-share"><?= $shop['count'] ?> su <?= $den ?> prodotti Gucci <?= $department ? h($department) : 'complessivi' ?> · <strong><?= number_format(100*$shop['count']/$den,1,',','.') ?>%</strong></p><?php endif; endif; ?>
+<details class="fk-breakdown"><summary>Prodotti per reparto</summary><?php if (!$department && isset($record['counts']['Unisex|Borse']) && (!$category || $category==='Borse')): ?><p class="verification">Il totale Borse include 1 articolo unisex.</p><?php endif; ?>
 <table aria-label="<?= h('Prodotti per reparto di '.$record['name']) ?>"><thead><tr><td></td>
 <?php foreach ($departments as $d): if ($department !== '' && $department !== $d) continue; ?><th scope="col"><?= h($d) ?></th><?php endforeach; ?>
 </tr></thead><tbody>
@@ -153,8 +171,8 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
 <a href="<?= h($samples[$key]) ?>" aria-label="<?= h($record['name'].' · '.$d.' · '.$c.' · '.$record['counts'][$key].' prodotti. Apri un prodotto di esempio') ?>"><?= (int)$record['counts'][$key] ?></a>
 <?php else: ?><span>0</span><?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?>
 </tbody></table></details>
-<?php else: ?><p>Brand verificato · prodotti da conteggiare</p><div class="evidence"><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?> ↗</a></div><?php endif; ?></li>
-<?php endforeach; ?></ul></section>
+<?php else: ?><p><?= $shop['measured']?'Catalogo Gucci conteggiato':'Brand verificato · prodotti da conteggiare' ?></p><div class="evidence"><a href="<?= h($r['fonte_url']) ?>"><?= h($labels[$r['tipo_fonte']] ?? 'Fonte') ?> ↗</a></div><?php endif; ?></li>
+<?php endforeach; ?></ul><?php endforeach; ?></section>
 <?php elseif ($brand['brand_id'] || $stores): ?><section id="boutique" class="store-section"><h2>Boutique</h2>
 <?php if (!$stores): ?><p class="empty-box">Nessuna boutique ancora collegata in Milk Atlas.</p>
 <?php else: ?><ul class="store-grid">
