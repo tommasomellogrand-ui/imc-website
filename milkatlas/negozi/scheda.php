@@ -238,7 +238,137 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 ?>
 <nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
 <a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
-<?php if ($franzPilot || !empty($isFollie)): ?><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+<?php
+function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brandLinks,$profile) {
+    $departments = $mixDepartments = ['Donna','Uomo','Bambino'];
+    $categories = ['Abbigliamento','Borse','Scarpe'];
+    $mixCategories = array_merge($categories,['Accessori']);
+    $hasCounts = $franzPilot || $follie;
+    $subtitle = $franzPilot ? ($active==='brand'?'Shop online · Verificato l’11 dicembre 2026':'Tutto il catalogo online · 11 dicembre 2026') : ($follie?'Shop online · Rilevazione parziale dell’11 dicembre 2026':'Assortimento documentato della boutique');
+    $emptyMix = ['products'=>null,'brands'=>null,'median'=>null,'sale'=>null,'bands'=>[]];
+    $catalog = [];
+    $mix = ['|'=>$emptyMix];
+    if ($franzPilot) {
+        if ($active==='brand') $catalog=json_decode(file_get_contents(__DIR__.'/franz-kraler.json'),true);
+        else {
+            $mix=json_decode(file_get_contents(__DIR__.'/franz-kraler-mix.json'),true);
+            $mixCategories=array_merge($mixCategories,['Casa','Viaggio']);
+        }
+    } elseif ($follie) {
+        $categories=$mixCategories;
+        $data=json_decode(file_get_contents(__DIR__.'/le-follie-catalogo.json'),true);
+        foreach ($data['labels'] as $name=>$id) {
+            $key=$id ?: $name;
+            if (!isset($catalog[$key])) $catalog[$key]=['name'=>$name,'links'=>[],'samples'=>[],'counts'=>[],'items'=>[],'tags'=>[]];
+            elseif ($catalog[$key]['name']!==$name) $catalog[$key]['name'].=' · '.$name;
+            if ($id) $catalog[$key]['links'][strtolower($id)]=$catalog[$key]['name'];
+            foreach ($data['categories']['byLabel'][$name] ?? [] as $i) {
+                $tag=$data['categories']['pages'][$i];
+                $catalog[$key]['tags'][$tag['dept'].' · '.$tag['cat']]=$tag;
+            }
+        }
+        $buckets=[];
+        foreach ($data['products'] as $p) {
+            $key=$data['labels'][$p['name']] ?: $p['name'];
+            $d=$p['dept']; $c=$p['cat'];
+            $catalog[$key]['samples'][$d.'|'.$c]=$p['url'];
+            $catalog[$key]['items'][]=$p;
+            foreach (['|',$d.'|','|'.$c,$d.'|'.$c] as $pair) {
+                $catalog[$key]['counts'][$pair]=1+($catalog[$key]['counts'][$pair] ?? 0);
+                if ($active==='prezzi') $buckets[$pair][]=[$key,$p['price'],$p['url']];
+            }
+        }
+        $mix['fasce']=['Base · 0–100 €','Entry · 101–250 €','Contemporary · 251–500 €','Affordable · 501–1.000 €','Luxury · 1.001–2.000 €','Real Luxury · Oltre 2.000 €'];
+        foreach ($buckets as $pair=>$rows) {
+            $prices=array_column($rows,1); sort($prices,SORT_NUMERIC); $n=count($prices);
+            $bands=array_fill(0,6,[0,null]);
+            foreach ($rows as [$key,$price,$url]) {
+                foreach ([100,250,500,1000,2000,PHP_INT_MAX] as $i=>$max) if ($price<=$max) {
+                    ++$bands[$i][0]; $bands[$i][1]=[$price,null,$url]; break;
+                }
+            }
+            $mix[$pair]=['products'=>$n,'brands'=>count(array_unique(array_column($rows,0))),'median'=>($prices[intdiv($n-1,2)]+$prices[intdiv($n,2)])/2,'sale'=>null,'bands'=>$bands];
+        }
+    } else {
+        foreach ($brandLinks as $entries) foreach ($entries as $item) {
+            $id=strtolower($item['brand_id']);
+            $catalog[$id]=['name'=>$item['nome'],'links'=>[$id=>$item['nome']],'samples'=>[],'counts'=>[],'designer'=>$item['fonte_url']];
+        }
+    }
+    if ($active==='brand') {
+$department = in_array($publicQuery['reparto'] ?? '', $departments, true) ? $publicQuery['reparto'] : '';
+$category = in_array($publicQuery['categoria'] ?? '', $categories, true) ? $publicQuery['categoria'] : '';
+$visible = [];
+$productTotal = 0;
+foreach ($catalog as $record) {
+    $samples = [];
+    foreach ($record['samples'] as $pair=>$handle) {
+        [$d,$c] = explode('|',$pair);
+        if (($department === '' || $department === $d) && ($category === '' || $category === $c)) {
+            $samples[$d.'|'.$c] = $franzPilot ? 'https://franzkraler.com/products/'.rawurlencode($handle) : $handle;
+        }
+    }
+    $tags=array_filter($record['tags'] ?? [],static function($t) use ($department,$category){return (!$department || $department===$t['dept']) && (!$category || $category===$t['cat']);});
+    if ($samples || $tags || ($department === '' && $category === '')) {
+        $productCount = $record['counts'][$department.'|'.$category] ?? 0;
+        $productTotal += $productCount;
+        $visible[] = [$record,$samples,$productCount];
+    }
+}
+usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp($a[0]['name'],$b[0]['name']); });
+?>
+<section class="brand-board fk-catalog" id="brand-boutique"><div class="fk-heading"><div><h2>Brand in catalogo</h2>
+<p><?= h($subtitle) ?></p></div><div class="fk-totals"><div><strong><?= $hasCounts ? number_format($productTotal,0,',','.') : '—' ?></strong><span><?= $franzPilot?'Prodotti online':'Prodotti documentati' ?></span></div><div><strong><?= count($visible) ?></strong><span>Voci in catalogo</span></div></div></div>
+<form method="get" action="#brand-boutique">
+<input type="hidden" name="tab" value="brand">
+<?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
+<label><?= h(labelBrand($label)) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
+<?php endforeach; ?><button>Applica filtri</button></form>
+
+<?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
+
+<ul class="designer-grid">
+<?php foreach ($visible as [$record,$samples,$productCount]): ?><li id="<?= isset($record['links']['brd-002456']) ? 'gucci' : h('catalogo-'.(array_key_first($record['links']) ?: substr(sha1($record['name']),0,10)).(count($record['links'])>1?'-collab':'')) ?>">
+<?php if (count($record['links'])!==1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
+<?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
+<p class="fk-count"><strong><?= $productCount || $franzPilot ? $productCount : '—' ?></strong> <?= $franzPilot ? ($productCount===1?'prodotto online':'prodotti online') : ($productCount===1?'prodotto documentato':'prodotti documentati') ?></p>
+<?php if ($samples): ?><details class="fk-breakdown"><summary>Prodotti per reparto</summary>
+<table aria-label="<?= h('Prodotti per reparto di '.$record['name']) ?>"><thead><tr><td></td>
+<?php foreach ($departments as $d): if ($department !== '' && $department !== $d) continue; ?><th scope="col"><?= h($d) ?></th><?php endforeach; ?>
+</tr></thead><tbody>
+<?php foreach ($categories as $c): if ($category !== '' && $category !== $c) continue; ?>
+<tr><th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($c)) ?>"/></svg><span><?= h($c) ?></span></th>
+<?php foreach ($departments as $d): if ($department !== '' && $department !== $d) continue;
+$key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
+<a href="<?= h($samples[$key]) ?>" aria-label="<?= h($record['name'].' · '.$d.' · '.$c.' · '.$record['counts'][$key].' prodotti. Apri un prodotto di esempio') ?>"><?= (int)$record['counts'][$key] ?></a>
+<?php else: ?><span><?= $franzPilot?'0':'—' ?></span><?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?>
+</tbody></table></details>
+<?php else: ?><?php if (!empty($record['designer'])): ?><a class="designer-source" href="<?= h($record['designer']) ?>">Fonte catalogo ↗</a><?php endif; ?><?php endif; ?>
+<?php if (!empty($record['items'])): $listed=array_filter($record['items'],static function($p) use($department,$category){return (!$department || $department===$p['dept']) && (!$category || $category===$p['cat']);}); if ($listed): ?><details><summary>Articoli documentati</summary><?php foreach($listed as $p): ?><p><a href="<?= h($p['url']) ?>"><?= h($p['type'].' · '.$p['color']) ?> ↗</a><br><?= h($p['code'].' · '.number_format($p['price'],2,',','.').' €') ?></p><?php endforeach; ?></details><?php endif; endif; ?>
+<?php if (!empty($record['tags'])): ?><details><summary>Categorie in catalogo</summary><?php foreach($record['tags'] as $label=>$tag): ?><p><a href="<?= h($tag['url']) ?>"><?= h($label) ?> ↗</a></p><?php endforeach; ?></details><?php endif; ?></li><?php endforeach; ?></ul></section>
+<?php } else {
+$dep=in_array($publicQuery['reparto'] ?? '',$mixDepartments,true) ? $publicQuery['reparto'] : '';
+$cat=in_array($publicQuery['categoria'] ?? '',$mixCategories,true) ? $publicQuery['categoria'] : '';
+$selection=$mix[$dep.'|'.$cat] ?? $emptyMix;
+$money=static function($amount){return number_format($amount,((float)(int)$amount===(float)$amount)?0:2,',','.').' €';};
+?>
+<section class="fk-catalog fk-mix"><?php $views=['globale'=>$mix['|']]; if ($dep || $cat) $views['selezione']=$selection;
+foreach ($views as $scope=>$selection): ?>
+<section class="mix-result" id="mix-<?= $scope ?>"><div class="mix-title"><h<?= $scope==='globale'?2:3 ?>><?= $scope==='globale'?'Brand Mix complessivo':h(implode(' · ',array_filter([$dep,$cat]))) ?></h<?= $scope==='globale'?2:3 ?>><p><?= $scope==='globale'?$subtitle:'Selezione filtrata' ?></p></div>
+<div class="fk-metrics"><?php foreach ([['Brand',$selection['brands'] ?? '—'],[$franzPilot?'Prodotti online':'Prodotti documentati',$selection['products'] ?? '—'],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale'] ?? '—']] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h(labelBrand($label)) ?></div><?php endforeach; ?></div>
+
+<?php if (!$selection['products']): ?><p><?= $hasCounts?'Nessun prodotto online rilevato per questa selezione.':'Dati di assortimento da rilevare.' ?></p><?php else: ?>
+<section class="fact-box mix-prices"><h3>Fasce di prezzo</h3><p>Ogni prodotto conta una volta. I centesimi oltre soglia passano alla fascia successiva.</p>
+<?php foreach ($selection['bands'] as $i=>[$n,$ex]): [$name,$range]=explode(' · ',$mix['fasce'][$i],2); $pct=100*$n/$selection['products']; ?>
+<?= $ex?'<details class="mix-band"><summary>':'<div class="mix-band"><div class="mix-empty">' ?>
+<span class="mix-band-name"><b><?= h($name) ?></b><small><?= h($range) ?></small></span><span class="mix-band-value"><b><?= (int)$n ?> articoli</b><small><?= number_format($pct,1,',','.') ?>%</small></span><span class="mix-track" aria-hidden="true"><i style="width:<?= round($pct,2) ?>%"></i></span>
+<?php if ($ex): ?></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a> · <?= $money($ex[0]) ?><?php if ($ex[1]>$ex[0]): ?> · Listino <?= $money($ex[1]) ?><?php endif; ?></p></details><?php else: ?></div></div><?php endif; endforeach; ?></section><?php endif; ?></section>
+<?php if ($scope==='globale'): ?>
+<form method="get" class="mix-filter" action="#mix-filtri" id="mix-filtri"><input type="hidden" name="tab" value="prezzi"><h3>Filtra il mix</h3>
+<label>Reparto<br><select name="reparto"><option value="">Tutti</option><?php foreach ($mixDepartments as $v): ?><option<?= $v===$dep?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label>
+<fieldset><legend>Categoria</legend><div class="mix-options"><?php foreach (array_merge([''],$mixCategories) as $catIcon): ?><label><input type="radio" name="categoria" value="<?= h($catIcon) ?>" <?= $catIcon===$cat?'checked':'' ?>><span><svg class="mix-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($catIcon ?: 'tutte')) ?>"/></svg><?= h($catIcon ?: 'Tutte') ?></span></label><?php endforeach; ?></div></fieldset><button>Applica filtri</button><?php if ($dep || $cat): ?><a href="?tab=prezzi">Azzera filtri</a><?php endif; ?></form><?php endif; endforeach; ?></section>
+<?php } } ?>
+<?php if ($profile): ?><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <symbol id="fk-abbigliamento" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-1 4-7 4-8 0Z"/></symbol>
 <symbol id="fk-borse" viewBox="0 0 24 24"><path d="M4.5 8h15l1 12h-17l1-12Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
 <symbol id="fk-scarpe" viewBox="0 0 24 24"><path d="m3 8 4 2 3-3 3 4 3 2 4 1c1 .4 2 2 2 4H2V9l1-1Z M3 15.5c5 1 13 1 18 1 M11 11l2-1 M13 13l2-1"/></symbol>
@@ -248,57 +378,26 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <symbol id="fk-tutte" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 </defs></svg><?php endif; ?>
 <section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
-<?php if (!empty($isFollie) && $active !== 'sedi'):
+<?php if (in_array($active,['brand','prezzi'],true)) atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,!empty($isFollie),$brandLinks,$profile); ?>
+<?php if (in_array($active,['brand','prezzi'],true) && ($franzPilot || !empty($isFollie))): ?>
+<?php elseif (!empty($isFollie) && $active==='commerciale'): 
 $inventory = json_decode(file_get_contents(__DIR__.'/le-follie-catalogo.json'),true,512,JSON_THROW_ON_ERROR);
-$items = $inventory['products'];
-$labels = $inventory['labels'];
-$groups = [];
-foreach ($labels as $label=>$id) {
-    $key = $id ?: $label;
-    $groups[$key]['names'][] = $label;
-    $groups[$key]['id'] = $id;
-    foreach ($inventory['categories']['byLabel'][$label] ?? [] as $sourceId) {
-        $tag = $inventory['categories']['pages'][$sourceId];
-        $groups[$key]['tags'][$tag['dept'].' · '.$tag['cat']] = $tag;
-    }
-}
-$departments = ['Donna','Uomo','Bambino'];
-$categories = ['Abbigliamento','Borse','Scarpe','Accessori'];
-$dep = in_array($publicQuery['reparto'] ?? '',$departments,true) ? $publicQuery['reparto'] : '';
-$cat = in_array($publicQuery['categoria'] ?? '',$categories,true) ? $publicQuery['categoria'] : '';
-$bands = [['Base',100],['Entry',250],['Contemporary',500],['Affordable',1000],['Luxury',2000],['Real Luxury',PHP_INT_MAX]];
-$bandLabels = ['0–100 €','Oltre 100–250 €','Oltre 250–500 €','Oltre 500–1.000 €','Oltre 1.000–2.000 €','Oltre 2.000 €'];
-$counts = array_fill(0,6,0);
-$filtered = [];
-$matrix = [];
+$items=$inventory['products'];
+$labels=$inventory['labels'];
+$departments=['Donna','Uomo','Bambino'];
+$categories=['Abbigliamento','Borse','Scarpe','Accessori'];
+$matrix=[];
 foreach ($items as $item) {
-    $key = $labels[$item['name']] ?: $item['name'];
-    $matrix[$item['cat']][$item['dept']][$key] = true;
-    if (($dep && $item['dept']!==$dep) || ($cat && $item['cat']!==$cat)) continue;
-    $filtered[$key][]=$item;
-    foreach ($bands as $i=>$band) if ($item['price'] <= $band[1]) { ++$counts[$i]; break; }
+    $key=$labels[$item['name']] ?: $item['name'];
+    $matrix[$item['cat']][$item['dept']][$key]=true;
 }
-$priceLabel = static function($v){return number_format($v,2,',','.').' €';};
 ?>
 <section class="fk-catalog"><div class="fk-heading"><h2><?= h($tabs[$active]) ?></h2>
 <p>Rilevazione parziale del catalogo online · 11/12/2026. I conteggi si riferiscono agli articoli documentati, indipendentemente dal numero di taglie.</p></div>
-<?php if ($active==='commerciale'): ?>
 <div class="fk-metrics"><a href="?tab=brand"><strong><?= count($labels) ?></strong>Denominazioni negli indici</a><a href="?tab=brand"><strong><?= count(array_unique(array_filter($labels))) ?></strong>Brand collegati</a><a href="?tab=prezzi"><strong><?= count($items) ?></strong>Articoli documentati</a></div>
 <div class="fk-table-scroll"><table><caption>Brand con articoli documentati</caption><thead><tr><th>Categoria</th><?php foreach($departments as $d): ?><th><?= h($d) ?></th><?php endforeach; ?></tr></thead><tbody><?php foreach($categories as $c): ?><tr><th><?= h($c) ?></th><?php foreach($departments as $d): $n=count($matrix[$c][$d] ?? []); ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'brand','reparto'=>$d,'categoria'=>$c])) ?>"><?= $n ?></a><?php else: ?>—<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
 <p class="fine">Il trattino indica che mancano articoli verificati per quella combinazione.</p>
-<p><a href="https://www.lefollieshop.com/it/indice-brand/i-0-0-0/">Indice di stagione ↗</a> · <a href="https://www.lefollieshop.com/it/indice-brand/i-1-0-1/">Indice saldi ↗</a></p>
-<?php else: ?>
-<form method="get"><input type="hidden" name="tab" value="<?= h($active) ?>"><label>Reparto<select name="reparto"><option value="">Tutti</option><?php foreach ($departments as $d): ?><option<?= $d===$dep?' selected':'' ?>><?= h($d) ?></option><?php endforeach; ?></select></label>
-<label>Categoria<select name="categoria"><option value="">Tutte</option><?php foreach ($categories as $c): ?><option<?= $c===$cat?' selected':'' ?>><?= h($c) ?></option><?php endforeach; ?></select></label><button>Applica filtri</button></form>
-<?php if ($active==='prezzi'): ?><h3><?= $dep||$cat?'Selezione':'Assortimento globale osservato' ?></h3>
-<p><?= array_sum($counts) ?> prodotti con prezzo rilevato</p>
-<?php foreach($bands as $i=>[$label,$limit]): ?><div class="mix-band"><span class="mix-band-name"><b><?= h($label) ?></b><small><?= h($bandLabels[$i]) ?></small></span><span class="mix-band-value"><?= $counts[$i] ?> articoli</span></div><?php endforeach; ?>
-<?php else: ?>
-<?php if (($dep || $cat) && !$filtered): ?><p>Nessun prodotto documentato per questa selezione.</p><?php endif; ?><ul class="designer-grid"><?php foreach($groups as $key=>$g): $products=$filtered[$key] ?? []; $tags=array_filter($g['tags'] ?? [],static function($t) use ($dep,$cat){return (!$dep || $dep===$t['dept']) && (!$cat || $cat===$t['cat']);}); if (($dep||$cat) && !$products && !$tags) continue; ?>
-<li><?php if ($g['id']): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= h(strtolower($g['id'])) ?>/"><?= h(implode(' · ',$g['names'])) ?> ↗</a><?php else: ?><strong><?= h(implode(' · ',$g['names'])) ?></strong><small>Identità da verificare</small><?php endif; ?>
-<?php if ($tags): ?><p class="meta"><?php foreach($tags as $tagLabel=>$tag): ?><a href="<?= h($tag['url']) ?>"><?= h($tagLabel) ?> ↗</a><br><?php endforeach; ?></p><?php endif; ?>
-<?php if ($products): ?><details><summary><?= count($products) ?> articoli documentati</summary><?php foreach($products as $p): ?><p><a href="<?= h($p['url']) ?>"><?= h($p['type'].' · '.$p['color']) ?> ↗</a><br><?= h($p['dept'].' · '.$p['cat'].' · '.$p['code']) ?><br><?= h($priceLabel($p['price'])) ?></p><?php endforeach; ?></details><?php else: ?><small>Presente nell’indice · prodotti da rilevare</small><?php endif; ?></li>
-<?php endforeach; ?></ul><?php endif; endif; ?></section>
+<p><a href="https://www.lefollieshop.com/it/indice-brand/i-0-0-0/">Indice di stagione ↗</a> · <a href="https://www.lefollieshop.com/it/indice-brand/i-1-0-1/">Indice saldi ↗</a></p></section>
 <?php elseif ($franzPilot && $active !== 'brand'):
 $info=json_decode(file_get_contents(__DIR__.'/franz-kraler-profilo.json'),true);
 $mixDepartments=['Donna','Uomo','Bambino'];
@@ -323,28 +422,6 @@ foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productT
 <h2>Sedi</h2><p>Cinque indirizzi pubblicati da Franz Kraler · <a href="https://franzkraler.com/pages/stores">Elenco ufficiale ↗</a></p>
 <?php foreach ($info['cities'] as $place=>$branches): ?><section class="branch-list"><h3><?= h($place) ?></h3><ul><?php foreach ($branches as [$format,$address,$path]): ?><li><strong><?= h($format) ?></strong><p><?= h($address) ?></p><div><a href="<?= h('https://franzkraler.com/pages/franz-kraler-store-'.$path) ?>">Scheda ufficiale ↗</a><a href="<?= h('https://www.google.com/maps/search/?api=1&query='.rawurlencode($address.' '.$place)) ?>">Mappa ↗</a></div></li><?php endforeach; ?></ul></section><?php endforeach; ?>
 <details class="fact-box fk-sources"><summary>Segnalazioni Camera Buyer da verificare</summary><p>Cortina, Corso Italia 76–78 · Franz Kraler – Louis Vuitton. Operatività da verificare.</p><p>Cortina, Corso Italia 107 · Camera Buyer indica Dior. Franz Kraler presenta lo stesso indirizzo come Franz Kraler x BOGNER.</p><a href="https://www.camerabuyer.it/en/stores/franz-kraler">Scheda Camera Buyer ↗</a></details>
-<?php else: ?>
-<?php
-$dep=in_array($publicQuery['reparto'] ?? '',$mixDepartments,true) ? $publicQuery['reparto'] : '';
-$cat=in_array($publicQuery['categoria'] ?? '',$mixCategories,true) ? $publicQuery['categoria'] : '';
-$selection=$mix[$dep.'|'.$cat];
-$money=static function($amount){return number_format($amount,((float)(int)$amount===(float)$amount)?0:2,',','.').' €';};
-?>
-<section class="fk-catalog fk-mix"><?php $views=['globale'=>$mix['|']]; if ($dep || $cat) $views['selezione']=$selection;
-foreach ($views as $scope=>$selection): ?>
-<section class="mix-result" id="mix-<?= $scope ?>"><div class="mix-title"><h<?= $scope==='globale'?2:3 ?>><?= $scope==='globale'?'Brand Mix complessivo':h(implode(' · ',array_filter([$dep,$cat]))) ?></h<?= $scope==='globale'?2:3 ?>><p><?= $scope==='globale'?'Tutto il catalogo online · 11 dicembre 2026':'Selezione filtrata' ?></p></div>
-<div class="fk-metrics"><?php foreach ([['Brand',$selection['brands']],['Prodotti online',$selection['products']],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale']]] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h(labelBrand($label)) ?></div><?php endforeach; ?></div>
-
-<?php if (!$selection['products']): ?><p>Nessun prodotto online rilevato per questa selezione.</p><?php else: ?>
-<section class="fact-box mix-prices"><h3>Fasce di prezzo</h3><p>Ogni prodotto conta una volta. I centesimi oltre soglia passano alla fascia successiva.</p>
-<?php foreach ($selection['bands'] as $i=>[$n,$ex]): [$name,$range]=explode(' · ',$mix['fasce'][$i],2); $pct=100*$n/$selection['products']; ?>
-<?= $ex?'<details class="mix-band"><summary>':'<div class="mix-band"><div class="mix-empty">' ?>
-<span class="mix-band-name"><b><?= h($name) ?></b><small><?= h($range) ?></small></span><span class="mix-band-value"><b><?= (int)$n ?> articoli</b><small><?= number_format($pct,1,',','.') ?>%</small></span><span class="mix-track" aria-hidden="true"><i style="width:<?= round($pct,2) ?>%"></i></span>
-<?php if ($ex): ?></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a> · <?= $money($ex[0]) ?><?php if ($ex[1]>$ex[0]): ?> · Listino <?= $money($ex[1]) ?><?php endif; ?></p></details><?php else: ?></div></div><?php endif; endforeach; ?></section><?php endif; ?></section>
-<?php if ($scope==='globale'): ?>
-<form method="get" class="mix-filter" action="#mix-filtri" id="mix-filtri"><input type="hidden" name="tab" value="prezzi"><h3>Filtra il mix</h3>
-<label>Reparto<br><select name="reparto"><option value="">Tutti</option><?php foreach ($mixDepartments as $v): ?><option<?= $v===$dep?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label>
-<fieldset><legend>Categoria</legend><div class="mix-options"><?php foreach (array_merge([''],$mixCategories) as $catIcon): ?><label><input type="radio" name="categoria" value="<?= h($catIcon) ?>" <?= $catIcon===$cat?'checked':'' ?>><span><svg class="mix-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($catIcon ?: 'tutte')) ?>"/></svg><?= h($catIcon ?: 'Tutte') ?></span></label><?php endforeach; ?></div></fieldset><button>Applica filtri</button><?php if ($dep || $cat): ?><a href="?tab=prezzi">Azzera filtri</a><?php endif; ?></form><?php endif; endforeach; ?></section>
 <?php endif; else: ?>
 <?php if ($active === 'sedi' && $locations): ?>
 <section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
@@ -387,64 +464,7 @@ $state = $years ? 'Bilancio disponibile' : ($identified ? 'Società identificata
 <?php foreach ($years as [$year,$sales,$profit,$url]): ?><tr><th scope="row"><?= h($year) ?></th><td><?= euroBilancio($sales) ?></td><td><?= euroBilancio($profit) ?></td><td><a href="<?= h($url) ?>">Dati <?= h($year) ?> ↗</a></td></tr><?php endforeach; ?>
 </tbody></table></div><p class="meta">Valori da repertori pubblici. Bilancio integrale depositato da acquisire.</p>
 <?php else: ?><p><?= $identified ? 'Identità fiscale associata. Nessun esercizio documentato in archivio.' : ($conflict ? 'I dati fiscali delle fonti richiedono un controllo.' : 'Occorre confermare l’identità fiscale del gestore.') ?></p><?php endif; ?></section><?php endif; ?>
-<?php if ($active === 'brand' && $slug === 'franz-kraler-cortina-d-ampezzo'): ?>
-<?php
-$catalog = json_decode(file_get_contents(__DIR__ . '/franz-kraler.json'), true);
-$departments = ['Donna','Uomo','Bambino'];
-$categories = ['Abbigliamento','Borse','Scarpe'];
-$department = in_array($publicQuery['reparto'] ?? '', $departments, true) ? $publicQuery['reparto'] : '';
-$category = in_array($publicQuery['categoria'] ?? '', $categories, true) ? $publicQuery['categoria'] : '';
-$visible = [];
-$productTotal = 0;
-foreach ($catalog as $record) {
-    $samples = [];
-    foreach ($record['samples'] as $pair=>$handle) {
-        [$d,$c] = explode('|',$pair);
-        if (($department === '' || $department === $d) && ($category === '' || $category === $c)) {
-            $samples[$d.'|'.$c] = 'https://franzkraler.com/products/'.rawurlencode($handle);
-        }
-    }
-    if ($samples || ($department === '' && $category === '')) {
-        $productCount = $record['counts'][$department.'|'.$category] ?? 0;
-        $productTotal += $productCount;
-        $visible[] = [$record,$samples,$productCount];
-    }
-}
-usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp($a[0]['name'],$b[0]['name']); });
-?>
-<section class="brand-board fk-catalog" id="brand-boutique"><div class="fk-heading"><div><h2>Brand in catalogo</h2>
-<p>Shop online · Verificato l’11 dicembre 2026</p></div><div class="fk-totals"><div><strong><?= number_format($productTotal,0,',','.') ?></strong><span>Prodotti online</span></div><div><strong><?= count($visible) ?></strong><span>Voci in catalogo</span></div></div></div>
-<form method="get" action="#brand-boutique">
-<input type="hidden" name="tab" value="brand">
-<?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
-<label><?= h(labelBrand($label)) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
-<?php endforeach; ?><button>Applica filtri</button></form>
-
-<?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
-
-<ul class="designer-grid">
-<?php foreach ($visible as [$record,$samples,$productCount]): ?><li id="<?= isset($record['links']['brd-002456']) ? 'gucci' : h('catalogo-'.array_key_first($record['links']).(count($record['links'])>1?'-collab':'')) ?>">
-<?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
-<?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
-<p class="fk-count"><strong><?= $productCount ?></strong> <?= $productCount === 1 ? 'prodotto online' : 'prodotti online' ?></p>
-<?php if ($samples): ?><details class="fk-breakdown"><summary>Prodotti per reparto</summary>
-<table aria-label="<?= h('Prodotti per reparto di '.$record['name']) ?>"><thead><tr><td></td>
-<?php foreach ($departments as $d): if ($department !== '' && $department !== $d) continue; ?><th scope="col"><?= h($d) ?></th><?php endforeach; ?>
-</tr></thead><tbody>
-<?php foreach ($categories as $c): if ($category !== '' && $category !== $c) continue; ?>
-<tr><th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($c)) ?>"/></svg><span><?= h($c) ?></span></th>
-<?php foreach ($departments as $d): if ($department !== '' && $department !== $d) continue;
-$key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
-<a href="<?= h($samples[$key]) ?>" aria-label="<?= h($record['name'].' · '.$d.' · '.$c.' · '.$record['counts'][$key].' prodotti. Apri un prodotto di esempio') ?>"><?= (int)$record['counts'][$key] ?></a>
-<?php else: ?><span>0</span><?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?>
-</tbody></table></details>
-<?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
-<?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
-<div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h(labelBrand($section)) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
-<?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h(labelBrand($section)) ?></h3><ul class="designer-grid">
-<?php foreach ($items as $item): ?><li><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?><span aria-hidden="true">→</span></a>
-<?php if (parse_url($item['fonte_url'] ?? '',PHP_URL_SCHEME)==='https'): ?><a class="designer-source" href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per '.$item['nome']) ?>">Fonte ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section><?php endforeach; ?></section><?php endif; ?>
-
+<?php if ($active==='brand'): ?>
 <?php
 $mapping = json_decode(file_get_contents(__DIR__ . '/mappatura.json'), true);
 $entry = $mapping[$slug] ?? [];
