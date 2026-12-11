@@ -155,6 +155,20 @@
       ]
     },
     {
+      "slug": "colognese-1882-montebelluna",
+      "nome": "Colognese 1882",
+      "citta": "Montebelluna",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "cumini-gemona-del-friuli",
+      "nome": "Cumini",
+      "citta": "Gemona del Friuli",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
       "slug": "cupertino-fasano",
       "nome": "Cupertino",
       "citta": "Fasano",
@@ -165,6 +179,20 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "daniello-villaricca",
+      "nome": "D’Aniello",
+      "citta": "Villaricca",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "delloglio-palermo",
+      "nome": "Dell’Oglio",
+      "citta": "Palermo",
+      "rete": "Camera Buyer",
+      "categorie": []
     },
     {
       "slug": "felloni-ferrara",
@@ -509,6 +537,12 @@
       "nome": "Tatum",
       "citta": "La Spezia",
       "motivo": "Sito web proprietario con elenco brand non individuato"
+    },
+    {
+      "slug": "cose-cremona",
+      "nome": "Cose",
+      "citta": "Cremona",
+      "motivo": "Sito ufficiale coseonline.it presente, senza brand mix verificabile"
     }
   ]
 }
