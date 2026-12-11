@@ -36,6 +36,7 @@ $profile = null;
 $status = 404;
 $group = '';
 $brandLinks = [];
+$brandAmmessi = boutiqueConBrand($slug);
 $canonical = '';
 
 try {
@@ -95,6 +96,7 @@ try {
                 $profile = json_decode($row['profilo_pubblico'], true, 512, JSON_THROW_ON_ERROR);
                 $profile['data'] = $row['verificato_il'];
                 $country = $row['paese_iso'];
+                if ($brandAmmessi) {
                 $brands = connection()->prepare("SELECT b.brand_id, b.nome, rb.tipo_fonte, rb.fonte_url
                     FROM milk_atlas_retailer_brand rb JOIN milk_atlas_brand b ON b.brand_id=rb.brand_id
                     WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
@@ -107,9 +109,10 @@ try {
                     $section = $sections[$key] ?? 'Altre segnalazioni da verificare';
                     $brandLinks[$section][] = $item;
                 }
+                }
             }
         }
-        if ($profile) {
+        if ($profile && $brandAmmessi) {
             $supplement = json_decode(file_get_contents(__DIR__ . '/designer.json'),true);
             $set = $supplement['gruppi'][$supplement['negozi'][$slug] ?? ''] ?? null;
             if ($set && fonteRetailer($slug,$set['url'])) {
@@ -224,6 +227,7 @@ if ($profile && $type === 'sede') {
 </section>
 <?php if ($profile):
 $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Brand Mix','sedi'=>'Sedi'];
+if (!$brandAmmessi) unset($tabs['brand'],$tabs['prezzi']);
 if ($mapped) unset($tabs['prezzi']);
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';

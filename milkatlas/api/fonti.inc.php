@@ -1,4 +1,13 @@
 <?php
+function boutiqueConBrand($slug): bool {
+    static $ammesse;
+    if ($ammesse === null) {
+        $stati = json_decode(file_get_contents(__DIR__.'/../negozi/stati-boutique.json'),true);
+        $ammesse = array_column(array_merge($stati['analizzate'] ?? [],$stati['certificate'] ?? []),null,'slug');
+    }
+    return is_string($slug) && isset($ammesse[$slug]);
+}
+
 function fonteRetailer($slug,$url): bool {
     static $canali;
     if ($canali === null) $canali = json_decode(file_get_contents(__DIR__.'/../negozi/canali-ufficiali.json'),true);
@@ -12,7 +21,8 @@ function fonteRetailer($slug,$url): bool {
 }
 function datiRetailer($slug,array $profilo): array {
     $exclude=['Marchi storici','Marchi segnalati','Marchi nel catalogo','Marchi elencati','Pista documentata','Marketplace'];
-    $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude) {
+    $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude,$slug) {
+        if (!boutiqueConBrand($slug) && preg_match('/brand|marchi|designer/i',$fact[0])) return false;
         foreach ($exclude as $start) if (strpos($fact[0],$start)===0) return false;
         return true;
     }));
