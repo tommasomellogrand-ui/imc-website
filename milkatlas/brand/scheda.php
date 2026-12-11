@@ -109,7 +109,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 $title = $brand ? $brand['nome'] : ($status===404 ? 'Brand non trovato' : 'Scheda temporaneamente non disponibile');
 $base = '/milkatlas/';
-$labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco marchi del negozio','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
+$labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand del negozio','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
 ?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
@@ -185,7 +185,7 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
   <?php if (publicUrl($impresa[$campo])): ?><a href="<?= h($impresa[$campo]) ?>"><?= h($etichetta) ?> ↗</a><?php endif; endforeach; ?></div>
 </li><?php endforeach; ?></ul></section>
 <?php endif; ?>
-<section class="source-box"><div><h2>Fonti del marchio</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
+<section class="source-box"><div><h2>Fonti del brand</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
 <div><strong><?= h($brand['fonte']) ?></strong><div class="source-links">
 <?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?> ↗</a><?php endif; endforeach; ?>
 </div></div></section><?php endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>

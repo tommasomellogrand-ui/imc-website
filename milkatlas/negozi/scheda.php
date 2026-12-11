@@ -135,7 +135,7 @@ if ($profile) {
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
 <nav aria-label="Navigazione principale"><?php foreach (['' => 'Atlante','negozi/' => 'Negozi','brand/' => 'Brand','fiere/' => 'Fiere','territori/' => 'Territori'] as $path => $label): ?>
-<a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h($label) ?></a>
+<a href="<?= h($root . $path) ?>"<?= $path === 'negozi/' ? ' aria-current="location"' : '' ?>><?= h(labelBrand($label)) ?></a>
 <?php endforeach; ?></nav></div></header>
 <main id="contenuto" class="wrap dossier retailer">
 <a class="back" href="<?= h($directory) ?>?vista=schede">← Boutique approfondite</a>
@@ -191,10 +191,13 @@ if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';
 $active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
+function labelBrand(string $text): string {
+    return preg_replace(['/\\bMarchi(?:o)?\\b/u','/\\bmarchi(?:o)?\\b/u'], ['Brand','brand'], $text);
+}
 function tabCampo(string $field): string {
     if (preg_match('/prezz|shop diretto|prodotto/i',$field)) return 'prezzi';
     if (preg_match('/^sedi?($| )|indirizzo|territorio|orar|recension|superficie|catasto/i',$field)) return 'sedi';
-    if (preg_match('/marchi|designer|maker/i',$field)) return 'brand';
+    if (preg_match('/marchi|brand|designer|maker/i',$field)) return 'brand';
     return 'commerciale';
 }
 function euroBilancio($v): string {
@@ -218,14 +221,14 @@ $productTotal=0; $withProducts=0;
 foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productTotal+=$count; if ($count>0) $withProducts++; }
 ?>
 <h2>Panoramica</h2><p>Boutique a Cortina d’Ampezzo, Dobbiaco e Bolzano. Assortimento online verificato l’11 dicembre 2026.</p>
-<div class="fk-metrics"><?php foreach ([['brand',number_format($productTotal,0,',','.'),'Prodotti online'],['brand',$withProducts,'Marchi con prodotti'],['sedi',array_sum(array_map('count',$info['cities'])),'Sedi sul sito ufficiale']] as [$target,$value,$label]): ?>
-<a href="?tab=<?= h($target) ?>"><strong><?= h((string)$value) ?></strong><?= h($label) ?> ↗</a><?php endforeach; ?></div>
+<div class="fk-metrics"><?php foreach ([['brand',number_format($productTotal,0,',','.'),'Prodotti online'],['brand',$withProducts,'Brand con prodotti'],['sedi',array_sum(array_map('count',$info['cities'])),'Sedi sul sito ufficiale']] as [$target,$value,$label]): ?>
+<a href="?tab=<?= h($target) ?>"><strong><?= h((string)$value) ?></strong><?= h(labelBrand($label)) ?> ↗</a><?php endforeach; ?></div>
 <p>Altre <?= count($catalog)-$withProducts ?> voci figurano nell’indice designer.</p>
-<section class="fact-box fk-overmix"><h2>Marchi per reparto e categoria</h2>
-<p>Numero di marchi con prodotti online. Seleziona un conteggio per vedere articoli e prezzi.</p>
+<section class="fact-box fk-overmix"><h2>Brand per reparto e categoria</h2>
+<p>Numero di brand con prodotti online. Seleziona un conteggio per vedere articoli e prezzi.</p>
 <div class="fk-table-scroll"><table><thead><tr><th scope="col">Categoria</th><?php foreach (array_merge($mixDepartments,['']) as $dep): ?><th scope="col"><?= h($dep ?: 'Totale') ?></th><?php endforeach; ?></tr></thead><tbody>
-<?php foreach (array_merge([''],$mixCategories) as $cat): ?><tr><th scope="row"><?= h($cat ?: 'Tutte') ?></th><?php foreach (array_merge($mixDepartments,['']) as $dep): $n=$mix[$dep.'|'.$cat]['brands']; ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'prezzi','reparto'=>$dep,'categoria'=>$cat])) ?>" aria-label="<?= h(($dep ?: 'Tutti i reparti').' · '.($cat ?: 'Tutte le categorie').' · '.$n.' marchi') ?>"><?= $n ?></a><?php else: ?>0<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
-<p class="verification">Ogni marchio conta una volta nel totale e può comparire in più reparti o categorie.</p></section>
+<?php foreach (array_merge([''],$mixCategories) as $cat): ?><tr><th scope="row"><?= h($cat ?: 'Tutte') ?></th><?php foreach (array_merge($mixDepartments,['']) as $dep): $n=$mix[$dep.'|'.$cat]['brands']; ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'prezzi','reparto'=>$dep,'categoria'=>$cat])) ?>" aria-label="<?= h(($dep ?: 'Tutti i reparti').' · '.($cat ?: 'Tutte le categorie').' · '.$n.' brand') ?>"><?= $n ?></a><?php else: ?>0<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
+<p class="verification">Ogni brand conta una volta nel totale e può comparire in più reparti o categorie.</p></section>
 <details class="fact-box fk-sources"><summary>Fonti e link</summary><p><a href="https://franzkraler.com/en-eu/pages/designer">Indice designer ↗</a> · <a href="https://franzkraler.com/pages/stores">Sedi ufficiali ↗</a> · <a href="https://www.camerabuyer.it/en/stores/franz-kraler">Camera Buyer Italia ↗</a></p></details>
 <?php elseif ($active==='sedi'): ?>
 <h2>Sedi</h2><p>Cinque indirizzi pubblicati da Franz Kraler · <a href="https://franzkraler.com/pages/stores">Elenco ufficiale ↗</a></p>
@@ -240,11 +243,11 @@ $money=static function($amount){return number_format($amount,((float)(int)$amoun
 ?>
 <section class="fk-catalog"><h2>Brand Mix</h2><p>Assortimento e prezzi di vendita online · 11 dicembre 2026</p>
 <form method="get"><input type="hidden" name="tab" value="prezzi"><?php foreach ([['reparto','Reparto',$mixDepartments,$dep],['categoria','Categoria',$mixCategories,$cat]] as [$field,$label,$opts,$selected]): ?>
-<label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($opts as $v): ?><option<?= $v===$selected?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label><?php endforeach; ?><button>Applica filtri</button></form>
-<div class="fk-metrics"><?php foreach ([['Marchi',$selection['brands']],['Prodotti online',$selection['products']],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale']]] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h($label) ?></div><?php endforeach; ?></div>
+<label><?= h(labelBrand($label)) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($opts as $v): ?><option<?= $v===$selected?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label><?php endforeach; ?><button>Applica filtri</button></form>
+<div class="fk-metrics"><?php foreach ([['Brand',$selection['brands']],['Prodotti online',$selection['products']],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale']]] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h(labelBrand($label)) ?></div><?php endforeach; ?></div>
 <?php if (!$selection['products']): ?><p>Nessun prodotto online rilevato per questa selezione.</p><?php else: ?>
 <section class="fact-box"><h3>Fasce di prezzo</h3><p>Prezzo rilevato per tutti i <?= (int)$selection['products'] ?> articoli. Ogni prodotto conta una volta, indipendentemente dalle taglie.</p>
-<?php foreach ($selection['bands'] as $i=>[$n,$ex]): $label=$info['bands'][$i]['label']; if (!$ex): ?><p class="fk-band"><?= h($label) ?> · 0 articoli</p><?php else: ?><details class="fk-band"><summary><span><?= h($label) ?></span><strong><?= $n ?> articoli</strong></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a></p><p>Prezzo di vendita <strong><?= $money($ex[0]) ?></strong><?php if ($ex[1]>$ex[0]): ?> · Listino indicato <?= $money($ex[1]) ?><?php endif; ?></p></details><?php endif; endforeach; ?></section><?php endif; ?></section>
+<?php foreach ($selection['bands'] as $i=>[$n,$ex]): $label=$info['bands'][$i]['label']; if (!$ex): ?><p class="fk-band"><?= h(labelBrand($label)) ?> · 0 articoli</p><?php else: ?><details class="fk-band"><summary><span><?= h(labelBrand($label)) ?></span><strong><?= $n ?> articoli</strong></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a></p><p>Prezzo di vendita <strong><?= $money($ex[0]) ?></strong><?php if ($ex[1]>$ex[0]): ?> · Listino indicato <?= $money($ex[1]) ?><?php endif; ?></p></details><?php endif; endforeach; ?></section><?php endif; ?></section>
 <?php endif; else: ?>
 <?php if ($active === 'sedi' && $locations): ?>
 <section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
@@ -317,7 +320,7 @@ usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp(
 <form method="get" action="#brand-boutique">
 <input type="hidden" name="tab" value="brand">
 <?php foreach ([['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]] as [$field,$label,$options,$selected]): ?>
-<label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
+<label><?= h(labelBrand($label)) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
 <?php endforeach; ?><button>Applica filtri</button></form>
 
 <?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
@@ -344,8 +347,8 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
 </tbody></table></details>
 <?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
 <?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
-<div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h($section) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
-<?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h($section) ?></h3><ul class="designer-grid">
+<div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h(labelBrand($section)) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
+<?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h(labelBrand($section)) ?></h3><ul class="designer-grid">
 <?php foreach ($items as $item): ?><li><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($item['brand_id'])) ?>/"><?= h($item['nome']) ?><span aria-hidden="true">→</span></a>
 <?php if (parse_url($item['fonte_url'] ?? '',PHP_URL_SCHEME)==='https'): ?><a class="designer-source" href="<?= h($item['fonte_url']) ?>" aria-label="<?= h('Fonte per '.$item['nome']) ?>">Fonte ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section><?php endforeach; ?></section><?php endif; ?>
 
@@ -359,26 +362,26 @@ if (isset($brandLinks['Elenco designer del retailer']) || isset($brandLinks['Mar
     $mode = 'Marchi segnalati da fonti di settore';
 }
 ?>
-<section class="fact-box full"><h2>Mappatura dell’assortimento</h2><p><strong><?= h($mode) ?></strong></p>
+<section class="fact-box full"><h2>Mappatura dell’assortimento</h2><p><strong><?= h(labelBrand($mode)) ?></strong></p>
 <?php if (!empty($entry['note'])): ?><p><?= brandText($entry['note'],$linkedNames,$root) ?></p><?php endif; ?>
 <?php if (!empty($entry['url'])): ?><p><a href="<?= h($entry['url']) ?>"><?= h($entry['label']) ?> ↗</a></p><?php endif; ?>
-<?php foreach (($entry['mentions'] ?? []) as $match): ?><p>Marchi già censiti il cui nome compare nella fonte consultata il 10/12/2026: <?= (int)$match['count'] ?> · <a href="<?= h($match['url']) ?>"><?= h($match['scope']) ?></a></p><?php endforeach; ?>
+<?php foreach (($entry['mentions'] ?? []) as $match): ?><p>Brand già censiti il cui nome compare nella fonte consultata il 10/12/2026: <?= (int)$match['count'] ?> · <a href="<?= h($match['url']) ?>"><?= h($match['scope']) ?></a></p><?php endforeach; ?>
 
 <?php if (!empty($entry['review'])): ?><p class="meta">Fonti consultabili al 10/12/2026 · <?= (int)$entry['review'] ?></p><?php endif; ?>
 </section>
-<?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i marchi di <?= h($group) ?></a></p><?php endif; ?>
+<?php if ($group): ?><p class="group-link"><a href="<?= h($root . 'marchi/?gruppo=' . rawurlencode($group)) ?>">Consulta i brand di <?= h($group) ?></a></p><?php endif; ?>
 <?php endif; ?><div class="fact-grid"><?php if ($details): ?><section class="fact-box full"><h2><?= h($tabs[$active]) ?></h2><dl>
-<?php foreach ($details as [$field,$value,$source]): ?><dt><strong><?= h($field) ?></strong></dt><dd><?= brandText($value,$linkedNames,$root) ?><?php if ($source): ?> · <a href="<?= h($source) ?>">Fonte</a><?php endif; ?></dd><?php endforeach; ?>
+<?php foreach ($details as [$field,$value,$source]): ?><dt><strong><?= h(labelBrand($field)) ?></strong></dt><dd><?= brandText($value,$linkedNames,$root) ?><?php if ($source): ?> · <a href="<?= h($source) ?>">Fonte</a><?php endif; ?></dd><?php endforeach; ?>
 </dl></section><?php endif; ?>
 <?php if ($active === 'commerciale'): ?><?php foreach (['categorie'=>'Categorie','canali'=>'Canali'] as $key=>$label): if (empty($profile[$key])) continue; ?>
-<section class="fact-box"><h2><?= h($label) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
+<section class="fact-box"><h2><?= h(labelBrand($label)) ?></h2><ul class="tags"><?php foreach ($profile[$key] as $v): ?><li><?= h($v) ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>
 <?php endif; ?><?php foreach ($profile['fatti'] as [$label,$value]):
     if (tabCampo($label) !== $active || ($locations && $label === 'Sedi pubblicate da Camera Buyer Italia')) continue;
     $section = preg_replace('/ \([0-9]+\)$/', '', $label);
     if (isset($brandLinks[$section]) || ($section === 'Marchi nel catalogo del negozio' &&
         (isset($brandLinks['Marchi con prodotti documentati']) || isset($brandLinks['Elenco designer del retailer'])))) continue; ?>
-<section class="fact-box"><h2><?= h($label) ?></h2><p><?php
+<section class="fact-box"><h2><?= h(labelBrand($label)) ?></h2><p><?php
 $localCodes = ['JP'=>'JPY','CN'=>'CNY','US'=>'USD','CA'=>'CAD','AU'=>'AUD','HK'=>'HKD','NZ'=>'NZD','SG'=>'SGD','GB'=>'GBP','TR'=>'TRY','CH'=>'CHF'];
 $local = $localCodes[$country ?? ''] ?? '';
 $symbols = ['¥'=>in_array($local,['JPY','CNY'],true)?$local:'','£'=>'GBP','₺'=>'TRY','$'=>in_array($local,['USD','CAD','AUD','HKD','NZD','SGD'],true)?$local:''];
@@ -414,7 +417,7 @@ if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/sta
 </div><?php if ($active === 'commerciale'): ?><?php if ($profile['fonti']): ?><section class="source-box"><div><h2>Fonti e link</h2>
 <?php if (!empty($profile['data'])): ?><p>Ricerca del <time datetime="<?= h($profile['data']) ?>"><?= h(implode('/',array_reverse(explode('-',$profile['data'])))) ?></time></p><?php endif; ?></div><div class="source-links">
 <?php foreach ($profile['fonti'] as [$label,$url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
-<a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a>
+<a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h(labelBrand($label)) ?> ↗</a>
 <?php endforeach; ?></div></section><?php endif; ?>
 <?php endif; endif; ?></section><?php endif; ?></main>
 <footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer>

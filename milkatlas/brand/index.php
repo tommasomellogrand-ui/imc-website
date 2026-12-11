@@ -61,7 +61,7 @@ header('Content-Type: text/html; charset=utf-8');
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18362c">
-  <meta name="description" content="Consulta l’anagrafica dei brand censiti da Milk Atlas e le fonti pubbliche di ogni marchio.">
+  <meta name="description" content="Consulta l’anagrafica dei brand censiti da Milk Atlas e le fonti pubbliche di ogni brand.">
   <title>Brand · Milk Atlas</title>
   <link rel="icon" href="../logo.webp">
   <link rel="stylesheet" href="../stile.css?v=86e2bc9239">
@@ -73,10 +73,10 @@ header('Content-Type: text/html; charset=utf-8');
   <nav aria-label="Navigazione principale"><a href="../">Atlante</a><a href="../negozi/">Negozi</a><a href="./" aria-current="page">Brand</a><a href="../fiere/">Fiere</a><a href="../territori/">Territori</a></nav>
 </div></header>
 <main id="contenuto">
-  <div class="wrap intro"><h1>Brand</h1><p>L’anagrafica dei marchi censiti da Milk Atlas, con le fonti di ogni scheda.</p></div>
+  <div class="wrap intro"><h1>Brand</h1><p>L’anagrafica dei brand censiti da Milk Atlas, con le fonti di ogni scheda.</p></div>
   <section class="wrap section compact" aria-label="Archivio brand">
     <form class="filters" action="./" method="get" role="search">
-      <label>Cerca un brand<input type="search" name="q" value="<?= escape($search) ?>" maxlength="100" placeholder="Nome del marchio o codice BRD"></label>
+      <label>Cerca un brand<input type="search" name="q" value="<?= escape($search) ?>" maxlength="100" placeholder="Nome del brand o codice BRD"></label>
       <button class="btn" type="submit">Cerca</button>
       <?php if ($search !== '' || $invalid): ?><a href="./" class="reset">Tutti i brand</a><?php endif; ?>
     </form>

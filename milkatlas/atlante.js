@@ -25,7 +25,7 @@ function optionList(name,label,options,all){
   return '<label>'+label+'<select name="'+name+'"><option value="">'+all+'</option>'+options.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>';
 }
 function filters(){
-  const fields=['<label>Ricerca<input type="search" name="q" placeholder="'+(page==='marchi'?'Nome del marchio o articolo':'Città, insegna o indirizzo')+'"></label>'];
+  const fields=['<label>Ricerca<input type="search" name="q" placeholder="'+(page==='marchi'?'Nome del brand o articolo':'Città, insegna o indirizzo')+'"></label>'];
   if(page==='negozi'){
     fields.push(optionList('rete','Insegna',unici([...Object.values(reti).map(r=>r.nome),...profili.map(p=>p.nome)]),'Tutte le insegne'),optionList('citta','Città',unici([...cities,...profili.map(p=>p.citta)]),'Tutte le città'),optionList('categoria','Categoria dell’insegna',unici([...Object.values(reti).flatMap(r=>r.categorie),...profili.flatMap(p=>p.categorie)]),'Tutte le categorie'),optionList('canale','Canali del retailer',['Boutique','E-commerce','Instagram','Marketplace'],'Tutti i canali'));
   }else if(page==='marchi'){
@@ -81,15 +81,15 @@ function renderBrands(f){
       if(!g.marchi.includes(brand)||(f.gruppo&&f.gruppo!==group))continue;
       const matches=prodotti.filter(p=>p.marchio===brand&&p.gruppo===group&&priceMatch(p,f.fascia)&&(!f.categoria||p.categoria===f.categoria)&&(clean(brand).includes(q)||clean(p.nome).includes(q)));
       if(!matches.length&&(f.fascia||f.categoria||!clean(brand).includes(q)))continue;
-      let info='<p>'+esc(group)+' · Marchio dichiarato dal gruppo.</p><div class="sources">'+fonte(fonti.designers,'Elenco designer del gruppo')+'</div>';
+      let info='<p>'+esc(group)+' · Brand dichiarato dal gruppo.</p><div class="sources">'+fonte(fonti.designers,'Elenco designer del gruppo')+'</div>';
       if(matches.length){
         info=matches.map(p=>'<p><b>'+esc(p.nome)+'</b> · '+esc(p.categoria)+' · '+euro.format(p.euro)+(p.stagione?' · '+esc(p.stagione):'')+'</p><div class="sources">'+fonte(p.fonte,'Fonte del prezzo')+'</div>').join('');
       }
       rows.push('<details><summary>'+esc(brand)+' <span class="meta">/ '+esc(group)+(matches.length?' · '+conteggio(matches.length,'articolo osservato','articoli osservati'):' · Elenco designer')+'</span></summary>'+info+'</details>');
     }
   }
-  count.textContent=conteggio(rows.length,'abbinamento marchio–retailer','abbinamenti marchio–retailer');
-  return rows.length?'<p class="fine">Il campione riporta articoli e prezzi pubblicati sullo shop oppure marchi citati dal gruppo. La disponibilità nella singola boutique richiede una verifica dedicata.</p>'+rows.join(''):'';
+  count.textContent=conteggio(rows.length,'abbinamento brand–retailer','abbinamenti brand–retailer');
+  return rows.length?'<p class="fine">Il campione riporta articoli e prezzi pubblicati sullo shop oppure brand citati dal gruppo. La disponibilità nella singola boutique richiede una verifica dedicata.</p>'+rows.join(''):'';
 }
 function renderTerritories(f){
   const list=locations(f).filter(s=>!f.regione||s.regione===f.regione);
