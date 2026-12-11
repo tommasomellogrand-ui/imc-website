@@ -1,13 +1,25 @@
 <?php
-function boutiqueConBrand($slug): bool {
+function voceBoutique($slug): array {
     static $ammesse;
     if ($ammesse === null) {
         $stati = json_decode(file_get_contents(__DIR__.'/../negozi/stati-boutique.json'),true);
         $ammesse = array_column(array_merge($stati['analizzate'] ?? [],$stati['certificate'] ?? []),null,'slug');
     }
-    return is_string($slug) && isset($ammesse[$slug]);
+    return is_string($slug) ? ($ammesse[$slug] ?? []) : [];
 }
 
+function boutiqueConBrand($slug): bool {
+    return (bool)voceBoutique($slug);
+}
+function catalogoHistores($slug): array {
+    static $cataloghi = [];
+    if ((voceBoutique($slug)['rete'] ?? '') !== 'Histores') return [];
+    if (!isset($cataloghi[$slug])) {
+        $path = __DIR__.'/../negozi/histores/'.$slug.'.json';
+        $cataloghi[$slug] = json_decode(file_get_contents($path),true) ?? [];
+    }
+    return $cataloghi[$slug];
+}
 function fonteRetailer($slug,$url): bool {
     static $canali;
     if ($canali === null) $canali = json_decode(file_get_contents(__DIR__.'/../negozi/canali-ufficiali.json'),true);
@@ -28,6 +40,12 @@ function datiRetailer($slug,array $profilo): array {
         $profilo['categorie']=['Abbigliamento','Borse','Scarpe','Accessori'];
         $profilo['fonti'][]=['Designer Donna','https://suitnegozi.com/pages/designer-donna'];
         $profilo['fonti'][]=['Designer Uomo','https://suitnegozi.com/pages/designer-uomo'];
+    }
+    if ((voceBoutique($slug)['rete'] ?? '')==='Histores') {
+        $profilo['histores']=$slug;
+        $profilo['stato']='Boutique Analizzata · Histores';
+        $profilo['altro']='Unisex / Altro';
+        $profilo['categorie']=voceBoutique($slug)['categorie'];
     }
     $exclude=['Marchi storici','Marchi segnalati','Marchi nel catalogo','Marchi elencati','Pista documentata','Marketplace'];
     $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude,$slug) {

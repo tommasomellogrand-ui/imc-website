@@ -1,9 +1,327 @@
 {
   "analizzate": [
     {
+      "slug": "andriani-boutique-taranto",
+      "nome": "Andriani Boutique",
+      "citta": "Taranto",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "avant-garde-andria",
+      "nome": "Avant-Garde",
+      "citta": "Andria",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "botta-b-cuneo",
+      "nome": "Botta & B",
+      "citta": "Cuneo",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "calabro-canicatti",
+      "nome": "Calabrò",
+      "citta": "Canicattì",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "caneppele-trento",
+      "nome": "Caneppele",
+      "citta": "Trento",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "chirico-store-messina",
+      "nome": "Chirico Store",
+      "citta": "Messina",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "chopper-chiavari",
+      "nome": "Chopper",
+      "citta": "Chiavari",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "cupertino-fasano",
+      "nome": "Cupertino",
+      "citta": "Fasano",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "felloni-ferrara",
+      "nome": "Felloni",
+      "citta": "Ferrara",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "flanella-bologna",
+      "nome": "Flanella",
+      "citta": "Bologna",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "guarino-roma",
+      "nome": "Guarino",
+      "citta": "Roma",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "j-berry-alessandria",
+      "nome": "J. Berry",
+      "citta": "Alessandria",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "kottmann-herrenmode-sursee",
+      "nome": "Kottmann Herrenmode",
+      "citta": "Sursee",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "lagostina-arona",
+      "nome": "Lagostina",
+      "citta": "Arona",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
       "slug": "archivio-5245542d303032393038",
       "nome": "Le Follie Shop",
       "citta": "Affi"
+    },
+    {
+      "slug": "macciocu-sassari",
+      "nome": "Macciocu",
+      "citta": "Sassari",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "marco-guerci-group-casteggio",
+      "nome": "Marco Guerci Group",
+      "citta": "Casteggio",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "michele-inzerillo-palermo",
+      "nome": "Michele Inzerillo",
+      "citta": "Palermo",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "michi-d-amato-bari",
+      "nome": "Michi D’Amato",
+      "citta": "Bari",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "modamica-valbrembo",
+      "nome": "Modamica",
+      "citta": "Valbrembo",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "noha-brindisi",
+      "nome": "Noha",
+      "citta": "Brindisi",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "pizzolante-trani",
+      "nome": "Pizzolante",
+      "citta": "Trani",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "porrini-moda-e-casa-besozzo",
+      "nome": "Porrini Moda E Casa",
+      "citta": "Besozzo",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "scaglione-ischia",
+      "nome": "Scaglione",
+      "citta": "Ischia",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "sergio-donati-perugia",
+      "nome": "Sergio Donati",
+      "citta": "Perugia",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori",
+        "Profumi"
+      ]
+    },
+    {
+      "slug": "suit-lecce",
+      "nome": "Suit",
+      "citta": "Lecce"
+    },
+    {
+      "slug": "times-lignano-sabbiadoro",
+      "nome": "Times",
+      "citta": "Lignano Sabbiadoro",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
+    },
+    {
+      "slug": "valtellini-rovato",
+      "nome": "Valtellini",
+      "citta": "Rovato",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
     },
     {
       "slug": "archivio-5245542d303235383336",
@@ -11,9 +329,16 @@
       "citta": "Crotone"
     },
     {
-      "slug": "suit-lecce",
-      "nome": "Suit",
-      "citta": "Lecce"
+      "slug": "white-7-lecce",
+      "nome": "White.7",
+      "citta": "Lecce",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe",
+        "Accessori"
+      ]
     }
   ],
   "certificate": [

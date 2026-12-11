@@ -162,7 +162,7 @@ if ($profile) {
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
-<?php $mapped = in_array($profile['mapping'] ?? '', ['vitale','suit'],true);
+<?php $mapped = (!empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
 $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
 <link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=5">
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script><script defer src="<?= h($root) ?>iniziali.js?v=1"></script></head><body class="fk-profile">
@@ -252,7 +252,7 @@ function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brand
     $departments = $mixDepartments = ['Donna','Uomo','Bambino'];
     $categories = ['Abbigliamento','Borse','Scarpe'];
     $mixCategories = array_merge($categories,['Accessori']);
-    $mapped = in_array($profile['mapping'] ?? '', ['vitale','suit'],true);
+    $mapped = (!empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
     $hasCounts = $franzPilot || $follie;
     $subtitle = $franzPilot ? ($active==='brand'?'Shop online · Verificato l’11 dicembre 2026':'Tutto il catalogo online · 11 dicembre 2026') : ($follie?'Shop online · Rilevazione parziale dell’11 dicembre 2026':'Assortimento documentato della boutique');
     $emptyMix = ['products'=>null,'brands'=>null,'median'=>null,'sale'=>null,'bands'=>[]];
@@ -303,7 +303,7 @@ function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brand
         if ($mapped) {
             $departments[] = 'Altro';
             $categories = $profile['categorie'];
-            $mapping = json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true);
+            $mapping = !empty($profile['histores']) ? catalogoHistores($profile['histores']) : json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true);
             $subtitle = 'Reparti e categorie dal sito ufficiale · 11 dicembre 2026';
         }
         foreach ($brandLinks as $entries) foreach ($entries as $item) {
@@ -371,7 +371,7 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
 <?php if (!empty($record['items'])): $listed=array_filter($record['items'],static function($p) use($department,$category){return (!$department || $department===$p['dept']) && (!$category || $category===$p['cat']);}); if ($listed): ?><details><summary>Articoli documentati</summary><?php foreach($listed as $p): ?><p><a href="<?= h($p['url']) ?>"><?= h($p['type'].' · '.$p['color']) ?> ↗</a><br><?= h($p['code'].' · '.number_format($p['price'],2,',','.').' €') ?></p><?php endforeach; ?></details><?php endif; endif; ?>
 <?php if (!empty($record['labels']) && (count($record['labels'])>1 || strcasecmp($record['labels'][0],$record['name'])!==0)): ?><p><?= h(implode(' · ',$record['labels'])) ?></p><?php endif; ?>
 <?php if ($mapped && !array_filter(array_column($record['tags'],'cat'))): ?><p>Categoria da verificare</p><?php endif; ?>
-<?php if (!empty($record['tags'])): ?><details><summary>Categorie in catalogo</summary><?php foreach($record['tags'] as $label=>$tag): ?><p><a href="<?= h($tag['url']) ?>"><?php if ($mapped && $tag['cat']): ?><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#fk-<?= h(strtolower($tag['cat'])) ?>"/></svg> <?php endif; ?><?= h($label==='Altro'?'Altro (Lifestyle)':$label) ?> ↗</a></p><?php endforeach; ?></details><?php endif; ?></li><?php endforeach; ?></ul></section>
+<?php if (!empty($record['tags'])): ?><details><summary>Categorie in catalogo</summary><?php foreach($record['tags'] as $label=>$tag): ?><p><a href="<?= h($tag['url']) ?>"><?php if ($mapped && $tag['cat']): ?><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#fk-<?= h(strtolower($tag['cat'])) ?>"/></svg> <?php endif; ?><?= h($label==='Altro'?'Altro ('.($profile['altro'] ?? 'Lifestyle').')':$label) ?> ↗</a></p><?php endforeach; ?></details><?php endif; ?></li><?php endforeach; ?></ul></section>
 <?php } else {
 $dep=in_array($publicQuery['reparto'] ?? '',$mixDepartments,true) ? $publicQuery['reparto'] : '';
 $cat=in_array($publicQuery['categoria'] ?? '',$mixCategories,true) ? $publicQuery['categoria'] : '';
@@ -407,10 +407,10 @@ foreach ($views as $scope=>$selection): ?>
 <?php if (in_array($active,['brand','prezzi'],true)) atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,!empty($isFollie),$brandLinks,$profile); ?>
 <?php if (in_array($active,['brand','prezzi'],true) && ($franzPilot || !empty($isFollie) || $mapped)): ?>
 <?php elseif ($mapped && $active==='commerciale'): 
-$entries=json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true);
+$entries=!empty($profile['histores']) ? catalogoHistores($profile['histores']) : json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true);
 $byDept=[]; $matrix=[];
 foreach ($entries as $id=>$item) foreach ($item['tags'] as $tag) {
-    $byDept[$tag['dept']][$id]=true;
+    if ($tag['dept'] !== '') $byDept[$tag['dept']][$id]=true;
     if ($tag['cat']!=='') $matrix[$tag['cat']][$tag['dept']][$id]=true;
 }
 ?>
