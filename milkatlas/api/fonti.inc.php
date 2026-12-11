@@ -20,6 +20,15 @@ function fonteRetailer($slug,$url): bool {
     return in_array($host,$canali[$slug] ?? [],true);
 }
 function datiRetailer($slug,array $profilo): array {
+    if ($slug==='suit-lecce' && boutiqueConBrand($slug)) {
+        $profilo['nome']='Suit';
+        $profilo['mapping']='suit';
+        $profilo['altro']='Unisex';
+        $profilo['stato']='Boutique Analizzata';
+        $profilo['categorie']=['Abbigliamento','Borse','Scarpe','Accessori'];
+        $profilo['fonti'][]=['Designer Donna','https://suitnegozi.com/pages/designer-donna'];
+        $profilo['fonti'][]=['Designer Uomo','https://suitnegozi.com/pages/designer-uomo'];
+    }
     $exclude=['Marchi storici','Marchi segnalati','Marchi nel catalogo','Marchi elencati','Pista documentata','Marketplace'];
     $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude,$slug) {
         if (!boutiqueConBrand($slug) && preg_match('/brand|marchi|designer/i',$fact[0])) return false;

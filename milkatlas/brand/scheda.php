@@ -22,7 +22,12 @@ if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
         if ($brand) {
             $q = $db->prepare("SELECT r.retailer_id,r.insegna,r.citta,r.paese_iso,p.slug, p.profilo_pubblico->>'$.nome' AS profilo_nome, rb.tipo_fonte,rb.fonte_url FROM milk_atlas_retailer_brand rb JOIN milk_atlas_retailers r ON r.retailer_id=rb.retailer_id LEFT JOIN milk_atlas_retailer_profili p ON p.retailer_id=r.retailer_id WHERE rb.brand_id=? ORDER BY COALESCE(profilo_nome,r.insegna),r.citta");
             $q->execute([$brand['brand_id']]);
-            $stores = array_values(array_filter($q->fetchAll(), static function($store){
+            $stores = array_values(array_filter($q->fetchAll(), static function($store) use ($id){
+                if ($store['slug']==='suit-lecce') {
+                    static $suit;
+                    if ($suit===null) $suit=json_decode(file_get_contents(__DIR__.'/../negozi/suit-mapping.json'),true);
+                    if (!isset($suit[$id])) return false;
+                }
                 return boutiqueConBrand($store['slug']) && $store['tipo_fonte'] !== 'guida_settore' && fonteRetailer($store['slug'],$store['fonte_url']);
             }));
             $fairQuery=$db->prepare('SELECT f.nome,f.slug,e.id,e.dal,e.al,e.citta FROM milk_atlas_fiere_brand r JOIN milk_atlas_fiere_edizioni e ON e.id=r.edizione_id JOIN milk_atlas_fiere f ON f.slug=e.fiera WHERE r.brand_id=? ORDER BY e.dal DESC,f.nome');
