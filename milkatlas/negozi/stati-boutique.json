@@ -133,6 +133,15 @@
       ]
     },
     {
+      "slug": "il-conte-terni",
+      "nome": "Il Conte",
+      "citta": "Terni",
+      "rete": "Histores",
+      "categorie": [
+        "Profumi"
+      ]
+    },
+    {
       "slug": "j-berry-alessandria",
       "nome": "J. Berry",
       "citta": "Alessandria",
@@ -354,6 +363,18 @@
       "nome": "Farcoz Couture",
       "citta": "Courmayeur",
       "motivo": "Sito ufficiale presente · Elenco brand non individuato"
+    },
+    {
+      "slug": "guarini-pescara",
+      "nome": "Guarini",
+      "citta": "Pescara",
+      "motivo": "Sito indicato non consultabile · Elenco brand non verificato"
+    },
+    {
+      "slug": "ferretti-boutique-cattolica",
+      "nome": "Ferretti Boutique",
+      "citta": "Cattolica",
+      "motivo": "Via Bovio 60 · Sito proprietario con elenco brand non identificato"
     }
   ]
 }
