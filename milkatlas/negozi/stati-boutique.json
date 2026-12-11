@@ -318,6 +318,13 @@
       "citta": "Lecce"
     },
     {
+      "slug": "tagiuri-ravenna",
+      "nome": "Tagiuri",
+      "citta": "Ravenna",
+      "rete": "Histores",
+      "categorie": []
+    },
+    {
       "slug": "times-lignano-sabbiadoro",
       "nome": "Times",
       "citta": "Lignano Sabbiadoro",
@@ -402,6 +409,18 @@
       "nome": "Oscar Boutique",
       "citta": "Reggio Emilia",
       "motivo": "Sito ufficiale presente · Contatti disponibili, elenco brand non reperito"
+    },
+    {
+      "slug": "raffaele-panarelli-l-aquila",
+      "nome": "Raffaele Panarelli",
+      "citta": "L’Aquila",
+      "motivo": "Sito web proprietario con elenco brand non individuato"
+    },
+    {
+      "slug": "spinazze-san-dona-di-piave",
+      "nome": "Spinazzè",
+      "citta": "San Donà Di Piave",
+      "motivo": "Sito ufficiale presente · Sedi documentate, elenco brand non individuato"
     }
   ]
 }
