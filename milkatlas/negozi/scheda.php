@@ -130,7 +130,7 @@ if ($profile) {
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
 <?php $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
-<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=2"><?php endif; ?>
+<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=3"><?php endif; ?>
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
@@ -180,13 +180,14 @@ if ($profile && $type === 'sede') {
 <section class="retail-cover<?= $photo ? ' with-photo' : '' ?>">
 <div class="cover-copy"><?php if ($city): ?><p class="cover-place"><?= h($city) ?></p><?php endif; ?>
 <h1><?= h($name) ?></h1>
-<?php if ($profile): ?><p class="cover-status"><?= h($profile['stato']) ?></p>
-<a class="cover-link" href="<?= h($canonical) ?>?tab=sedi"><?= $locations ? count($locations).' '.(count($locations)===1?'sede censita':'sedi censite') : 'Sedi e orari' ?> <span aria-hidden="true">↗</span></a><?php endif; ?></div>
+<?php if ($profile): ?><?php if ($franzPilot): ?><p class="cover-status">Boutique multibrand · Shop online · Camera Buyer Italia</p><p class="fk-channels"><a href="https://franzkraler.com/">Sito ufficiale ↗</a><a href="https://www.instagram.com/franzkralershop/">Instagram ↗</a><a href="https://www.facebook.com/FranzKraler.Official">Facebook ↗</a></p><?php else: ?><p class="cover-status"><?= h($profile['stato']) ?></p><?php endif; ?>
+<a class="cover-link" href="<?= h($canonical) ?>?tab=sedi"><?= $franzPilot ? '5 sedi sul sito ufficiale' : ($locations ? count($locations).' '.(count($locations)===1?'sede censita':'sedi censite') : 'Sedi e orari') ?> <span aria-hidden="true">↗</span></a><?php endif; ?></div>
 <?php if ($photo): $file = basename($photo[0]); ?><figure class="city-view"><img src="<?= h('https://thumb.wikimedia.org/wikipedia/commons/thumb/'.$photo[0].'/960px-'.$file) ?>" alt="<?= h($city.' · '.$photo[1]) ?>">
 <figcaption><?= h($photo[1]) ?> · <a href="<?= h('https://commons.wikimedia.org/wiki/File:'.$file) ?>"><?= h($photo[2]) ?></a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a></figcaption></figure><?php endif; ?>
 </section>
 <?php if ($profile):
 $tabs = ['commerciale'=>'Commerciale','bilanci'=>'Fatturato e bilanci','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi e recensioni'];
+if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi'];
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';
 $active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
@@ -206,6 +207,29 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
 <a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
 <section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
+<?php if ($franzPilot && $active !== 'brand'):
+$info=json_decode(file_get_contents(__DIR__.'/franz-kraler-profilo.json'),true);
+$bagCount=array_sum(array_column($info['bands'],'count'));
+if ($active==='commerciale'):
+$catalog=json_decode(file_get_contents(__DIR__.'/franz-kraler.json'),true);
+$productTotal=0; $withProducts=0;
+foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productTotal+=$count; if ($count>0) $withProducts++; }
+?>
+<h2>Panoramica</h2><p>Boutique a Cortina d’Ampezzo, Dobbiaco e Bolzano. Assortimento online verificato l’11 dicembre 2026.</p>
+<div class="fk-metrics"><?php foreach ([['brand',number_format($productTotal,0,',','.'),'Prodotti online'],['brand',$withProducts,'Marchi con prodotti'],['sedi',array_sum(array_map('count',$info['cities'])),'Sedi sul sito ufficiale']] as [$target,$value,$label]): ?>
+<a href="?tab=<?= h($target) ?>"><strong><?= h($value) ?></strong><?= h($label) ?> ↗</a><?php endforeach; ?></div>
+<p>Altre <?= count($catalog)-$withProducts ?> voci figurano nell’indice designer.</p>
+<details class="fact-box fk-sources"><summary>Fonti e link</summary><p><a href="https://franzkraler.com/en-eu/pages/designer">Indice designer ↗</a> · <a href="https://franzkraler.com/pages/stores">Sedi ufficiali ↗</a> · <a href="https://www.camerabuyer.it/en/stores/franz-kraler">Camera Buyer Italia ↗</a></p></details>
+<?php elseif ($active==='sedi'): ?>
+<h2>Sedi</h2><p>Cinque indirizzi pubblicati da Franz Kraler · <a href="https://franzkraler.com/pages/stores">Elenco ufficiale ↗</a></p>
+<?php foreach ($info['cities'] as $place=>$branches): ?><section class="branch-list"><h3><?= h($place) ?></h3><ul><?php foreach ($branches as [$format,$address,$path]): ?><li><strong><?= h($format) ?></strong><p><?= h($address) ?></p><div><a href="<?= h('https://franzkraler.com/pages/franz-kraler-store-'.$path) ?>">Scheda ufficiale ↗</a><a href="<?= h('https://www.google.com/maps/search/?api=1&query='.rawurlencode($address.' '.$place)) ?>">Mappa ↗</a></div></li><?php endforeach; ?></ul></section><?php endforeach; ?>
+<details class="fact-box fk-sources"><summary>Segnalazioni Camera Buyer da verificare</summary><p>Cortina, Corso Italia 76–78 · Franz Kraler – Louis Vuitton. Operatività da verificare.</p><p>Cortina, Corso Italia 107 · Camera Buyer indica Dior. Franz Kraler presenta lo stesso indirizzo come Franz Kraler x BOGNER.</p><a href="https://www.camerabuyer.it/en/stores/franz-kraler">Scheda Camera Buyer ↗</a></details>
+<?php else: ?>
+<h2>Borse donna · Prezzi online</h2><p>Prezzi di vendita in euro rilevati l’11 dicembre 2026. Ogni articolo conta una volta, incluse le varianti di taglia.</p>
+<div class="fk-metrics"><div><strong><?= $bagCount ?> / <?= $bagCount ?></strong>Articoli con prezzo rilevato</div><div><strong><?= number_format($info['median'],0,',','.') ?> €</strong>Prezzo mediano</div><div><strong><?= (int)$info['discounted'] ?></strong>Articoli con prezzo ribassato</div></div>
+<section class="fact-box"><h3>Fasce di prezzo</h3><?php foreach ($info['bands'] as $band): ?><details class="fk-band"><summary><span><?= h($band['label']) ?></span><strong><?= (int)$band['count'] ?> articoli</strong></summary>
+<p><a href="<?= h($band['url']) ?>"><?= h($band['title']) ?> ↗</a></p><p>Prezzo di vendita <strong><?= number_format($band['price'],0,',','.') ?> €</strong> · Listino indicato <?= number_format($band['list'],0,',','.') ?> €</p></details><?php endforeach; ?></section>
+<?php endif; else: ?>
 <?php if ($active === 'sedi' && $locations): ?>
 <section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
 <?php if ($locationSource): ?><a href="<?= h($locationSource) ?>">Fonte delle sedi ↗</a><?php endif; ?></div>
@@ -376,6 +400,6 @@ if ($converted) echo '</p><p class="meta"><a href="https://www.ecb.europa.eu/sta
 <?php foreach ($profile['fonti'] as [$label,$url]): if (parse_url($url, PHP_URL_SCHEME) !== 'https') continue; ?>
 <a href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a>
 <?php endforeach; ?></div></section><?php endif; ?>
-<?php endif; ?></section><?php endif; ?></main>
+<?php endif; endif; ?></section><?php endif; ?></main>
 <footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer>
 </body></html>

@@ -1,0 +1,72 @@
+{
+  "date": "11/12/2026",
+  "median": 2100,
+  "discounted": 17,
+  "bands": [
+    {
+      "label": "Meno di 500 €",
+      "count": 14,
+      "price": 343,
+      "list": 490,
+      "title": "MONCLER GRENOBLE Mini Pochette Ricamata",
+      "url": "https://franzkraler.com/products/w6a00003-m8970778"
+    },
+    {
+      "label": "Da 500 a meno di 1.000 €",
+      "count": 22,
+      "price": 534,
+      "list": 890,
+      "title": "CHLOE' Borsa Chloé Carry",
+      "url": "https://franzkraler.com/products/borsa-a-spalla-chloe-carry-in-tela-ch25up566o65-26y"
+    },
+    {
+      "label": "Da 1.000 a meno di 2.000 €",
+      "count": 75,
+      "price": 1045,
+      "list": 1900,
+      "title": "VALENTINO GARAVANI Borsa A Tracolla Viva Superstar",
+      "url": "https://franzkraler.com/products/borsa-realizzata-in-pelle-7w2b0r86ptj-rfa"
+    },
+    {
+      "label": "Da 2.000 € in su",
+      "count": 136,
+      "price": 2086,
+      "list": 2980,
+      "title": "GUCCI Borsa A Spalla Dionysus Media",
+      "url": "https://franzkraler.com/products/borsa-realizzata-in-pelle-795005-0aaa86207"
+    }
+  ],
+  "cities": {
+    "Cortina d’Ampezzo": [
+      [
+        "Multibrand",
+        "Corso Italia 119/127",
+        "cortina-127"
+      ],
+      [
+        "Uomo",
+        "Corso Italia 111",
+        "cortina-111"
+      ],
+      [
+        "Franz Kraler x BOGNER",
+        "Corso Italia 107",
+        "cortina-107"
+      ]
+    ],
+    "Dobbiaco": [
+      [
+        "Multibrand",
+        "Via Dolomiti 46",
+        "dobbiaco"
+      ]
+    ],
+    "Bolzano": [
+      [
+        "Multibrand",
+        "Via della Mostra 1",
+        "bolzano"
+      ]
+    ]
+  }
+}
