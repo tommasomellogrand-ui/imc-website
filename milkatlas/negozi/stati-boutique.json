@@ -255,6 +255,15 @@
       ]
     },
     {
+      "slug": "peter-ci-como",
+      "nome": "Peter Ci",
+      "citta": "Como",
+      "rete": "Histores",
+      "categorie": [
+        "Abbigliamento"
+      ]
+    },
+    {
       "slug": "pizzolante-trani",
       "nome": "Pizzolante",
       "citta": "Trani",
@@ -387,6 +396,12 @@
       "nome": "Marinotti",
       "citta": "Cortina d’Ampezzo",
       "motivo": "Sito ufficiale presente · Sedi 126 e 160 documentate, elenco brand non individuato"
+    },
+    {
+      "slug": "oscar-boutique-reggio-emilia",
+      "nome": "Oscar Boutique",
+      "citta": "Reggio Emilia",
+      "motivo": "Sito ufficiale presente · Contatti disponibili, elenco brand non reperito"
     }
   ]
 }
