@@ -1,6 +1,27 @@
 {
   "analizzate": [
     {
+      "slug": "10-corso-como-milano",
+      "nome": "10 Corso Como",
+      "citta": "Milano",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "al-duca-daosta-venezia",
+      "nome": "Al Duca d’Aosta",
+      "citta": "Venezia",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "amr-chiavari",
+      "nome": "AMR",
+      "citta": "Chiavari",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
       "slug": "andriani-boutique-taranto",
       "nome": "Andriani Boutique",
       "citta": "Taranto",
@@ -11,6 +32,20 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "angelo-minetti-casale-monferrato",
+      "nome": "Angelo Minetti",
+      "citta": "Casale Monferrato",
+      "rete": "Camera Buyer",
+      "categorie": []
+    },
+    {
+      "slug": "anteprima-altamura",
+      "nome": "Anteprima",
+      "citta": "Altamura",
+      "rete": "Camera Buyer",
+      "categorie": []
     },
     {
       "slug": "avant-garde-andria",

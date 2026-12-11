@@ -47,6 +47,12 @@ function datiRetailer($slug,array $profilo): array {
         $profilo['altro']='Unisex / Altro';
         $profilo['categorie']=voceBoutique($slug)['categorie'];
     }
+    if ((voceBoutique($slug)['rete'] ?? '') === 'Camera Buyer') {
+        $profilo['camera_buyer'] = $slug;
+        $profilo['stato'] = 'Boutique Analizzata · Camera Buyer';
+        $profilo['categorie'] = [];
+        $profilo['altro'] = 'Unisex';
+    }
     $exclude=['Marchi storici','Marchi segnalati','Marchi nel catalogo','Marchi elencati','Pista documentata','Marketplace'];
     $profilo['fatti']=array_values(array_filter($profilo['fatti'] ?? [],static function($fact) use($exclude,$slug) {
         if (!boutiqueConBrand($slug) && preg_match('/brand|marchi|designer/i',$fact[0])) return false;

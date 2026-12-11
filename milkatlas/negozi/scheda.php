@@ -162,7 +162,7 @@ if ($profile) {
 <link rel="icon" href="<?= h($root) ?>logo.webp"><link rel="stylesheet" href="<?= h($root) ?>stile.css?v=boutique-1">
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
-<?php $mapped = (!empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
+<?php $mapped = (!empty($profile['camera_buyer']) || !empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
 $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
 <link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=5">
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script><script defer src="<?= h($root) ?>iniziali.js?v=1"></script></head><body class="fk-profile">
@@ -248,11 +248,32 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
 <a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
 <?php
+function cameraBuyerCatalog($slug, $brandLinks) {
+    $rows = json_decode(file_get_contents(__DIR__.'/camera-buyer/'.$slug.'.json'), true, 512, JSON_THROW_ON_ERROR);
+    $links = [];
+    foreach ($brandLinks as $items) foreach ($items as $item) {
+        if (preg_match('/^BRD-[0-9]+$/i', $item['brand_id'])) {
+            $links[strtolower($item['nome'])][strtolower($item['brand_id'])] = $item['nome'];
+        }
+    }
+    $catalog = [];
+    foreach ($rows as [$name,$url,$reparti]) {
+        $tags = [];
+        foreach (explode(', ', $reparti) as $dept) {
+            if ($dept === 'unisex') $dept = 'Altro';
+            $tags[$dept ?: 'Indice brand'] = ['dept'=>$dept,'cat'=>'','url'=>$url];
+        }
+        $ids = $links[strtolower($name)] ?? [];
+        $catalog[] = ['name'=>$name,'designer'=>$url,'links'=>count($ids)===1?$ids:[],
+            'counts'=>[],'samples'=>[],'tags'=>$tags];
+    }
+    return $catalog;
+}
 function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brandLinks,$profile) {
     $departments = $mixDepartments = ['Donna','Uomo','Bambino'];
     $categories = ['Abbigliamento','Borse','Scarpe'];
     $mixCategories = array_merge($categories,['Accessori']);
-    $mapped = (!empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
+    $mapped = (!empty($profile['camera_buyer']) || !empty($profile['histores']) || in_array($profile['mapping'] ?? '', ['vitale','suit'],true));
     $hasCounts = $franzPilot || $follie;
     $subtitle = $franzPilot ? ($active==='brand'?'Shop online · Verificato l’11 dicembre 2026':'Tutto il catalogo online · 11 dicembre 2026') : ($follie?'Shop online · Rilevazione parziale dell’11 dicembre 2026':'Assortimento documentato della boutique');
     $emptyMix = ['products'=>null,'brands'=>null,'median'=>null,'sale'=>null,'bands'=>[]];
@@ -299,6 +320,11 @@ function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brand
             }
             $mix[$pair]=['products'=>$n,'brands'=>count(array_unique(array_column($rows,0))),'median'=>($prices[intdiv($n-1,2)]+$prices[intdiv($n,2)])/2,'sale'=>null,'bands'=>$bands];
         }
+    } elseif (!empty($profile['camera_buyer'])) {
+        $catalog = cameraBuyerCatalog($profile['camera_buyer'], $brandLinks);
+        $categories = [];
+        $departments[] = 'Altro';
+        $subtitle = 'Indice ufficiale della boutique · 11 dicembre 2026';
     } else {
         if ($mapped) {
             $departments[] = 'Altro';
@@ -407,7 +433,7 @@ foreach ($views as $scope=>$selection): ?>
 <?php if (in_array($active,['brand','prezzi'],true)) atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,!empty($isFollie),$brandLinks,$profile); ?>
 <?php if (in_array($active,['brand','prezzi'],true) && ($franzPilot || !empty($isFollie) || $mapped)): ?>
 <?php elseif ($mapped && $active==='commerciale'): 
-$entries=!empty($profile['histores']) ? catalogoHistores($profile['histores']) : json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true);
+$entries=!empty($profile['camera_buyer']) ? cameraBuyerCatalog($profile['camera_buyer'],$brandLinks) : (!empty($profile['histores']) ? catalogoHistores($profile['histores']) : json_decode(file_get_contents(__DIR__.'/'.$profile['mapping'].'-mapping.json'),true));
 $byDept=[]; $matrix=[];
 foreach ($entries as $id=>$item) foreach ($item['tags'] as $tag) {
     if ($tag['dept'] !== '') $byDept[$tag['dept']][$id]=true;
