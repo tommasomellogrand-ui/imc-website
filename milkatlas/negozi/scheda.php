@@ -83,6 +83,7 @@ try {
                         $profile['categorie']=['Abbigliamento','Borse','Scarpe','Accessori'];
                         $profile['canali']=['Boutique','Shop online'];
                         $profile['fonti']=[['Shop ufficiale','https://www.lefollieshop.com/it/'],['Sedi ufficiali','https://www.lefollieshop.com/it/stores'],['Borse Donna','https://www.lefollieshop.com/it/donna-accessori-borse/c-138-0-0-1/']];
+                        $profile['fatti'][]=['Assortimento online','374 denominazioni negli indici ufficiali · 228 in stagione e 146 ulteriori nei saldi'];
                         $profile['fatti'][]=['Reparti online','Donna · Uomo'];
                         $profile['fatti'][]=['Prezzi','Conteggi globali e fasce di prezzo in verifica.'];
                         $profile['fatti'][]=['Brand osservati nelle borse donna','Bb Couture · Cuoieria Fiorentina · Coccinelle · Loristella · Twin Set · Gianni Chiarini · Twin Set Actitude · Kurt Geiger · The Bridge · Rue Madam Paris'];
@@ -386,6 +387,19 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
 <?php else: ?><span>0</span><?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?>
 </tbody></table></details>
 <?php else: ?><a class="designer-source" href="<?= h($record['designer']) ?>">Elenco designer ↗</a><?php endif; ?></li><?php endforeach; ?></ul></section>
+<?php elseif ($active === 'brand' && !empty($isFollie)):
+$index = json_decode(file_get_contents(__DIR__.'/le-follie-brand.json'),true);
+$names = array_merge($index['current'],$index['extra']);
+$stmt = connection()->prepare('SELECT nome,brand_id FROM milk_atlas_brand WHERE nome IN ('.implode(',',array_fill(0,count($names),'?')).')');
+$stmt->execute($names);
+$ids=[];
+foreach ($stmt as $item) $ids[strtolower(trim($item['nome']))][]=$item['brand_id'];
+?>
+<section class="brand-board"><h2>Brand In Catalogo</h2><p><?= count($names) ?> denominazioni distinte negli indici dello shop · 11/12/2026</p>
+<?php foreach (['current'=>['Autunno Inverno 2026','i-0-0-0'],'extra'=>['Altri Brand Nei Saldi','i-1-0-1']] as $key=>[$caption,$path]): ?>
+<details><summary><?= h($caption) ?> · <?= count($index[$key]) ?></summary><p><a href="https://www.lefollieshop.com/it/indice-brand/<?= h($path) ?>/">Indice ufficiale ↗</a></p><ul class="designer-grid">
+<?php foreach ($index[$key] as $designer): $matches=$ids[strtolower(trim($designer))] ?? []; ?><li><?php if (count($matches)===1): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode(strtolower($matches[0])) ?>/"><?= h($designer) ?> ↗</a><?php else: ?><span class="designer-name"><?= h($designer) ?></span><small>Collegamento da verificare</small><?php endif; ?></li><?php endforeach; ?>
+</ul></details><?php endforeach; ?></section>
 <?php elseif ($active === 'brand'): ?><?php if ($brandLinks): ?><section class="brand-board" id="brand-boutique"><h2>Brand della boutique</h2>
 <div class="brand-tabs" aria-label="Selezioni di brand"><?php foreach (array_keys($brandLinks) as $i=>$section): ?><a href="#selezione-<?= $i ?>"><?= h(labelBrand($section)) ?> <b><?= count($brandLinks[$section]) ?></b></a><?php endforeach; ?></div>
 <?php $i=0; foreach ($brandLinks as $section=>$items): ?><section id="selezione-<?= $i++ ?>"><h3><?= h(labelBrand($section)) ?></h3><ul class="designer-grid">
