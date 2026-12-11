@@ -134,7 +134,7 @@ if ($profile) {
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
 <?php $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
-<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=4"><?php endif; ?>
+<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=5"><?php endif; ?>
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
@@ -210,6 +210,15 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 ?>
 <nav class="dossier-tabs" aria-label="Sezioni della scheda"><?php foreach ($tabs as $id=>$text): ?>
 <a href="<?= h($canonical) ?>?tab=<?= h($id) ?>"<?= $id === $active ? ' aria-current="page"' : '' ?>><?= h($text) ?></a><?php endforeach; ?></nav>
+<?php if ($franzPilot): ?><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+<symbol id="fk-abbigliamento" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-1 4-7 4-8 0Z"/></symbol>
+<symbol id="fk-borse" viewBox="0 0 24 24"><path d="M4.5 8h15l1 12h-17l1-12Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
+<symbol id="fk-scarpe" viewBox="0 0 24 24"><path d="m3 8 4 2 3-3 3 4 3 2 4 1c1 .4 2 2 2 4H2V9l1-1Z M3 15.5c5 1 13 1 18 1 M11 11l2-1 M13 13l2-1"/></symbol>
+<symbol id="fk-accessori" viewBox="0 0 24 24"><path d="m2 12 2-6h16l2 6M2 12h8l-1 5H4Zm12 0h8l-2 5h-5Zm-4 1q2-2 4 0"/></symbol>
+<symbol id="fk-casa" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7"/></symbol>
+<symbol id="fk-viaggio" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M9 6V3h6v3M8 7v12m8-12v12M7 21v1m10-1v1"/></symbol>
+<symbol id="fk-tutte" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</defs></svg><?php endif; ?>
 <section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
 <?php if ($franzPilot && $active !== 'brand'):
 $info=json_decode(file_get_contents(__DIR__.'/franz-kraler-profilo.json'),true);
@@ -228,7 +237,7 @@ foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productT
 <section class="fact-box fk-overmix"><h2>Brand per reparto e categoria</h2>
 <p>Numero di brand con prodotti online. Seleziona un conteggio per vedere articoli e prezzi.</p>
 <div class="fk-table-scroll"><table><thead><tr><th scope="col">Categoria</th><?php foreach (array_merge($mixDepartments,['']) as $dep): ?><th scope="col"><?= h($dep ?: 'Totale') ?></th><?php endforeach; ?></tr></thead><tbody>
-<?php foreach (array_merge([''],$mixCategories) as $cat): ?><tr><th scope="row"><?= h($cat ?: 'Tutte') ?></th><?php foreach (array_merge($mixDepartments,['']) as $dep): $n=$mix[$dep.'|'.$cat]['brands']; ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'prezzi','reparto'=>$dep,'categoria'=>$cat])) ?>" aria-label="<?= h(($dep ?: 'Tutti i reparti').' · '.($cat ?: 'Tutte le categorie').' · '.$n.' brand') ?>"><?= $n ?></a><?php else: ?>0<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
+<?php foreach (array_merge([''],$mixCategories) as $cat): ?><tr><th scope="row"><svg class="mix-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($cat ?: 'tutte')) ?>"/></svg><?= h($cat ?: 'Tutte') ?></th><?php foreach (array_merge($mixDepartments,['']) as $dep): $n=$mix[$dep.'|'.$cat]['brands']; ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'prezzi','reparto'=>$dep,'categoria'=>$cat])) ?>" aria-label="<?= h(($dep ?: 'Tutti i reparti').' · '.($cat ?: 'Tutte le categorie').' · '.$n.' brand') ?>"><?= $n ?></a><?php else: ?>0<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
 <p class="verification">Ogni brand conta una volta nel totale e può comparire in più reparti o categorie.</p></section>
 <details class="fact-box fk-sources"><summary>Fonti e link</summary><p><a href="https://franzkraler.com/en-eu/pages/designer">Indice designer ↗</a> · <a href="https://franzkraler.com/pages/stores">Sedi ufficiali ↗</a> · <a href="https://www.camerabuyer.it/en/stores/franz-kraler">Camera Buyer Italia ↗</a></p></details>
 <?php elseif ($active==='sedi'): ?>
@@ -242,13 +251,21 @@ $cat=in_array($publicQuery['categoria'] ?? '',$mixCategories,true) ? $publicQuer
 $selection=$mix[$dep.'|'.$cat];
 $money=static function($amount){return number_format($amount,((float)(int)$amount===(float)$amount)?0:2,',','.').' €';};
 ?>
-<section class="fk-catalog"><h2>Brand Mix</h2><p>Assortimento e prezzi di vendita online · 11 dicembre 2026</p>
-<form method="get"><input type="hidden" name="tab" value="prezzi"><?php foreach ([['reparto','Reparto',$mixDepartments,$dep],['categoria','Categoria',$mixCategories,$cat]] as [$field,$label,$opts,$selected]): ?>
-<label><?= h(labelBrand($label)) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($opts as $v): ?><option<?= $v===$selected?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label><?php endforeach; ?><button>Applica filtri</button></form>
+<section class="fk-catalog fk-mix"><?php $views=['globale'=>$mix['|']]; if ($dep || $cat) $views['selezione']=$selection;
+foreach ($views as $scope=>$selection): ?>
+<section class="mix-result" id="mix-<?= $scope ?>"><div class="mix-title"><h<?= $scope==='globale'?2:3 ?>><?= $scope==='globale'?'Brand Mix complessivo':h(implode(' · ',array_filter([$dep,$cat]))) ?></h<?= $scope==='globale'?2:3 ?>><p><?= $scope==='globale'?'Tutto il catalogo online · 11 dicembre 2026':'Selezione filtrata' ?></p></div>
 <div class="fk-metrics"><?php foreach ([['Brand',$selection['brands']],['Prodotti online',$selection['products']],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale']]] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h(labelBrand($label)) ?></div><?php endforeach; ?></div>
+
 <?php if (!$selection['products']): ?><p>Nessun prodotto online rilevato per questa selezione.</p><?php else: ?>
-<section class="fact-box"><h3>Fasce di prezzo</h3><p>Prezzo rilevato per tutti i <?= (int)$selection['products'] ?> articoli. Ogni prodotto conta una volta, indipendentemente dalle taglie. I prezzi con centesimi oltre una soglia rientrano nella fascia successiva.</p>
-<?php foreach ($selection['bands'] as $i=>[$n,$ex]): $label=$mix['fasce'][$i]; if (!$ex): ?><p class="fk-band"><?= h(labelBrand($label)) ?> · 0 articoli</p><?php else: ?><details class="fk-band"><summary><span><?= h(labelBrand($label)) ?></span><strong><?= $n ?> articoli</strong></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a></p><p>Prezzo di vendita <strong><?= $money($ex[0]) ?></strong><?php if ($ex[1]>$ex[0]): ?> · Listino indicato <?= $money($ex[1]) ?><?php endif; ?></p></details><?php endif; endforeach; ?></section><?php endif; ?></section>
+<section class="fact-box mix-prices"><h3>Fasce di prezzo</h3><p>Ogni prodotto conta una volta. I centesimi oltre soglia passano alla fascia successiva.</p>
+<?php foreach ($selection['bands'] as $i=>[$n,$ex]): [$name,$range]=explode(' · ',$mix['fasce'][$i],2); $pct=100*$n/$selection['products']; ?>
+<?= $ex?'<details class="mix-band"><summary>':'<div class="mix-band"><div class="mix-empty">' ?>
+<span class="mix-band-name"><b><?= h($name) ?></b><small><?= h($range) ?></small></span><span class="mix-band-value"><b><?= (int)$n ?> articoli</b><small><?= number_format($pct,1,',','.') ?>%</small></span><span class="mix-track" aria-hidden="true"><i style="width:<?= round($pct,2) ?>%"></i></span>
+<?php if ($ex): ?></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a> · <?= $money($ex[0]) ?><?php if ($ex[1]>$ex[0]): ?> · Listino <?= $money($ex[1]) ?><?php endif; ?></p></details><?php else: ?></div></div><?php endif; endforeach; ?></section><?php endif; ?></section>
+<?php if ($scope==='globale'): ?>
+<form method="get" class="mix-filter" action="#mix-filtri" id="mix-filtri"><input type="hidden" name="tab" value="prezzi"><h3>Filtra il mix</h3>
+<label>Reparto<br><select name="reparto"><option value="">Tutti</option><?php foreach ($mixDepartments as $v): ?><option<?= $v===$dep?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label>
+<fieldset><legend>Categoria</legend><div class="mix-options"><?php foreach (array_merge([''],$mixCategories) as $catIcon): ?><label><input type="radio" name="categoria" value="<?= h($catIcon) ?>" <?= $catIcon===$cat?'checked':'' ?>><span><svg class="mix-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#fk-<?= h(strtolower($catIcon ?: 'tutte')) ?>"/></svg><?= h($catIcon ?: 'Tutte') ?></span></label><?php endforeach; ?></div></fieldset><button>Applica filtri</button><?php if ($dep || $cat): ?><a href="?tab=prezzi">Azzera filtri</a><?php endif; ?></form><?php endif; endforeach; ?></section>
 <?php endif; else: ?>
 <?php if ($active === 'sedi' && $locations): ?>
 <section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
@@ -325,11 +342,7 @@ usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp(
 <?php endforeach; ?><button>Applica filtri</button></form>
 
 <?php if (!$visible): ?><p>Nessun prodotto documentato nello shop online per questa selezione.</p><?php endif; ?>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
-<symbol id="fk-abbigliamento" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-1 4-7 4-8 0Z"/></symbol>
-<symbol id="fk-borse" viewBox="0 0 24 24"><path d="M4.5 8h15l1 12h-17l1-12Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
-<symbol id="fk-scarpe" viewBox="0 0 24 24"><path d="m3 8 4 2 3-3 3 4 3 2 4 1c1 .4 2 2 2 4H2V9l1-1Z M3 15.5c5 1 13 1 18 1 M11 11l2-1 M13 13l2-1"/></symbol>
-</defs></svg>
+
 <ul class="designer-grid">
 <?php foreach ($visible as [$record,$samples,$productCount]): ?><li id="<?= isset($record['links']['brd-002456']) ? 'gucci' : h('catalogo-'.array_key_first($record['links']).(count($record['links'])>1?'-collab':'')) ?>">
 <?php if (count($record['links'])>1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
