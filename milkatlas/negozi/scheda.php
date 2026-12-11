@@ -130,7 +130,7 @@ if ($profile) {
 <link rel="stylesheet" href="<?= h($root) ?>brand/scheda.css?v=1">
 <link rel="stylesheet" href="<?= h($directory) ?>scheda.css?v=retail-cover-1">
 <?php $franzPilot = $slug === 'franz-kraler-cortina-d-ampezzo'; ?>
-<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=3"><?php endif; ?>
+<?php if ($franzPilot): ?><link rel="stylesheet" href="<?= h($directory) ?>franz-kraler.css?v=4"><?php endif; ?>
 <script defer src="<?= h($directory) ?>selezioni.js?v=1"></script></head><body<?= $franzPilot ? ' class="fk-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header><div class="wrap mast"><a class="brand" aria-label="Milk Atlas, home" href="<?= h($root) ?>">MILK<span> ATLAS</span></a>
@@ -187,7 +187,7 @@ if ($profile && $type === 'sede') {
 </section>
 <?php if ($profile):
 $tabs = ['commerciale'=>'Commerciale','bilanci'=>'Fatturato e bilanci','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi e recensioni'];
-if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Prodotti e prezzi','sedi'=>'Sedi'];
+if ($franzPilot) $tabs = ['commerciale'=>'Panoramica','brand'=>'Brand','prezzi'=>'Brand Mix','sedi'=>'Sedi'];
 parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $publicQuery);
 $requested = $publicQuery['tab'] ?? '';
 $active = is_string($requested) && isset($tabs[$requested]) ? $requested : 'commerciale';
@@ -209,7 +209,9 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <section class="dossier-panel" aria-label="<?= h($tabs[$active]) ?>">
 <?php if ($franzPilot && $active !== 'brand'):
 $info=json_decode(file_get_contents(__DIR__.'/franz-kraler-profilo.json'),true);
-$bagCount=array_sum(array_column($info['bands'],'count'));
+$mixDepartments=['Donna','Uomo','Bambino'];
+$mixCategories=['Abbigliamento','Borse','Scarpe','Accessori','Casa','Viaggio'];
+if ($active!=='sedi') $mix=json_decode(file_get_contents(__DIR__.'/franz-kraler-mix.json'),true);
 if ($active==='commerciale'):
 $catalog=json_decode(file_get_contents(__DIR__.'/franz-kraler.json'),true);
 $productTotal=0; $withProducts=0;
@@ -219,16 +221,30 @@ foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productT
 <div class="fk-metrics"><?php foreach ([['brand',number_format($productTotal,0,',','.'),'Prodotti online'],['brand',$withProducts,'Marchi con prodotti'],['sedi',array_sum(array_map('count',$info['cities'])),'Sedi sul sito ufficiale']] as [$target,$value,$label]): ?>
 <a href="?tab=<?= h($target) ?>"><strong><?= h((string)$value) ?></strong><?= h($label) ?> ↗</a><?php endforeach; ?></div>
 <p>Altre <?= count($catalog)-$withProducts ?> voci figurano nell’indice designer.</p>
+<section class="fact-box fk-overmix"><h2>Marchi per reparto e categoria</h2>
+<p>Numero di marchi con prodotti online. Seleziona un conteggio per vedere articoli e prezzi.</p>
+<div class="fk-table-scroll"><table><thead><tr><th scope="col">Categoria</th><?php foreach (array_merge($mixDepartments,['']) as $dep): ?><th scope="col"><?= h($dep ?: 'Totale') ?></th><?php endforeach; ?></tr></thead><tbody>
+<?php foreach (array_merge([''],$mixCategories) as $cat): ?><tr><th scope="row"><?= h($cat ?: 'Tutte') ?></th><?php foreach (array_merge($mixDepartments,['']) as $dep): $n=$mix[$dep.'|'.$cat]['brands']; ?><td><?php if ($n): ?><a href="?<?= h(http_build_query(['tab'=>'prezzi','reparto'=>$dep,'categoria'=>$cat])) ?>" aria-label="<?= h(($dep ?: 'Tutti i reparti').' · '.($cat ?: 'Tutte le categorie').' · '.$n.' marchi') ?>"><?= $n ?></a><?php else: ?>0<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div>
+<p class="verification">Ogni marchio conta una volta nel totale e può comparire in più reparti o categorie.</p></section>
 <details class="fact-box fk-sources"><summary>Fonti e link</summary><p><a href="https://franzkraler.com/en-eu/pages/designer">Indice designer ↗</a> · <a href="https://franzkraler.com/pages/stores">Sedi ufficiali ↗</a> · <a href="https://www.camerabuyer.it/en/stores/franz-kraler">Camera Buyer Italia ↗</a></p></details>
 <?php elseif ($active==='sedi'): ?>
 <h2>Sedi</h2><p>Cinque indirizzi pubblicati da Franz Kraler · <a href="https://franzkraler.com/pages/stores">Elenco ufficiale ↗</a></p>
 <?php foreach ($info['cities'] as $place=>$branches): ?><section class="branch-list"><h3><?= h($place) ?></h3><ul><?php foreach ($branches as [$format,$address,$path]): ?><li><strong><?= h($format) ?></strong><p><?= h($address) ?></p><div><a href="<?= h('https://franzkraler.com/pages/franz-kraler-store-'.$path) ?>">Scheda ufficiale ↗</a><a href="<?= h('https://www.google.com/maps/search/?api=1&query='.rawurlencode($address.' '.$place)) ?>">Mappa ↗</a></div></li><?php endforeach; ?></ul></section><?php endforeach; ?>
 <details class="fact-box fk-sources"><summary>Segnalazioni Camera Buyer da verificare</summary><p>Cortina, Corso Italia 76–78 · Franz Kraler – Louis Vuitton. Operatività da verificare.</p><p>Cortina, Corso Italia 107 · Camera Buyer indica Dior. Franz Kraler presenta lo stesso indirizzo come Franz Kraler x BOGNER.</p><a href="https://www.camerabuyer.it/en/stores/franz-kraler">Scheda Camera Buyer ↗</a></details>
 <?php else: ?>
-<h2>Borse donna · Prezzi online</h2><p>Prezzi di vendita in euro rilevati l’11 dicembre 2026. Ogni articolo conta una volta, incluse le varianti di taglia.</p>
-<div class="fk-metrics"><div><strong><?= $bagCount ?> / <?= $bagCount ?></strong>Articoli con prezzo rilevato</div><div><strong><?= number_format($info['median'],0,',','.') ?> €</strong>Prezzo mediano</div><div><strong><?= (int)$info['discounted'] ?></strong>Articoli con prezzo ribassato</div></div>
-<section class="fact-box"><h3>Fasce di prezzo</h3><?php foreach ($info['bands'] as $band): ?><details class="fk-band"><summary><span><?= h($band['label']) ?></span><strong><?= (int)$band['count'] ?> articoli</strong></summary>
-<p><a href="<?= h($band['url']) ?>"><?= h($band['title']) ?> ↗</a></p><p>Prezzo di vendita <strong><?= number_format($band['price'],0,',','.') ?> €</strong> · Listino indicato <?= number_format($band['list'],0,',','.') ?> €</p></details><?php endforeach; ?></section>
+<?php
+$dep=in_array($publicQuery['reparto'] ?? '',$mixDepartments,true) ? $publicQuery['reparto'] : '';
+$cat=in_array($publicQuery['categoria'] ?? '',$mixCategories,true) ? $publicQuery['categoria'] : '';
+$selection=$mix[$dep.'|'.$cat];
+$money=static function($amount){return number_format($amount,((float)(int)$amount===(float)$amount)?0:2,',','.').' €';};
+?>
+<section class="fk-catalog"><h2>Brand Mix</h2><p>Assortimento e prezzi di vendita online · 11 dicembre 2026</p>
+<form method="get"><input type="hidden" name="tab" value="prezzi"><?php foreach ([['reparto','Reparto',$mixDepartments,$dep],['categoria','Categoria',$mixCategories,$cat]] as [$field,$label,$opts,$selected]): ?>
+<label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($opts as $v): ?><option<?= $v===$selected?' selected':'' ?>><?= h($v) ?></option><?php endforeach; ?></select></label><?php endforeach; ?><button>Applica filtri</button></form>
+<div class="fk-metrics"><?php foreach ([['Marchi',$selection['brands']],['Prodotti online',$selection['products']],['Prezzo mediano',$selection['median']!==null?$money($selection['median']):'—'],['Articoli ribassati',$selection['sale']]] as [$label,$value]): ?><div><strong><?= h((string)$value) ?></strong><?= h($label) ?></div><?php endforeach; ?></div>
+<?php if (!$selection['products']): ?><p>Nessun prodotto online rilevato per questa selezione.</p><?php else: ?>
+<section class="fact-box"><h3>Fasce di prezzo</h3><p>Prezzo rilevato per tutti i <?= (int)$selection['products'] ?> articoli. Ogni prodotto conta una volta, indipendentemente dalle taglie.</p>
+<?php foreach ($selection['bands'] as $i=>[$n,$ex]): $label=$info['bands'][$i]['label']; if (!$ex): ?><p class="fk-band"><?= h($label) ?> · 0 articoli</p><?php else: ?><details class="fk-band"><summary><span><?= h($label) ?></span><strong><?= $n ?> articoli</strong></summary><p><a href="<?= h($ex[2]) ?>">Vedi un prodotto in questa fascia ↗</a></p><p>Prezzo di vendita <strong><?= $money($ex[0]) ?></strong><?php if ($ex[1]>$ex[0]): ?> · Listino indicato <?= $money($ex[1]) ?><?php endif; ?></p></details><?php endif; endforeach; ?></section><?php endif; ?></section>
 <?php endif; else: ?>
 <?php if ($active === 'sedi' && $locations): ?>
 <section class="branch-list"><div class="branch-heading"><h2>Punti vendita</h2>
