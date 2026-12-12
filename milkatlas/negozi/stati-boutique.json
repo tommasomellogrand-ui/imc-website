@@ -433,6 +433,14 @@
       "verifica": "12 dicembre 2026"
     },
     {
+      "slug": "luisaviaroma-firenze",
+      "nome": "LuisaViaRoma",
+      "citta": "Firenze",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "macciocu-sassari",
       "nome": "Macciocu",
       "citta": "Sassari",
@@ -445,6 +453,14 @@
       ]
     },
     {
+      "slug": "mantovani-shop-san-giovanni-valdarno",
+      "nome": "Mantovani Shop",
+      "citta": "San Giovanni Valdarno",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "marco-guerci-group-casteggio",
       "nome": "Marco Guerci Group",
       "citta": "Casteggio",
@@ -455,6 +471,22 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "marcos-mondovi",
+      "nome": "Marcos",
+      "citta": "Mondovì",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "michele-franzese-napoli",
+      "nome": "Michele Franzese",
+      "citta": "Napoli",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "michele-inzerillo-palermo",
@@ -491,6 +523,14 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "mode-mignon-lucca",
+      "nome": "Mode Mignon",
+      "citta": "Lucca",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "noha-brindisi",
