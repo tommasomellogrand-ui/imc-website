@@ -364,6 +364,14 @@
       ]
     },
     {
+      "slug": "julian-fashion-milano-marittima",
+      "nome": "Julian Fashion",
+      "citta": "Milano Marittima",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "kottmann-herrenmode-sursee",
       "nome": "Kottmann Herrenmode",
       "citta": "Sursee",
@@ -388,9 +396,41 @@
       ]
     },
     {
+      "slug": "lattuada-san-vittore-olona",
+      "nome": "Lattuada",
+      "citta": "San Vittore Olona",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "archivio-5245542d303032393038",
       "nome": "Le Follie Shop",
       "citta": "Affi"
+    },
+    {
+      "slug": "leam-roma",
+      "nome": "Leam",
+      "citta": "Roma",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "lorenzetti-madonna-di-campiglio",
+      "nome": "Lorenzetti",
+      "citta": "Madonna di Campiglio",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "luciana-bari",
+      "nome": "Luciana",
+      "citta": "Bari",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "macciocu-sassari",
