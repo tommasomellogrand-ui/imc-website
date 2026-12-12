@@ -102,7 +102,7 @@ try {
                     WHERE rb.retailer_id=? ORDER BY b.nome, b.brand_id");
                 $brands->execute([$row['retailer_id']]);
                 foreach ($brands as $item) {
-                    if (!fonteRetailer($slug,$item['fonte_url']) || $item['tipo_fonte']==='guida_settore') continue;
+                    if (!associazioneAttiva($slug,$item['brand_id']) || !fonteRetailer($slug,$item['fonte_url']) || $item['tipo_fonte']==='guida_settore') continue;
                     $key = $item['tipo_fonte'];
                     $sections = ['prodotto'=>'Marchi con prodotti documentati','indice_negozio'=>'Elenco designer del retailer',
                         'indice_senza_prodotti'=>'Marchi elencati con zero prodotti online','guida_settore'=>'Marchi segnalati da guide di settore'];
@@ -250,22 +250,38 @@ $details = array_filter($allDetails, static function($v) use ($active){return ta
 <?php
 function cameraBuyerCatalog($slug, $brandLinks) {
     $rows = json_decode(file_get_contents(__DIR__.'/camera-buyer/'.$slug.'.json'), true, 512, JSON_THROW_ON_ERROR);
-    $links = [];
+    $index = riferimentiBrand($slug);
+    $names = $fallback = [];
     foreach ($brandLinks as $items) foreach ($items as $item) {
-        if (preg_match('/^BRD-[0-9]+$/i', $item['brand_id'])) {
-            $links[strtolower($item['nome'])][strtolower($item['brand_id'])] = $item['nome'];
+        $id = strtolower($item['brand_id']);
+        if (preg_match('/^brd-[0-9]{6}$/D',$id)) {
+            $names[$id] = $item['nome'];
+            $fallback[strtolower($item['nome'])][$id] = $item['nome'];
         }
     }
     $catalog = [];
     foreach ($rows as [$name,$url,$reparti]) {
-        $tags = [];
+        $links = [];
+        if ($index === null) {
+            $candidate = $fallback[strtolower($name)] ?? [];
+            if (count($candidate) === 1) $links = $candidate;
+        } else {
+            foreach ($index[$name] ?? [] as $code) {
+                if (isset($names[$code])) $links[$code] = $names[$code];
+            }
+        }
+        // Collapse spelling variants, but preserve explicit collaborations and departments.
+        $key = count($links)===1 && !preg_match('/\s+[x×]\s+/iu',$name) ? array_key_first($links) : 'label:'.$name;
+        if (!isset($catalog[$key])) {
+            $catalog[$key] = ['name'=>$name,'designer'=>$url,'links'=>$links,'labels'=>[],
+                'counts'=>[],'samples'=>[],'tags'=>[]];
+        }
+        $catalog[$key]['labels'][]=$name;
+        $catalog[$key]['labels']=array_values(array_unique($catalog[$key]['labels']));
         foreach (explode(', ', $reparti) as $dept) {
             if ($dept === 'unisex') $dept = 'Altro';
-            $tags[$dept ?: 'Indice brand'] = ['dept'=>$dept,'cat'=>'','url'=>$url];
+            $catalog[$key]['tags'][$dept ?: 'Indice brand'] = ['dept'=>$dept,'cat'=>'','url'=>$url];
         }
-        $ids = $links[strtolower($name)] ?? [];
-        $catalog[] = ['name'=>$name,'designer'=>$url,'links'=>count($ids)===1?$ids:[],
-            'counts'=>[],'samples'=>[],'tags'=>$tags];
     }
     return $catalog;
 }
@@ -280,7 +296,7 @@ function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brand
     $catalog = [];
     $mix = ['|'=>$emptyMix];
     if ($franzPilot) {
-        if ($active==='brand') $catalog=json_decode(file_get_contents(__DIR__.'/franz-kraler.json'),true);
+        if ($active==='brand') $catalog=catalogoFranz();
         else {
             $mix=json_decode(file_get_contents(__DIR__.'/franz-kraler-mix.json'),true);
             $mixCategories=array_merge($mixCategories,['Casa','Viaggio']);
@@ -350,7 +366,7 @@ $category = in_array($publicQuery['categoria'] ?? '', $categories, true) ? $publ
 $visible = [];
 $productTotal = 0;
 foreach ($catalog as $record) {
-    if ($mapped && isset($publicQuery['q']) && is_string($publicQuery['q']) && stripos($record['name'].' '.implode(' ', $record['labels'] ?? []),trim($publicQuery['q']))===false) continue;
+    if ($mapped && isset($publicQuery['q']) && is_string($publicQuery['q']) && stripos($record['name'].' '.implode(' ', $record['labels'] ?? []).' '.implode(' ', $record['links'] ?? []),trim($publicQuery['q']))===false) continue;
     $samples = [];
     foreach ($record['samples'] as $pair=>$handle) {
         [$d,$c] = explode('|',$pair);
@@ -378,8 +394,8 @@ usort($visible, static function($a,$b) { return ($b[2] <=> $a[2]) ?: strcasecmp(
 <?php if (!$visible): ?><p><?= $mapped ? 'Nessun brand documentato per questa selezione.' : 'Nessun prodotto documentato nello shop online per questa selezione.' ?></p><?php endif; ?>
 
 <ul class="designer-grid">
-<?php foreach ($visible as [$record,$samples,$productCount]): ?><li id="<?= isset($record['links']['brd-002456']) ? 'gucci' : h('catalogo-'.(array_key_first($record['links']) ?: substr(sha1($record['name']),0,10)).(count($record['links'])>1?'-collab':'')) ?>">
-<?php if (count($record['links'])!==1): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
+<?php foreach ($visible as [$record,$samples,$productCount]): ?><li id="<?= !empty($profile['camera_buyer']) && preg_match('/\s+[x×]\s+/iu',$record['name']) ? 'collab-'.substr(sha1($record['name']),0,16) : (isset($record['links']['brd-002456']) ? 'gucci' : h('catalogo-'.(array_key_first($record['links']) ?: substr(sha1($record['name']),0,10)).(count($record['links'])>1?'-collab':''))) ?>">
+<?php if (count($record['links'])!==1 || (preg_match('/\s+[x×]\s+/iu',$record['name']) && strcasecmp($record['name'],reset($record['links']))!==0)): ?><strong><?= h($record['name']) ?></strong><?php endif; ?>
 <?php foreach ($record['links'] as $code=>$name): ?><a class="designer-name" href="<?= h($root) ?>brand/<?= rawurlencode($code) ?>/"><?= h($name) ?> ↗</a><?php endforeach; ?>
 <?php if (!$mapped): ?><p class="fk-count"><strong><?= $productCount || $franzPilot ? $productCount : '—' ?></strong> <?= $franzPilot ? ($productCount===1?'prodotto online':'prodotti online') : ($productCount===1?'prodotto documentato':'prodotti documentati') ?></p><?php endif; ?>
 <?php if ($samples): ?><details class="fk-breakdown"><summary>Prodotti per reparto</summary>
@@ -468,7 +484,7 @@ $mixDepartments=['Donna','Uomo','Bambino'];
 $mixCategories=['Abbigliamento','Borse','Scarpe','Accessori','Casa','Viaggio'];
 if ($active!=='sedi') $mix=json_decode(file_get_contents(__DIR__.'/franz-kraler-mix.json'),true);
 if ($active==='commerciale'):
-$catalog=json_decode(file_get_contents(__DIR__.'/franz-kraler.json'),true);
+$catalog=catalogoFranz();
 $productTotal=0; $withProducts=0;
 foreach ($catalog as $item) { $count=(int)($item['counts']['|'] ?? 0); $productTotal+=$count; if ($count>0) $withProducts++; }
 ?>

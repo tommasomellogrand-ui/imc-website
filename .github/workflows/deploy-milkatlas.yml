@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'milkatlas/**'
+      - 'scripts/atlas_sync.py'
+      - 'scripts/atlas_alias.json'
       - '.github/workflows/deploy-milkatlas.yml'
   workflow_dispatch:
 permissions:
@@ -22,6 +24,7 @@ jobs:
           node --check milkatlas/catalogo.js
           node --check milkatlas/negozi/retailers.js
           php -l milkatlas/api/connection.php
+          php -l milkatlas/api/fonti.inc.php
           php -l milkatlas/negozi/cambi.inc.php
           php -l milkatlas/negozi/scheda.php
           php -l milkatlas/fiere/index.php
@@ -29,6 +32,8 @@ jobs:
           php -l milkatlas/brand/scheda.php
           php -l milkatlas/api/retailers.php
           for path in index.html negozi/index.html marchi/index.html territori/index.html stile.css logo.webp; do test -s "milkatlas/$path"; done
+      - name: Synchronize verified boutique catalogs
+        run: python3 scripts/atlas_sync.py
       - name: Publish and verify the site
         env:
           FTP_HOST: ${{ vars.MILK_ATLAS_FTP_HOST || 'ftp.italianmastersclub.it' }}

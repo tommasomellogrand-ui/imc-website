@@ -64,3 +64,41 @@ function datiRetailer($slug,array $profilo): array {
     }));
     return $profilo;
 }
+
+// Generated from active official catalog rows during the serialized deployment.
+function riferimentiBrand($slug): ?array {
+    static $index;
+    if (!boutiqueConBrand($slug)) return [];
+    if ($index === null) {
+        $path = __DIR__.'/../negozi/brand-collegati.json';
+        $index = is_file($path) ? json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR) : [];
+    }
+    return $index[$slug] ?? null;
+}
+
+function associazioneAttiva($slug, $code): bool {
+    static $codes = [];
+    if (!boutiqueConBrand($slug)) return false;
+    if (!isset($codes[$slug])) {
+        $rows = riferimentiBrand($slug);
+        if ($rows === null) return true; // Backward compatible during first upload.
+        $codes[$slug] = [];
+        foreach ($rows as $ids) foreach ($ids as $id) $codes[$slug][$id] = true;
+    }
+    return isset($codes[$slug][strtolower($code)]);
+}
+
+function catalogoFranz(): array {
+    $rows=json_decode(file_get_contents(__DIR__.'/../negozi/franz-kraler.json'),true);
+    $links=riferimentiBrand('franz-kraler-cortina-d-ampezzo');
+    foreach ($rows as &$row) {
+        foreach ($row['links'] as $code=>$name) {
+            if (strpos($code,'designer-')===0 && count($links[$name] ?? [])===1) {
+                unset($row['links'][$code]);
+                $row['links'][$links[$name][0]]=$name;
+            }
+        }
+    }
+    unset($row);
+    return $rows;
+}

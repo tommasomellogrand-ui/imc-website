@@ -29,7 +29,7 @@ if (is_string($id) && preg_match('/^brd-[0-9]{6}$/D', $id)) {
                     if ($suit===null) $suit=json_decode(file_get_contents(__DIR__.'/../negozi/suit-mapping.json'),true);
                     if (!isset($suit[$id])) return false;
                 }
-                return boutiqueConBrand($store['slug']) && $store['tipo_fonte'] !== 'guida_settore' && fonteRetailer($store['slug'],$store['fonte_url']);
+                return associazioneAttiva($store['slug'],$id) && $store['tipo_fonte'] !== 'guida_settore' && fonteRetailer($store['slug'],$store['fonte_url']);
             }));
             $fairQuery=$db->prepare('SELECT f.nome,f.slug,e.id,e.dal,e.al,e.citta FROM milk_atlas_fiere_brand r JOIN milk_atlas_fiere_edizioni e ON e.id=r.edizione_id JOIN milk_atlas_fiere f ON f.slug=e.fiera WHERE r.brand_id=? ORDER BY e.dal DESC,f.nome');
             $fairQuery->execute([$brand['brand_id']]);
@@ -55,7 +55,7 @@ if (is_string($id) && preg_match('/^designer-[0-9a-f]{24}$/D', $id)) {
 }
 $pilotSlug = 'franz-kraler-cortina-d-ampezzo';
 $pilotRecord = null;
-$pilotCatalog = json_decode(file_get_contents(__DIR__.'/../negozi/franz-kraler.json'), true) ?? [];
+$pilotCatalog = catalogoFranz();
 foreach (boutiqueConBrand($pilotSlug) ? $pilotCatalog : [] as $record) {
     if (!is_string($id) || !isset($record['links'][$id])) continue;
     $pilotRecord = $record;
