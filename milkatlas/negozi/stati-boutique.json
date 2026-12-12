@@ -259,6 +259,38 @@
       "verifica": "12 dicembre 2026"
     },
     {
+      "slug": "galiano-napoli",
+      "nome": "Galiano",
+      "citta": "Napoli",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "gaudenzi-riccione",
+      "nome": "Gaudenzi",
+      "citta": "Riccione",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "gianni-cuccuini-livorno",
+      "nome": "Gianni Cuccuini",
+      "citta": "Livorno",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "gibot-roma",
+      "nome": "Gibot",
+      "citta": "Roma",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "guarino-roma",
       "nome": "Guarino",
       "citta": "Roma",
