@@ -61,3 +61,9 @@
  .ma-table small{font-size:.72rem}
  .ma-links{column-gap:1rem;font-size:.85rem}
 }
+
+@media(max-width:46rem){
+ .ma-title h1{font-size:clamp(2.4rem,12.5vw,3.85rem)!important;overflow-wrap:anywhere}
+ .ma-table:not(.ma-catalog) td{white-space:nowrap}
+ .ma-table:not(.ma-catalog) th{overflow-wrap:anywhere}
+}

@@ -431,5 +431,290 @@
         }
       ]
     }
+  },
+  "BRD-000702": {
+    "data": "12/12/2026",
+    "titolo": "Assouline",
+    "origine": "Parigi · Francia",
+    "sottotitolo": "Libri illustrati, oggetti da biblioteca e fragranze per la casa",
+    "azienda": "Assouline · Fondata a Parigi nel 1994",
+    "storia": "https://eu.assouline.com/pages/about",
+    "fondatori": "Martine e Prosper Assouline",
+    "sede": "Sede centrale a New York dal 2007",
+    "sede_url": "https://eu.assouline.com/pages/about",
+    "proprieta": "Impresa familiare con il figlio Alexandre",
+    "proprieta_url": "https://www.assouline.com/blogs/culture-lounge/black-and-hints-of-red-highlight-assoulines-30th-anniversary-party",
+    "canali": {
+      "E-shop": "https://eu.assouline.com/",
+      "Libri": "https://eu.assouline.com/collections/books",
+      "Boutique ufficiali": "https://eu.assouline.com/pages/stores"
+    },
+    "fascia": "Lusso · Editoria e collezionismo",
+    "fascia_url": "https://eu.assouline.com/pages/about",
+    "stile": "Il primo libro, La Colombe d’Or, racconta un hotel della Francia meridionale. Oggi Assouline dedica volumi illustrati a luoghi, moda e arte, e riprende le mete di viaggio nelle candele Travel From Home.",
+    "vendita": "E-shop, boutique proprie e multibrand",
+    "produzione": "Il primo volume della Impossible Collection è stato realizzato in Italia con rilegatura cucita a mano.",
+    "catalogo": "Catalogo europeo",
+    "fonte": "Assouline · Francia",
+    "unita": "schede nel campione",
+    "nota": "Le quote descrivono il campione analizzato. La sezione Libri del sito ufficiale conta 431 voci complessive.",
+    "reparti": [
+      {
+        "nome": "Libri",
+        "voci": 104,
+        "url": "https://eu.assouline.com/collections/books",
+        "info": "Icons, Classics, Legends e Ultimates"
+      },
+      {
+        "nome": "Oggetti",
+        "voci": 34,
+        "url": "https://eu.assouline.com/collections/library-collection",
+        "info": "Leggii, espositori e fermalibri"
+      },
+      {
+        "nome": "Fragranze",
+        "voci": 19,
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "info": "Candele e diffusori per la casa"
+      }
+    ],
+    "categorie": [
+      {
+        "nome": "Icons",
+        "url": "https://eu.assouline.com/collections/icons",
+        "listini": [
+          30,
+          60,
+          60,
+          60,
+          60,
+          60,
+          60,
+          60,
+          60,
+          60,
+          75,
+          75,
+          75,
+          85
+        ]
+      },
+      {
+        "nome": "Classics",
+        "url": "https://eu.assouline.com/collections/classics",
+        "listini": [
+          105,
+          105,
+          105,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120
+        ]
+      },
+      {
+        "nome": "Legends",
+        "url": "https://eu.assouline.com/collections/legends",
+        "listini": [
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          195,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250
+        ]
+      },
+      {
+        "nome": "Ultimates",
+        "url": "https://eu.assouline.com/collections/ultimates",
+        "listini": [
+          1200,
+          1200,
+          1200,
+          1200,
+          1200,
+          1200,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          1400,
+          2500,
+          3000,
+          3000,
+          3500,
+          3500,
+          20000
+        ]
+      },
+      {
+        "nome": "Leggii ed espositori",
+        "url": "https://eu.assouline.com/collections/bookstands",
+        "listini": [
+          120,
+          120,
+          590,
+          590,
+          590,
+          790,
+          790,
+          790,
+          790,
+          1100,
+          1100,
+          1100,
+          1300,
+          1300,
+          1300,
+          3900,
+          3900,
+          5900
+        ]
+      },
+      {
+        "nome": "Fermalibri singoli",
+        "url": "https://eu.assouline.com/collections/bookends",
+        "listini": [
+          350,
+          350,
+          350,
+          350,
+          350,
+          350,
+          375,
+          375,
+          375,
+          375,
+          375,
+          650
+        ]
+      },
+      {
+        "nome": "Fermalibri in coppia",
+        "url": "https://eu.assouline.com/collections/bookends",
+        "listini": [
+          700,
+          700,
+          700,
+          1250
+        ]
+      },
+      {
+        "nome": "Candele Travel",
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "listini": [
+          75,
+          75,
+          75,
+          75,
+          75,
+          75,
+          75
+        ]
+      },
+      {
+        "nome": "Candele Travel XL",
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "listini": [
+          240,
+          240,
+          240
+        ]
+      },
+      {
+        "nome": "Candele Library",
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "listini": [
+          110,
+          110,
+          110,
+          110,
+          110
+        ]
+      },
+      {
+        "nome": "Candele speciali",
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "listini": [
+          110
+        ]
+      },
+      {
+        "nome": "Diffusori Library",
+        "url": "https://eu.assouline.com/pages/scented-candles-and-home-fragrance",
+        "listini": [
+          200,
+          200,
+          200
+        ]
+      }
+    ],
+    "insight": "Nella collana Ultimates il prezzo mediano è 1.400 €. Il volume Fernando Botero XXL da 20.000 € porta la media a 2.263,33 €.",
+    "esempio": "https://eu.assouline.com/products/fernando-botero-xxl",
+    "metodo": [
+      "Libri · Tutte le 14 schede Icons e le prime 32 per ciascuna delle altre tre collane. Esclusi quattro cofanetti Classics, un cofanetto Ultimates e un espositore, conteggiato tra gli oggetti. Incluse le edizioni speciali e in prevendita.",
+      "Oggetti · Tutte le 18 schede dei leggii ed espositori e le 16 dei fermalibri. Per le coppie si considera il prezzo della confezione.",
+      "Fragranze · Delle 22 proposte, 16 sono candele e 3 sono diffusori. Esclusi due coperchi e un set regalo."
+    ]
   }
 }

@@ -116,12 +116,13 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 $title = $brand ? $brand['nome'] : ($status===404 ? 'Brand non trovato' : 'Scheda temporaneamente non disponibile');
 $base = '/milkatlas/';
 $analysis = $brand && $brand['brand_id'] ? (json_decode((string)file_get_contents(__DIR__.'/analizzati.json'), true)[$brand['brand_id']] ?? null) : null;
+$title = $analysis['titolo'] ?? $title;
 $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand della boutique','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
 ?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
-<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($brand): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?><?php if ($analysis): ?><link rel="stylesheet" href="<?= $base ?>brand/analisi.css?v=1"><?php else: ?><script defer src="<?= $base ?>iniziali.js?v=1"></script><?php endif; ?></head><body<?= $brand ? ' class="fk-profile gucci-profile"' : '' ?>>
+<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($brand): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?><?php if ($analysis): ?><link rel="stylesheet" href="<?= $base ?>brand/analisi.css?v=2"><?php else: ?><script defer src="<?= $base ?>iniziali.js?v=1"></script><?php endif; ?></head><body<?= $brand ? ' class="fk-profile gucci-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Boutique</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
 <main id="contenuto" class="wrap dossier">
 <?php if ($analysis):
@@ -161,17 +162,33 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
       <p class="ma-note"><?= h($analysis['produzione']) ?></p>
     </section>
     <section class="ma-full">
-      <div class="ma-head"><h2><span>03</span>Catalogo italiano</h2><strong><?= number_format($totalItems,0,',','.') ?> voci nei tre reparti</strong></div>
+      <div class="ma-head"><h2><span>03</span><?= h($analysis['catalogo'] ?? 'Catalogo italiano') ?></h2><strong><?= number_format($totalItems,0,',','.') ?> <?= h($analysis['unita'] ?? 'voci nei tre reparti') ?></strong></div>
       <table class="ma-table ma-catalog"><thead><tr><th scope="col">Reparto</th><th scope="col">Voci</th><th scope="col">Quota</th><th scope="col">Categorie principali</th></tr></thead><tbody>
       <?php foreach ($analysis['reparti'] as $dept): ?>
         <tr><th scope="row"><a href="<?= h($dept['url']) ?>"><?= h($dept['nome']) ?></a></th><td><strong><?= (int)$dept['voci'] ?></strong></td>
         <td><?= number_format(100*$dept['voci']/max(1,$totalItems),1,',','.') ?>%</td><td><?= h($dept['info']) ?></td></tr>
       <?php endforeach; ?></tbody></table>
       <div class="ma-bar" aria-hidden="true"><?php foreach ($analysis['reparti'] as $dept): ?><span style="flex:<?= (int)$dept['voci'] ?>"></span><?php endforeach; ?></div>
-      <p class="ma-note">Fonte <?= h($title) ?> Italia · <?= h($analysis['nota']) ?></p>
+      <p class="ma-note">Fonte <?= h($analysis['fonte'] ?? $title.' Italia') ?> · <?= h($analysis['nota']) ?></p>
     </section>
     <section class="ma-full" id="prezzi">
-      <div class="ma-head"><h2><span>04</span>Prezzo medio per categoria</h2><strong><?= h($title) ?> Italia</strong></div>
+      <div class="ma-head"><h2><span>04</span>Prezzo medio per categoria</h2><strong><?= h($analysis['fonte'] ?? $title.' Italia') ?></strong></div>
+      <?php if (!empty($analysis['categorie'])): ?>
+      <table class="ma-table"><thead><tr><th scope="col">Categoria</th><th scope="col">Media</th><th scope="col">Schede</th></tr></thead>
+      <tbody><?php foreach ($analysis['categorie'] as $row): $values=$row['listini']; ?>
+        <tr><th scope="row"><?= h($row['nome']) ?></th>
+          <td><a href="<?= h($row['url']) ?>"><?= h($euro(array_sum($values)/count($values))) ?></a></td><td><?= count($values) ?></td></tr>
+      <?php endforeach; ?></tbody></table>
+      <p class="ma-note">Media aritmetica dei prezzi di listino in euro sul sito ufficiale francese. Ogni scheda pesa una volta. Seleziona un prezzo per aprire la fonte.</p>
+      <p><a href="<?= h($analysis['esempio']) ?>"><?= h($analysis['insight']) ?></a></p>
+      <details><summary>Prezzi minimi, massimi e metodo di calcolo</summary>
+        <table class="ma-table"><thead><tr><th scope="col">Categoria</th><th scope="col">Minimo</th><th scope="col">Massimo</th></tr></thead>
+        <tbody><?php foreach ($analysis['categorie'] as $row): ?>
+          <tr><th scope="row"><?= h($row['nome']) ?></th><td><?= h($euro(min($row['listini']))) ?></td><td><?= h($euro(max($row['listini']))) ?></td></tr>
+        <?php endforeach; ?></tbody></table>
+        <?php foreach ($analysis['metodo'] as $note): ?><p class="ma-note"><?= h($note) ?></p><?php endforeach; ?>
+      </details>
+      <?php else: ?>
       <?php $priceTable(array_filter($analysis['prezzi'],static function($row){ return $row['sintesi']; })); ?>
       <p class="ma-note">Sotto ogni media di listino trovi le schede lette sul totale. Seleziona un prezzo per aprire la fonte ufficiale. Le medie parziali riguardano le prime schede visibili.</p>
       <details><summary>Dettaglio prezzi · Donna, Uomo e Junior</summary>
@@ -190,6 +207,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
         <p class="ma-note">Farfetch Italia · Prima pagina di tre, prezzi originali, suggerimenti esclusi. I due assortimenti possono includere modelli diversi. I dati Farfetch restano separati dalle medie ufficiali e dal conteggio delle boutique.</p>
       </details>
     <?php endif; ?>
+    <?php endif; ?>
     </section>
     <section class="ma-full ma-network">
       <div class="ma-head"><h2><span>05</span>Distribuzione Milk Atlas</h2><a href="#boutique">Elenco boutique ↓</a></div>
@@ -197,7 +215,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
         <div><strong><?= count($shops) ?></strong>insegne collegate</div>
         <div><strong><?= $numReviewed ?></strong>analizzate</div>
         <div><strong><?= $numCertified ?></strong>certificate</div>
-        <div><strong><?= count($countries) ?></strong>paesi</div>
+        <div><strong><?= count($countries) ?></strong><?= count($countries)===1 ? 'paese' : 'paesi' ?></div>
       </div>
       <?php if ($reviewed): ?><p><?= h($title) ?> compare in <?= $numReviewed ?> delle <?= count($reviewed) ?> <a href="<?= $base ?>negozi/?vista=analizzate">boutique analizzate</a> (<?= number_format(100*$numReviewed/count($reviewed),1,',','.') ?>%).</p><?php endif; ?>
       <p>Fonte esclusiva · Mappatura boutique Milk Atlas. Ogni insegna conta una volta, anche con più sedi.</p>
@@ -222,10 +240,10 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
 <?php $geo=array_filter(['paese'=>$countryFilter,'citta'=>$cityFilter]); ?>
 <nav class="gucci-views" aria-label="Viste del brand"><?php foreach (['distribuzione'=>'Distribuzione','assortimento'=>'Assortimento online'] as $value=>$label): ?>
 <a href="?<?= h(http_build_query(['vista'=>$value]+$geo)) ?>#boutique" <?= ($assortment === ($value === 'assortimento')) ? 'aria-current="page"' : '' ?>><?= h($label) ?></a><?php endforeach; ?></nav>
-<div class="fk-heading"><h2><?= $assortment ? 'Assortimento online' : 'Distribuzione' ?></h2><p><?= count($countries) ?> paesi · Catalogo conteggiato per <strong><?= count(array_filter(array_column($shops,'measured'))) ?> boutique su <?= count($shops) ?></strong></p></div>
+<div class="fk-heading"><h2><?= $assortment ? 'Assortimento online' : 'Distribuzione' ?></h2><p><?= count($countries) ?> <?= count($countries)===1 ? 'paese' : 'paesi' ?> · Catalogo conteggiato per <strong><?= count(array_filter(array_column($shops,'measured'))) ?> boutique su <?= count($shops) ?></strong></p></div>
 <form method="get" action="#boutique"><input type="hidden" name="vista" value="<?= $assortment?'assortimento':'distribuzione' ?>">
 <?php $fields=[['paese','Paese',$countries,$countryFilter],['citta','Città',$cities,$cityFilter]];
-if ($assortment) $fields=array_merge($fields,[['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]]);
+if ($assortment && empty($analysis['categorie'])) $fields=array_merge($fields,[['reparto','Reparto',$departments,$department],['categoria','Categoria',$categories,$category]]);
 foreach ($fields as [$field,$label,$options,$selected]): ?>
 <label><?= h($label) ?><br><select name="<?= h($field) ?>"><option value="">Tutti</option><?php foreach ($options as $option): ?><option<?= $option===$selected?' selected':'' ?>><?= h($option) ?></option><?php endforeach; ?></select></label>
 <?php endforeach; ?><button>Applica filtri</button></form>
