@@ -1,8 +1,7 @@
 {
   "target": "imc",
   "action": "query",
-  "sql": "SELECT table_name,column_name,column_type,column_key,is_nullable,column_default FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('milk_atlas_brand','milk_atlas_retailer_brand','milk_atlas_retailer_profili') ORDER BY table_name,ordinal_position",
-  "limit": 100,
-  "request_id": "atlas_brand_struttura_1212",
+  "sql": "SELECT FLOOR(CAST(SUBSTRING(brand_id,5) AS UNSIGNED)/80) AS gruppo, JSON_ARRAYAGG(JSON_ARRAY(brand_id,nome)) AS voci FROM milk_atlas_brand GROUP BY gruppo ORDER BY gruppo",
+  "request_id": "atlas_nomi_brand_1212",
   "purpose": "Milk Atlas • sincronizzazione dei brand nelle boutique analizzate e certificate"
 }
