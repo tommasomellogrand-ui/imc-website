@@ -533,6 +533,14 @@
       "verifica": "12 dicembre 2026"
     },
     {
+      "slug": "monti-cesena",
+      "nome": "Monti",
+      "citta": "Cesena",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "noha-brindisi",
       "nome": "Noha",
       "citta": "Brindisi",
@@ -543,6 +551,30 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "nugnes-trani",
+      "nome": "Nugnes",
+      "citta": "Trani",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "oberrauch-zitt-bolzano",
+      "nome": "Oberrauch Zitt",
+      "citta": "Bolzano",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "penelope-brescia",
+      "nome": "Penelope",
+      "citta": "Brescia",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "peter-ci-como",
@@ -576,6 +608,14 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "pozzilei-treviglio",
+      "nome": "Pozzilei",
+      "citta": "Treviglio",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "scaglione-ischia",
