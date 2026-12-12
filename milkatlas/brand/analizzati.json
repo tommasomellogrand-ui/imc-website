@@ -1835,5 +1835,273 @@
       "Le pochette sono separate dalle borse in rafia. I nove ciondoli, presenti anche tra gli accessori, entrano nel calcolo una sola volta. Per le mules il prezzo si riferisce al solo modello Walky Garden Tea.",
       "Le candele costano 90 € nel formato medio e 135 € in quello grande. Ogni formato comprende quattro fragranze."
     ]
+  },
+  "BRD-001092": {
+    "data": "12/12/2026",
+    "titolo": "Giuseppe Di Morabito",
+    "origine": "Calabria · Milano · Italia",
+    "sottotitolo": "Moda donna, abiti da sera e sartoria",
+    "azienda": "Giuseppe Di Morabito · Debutto nel 2014",
+    "storia": "https://www.giuseppedimorabito.com/it/about",
+    "fondatori": "Fondatore e stilista · Giuseppe Di Morabito",
+    "sede": "Da Molochio, in Calabria, a Milano nel 2013 per studiare all’Istituto Marangoni.",
+    "sede_url": "https://www.giuseppedimorabito.com/it/about",
+    "proprieta": "Nel 2023 Style Capital ha acquisito il marchio con un investimento della famiglia Paoloni.",
+    "proprieta_url": "https://www.giuseppedimorabito.com/it/about",
+    "canali": {
+      "E-shop": "https://www.giuseppedimorabito.com/it/",
+      "Collezioni": "https://www.giuseppedimorabito.com/it/collections",
+      "Abiti": "https://www.giuseppedimorabito.com/it/abbigliamento/abiti/"
+    },
+    "fascia": "Lusso · Abiti da sera e completi sartoriali",
+    "fascia_url": "https://www.giuseppedimorabito.com/it/about",
+    "stile": "Lo stilista abbina blazer di taglio maschile e pantaloni fluidi a corsetti e abiti drappeggiati. I ricami di cristalli e le linee ispirate alla scultura classica caratterizzano i capi da sera.",
+    "vendita": "E-shop ufficiale e boutique multibrand",
+    "produzione": "Il marchio dichiara la manifattura italiana per l’abito lungo con strass e piume.",
+    "catalogo": "Catalogo italiano",
+    "fonte": "Giuseppe Di Morabito · Italia",
+    "unita": "schede distinte",
+    "reparti": [
+      {
+        "nome": "Abbigliamento",
+        "voci": 154,
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/",
+        "info": "48 capispalla, 43 abiti, 27 top e altri 36 capi"
+      },
+      {
+        "nome": "Accessori",
+        "voci": 4,
+        "url": "https://www.giuseppedimorabito.com/it/accessori/",
+        "info": "3 foulard e un modello di orecchini"
+      }
+    ],
+    "nota": "Capispalla e abiti rappresentano il 57,6% delle schede del catalogo. Le quote descrivono l’assortimento, senza indicare i volumi di vendita.",
+    "categorie": [
+      {
+        "nome": "Capispalla",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/capispalla/",
+        "listini": [
+          595,
+          635,
+          650,
+          660,
+          665,
+          675,
+          765,
+          765,
+          770,
+          770,
+          785,
+          795,
+          795,
+          800,
+          830,
+          830,
+          865,
+          880,
+          920,
+          945,
+          1035,
+          1055,
+          1055,
+          1055,
+          1055,
+          1060,
+          1075,
+          1075,
+          1075,
+          1095,
+          1190,
+          1205,
+          1205,
+          1215,
+          1215,
+          1215,
+          1255,
+          1285,
+          1305,
+          1305,
+          1375,
+          1375,
+          1675,
+          1675,
+          1865,
+          1865,
+          1970,
+          1985
+        ]
+      },
+      {
+        "nome": "Abiti",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/abiti/",
+        "listini": [
+          445,
+          540,
+          660,
+          700,
+          750,
+          835,
+          865,
+          880,
+          880,
+          905,
+          905,
+          920,
+          960,
+          975,
+          1045,
+          1055,
+          1055,
+          1065,
+          1105,
+          1105,
+          1150,
+          1150,
+          1190,
+          1300,
+          1300,
+          1380,
+          1380,
+          1430,
+          1460,
+          1485,
+          1485,
+          1535,
+          1565,
+          1595,
+          1605,
+          1755,
+          1780,
+          1780,
+          1780,
+          1780,
+          1875,
+          1945,
+          2295
+        ]
+      },
+      {
+        "nome": "Top",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/top/",
+        "listini": [
+          310,
+          340,
+          340,
+          420,
+          420,
+          475,
+          485,
+          635,
+          660,
+          665,
+          730,
+          730,
+          745,
+          745,
+          770,
+          785,
+          785,
+          795,
+          800,
+          865,
+          865,
+          955,
+          955,
+          960,
+          975,
+          1005,
+          1005
+        ]
+      },
+      {
+        "nome": "Pantaloni e shorts",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/pantaloni-e-shorts/",
+        "listini": [
+          225,
+          225,
+          390,
+          390,
+          395,
+          485,
+          500,
+          525,
+          540,
+          580,
+          610,
+          620,
+          635,
+          690,
+          690,
+          730,
+          745,
+          745,
+          755,
+          755,
+          785,
+          985
+        ]
+      },
+      {
+        "nome": "Gonne",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/gonne/",
+        "listini": [
+          405,
+          430,
+          515,
+          525,
+          635,
+          780,
+          835
+        ]
+      },
+      {
+        "nome": "Maglie e felpe",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/maglie-e-felpe/",
+        "listini": [
+          660,
+          715,
+          755,
+          755,
+          890
+        ]
+      },
+      {
+        "nome": "Jumpsuit",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/jumpsuit/",
+        "listini": [
+          620
+        ]
+      },
+      {
+        "nome": "T-shirt e camicie",
+        "url": "https://www.giuseppedimorabito.com/it/abbigliamento/t-shirt-e-camicie/",
+        "listini": [
+          1030
+        ]
+      },
+      {
+        "nome": "Foulard",
+        "url": "https://www.giuseppedimorabito.com/it/accessori/foulards/",
+        "listini": [
+          465,
+          465,
+          465
+        ]
+      },
+      {
+        "nome": "Gioielli",
+        "url": "https://www.giuseppedimorabito.com/it/accessori/gioielli/",
+        "listini": [
+          125
+        ]
+      }
+    ],
+    "nota_prezzi": "Medie aritmetiche in euro sul sito ufficiale con spedizione in Italia. Per jumpsuit, T-shirt e camicie e gioielli il prezzo corrisponde all’unica scheda di ciascuna categoria.",
+    "insight": "Gli abiti hanno il prezzo medio più alto, 1.247,67 €. Il listino va da 445 € a 2.295 € per l’abito lungo con strass e piume.",
+    "esempio": "https://www.giuseppedimorabito.com/it/abbigliamento/abiti/abito-lungo-con-strass-e-piume-806104.html",
+    "metodo": [
+      "Le 158 schede hanno codici distinti. Ogni codice pesa una volta, anche quando lo stesso modello compare in più colori. Le taglie non moltiplicano le rilevazioni.",
+      "La categoria segue la classificazione del marchio. Seleziona un prezzo medio per consultare la relativa sezione del sito ufficiale."
+    ]
   }
 }
