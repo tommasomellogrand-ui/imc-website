@@ -195,6 +195,38 @@
       "categorie": []
     },
     {
+      "slug": "divincenzo-sant-anastasia",
+      "nome": "Divincenzo",
+      "citta": "Sant’Anastasia",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "divo-santa-maria-a-monte",
+      "nome": "Divo",
+      "citta": "Santa Maria a Monte",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "eleonora-bonucci-viterbo",
+      "nome": "Eleonora Bonucci",
+      "citta": "Viterbo",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "eraldo-ceggia",
+      "nome": "Eraldo",
+      "citta": "Ceggia",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "felloni-ferrara",
       "nome": "Felloni",
       "citta": "Ferrara",
@@ -217,6 +249,14 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "franca-leoni-forli",
+      "nome": "Franca Leoni",
+      "citta": "Forlì",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "guarino-roma",

@@ -324,7 +324,7 @@ function atlasCatalogPanel($active,$publicQuery,$root,$franzPilot,$follie,$brand
         $catalog = cameraBuyerCatalog($profile['camera_buyer'], $brandLinks);
         $categories = [];
         $departments[] = 'Altro';
-        $subtitle = 'Indice ufficiale della boutique · 11 dicembre 2026';
+        $subtitle = 'Indice ufficiale della boutique · '.(voceBoutique($profile['camera_buyer'])['verifica'] ?? '11 dicembre 2026');
     } else {
         if ($mapped) {
             $departments[] = 'Altro';
@@ -440,7 +440,7 @@ foreach ($entries as $id=>$item) foreach ($item['tags'] as $tag) {
     if ($tag['cat']!=='') $matrix[$tag['cat']][$tag['dept']][$id]=true;
 }
 ?>
-<section class="fk-catalog"><div class="fk-heading"><h2>Panoramica</h2><p>Brand presenti sul sito ufficiale · 11 dicembre 2026</p></div>
+<section class="fk-catalog"><div class="fk-heading"><h2>Panoramica</h2><p>Brand presenti sul sito ufficiale · <?= h(voceBoutique($slug)['verifica'] ?? '11 dicembre 2026') ?></p></div>
 <div class="fk-metrics"><a href="?tab=brand"><strong><?= count($entries) ?></strong>Brand</a><?php foreach ($byDept as $d=>$groupIds): ?><a href="?tab=brand&amp;reparto=<?= rawurlencode($d) ?>"><strong><?= count($groupIds) ?></strong><?= h($d==='Altro'?'Altro ('.($profile['altro'] ?? 'Lifestyle').')':$d) ?></a><?php endforeach; ?></div>
 <div class="fk-table-scroll"><table><caption>Brand Per Reparto E Categoria</caption><thead><tr><th>Categoria</th><?php foreach (['Donna','Uomo','Bambino','Altro'] as $d): ?><th><?= h($d) ?></th><?php endforeach; ?></tr></thead><tbody>
 <?php foreach ($profile['categorie'] as $c): ?><tr><th><?= h($c) ?></th><?php foreach (['Donna','Uomo','Bambino','Altro'] as $d): ?><td><?php if (isset($matrix[$c][$d])): ?><a href="?<?= h(http_build_query(['tab'=>'brand','reparto'=>$d,'categoria'=>$c])) ?>"><?= count($matrix[$c][$d]) ?></a><?php else: ?>—<?php endif; ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div><p>— Combinazione senza brand documentati.</p></section>
