@@ -643,6 +643,30 @@
       ]
     },
     {
+      "slug": "spazio-bra",
+      "nome": "Spazio",
+      "citta": "Bra",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "spinnaker-alassio",
+      "nome": "Spinnaker",
+      "citta": "Alassio",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "stilmoda-lignano-sabbiadoro",
+      "nome": "Stilmoda",
+      "citta": "Lignano Sabbiadoro",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "suit-lecce",
       "nome": "Suit",
       "citta": "Lecce"
@@ -775,6 +799,12 @@
       "nome": "Cose",
       "citta": "Cremona",
       "motivo": "Sito ufficiale coseonline.it presente, senza brand mix verificabile"
+    },
+    {
+      "slug": "sugar-arezzo",
+      "nome": "Sugar",
+      "citta": "Arezzo",
+      "motivo": "Sito ufficiale sugar.it presente. Catalogo non consultabile il 12 dicembre 2026 (HTTP 403)."
     }
   ]
 }
