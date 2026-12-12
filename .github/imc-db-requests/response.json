@@ -1,14 +1,14 @@
 {
-  "request_id": "ff19_controllo_pubblicazione_finale",
-  "completed_at": "2026-12-10T11:46:17.573558+00:00",
+  "request_id": "atlas_brand_struttura_1212",
+  "completed_at": "2026-12-12T09:50:35.597981+00:00",
   "http_status": 200,
   "request": {
-    "action": "query",
     "target": "imc",
-    "sql": "SELECT f.farfetch_id,f.retailer_id,r.insegna,r.citta,v.campo FROM milk_atlas_retailer_farfetch f JOIN milk_atlas_retailers r ON r.retailer_id=f.retailer_id LEFT JOIN milk_atlas_retailer_verifiche v ON v.retailer_id=r.retailer_id AND v.campo='sede_farfetch' AND v.verificato_il='2026-12-10' WHERE f.farfetch_id IN (12270,9699,12832,12614,14808,12071,9983,14606,13422,10507,13112,14288,13109,9671,11218,11560,12147,12996,12547) ORDER BY f.farfetch_id",
-    "request_id": "ff19_controllo_pubblicazione_finale",
-    "purpose": "Verifica dei flag Farfetch e delle sedi per i diciannove partner",
-    "limit": 30
+    "action": "query",
+    "sql": "SELECT table_name,column_name,column_type,column_key,is_nullable,column_default FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('milk_atlas_brand','milk_atlas_retailer_brand','milk_atlas_retailer_profili') ORDER BY table_name,ordinal_position",
+    "limit": 100,
+    "request_id": "atlas_brand_struttura_1212",
+    "purpose": "Milk Atlas • sincronizzazione dei brand nelle boutique analizzate e certificate"
   },
   "response": {
     "ok": true,
@@ -18,115 +18,162 @@
     "result": {
       "rows": [
         {
-          "farfetch_id": "9671",
-          "retailer_id": "RET-001055",
-          "insegna": "GRUPPO PRITELLI",
-          "citta": "CATTOLICA",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "brand_id",
+          "COLUMN_TYPE": "char(10)",
+          "COLUMN_KEY": "PRI",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "9699",
-          "retailer_id": "RET-025842",
-          "insegna": "Atelier Köln",
-          "citta": "Colonia",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "nome",
+          "COLUMN_TYPE": "varchar(255)",
+          "COLUMN_KEY": "MUL",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "9983",
-          "retailer_id": "RET-009681",
-          "insegna": "LN-CC LATE NIGHT CAMELEON CAFE",
-          "citta": "LONDON",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "paese_iso",
+          "COLUMN_TYPE": "char(2)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "10507",
-          "retailer_id": "RET-009574",
-          "insegna": null,
-          "citta": "TOKYO",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "sito_web",
+          "COLUMN_TYPE": "varchar(512)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "11218",
-          "retailer_id": "RET-025850",
-          "insegna": "Stadium Goods (marketplace online)",
-          "citta": null,
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "instagram",
+          "COLUMN_TYPE": "varchar(255)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "YES",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "12071",
-          "retailer_id": "RET-025846",
-          "insegna": "La Poma La Pera",
-          "citta": "Empuriabrava",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "stato_profilo",
+          "COLUMN_TYPE": "varchar(20)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": "censito"
         },
         {
-          "farfetch_id": "12270",
-          "retailer_id": "RET-025841",
-          "insegna": "EDEN Monte-Carlo",
-          "citta": "Monaco",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "fonte",
+          "COLUMN_TYPE": "varchar(128)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "12614",
-          "retailer_id": "RET-025844",
-          "insegna": "FRANKBROS (online)",
-          "citta": null,
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "fonti_url",
+          "COLUMN_TYPE": "json",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "12832",
-          "retailer_id": "RET-025843",
-          "insegna": "Family 3.0",
-          "citta": "Avignone",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_brand",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "13109",
-          "retailer_id": "RET-025849",
-          "insegna": "SHEET-1",
-          "citta": "Lisbona",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "COLUMN_KEY": "PRI",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "13112",
-          "retailer_id": "RET-025847",
-          "insegna": "Piccolo Lord 1996",
-          "citta": "Sorrento",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "brand_id",
+          "COLUMN_TYPE": "char(10)",
+          "COLUMN_KEY": "PRI",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "13422",
-          "retailer_id": "RET-025429",
-          "insegna": "SIX LONDON",
-          "citta": "London",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "nome_catalogo",
+          "COLUMN_TYPE": "varchar(255)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "14288",
-          "retailer_id": "RET-025848",
-          "insegna": "PRM",
-          "citta": "Varsavia",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "fonte_url",
+          "COLUMN_TYPE": "varchar(1000)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "14606",
-          "retailer_id": "RET-016556",
-          "insegna": "MOLIERA2.COM",
-          "citta": "WARSAW",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "tipo_fonte",
+          "COLUMN_TYPE": "varchar(30)",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         },
         {
-          "farfetch_id": "14808",
-          "retailer_id": "RET-025845",
-          "insegna": "Impact Mood",
-          "citta": "Vigevano",
-          "campo": "sede_farfetch"
+          "TABLE_NAME": "milk_atlas_retailer_brand",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "retailer_id",
+          "COLUMN_TYPE": "char(10)",
+          "COLUMN_KEY": "PRI",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "slug",
+          "COLUMN_TYPE": "varchar(80)",
+          "COLUMN_KEY": "UNI",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "verificato_il",
+          "COLUMN_TYPE": "date",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
+        },
+        {
+          "TABLE_NAME": "milk_atlas_retailer_profili",
+          "COLUMN_NAME": "profilo_pubblico",
+          "COLUMN_TYPE": "json",
+          "COLUMN_KEY": "",
+          "IS_NULLABLE": "NO",
+          "COLUMN_DEFAULT": null
         }
       ],
-      "returned_rows": 15,
-      "total_rows": 15,
+      "returned_rows": 19,
+      "total_rows": 19,
       "truncated": false,
-      "duration_ms": 1
+      "duration_ms": 3
     }
   }
 }
