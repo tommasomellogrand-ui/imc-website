@@ -179,7 +179,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
         <tr><th scope="row"><?= h($row['nome']) ?></th>
           <td><a href="<?= h($row['url']) ?>"><?= h($euro(array_sum($values)/count($values))) ?></a></td><td><?= count($values) ?></td></tr>
       <?php endforeach; ?></tbody></table>
-      <p class="ma-note">Media aritmetica dei prezzi di listino in euro sul sito ufficiale francese. Ogni scheda pesa una volta. Seleziona un prezzo per aprire la fonte.</p>
+      <p class="ma-note"><?= h($analysis['nota_prezzi'] ?? 'Media aritmetica dei prezzi di listino in euro sul sito ufficiale francese. Ogni scheda pesa una volta. Seleziona un prezzo per aprire la fonte.') ?></p>
       <p><a href="<?= h($analysis['esempio']) ?>"><?= h($analysis['insight']) ?></a></p>
       <details><summary>Prezzi minimi, massimi e metodo di calcolo</summary>
         <table class="ma-table"><thead><tr><th scope="col">Categoria</th><th scope="col">Minimo</th><th scope="col">Massimo</th></tr></thead>
