@@ -679,6 +679,14 @@
       "categorie": []
     },
     {
+      "slug": "tessabit-como",
+      "nome": "Tessabit",
+      "citta": "Como",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "times-lignano-sabbiadoro",
       "nome": "Times",
       "citta": "Lignano Sabbiadoro",
@@ -689,6 +697,14 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "tiziana-fausti-bergamo",
+      "nome": "Tiziana Fausti",
+      "citta": "Bergamo",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     },
     {
       "slug": "valtellini-rovato",
@@ -715,6 +731,22 @@
       ]
     },
     {
+      "slug": "vietti-arona",
+      "nome": "Vietti",
+      "citta": "Arona",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
+      "slug": "vinicio-legnano",
+      "nome": "Vinicio",
+      "citta": "Legnano",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
+    },
+    {
       "slug": "archivio-5245542d303235383336",
       "nome": "Vitale Boutique",
       "citta": "Crotone"
@@ -730,6 +762,14 @@
         "Scarpe",
         "Accessori"
       ]
+    },
+    {
+      "slug": "wise-cremona",
+      "nome": "Wise",
+      "citta": "Cremona",
+      "rete": "Camera Buyer",
+      "categorie": [],
+      "verifica": "12 dicembre 2026"
     }
   ],
   "certificate": [
