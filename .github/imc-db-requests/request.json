@@ -1,8 +1,8 @@
 {
-  "action": "query",
   "target": "imc",
-  "sql": "SELECT f.farfetch_id,f.retailer_id,r.insegna,r.citta,v.campo FROM milk_atlas_retailer_farfetch f JOIN milk_atlas_retailers r ON r.retailer_id=f.retailer_id LEFT JOIN milk_atlas_retailer_verifiche v ON v.retailer_id=r.retailer_id AND v.campo='sede_farfetch' AND v.verificato_il='2026-12-10' WHERE f.farfetch_id IN (12270,9699,12832,12614,14808,12071,9983,14606,13422,10507,13112,14288,13109,9671,11218,11560,12147,12996,12547) ORDER BY f.farfetch_id",
-  "request_id": "ff19_controllo_pubblicazione_finale",
-  "purpose": "Verifica dei flag Farfetch e delle sedi per i diciannove partner",
-  "limit": 30
+  "action": "query",
+  "sql": "SELECT table_name,column_name,column_type,column_key,is_nullable,column_default FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('milk_atlas_brand','milk_atlas_retailer_brand','milk_atlas_retailer_profili') ORDER BY table_name,ordinal_position",
+  "limit": 100,
+  "request_id": "atlas_brand_struttura_1212",
+  "purpose": "Milk Atlas • sincronizzazione dei brand nelle boutique analizzate e certificate"
 }
