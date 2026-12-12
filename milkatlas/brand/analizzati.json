@@ -1,0 +1,435 @@
+{
+  "BRD-001129": {
+    "data": "12/12/2026",
+    "origine": "Lesa, Novara · Italia",
+    "sottotitolo": "Capispalla e abbigliamento di lusso",
+    "azienda": "Herno S.p.A. · Fondata nel 1948",
+    "storia": "https://corporate.herno.com/it/storia/",
+    "fondatori": "Giuseppe Marenzi e Alessandra Diana",
+    "sede": "Via Opifici 100, Lesa (NO)",
+    "sede_url": "https://www.herno.com/it-it/privacy-policy",
+    "proprieta": "Proprietà della famiglia Marenzi",
+    "proprieta_url": "https://corporate.herno.com/es/historia/",
+    "canali": {
+      "E-shop": "https://www.herno.com/it-it/",
+      "Instagram": "https://www.instagram.com/herno/",
+      "Store locator": "https://www.herno.com/it-it/stores"
+    },
+    "fascia": "Lusso · Stile tecnico e sartoriale",
+    "fascia_url": "https://corporate.herno.com/it/making-it/",
+    "stile": "Il marchio nasce con l’impermeabile. Oggi affianca a piumini e cappotti la maglieria, i pantaloni e gli accessori per adulti.",
+    "vendita": "Canali diretti e boutique multibrand",
+    "produzione": "Paese di produzione da verificare per articolo.",
+    "reparti": [
+      {
+        "nome": "Donna",
+        "voci": 628,
+        "url": "https://www.herno.com/it-it/donna/",
+        "info": "Capispalla, abbigliamento e accessori"
+      },
+      {
+        "nome": "Uomo",
+        "voci": 390,
+        "url": "https://www.herno.com/it-it/uomo/",
+        "info": "Capispalla, abbigliamento e accessori"
+      },
+      {
+        "nome": "Junior",
+        "voci": 48,
+        "url": "https://www.herno.com/it-it/bambino/",
+        "info": "35 voci bambina e 13 bambino"
+      }
+    ],
+    "nota": "I contatori includono varianti. Le categorie possono sovrapporsi. La linea casa Habita è esclusa.",
+    "prezzi": [
+      {
+        "nome": "Capispalla",
+        "donna": {
+          "media": 623.75,
+          "lette": 24,
+          "totale": 421,
+          "url": "https://www.herno.com/it-it/donna/capospalla/"
+        },
+        "uomo": {
+          "media": 946.875,
+          "lette": 24,
+          "totale": 219,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/"
+        },
+        "principale": true,
+        "sintesi": false
+      },
+      {
+        "nome": "Piumini",
+        "donna": {
+          "media": 632.7083333333334,
+          "lette": 24,
+          "totale": 314,
+          "url": "https://www.herno.com/it-it/donna/capospalla/piumini/"
+        },
+        "uomo": {
+          "media": 919.375,
+          "lette": 24,
+          "totale": 125,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/piumini/"
+        },
+        "principale": false,
+        "sintesi": true
+      },
+      {
+        "nome": "Cappotti e trench",
+        "donna": {
+          "media": 649.375,
+          "lette": 24,
+          "totale": 69,
+          "url": "https://www.herno.com/it-it/donna/capospalla/cappotti-e-trench/"
+        },
+        "uomo": {
+          "media": 1172.0833333333333,
+          "lette": 24,
+          "totale": 37,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/cappotti-e-trench/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Parka e giacche",
+        "donna": {
+          "media": 722.5,
+          "lette": 24,
+          "totale": 128,
+          "url": "https://www.herno.com/it-it/donna/capospalla/parka-e-giacche/"
+        },
+        "uomo": {
+          "media": 1036.0416666666667,
+          "lette": 24,
+          "totale": 103,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/parka-e-giacche/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Gilet e smanicati",
+        "donna": {
+          "media": 501.6666666666667,
+          "lette": 24,
+          "totale": 28,
+          "url": "https://www.herno.com/it-it/donna/capospalla/gilet-e-smanicati/"
+        },
+        "uomo": {
+          "media": 740.7894736842105,
+          "lette": 19,
+          "totale": 19,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/gilet-e-smanicati/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Bomber",
+        "donna": {
+          "media": 718.125,
+          "lette": 24,
+          "totale": 36,
+          "url": "https://www.herno.com/it-it/donna/capospalla/bomber/"
+        },
+        "uomo": {
+          "media": 945.625,
+          "lette": 24,
+          "totale": 31,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/bomber/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Blazer",
+        "donna": {
+          "media": 850.5,
+          "lette": 10,
+          "totale": 10,
+          "url": "https://www.herno.com/it-it/donna/capospalla/blazers/"
+        },
+        "uomo": {
+          "media": 943.3333333333334,
+          "lette": 24,
+          "totale": 31,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/blazers/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Cappe",
+        "donna": {
+          "media": 622.2916666666666,
+          "lette": 24,
+          "totale": 102,
+          "url": "https://www.herno.com/it-it/cappe-e-poncho/"
+        },
+        "uomo": null,
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "A-Shape",
+        "donna": {
+          "media": 723.9583333333334,
+          "lette": 24,
+          "totale": 68,
+          "url": "https://www.herno.com/it-it/a-shape/"
+        },
+        "uomo": null,
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Field jacket",
+        "donna": null,
+        "uomo": {
+          "media": 1022.2727272727273,
+          "lette": 11,
+          "totale": 11,
+          "url": "https://www.herno.com/it-it/sahariana/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Giacche camicia",
+        "donna": null,
+        "uomo": {
+          "media": 948.25,
+          "lette": 20,
+          "totale": 20,
+          "url": "https://www.herno.com/it-it/uomo/capospalla/shackets/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Abbigliamento",
+        "donna": {
+          "media": 451.4583333333333,
+          "lette": 24,
+          "totale": 169,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/"
+        },
+        "uomo": {
+          "media": 392.5,
+          "lette": 24,
+          "totale": 146,
+          "url": "https://www.herno.com/it-it/uomo/abbigliamento/"
+        },
+        "principale": true,
+        "sintesi": false
+      },
+      {
+        "nome": "Maglioni e cardigan",
+        "donna": {
+          "media": 613.3333333333334,
+          "lette": 24,
+          "totale": 59,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/maglioni-e-cardigan/"
+        },
+        "uomo": {
+          "media": 784.5833333333334,
+          "lette": 24,
+          "totale": 36,
+          "url": "https://www.herno.com/it-it/uomo/abbigliamento/maglioni-e-cardigan/"
+        },
+        "principale": false,
+        "sintesi": true
+      },
+      {
+        "nome": "Camicie",
+        "donna": {
+          "media": 394.11764705882354,
+          "lette": 17,
+          "totale": 17,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/camicie/"
+        },
+        "uomo": {
+          "media": 535,
+          "lette": 13,
+          "totale": 13,
+          "url": "https://www.herno.com/it-it/uomo/abbigliamento/camicie/"
+        },
+        "principale": false,
+        "sintesi": true
+      },
+      {
+        "nome": "T-shirt e top / polo",
+        "donna": {
+          "media": 282.6470588235294,
+          "lette": 17,
+          "totale": 17,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/t-shirt-e-top/"
+        },
+        "uomo": {
+          "media": 268.3333333333333,
+          "lette": 24,
+          "totale": 36,
+          "url": "https://www.herno.com/it-it/uomo/abbigliamento/t-shirt-e-polo/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Gonne e abiti",
+        "donna": {
+          "media": 495.625,
+          "lette": 24,
+          "totale": 28,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/gonne-e-abiti/"
+        },
+        "uomo": null,
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Pantaloni",
+        "donna": {
+          "media": 318.3333333333333,
+          "lette": 24,
+          "totale": 48,
+          "url": "https://www.herno.com/it-it/donna/abbigliamento/pantaloni/"
+        },
+        "uomo": {
+          "media": 307.9166666666667,
+          "lette": 24,
+          "totale": 60,
+          "url": "https://www.herno.com/it-it/uomo/abbigliamento/pantaloni/"
+        },
+        "principale": false,
+        "sintesi": true
+      },
+      {
+        "nome": "Accessori",
+        "donna": {
+          "media": 222.70833333333334,
+          "lette": 24,
+          "totale": 48,
+          "url": "https://www.herno.com/it-it/donna/accessori/"
+        },
+        "uomo": {
+          "media": 286.25,
+          "lette": 24,
+          "totale": 26,
+          "url": "https://www.herno.com/it-it/uomo/accessori/"
+        },
+        "principale": true,
+        "sintesi": false
+      },
+      {
+        "nome": "Cappelli",
+        "donna": {
+          "media": 136.15384615384616,
+          "lette": 13,
+          "totale": 13,
+          "url": "https://www.herno.com/it-it/donna/accessori/cappelli/"
+        },
+        "uomo": {
+          "media": 153.66666666666666,
+          "lette": 15,
+          "totale": 15,
+          "url": "https://www.herno.com/it-it/uomo/accessori/cappelli/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Sciarpe",
+        "donna": {
+          "media": 185.83333333333334,
+          "lette": 12,
+          "totale": 12,
+          "url": "https://www.herno.com/it-it/donna/accessori/sciarpe/"
+        },
+        "uomo": {
+          "media": 485,
+          "lette": 5,
+          "totale": null,
+          "url": "https://www.herno.com/it-it/uomo/accessori/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Manicotti e guanti",
+        "donna": {
+          "media": 183,
+          "lette": 10,
+          "totale": 10,
+          "url": "https://www.herno.com/it-it/donna/accessori/manicotti-e-guanti/"
+        },
+        "uomo": null,
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Scarpe",
+        "donna": {
+          "media": 426.6666666666667,
+          "lette": 3,
+          "totale": null,
+          "url": "https://www.herno.com/it-it/donna/accessori/"
+        },
+        "uomo": {
+          "media": 421.6666666666667,
+          "lette": 6,
+          "totale": null,
+          "url": "https://www.herno.com/it-it/uomo/accessori/"
+        },
+        "principale": false,
+        "sintesi": false
+      },
+      {
+        "nome": "Borse",
+        "donna": {
+          "media": 261,
+          "lette": 5,
+          "totale": null,
+          "url": "https://www.herno.com/it-it/donna/accessori/"
+        },
+        "uomo": null,
+        "principale": false,
+        "sintesi": false
+      }
+    ],
+    "junior": [
+      {
+        "nome": "Capispalla bambina",
+        "info": "449,64 € su 14 schede a prezzo fisso. Altre 10 partono in media da 457 €. Rilevate 24 schede su 35.",
+        "url": "https://www.herno.com/it-it/bambino/bambina/"
+      },
+      {
+        "nome": "Capispalla bambino",
+        "info": "10 schede con prezzo di partenza medio di 415 €.",
+        "url": "https://www.herno.com/it-it/bambino/bambino/"
+      },
+      {
+        "nome": "Abbigliamento bambino",
+        "info": "Un listino di 320 € e due prezzi di partenza con media di 160 €.",
+        "url": "https://www.herno.com/it-it/bambino/bambino/"
+      }
+    ],
+    "farfetch": {
+      "categoria": "Piumini",
+      "prezzi": [
+        {
+          "media": 691.875,
+          "lette": 96,
+          "url": "https://www.farfetch.com/it/shopping/women/herno/padded-jackets-1/items.aspx"
+        },
+        {
+          "media": 812.09375,
+          "lette": 96,
+          "url": "https://www.farfetch.com/it/shopping/men/herno/padded-jackets-2/items.aspx"
+        }
+      ]
+    }
+  }
+}

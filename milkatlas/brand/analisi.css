@@ -1,0 +1,63 @@
+/* Scheda analizzata. La distribuzione e i filtri sottostanti mantengono lo stile del catalogo. */
+.ma-analysis{--deep:#162e26;--accent:#154c3f;--rule:#d3dfd7;--secondary:#49635a;color:var(--deep);font-size:clamp(.94rem,1.3vw,1.06rem);line-height:1.55}
+.ma-analysis a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em}
+.ma-analysis a:hover{text-decoration-thickness:2px}
+.ma-top,.ma-title,.ma-head,.ma-links{display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}
+.ma-top{padding-bottom:1rem;border-bottom:1px solid var(--rule);font-size:.9rem}
+.ma-top span,.ma-title small,.ma-table thead th{letter-spacing:.065em;font-weight:700;font-size:.76rem;text-transform:uppercase;color:var(--secondary)}
+.ma-title{margin:1.45rem 0 1.8rem;align-items:flex-end}
+.ma-title h1{font:400 clamp(3.9rem,8vw,5.75rem)/1 Georgia,'Times New Roman',serif!important;letter-spacing:-.055em}
+.ma-title div{text-align:right;font-size:clamp(1.05rem,2vw,1.32rem)}
+.ma-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem}
+.ma-panels section{border:1px solid var(--rule);background:white;padding:clamp(1.1rem,2.4vw,2rem);border-radius:.95rem;min-width:0}
+.ma-full{grid-column:1/-1}
+.ma-analysis h2{display:flex;align-items:baseline;gap:.85rem;font:700 clamp(1.24rem,2vw,1.55rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.035em;margin:0}
+.ma-analysis h2 span{color:#895422;font-size:.92rem;letter-spacing:.015em}
+.ma-head,.ma-panels section>h2{margin-bottom:1.1rem}
+.ma-head strong,.ma-head>a,.ma-links{font-size:.94rem;font-weight:700;color:var(--accent)}
+.ma-panels p+p{margin-top:.55rem}
+.ma-lead{font-size:1.05em;font-weight:700}
+.ma-links{justify-content:flex-start;column-gap:1.7rem;margin-top:1.15rem}
+.ma-analysis .ma-note{color:var(--secondary);font-size:.9rem;margin:.9rem 0 0}
+.ma-table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;text-align:right}
+.ma-table :is(th,td){padding:.55rem .35rem;vertical-align:middle}
+.ma-table tr>*:first-child{padding-left:0;text-align:left}
+.ma-table tr>*:last-child{padding-right:0}
+.ma-table tbody tr{border-top:1px solid var(--rule)}
+.ma-table tbody th{font-weight:500;letter-spacing:-.01em}
+.ma-table td a,.ma-catalog a{font-weight:700;white-space:nowrap}
+.ma-table small{display:block;color:var(--secondary);font-size:.78rem}
+.ma-table tr.ma-family>*{background:#e9f0e9;padding-inline:.5rem;font-weight:700}
+.ma-bar{display:flex;height:.56rem;border-radius:.5rem;overflow:hidden;margin-top:.7rem;background:#e6ede7}
+.ma-bar span:first-child{background:var(--accent)}
+.ma-bar span:nth-child(2){background:#93b4a3}
+.ma-analysis details{margin-top:1.1rem;padding:1rem 0 0;border-color:var(--rule)}
+.ma-analysis summary{font-weight:700;color:var(--accent)}
+.ma-analysis details[open] summary{margin-bottom:1rem}
+.ma-analysis h3{margin:1.35rem 0 .55rem}
+.ma-panels .ma-network{background:var(--deep);color:#fff;border-color:var(--deep)}
+.ma-network h2 span,.ma-network a{color:#d9ebcb}
+.ma-numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem 1rem;color:#dcebdd;padding:.6rem 0 1.4rem;border-bottom:1px solid #527265;margin-bottom:1rem}
+.ma-numbers strong{display:block;font-size:clamp(2rem,4vw,2.8rem);line-height:1.2;color:white;letter-spacing:-.035em}
+.ma-network p{color:#edf4ed;font-size:.95rem}
+@media(max-width:46rem){
+ .ma-panels{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ .ma-title{display:block;margin:1.1rem 0}
+ .ma-title div{text-align:left;margin-top:.75rem}
+ .ma-top span,.ma-title small,.ma-table thead th{font-size:.68rem}
+ .ma-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ma-table{font-size:.88rem}
+ .ma-table :is(th,td){padding:.55rem .22rem}
+ .ma-table tr.ma-family>*{padding-inline:.2rem}
+ .ma-title h1{font-size:3.85rem!important}
+ .ma-catalog tr{display:grid;grid-template-columns:1.2fr .8fr .8fr;align-items:baseline}
+ .ma-catalog tr td:last-child{grid-column:1/-1;text-align:left;color:var(--secondary);padding:0 0 .5rem;font-size:.8rem}
+ .ma-catalog thead th:last-child{display:none}
+ .ma-head strong,.ma-head>a{font-size:.84rem}
+}
+@media(max-width:400px){
+ .ma-panels section{padding:.9rem}
+ .ma-table{font-size:.8rem}
+ .ma-table small{font-size:.72rem}
+ .ma-links{column-gap:1rem;font-size:.85rem}
+}

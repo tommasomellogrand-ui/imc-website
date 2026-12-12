@@ -115,14 +115,96 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 $title = $brand ? $brand['nome'] : ($status===404 ? 'Brand non trovato' : 'Scheda temporaneamente non disponibile');
 $base = '/milkatlas/';
+$analysis = $brand && $brand['brand_id'] ? (json_decode((string)file_get_contents(__DIR__.'/analizzati.json'), true)[$brand['brand_id']] ?? null) : null;
 $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand della boutique','indice_senza_prodotti'=>'Elencato con zero prodotti online','guida_settore'=>'Segnalazione di una guida'];
 ?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?> · Milk Atlas</title>
 <?php if ($brand): ?><link rel="canonical" href="https://www.italianmastersclub.it/milkatlas/brand/<?= h($id) ?>/"><?php endif; ?>
-<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($brand): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?><script defer src="<?= $base ?>iniziali.js?v=1"></script></head><body<?= $brand ? ' class="fk-profile gucci-profile"' : '' ?>>
+<link rel="icon" href="<?= $base ?>logo.webp"><link rel="stylesheet" href="<?= $base ?>stile.css"><link rel="stylesheet" href="<?= $base ?>brand/scheda.css?v=1"><?php if ($brand): ?><link rel="stylesheet" href="<?= $base ?>negozi/franz-kraler.css?v=2"><link rel="stylesheet" href="<?= $base ?>brand/gucci.css?v=2"><?php endif; ?><?php if ($analysis): ?><link rel="stylesheet" href="<?= $base ?>brand/analisi.css?v=1"><?php else: ?><script defer src="<?= $base ?>iniziali.js?v=1"></script><?php endif; ?></head><body<?= $brand ? ' class="fk-profile gucci-profile"' : '' ?>>
 <a class="skip" href="#contenuto">Vai al contenuto</a><header><div class="wrap mast"><a class="brand" href="<?= $base ?>">MILK<span> ATLAS</span></a><nav aria-label="Navigazione principale"><a href="<?= $base ?>">Atlante</a><a href="<?= $base ?>negozi/">Boutique</a><a href="<?= $base ?>brand/" aria-current="true">Brand</a><a href="<?= $base ?>fiere/">Fiere</a><a href="<?= $base ?>territori/">Territori</a></nav></div></header>
 <main id="contenuto" class="wrap dossier">
+<?php if ($analysis):
+    $states = json_decode((string)file_get_contents(__DIR__.'/../negozi/stati-boutique.json'), true);
+    $certified = array_fill_keys(array_column($states['certificate'] ?? [], 'slug'), true);
+    $reviewed = array_diff_key(array_fill_keys(array_column($states['analizzate'] ?? [], 'slug'), true), $certified);
+    $numReviewed = count(array_intersect_key($shops, $reviewed));
+    $numCertified = count(array_intersect_key($shops, $certified));
+    $totalItems = array_sum(array_column($analysis['reparti'], 'voci'));
+    $euro = static function($amount) { return number_format($amount, 2, ',', '.').' €'; };
+    $priceTable = static function(array $prices) use ($euro) { ?>
+      <table class="ma-table"><thead><tr><th scope="col">Categoria</th><th scope="col">Donna</th><th scope="col">Uomo</th></tr></thead>
+      <tbody><?php foreach ($prices as $row): ?>
+        <tr<?= !empty($row['principale']) ? ' class="ma-family"' : '' ?>><th scope="row"><?= h($row['nome']) ?></th>
+        <?php foreach (['donna','uomo'] as $side): $cell = $row[$side]; ?>
+          <td><?php if ($cell): ?><a href="<?= h($cell['url']) ?>"><?= h($euro($cell['media'])) ?></a>
+            <small><?= (int)$cell['lette'] ?> / <?= h($cell['totale'] ?? 'n.d.') ?></small><?php else: ?>—<?php endif; ?></td>
+        <?php endforeach; ?></tr>
+      <?php endforeach; ?></tbody></table>
+    <?php }; ?>
+<div class="ma-analysis">
+  <div class="ma-top"><a href="<?= $base ?>brand/?vista=analizzati">← Brand Analizzati</a>
+    <span><?= h($brand['brand_id']) ?> · <?= h($analysis['data']) ?></span></div>
+  <div class="ma-title"><h1><?= h($title) ?></h1><div><small><?= h($analysis['origine']) ?></small><p><?= h($analysis['sottotitolo']) ?></p></div></div>
+  <div class="ma-panels">
+    <section><h2><span>01</span>Identità</h2>
+      <p><a class="ma-lead" href="<?= h($analysis['storia']) ?>"><?= h($analysis['azienda']) ?></a></p>
+      <p><?= h($analysis['fondatori']) ?></p>
+      <p><a href="<?= h($analysis['sede_url']) ?>"><?= h($analysis['sede']) ?></a></p>
+      <p><a href="<?= h($analysis['proprieta_url']) ?>"><?= h($analysis['proprieta']) ?></a></p>
+      <div class="ma-links"><?php foreach ($analysis['canali'] as $label=>$link): ?><a href="<?= h($link) ?>"><?= h($label) ?></a><?php endforeach; ?></div>
+    </section>
+    <section><h2><span>02</span>Posizionamento</h2>
+      <p><a class="ma-lead" href="<?= h($analysis['fascia_url']) ?>"><?= h($analysis['fascia']) ?></a></p>
+      <p><?= h($analysis['stile']) ?></p>
+      <p><strong><?= h($analysis['vendita']) ?></strong></p>
+      <p class="ma-note"><?= h($analysis['produzione']) ?></p>
+    </section>
+    <section class="ma-full">
+      <div class="ma-head"><h2><span>03</span>Catalogo italiano</h2><strong><?= number_format($totalItems,0,',','.') ?> voci nei tre reparti</strong></div>
+      <table class="ma-table ma-catalog"><thead><tr><th scope="col">Reparto</th><th scope="col">Voci</th><th scope="col">Quota</th><th scope="col">Categorie principali</th></tr></thead><tbody>
+      <?php foreach ($analysis['reparti'] as $dept): ?>
+        <tr><th scope="row"><a href="<?= h($dept['url']) ?>"><?= h($dept['nome']) ?></a></th><td><strong><?= (int)$dept['voci'] ?></strong></td>
+        <td><?= number_format(100*$dept['voci']/max(1,$totalItems),1,',','.') ?>%</td><td><?= h($dept['info']) ?></td></tr>
+      <?php endforeach; ?></tbody></table>
+      <div class="ma-bar" aria-hidden="true"><?php foreach ($analysis['reparti'] as $dept): ?><span style="flex:<?= (int)$dept['voci'] ?>"></span><?php endforeach; ?></div>
+      <p class="ma-note">Fonte <?= h($title) ?> Italia · <?= h($analysis['nota']) ?></p>
+    </section>
+    <section class="ma-full" id="prezzi">
+      <div class="ma-head"><h2><span>04</span>Prezzo medio per categoria</h2><strong><?= h($title) ?> Italia</strong></div>
+      <?php $priceTable(array_filter($analysis['prezzi'],static function($row){ return $row['sintesi']; })); ?>
+      <p class="ma-note">Sotto ogni media di listino trovi le schede lette sul totale. Seleziona un prezzo per aprire la fonte ufficiale. Le medie parziali riguardano le prime schede visibili.</p>
+      <details><summary>Dettaglio prezzi · Donna, Uomo e Junior</summary>
+        <?php $priceTable($analysis['prezzi']); ?>
+        <p class="ma-note">Ogni scheda pesa una volta nella propria categoria, anche se il modello appare in più colori. Le categorie possono sovrapporsi. Per i saldi si usa il listino originale. “n.d.” indica un totale non disponibile nella sezione Accessori. Il trattino indica dati insufficienti.</p>
+        <h3>Junior</h3>
+        <?php foreach ($analysis['junior'] as $item): ?><p><a href="<?= h($item['url']) ?>"><?= h($item['nome']) ?></a> · <?= h($item['info']) ?></p><?php endforeach; ?>
+      </details>
+      <?php if (!empty($analysis['farfetch'])): $comparison=$analysis['farfetch']; ?>
+      <details><summary><?= h($comparison['categoria']) ?> su Farfetch · confronto separato</summary>
+        <table class="ma-table"><thead><tr><th scope="col">Reparto</th><th scope="col"><?= h($title) ?> Italia</th><th scope="col">Farfetch Italia</th></tr></thead><tbody>
+        <?php foreach ($analysis['prezzi'] as $row): if ($row['nome'] !== $comparison['categoria']) continue;
+          foreach (['donna','uomo'] as $j=>$side): ?><tr><th scope="row"><?= ucfirst($side) ?></th>
+          <?php foreach ([$row[$side],$comparison['prezzi'][$j]] as $obs): ?><td><a href="<?= h($obs['url']) ?>"><?= h($euro($obs['media'])) ?></a><small><?= (int)$obs['lette'] ?> schede</small></td><?php endforeach; ?>
+          </tr><?php endforeach; endforeach; ?></tbody></table>
+        <p class="ma-note">Farfetch Italia · Prima pagina di tre, prezzi originali, suggerimenti esclusi. I due assortimenti possono includere modelli diversi. I dati Farfetch restano separati dalle medie ufficiali e dal conteggio delle boutique.</p>
+      </details>
+    <?php endif; ?>
+    </section>
+    <section class="ma-full ma-network">
+      <div class="ma-head"><h2><span>05</span>Distribuzione Milk Atlas</h2><a href="#boutique">Elenco boutique ↓</a></div>
+      <div class="ma-numbers">
+        <div><strong><?= count($shops) ?></strong>insegne collegate</div>
+        <div><strong><?= $numReviewed ?></strong>analizzate</div>
+        <div><strong><?= $numCertified ?></strong>certificate</div>
+        <div><strong><?= count($countries) ?></strong>paesi</div>
+      </div>
+      <?php if ($reviewed): ?><p><?= h($title) ?> compare in <?= $numReviewed ?> delle <?= count($reviewed) ?> <a href="<?= $base ?>negozi/?vista=analizzate">boutique analizzate</a> (<?= number_format(100*$numReviewed/count($reviewed),1,',','.') ?>%).</p><?php endif; ?>
+      <p>Fonte esclusiva · Mappatura boutique Milk Atlas. Ogni insegna conta una volta, anche con più sedi.</p>
+    </section>
+  </div>
+</div>
+<?php else: ?>
 <a class="back" href="<?= $base ?>brand/">← Tutti i brand</a>
 <div class="opening">
   <section class="identity">
@@ -134,6 +216,7 @@ $labels = ['prodotto'=>'Prodotto in catalogo','indice_negozio'=>'Elenco brand de
   </section>
   <?php if ($brand): ?><a href="#boutique" class="store-count"><span>Boutique collegate</span><strong><?= count($shops) ?></strong><span class="down" aria-hidden="true">↓</span></a><?php endif; ?>
 </div>
+<?php endif; ?>
 <?php if ($brand): ?>
 <section id="boutique" class="fk-catalog store-section">
 <?php $geo=array_filter(['paese'=>$countryFilter,'citta'=>$cityFilter]); ?>
@@ -191,7 +274,7 @@ $key = $d.'|'.$c; ?><td><?php if (isset($samples[$key])): ?>
   <?php if (publicUrl($impresa[$campo])): ?><a href="<?= h($impresa[$campo]) ?>"><?= h($etichetta) ?> ↗</a><?php endif; endforeach; ?></div>
 </li><?php endforeach; ?></ul></section>
 <?php endif; ?>
-<section class="source-box"><div><h2>Fonti del brand</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
+<?php if (!$analysis): ?><section class="source-box"><div><h2>Fonti del brand</h2><?php if ($brand['verificato_il']): ?><p>Verifica del <?= h(date('d/m/Y', strtotime($brand['verificato_il']))) ?></p><?php endif; ?></div>
 <div><strong><?= h($brand['fonte']) ?></strong><div class="source-links">
 <?php foreach ((array)json_decode($brand['fonti_url'] ?? '[]', true) as $label=>$url): if (publicUrl($url)): ?><a href="<?= h($url) ?>"><?= h(is_numeric($label) ? parse_url($url, PHP_URL_HOST) : str_replace('_',' ',(string)$label)) ?> ↗</a><?php endif; endforeach; ?>
-</div></div></section><?php endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>
+</div></div></section><?php endif; endif; ?></main><footer><div class="wrap foot"><b>MILK ATLAS</b><span>Osservatorio della distribuzione moda</span></div></footer></body></html>
