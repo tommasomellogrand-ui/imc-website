@@ -857,6 +857,12 @@
       "nome": "Sugar",
       "citta": "Arezzo",
       "motivo": "Sito ufficiale sugar.it presente. Catalogo non consultabile il 12 dicembre 2026 (HTTP 403)."
+    },
+    {
+      "slug": "archivio-5245542d303030383233",
+      "nome": "La Botteguccia",
+      "citta": "Lainate",
+      "motivo": "Il dominio botteguccia.shop mostra una pagina di registrazione. Vendita via WhatsApp indicata su Instagram (@labotteguccia). Nessun catalogo ufficiale verificabile al 13 dicembre 2026."
     }
   ]
 }
