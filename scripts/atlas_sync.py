@@ -43,7 +43,9 @@ def catalogs():
         if slug=='suit-lecce': mapping=DIR/'suit-mapping.json'
         if slug=='archivio-5245542d303235383336': mapping=DIR/'vitale-mapping.json'
         camera=DIR/'camera-buyer'/f'{slug}.json'
-        if camera.exists() and shop.get('rete')=='Camera Buyer':
+        if shop.get('catalogo')=='prodotti':
+            for name,url,_ in read(DIR/'cataloghi'/f'{slug}.json'): add(name,[url])
+        elif camera.exists() and shop.get('rete')=='Camera Buyer':
             for name,url,_ in read(camera): add(name,[url])
         elif mapping.exists():
             for bid,entry in read(mapping).items():

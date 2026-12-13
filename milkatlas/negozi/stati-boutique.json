@@ -747,6 +747,18 @@
       "verifica": "12 dicembre 2026"
     },
     {
+      "slug": "velvet-lainate",
+      "nome": "Velvet Lainate",
+      "citta": "Lainate",
+      "catalogo": "prodotti",
+      "categorie": [
+        "Abbigliamento",
+        "Borse",
+        "Scarpe"
+      ],
+      "verifica": "13 dicembre 2026"
+    },
+    {
       "slug": "archivio-5245542d303235383336",
       "nome": "Vitale Boutique",
       "citta": "Crotone"
