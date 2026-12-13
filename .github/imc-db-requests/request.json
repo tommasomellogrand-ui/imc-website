@@ -1,7 +1,13 @@
 {
   "target": "imc",
-  "action": "query",
-  "sql": "SELECT retailer_id,insegna,citta FROM milk_atlas_retailers WHERE partita_iva IN ('11253990961','IT11253990961') OR (UPPER(citta)='LAINATE' AND UPPER(insegna) LIKE '%VELVET%') OR retailer_id='RET-025858'",
-  "request_id": "atlas_velvet_1312_controllo",
-  "purpose": "Milk Atlas: Velvet Lainate controllo"
+  "action": "execute_migration",
+  "migration_id": "milk_velvet_lainate_20261213_v1",
+  "data_migration": true,
+  "allow_destructive": false,
+  "statements": [
+    "INSERT INTO milk_atlas_retailers (retailer_id,insegna,citta,provincia,regione,paese_iso,partita_iva) VALUES ('RET-025858','Velvet Lainate','Lainate','Milano','Lombardia','IT','11253990961')",
+    "INSERT INTO milk_atlas_retailer_profili (retailer_id,slug,verificato_il,profilo_pubblico) VALUES ('RET-025858','velvet-lainate','2026-12-13','{\"nome\":\"Velvet Lainate\",\"citta\":\"Lainate\",\"stato\":\"Boutique Analizzata\",\"categorie\":[\"Abbigliamento\",\"Borse\",\"Scarpe\"],\"canali\":[\"Boutique\",\"Shop online\"],\"sedi_verificate\":[[\"Lainate\",\"Via San Francesco 6, Lainate (MI)\",\"\"]],\"fonte_sedi\":\"https://www.velvetlainate.it/\",\"fonti\":[[\"Sito ufficiale\",\"https://www.velvetlainate.it/\"],[\"Catalogo\",\"https://www.velvetlainate.it/collections/all\"],[\"Instagram\",\"https://www.instagram.com/__.velvet.__lainate/\"]],\"fatti\":[[\"Assortimento online\",\"106 schede prodotto, di cui 82 di abbigliamento, 13 borse e 11 paia di scarpe.\"],[\"Disponibilità\",\"81 schede con almeno una variante disponibile su 106.\"],[\"Prezzi osservati\",\"Da 29,90 € a 309 € per le varianti disponibili online.\"],[\"Brand mix\",\"Mimì (21), Motel (19) e H2O (15) coprono 55 schede su 106. Tutte le 13 borse sono di Mimì.\"],[\"Marchi sul sito\",\"10 nomi nelle schede prodotto, incluse le sigle S.C. e D.F. MÊME ROAD compare solo tra i loghi in homepage.\"],[\"Orari\",\"Martedì–venerdì 10–12.30 e 15.30–19.30. Sabato 10–12.30 e 15.30–19. Chiuso domenica e lunedì.\"]]}')"
+  ],
+  "request_id": "atlas_velvet_1312_inserimento",
+  "purpose": "Milk Atlas: Velvet Lainate inserimento"
 }
