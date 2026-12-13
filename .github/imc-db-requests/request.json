@@ -1,7 +1,7 @@
 {
   "target": "imc",
   "action": "query",
-  "sql": "SELECT FLOOR(CAST(SUBSTRING(brand_id,5) AS UNSIGNED)/80) AS gruppo, JSON_ARRAYAGG(JSON_ARRAY(brand_id,nome)) AS voci FROM milk_atlas_brand GROUP BY gruppo ORDER BY gruppo",
-  "request_id": "atlas_verifica_anagrafica_univoca_1212",
-  "purpose": "Milk Atlas • sincronizzazione dei brand nelle boutique analizzate e certificate"
+  "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,(SELECT MAX(retailer_id) FROM milk_atlas_retailers WHERE retailer_id LIKE 'RET-%') AS ultimo FROM information_schema.columns WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('milk_atlas_retailers','milk_atlas_retailer_profili','milk_atlas_retailer_sedi') ORDER BY TABLE_NAME,ORDINAL_POSITION",
+  "request_id": "atlas_velvet_1312_verifica",
+  "purpose": "Milk Atlas: Velvet Lainate verifica"
 }
