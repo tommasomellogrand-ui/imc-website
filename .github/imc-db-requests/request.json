@@ -1,7 +1,7 @@
 {
   "target": "imc",
   "action": "query",
-  "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,(SELECT MAX(retailer_id) FROM milk_atlas_retailers WHERE retailer_id LIKE 'RET-%') AS ultimo FROM information_schema.columns WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('milk_atlas_retailers','milk_atlas_retailer_profili','milk_atlas_retailer_sedi') ORDER BY TABLE_NAME,ORDINAL_POSITION",
-  "request_id": "atlas_velvet_1312_verifica",
-  "purpose": "Milk Atlas: Velvet Lainate verifica"
+  "sql": "SELECT retailer_id,insegna,citta FROM milk_atlas_retailers WHERE partita_iva IN ('11253990961','IT11253990961') OR (UPPER(citta)='LAINATE' AND UPPER(insegna) LIKE '%VELVET%') OR retailer_id='RET-025858'",
+  "request_id": "atlas_velvet_1312_controllo",
+  "purpose": "Milk Atlas: Velvet Lainate controllo"
 }
