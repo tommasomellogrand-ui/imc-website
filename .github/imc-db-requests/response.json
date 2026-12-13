@@ -1,13 +1,13 @@
 {
-  "request_id": "atlas_velvet_1312_verifica",
-  "completed_at": "2026-12-13T11:34:11.714317+00:00",
+  "request_id": "atlas_velvet_1312_controllo",
+  "completed_at": "2026-12-13T11:35:10.714333+00:00",
   "http_status": 200,
   "request": {
     "target": "imc",
     "action": "query",
-    "sql": "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_DEFAULT,(SELECT MAX(retailer_id) FROM milk_atlas_retailers WHERE retailer_id LIKE 'RET-%') AS ultimo FROM information_schema.columns WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('milk_atlas_retailers','milk_atlas_retailer_profili','milk_atlas_retailer_sedi') ORDER BY TABLE_NAME,ORDINAL_POSITION",
-    "request_id": "atlas_velvet_1312_verifica",
-    "purpose": "Milk Atlas: Velvet Lainate verifica"
+    "sql": "SELECT retailer_id,insegna,citta FROM milk_atlas_retailers WHERE partita_iva IN ('11253990961','IT11253990961') OR (UPPER(citta)='LAINATE' AND UPPER(insegna) LIKE '%VELVET%') OR retailer_id='RET-025858'",
+    "request_id": "atlas_velvet_1312_controllo",
+    "purpose": "Milk Atlas: Velvet Lainate controllo"
   },
   "response": {
     "ok": true,
@@ -15,116 +15,11 @@
     "target": "imc",
     "database": "Sql1956795_5",
     "result": {
-      "rows": [
-        {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "slug",
-          "COLUMN_TYPE": "varchar(80)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "verificato_il",
-          "COLUMN_TYPE": "date",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailer_profili",
-          "COLUMN_NAME": "profilo_pubblico",
-          "COLUMN_TYPE": "json",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "retailer_id",
-          "COLUMN_TYPE": "char(10)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "ragione_sociale",
-          "COLUMN_TYPE": "varchar(512)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "insegna",
-          "COLUMN_TYPE": "varchar(512)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "partita_iva",
-          "COLUMN_TYPE": "varchar(64)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "citta",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "provincia",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "regione",
-          "COLUMN_TYPE": "varchar(255)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "paese_iso",
-          "COLUMN_TYPE": "char(2)",
-          "IS_NULLABLE": "YES",
-          "COLUMN_DEFAULT": null,
-          "ultimo": "RET-025857"
-        },
-        {
-          "TABLE_NAME": "milk_atlas_retailers",
-          "COLUMN_NAME": "camera_buyer",
-          "COLUMN_TYPE": "tinyint(1)",
-          "IS_NULLABLE": "NO",
-          "COLUMN_DEFAULT": "0",
-          "ultimo": "RET-025857"
-        }
-      ],
-      "returned_rows": 13,
-      "total_rows": 13,
+      "rows": [],
+      "returned_rows": 0,
+      "total_rows": 0,
       "truncated": false,
-      "duration_ms": 38
+      "duration_ms": 37
     }
   }
 }
