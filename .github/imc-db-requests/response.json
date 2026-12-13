@@ -1,10 +1,10 @@
 {
-  "request_id": "atlas_velvet_1312_piano",
-  "completed_at": "2026-12-13T11:37:47.550823+00:00",
+  "request_id": "atlas_velvet_1312_salva",
+  "completed_at": "2026-12-13T11:38:15.283859+00:00",
   "http_status": 200,
   "request": {
     "target": "imc",
-    "action": "plan_migration",
+    "action": "execute_migration",
     "migration_id": "milk_velvet_lainate_20261213_v1",
     "data_migration": true,
     "allow_destructive": false,
@@ -12,39 +12,43 @@
       "INSERT INTO milk_atlas_retailers (retailer_id,insegna,citta,provincia,regione,paese_iso,partita_iva) VALUES ('RET-025858','Velvet Lainate','Lainate','Milano','Lombardia','IT','11253990961')",
       "INSERT INTO milk_atlas_retailer_profili (retailer_id,slug,verificato_il,profilo_pubblico) VALUES ('RET-025858','velvet-lainate','2026-12-13','{\"nome\":\"Velvet Lainate\",\"citta\":\"Lainate\",\"stato\":\"Boutique Analizzata\",\"categorie\":[\"Abbigliamento\",\"Borse\",\"Scarpe\"],\"canali\":[\"Boutique\",\"Shop online\"],\"sedi_verificate\":[[\"Lainate\",\"Via San Francesco 6, Lainate (MI)\",\"\"]],\"fonte_sedi\":\"https://www.velvetlainate.it/\",\"fonti\":[[\"Sito ufficiale\",\"https://www.velvetlainate.it/\"],[\"Catalogo\",\"https://www.velvetlainate.it/collections/all\"],[\"Instagram\",\"https://www.instagram.com/__.velvet.__lainate/\"]],\"fatti\":[[\"Assortimento online\",\"106 schede prodotto, di cui 82 di abbigliamento, 13 borse e 11 paia di scarpe.\"],[\"Disponibilità\",\"81 schede con almeno una variante disponibile su 106.\"],[\"Prezzi osservati\",\"Da 29,90 € a 309 € per le varianti disponibili online.\"],[\"Brand mix\",\"Mimì (21), Motel (19) e H2O (15) coprono 55 schede su 106. Tutte le 13 borse sono di Mimì.\"],[\"Marchi sul sito\",\"10 nomi nelle schede prodotto, incluse le sigle S.C. e D.F. MÊME ROAD compare solo tra i loghi in homepage.\"],[\"Orari\",\"Martedì–venerdì 10–12.30 e 15.30–19.30. Sabato 10–12.30 e 15.30–19. Chiuso domenica e lunedì.\"]]}')"
     ],
-    "request_id": "atlas_velvet_1312_piano",
-    "purpose": "Milk Atlas: Velvet Lainate piano"
+    "request_id": "atlas_velvet_1312_salva",
+    "purpose": "Milk Atlas: Velvet Lainate salva"
   },
   "response": {
     "ok": true,
-    "action": "plan_migration",
-    "plan": {
-      "target": "imc",
-      "database": "Sql1956795_5",
-      "migration_id": "milk_velvet_lainate_20261213_v1",
-      "allow_destructive": false,
-      "data_migration": true,
-      "statements": [
-        "INSERT INTO milk_atlas_retailers (retailer_id,insegna,citta,provincia,regione,paese_iso,partita_iva) VALUES ('RET-025858','Velvet Lainate','Lainate','Milano','Lombardia','IT','11253990961')",
-        "INSERT INTO milk_atlas_retailer_profili (retailer_id,slug,verificato_il,profilo_pubblico) VALUES ('RET-025858','velvet-lainate','2026-12-13','{\"nome\":\"Velvet Lainate\",\"citta\":\"Lainate\",\"stato\":\"Boutique Analizzata\",\"categorie\":[\"Abbigliamento\",\"Borse\",\"Scarpe\"],\"canali\":[\"Boutique\",\"Shop online\"],\"sedi_verificate\":[[\"Lainate\",\"Via San Francesco 6, Lainate (MI)\",\"\"]],\"fonte_sedi\":\"https://www.velvetlainate.it/\",\"fonti\":[[\"Sito ufficiale\",\"https://www.velvetlainate.it/\"],[\"Catalogo\",\"https://www.velvetlainate.it/collections/all\"],[\"Instagram\",\"https://www.instagram.com/__.velvet.__lainate/\"]],\"fatti\":[[\"Assortimento online\",\"106 schede prodotto, di cui 82 di abbigliamento, 13 borse e 11 paia di scarpe.\"],[\"Disponibilità\",\"81 schede con almeno una variante disponibile su 106.\"],[\"Prezzi osservati\",\"Da 29,90 € a 309 € per le varianti disponibili online.\"],[\"Brand mix\",\"Mimì (21), Motel (19) e H2O (15) coprono 55 schede su 106. Tutte le 13 borse sono di Mimì.\"],[\"Marchi sul sito\",\"10 nomi nelle schede prodotto, incluse le sigle S.C. e D.F. MÊME ROAD compare solo tra i loghi in homepage.\"],[\"Orari\",\"Martedì–venerdì 10–12.30 e 15.30–19.30. Sabato 10–12.30 e 15.30–19. Chiuso domenica e lunedì.\"]]}')"
-      ]
+    "action": "execute_migration",
+    "target": "imc",
+    "database": "Sql1956795_5",
+    "migration_id": "milk_velvet_lainate_20261213_v1",
+    "data_migration": true,
+    "plan_sha256": "5736cf13184fbe5fd3040c9bf4cd4ac8fe8f5999885328a5f3fa00bcae8768c7",
+    "status": "success",
+    "statement_count": 2,
+    "duration_ms": 17,
+    "before": {
+      "tables": 13,
+      "columns": 83
     },
-    "analysis": [
+    "after": {
+      "tables": 13,
+      "columns": 83
+    },
+    "results": [
       {
-        "sql": "INSERT INTO milk_atlas_retailers (retailer_id,insegna,citta,provincia,regione,paese_iso,partita_iva) VALUES ('RET-025858','Velvet Lainate','Lainate','Milano','Lombardia','IT','11253990961')",
-        "kind": "INSERT",
-        "destructive": false,
-        "sha256": "a047db7a946a757905bc68b438e3224ff7ce2c16cb42eaa16d654a25481bc348"
+        "statement": 1,
+        "sha256": "a047db7a946a757905bc68b438e3224ff7ce2c16cb42eaa16d654a25481bc348",
+        "affected_rows": 1,
+        "insert_id": 0,
+        "duration_ms": 1
       },
       {
-        "sql": "INSERT INTO milk_atlas_retailer_profili (retailer_id,slug,verificato_il,profilo_pubblico) VALUES ('RET-025858','velvet-lainate','2026-12-13','{\"nome\":\"Velvet Lainate\",\"citta\":\"Lainate\",\"stato\":\"Boutique Analizzata\",\"categorie\":[\"Abbigliamento\",\"Borse\",\"Scarpe\"],\"canali\":[\"Boutique\",\"Shop online\"],\"sedi_verificate\":[[\"Lainate\",\"Via San Francesco 6, Lainate (MI)\",\"\"]],\"fonte_sedi\":\"https://www.velvetlainate.it/\",\"fonti\":[[\"Sito ufficiale\",\"https://www.velvetlainate.it/\"],[\"Catalogo\",\"https://www.velvetlainate.it/collections/all\"],[\"Instagram\",\"https://www.instagram.com/__.velvet.__lainate/\"]],\"fatti\":[[\"Assortimento online\",\"106 schede prodotto, di cui 82 di abbigliamento, 13 borse e 11 paia di scarpe.\"],[\"Disponibilità\",\"81 schede con almeno una variante disponibile su 106.\"],[\"Prezzi osservati\",\"Da 29,90 € a 309 € per le varianti disponibili online.\"],[\"Brand mix\",\"Mimì (21), Motel (19) e H2O (15) coprono 55 schede su 106. Tutte le 13 borse sono di Mimì.\"],[\"Marchi sul sito\",\"10 nomi nelle schede prodotto, incluse le sigle S.C. e D.F. MÊME ROAD compare solo tra i loghi in homepage.\"],[\"Orari\",\"Martedì–venerdì 10–12.30 e 15.30–19.30. Sabato 10–12.30 e 15.30–19. Chiuso domenica e lunedì.\"]]}')",
-        "kind": "INSERT",
-        "destructive": false,
-        "sha256": "5388a87c2c267fcc34409fce25575dbdf98d5b12ffc11dead0e74be9c10a3fcb"
+        "statement": 2,
+        "sha256": "5388a87c2c267fcc34409fce25575dbdf98d5b12ffc11dead0e74be9c10a3fcb",
+        "affected_rows": 1,
+        "insert_id": 0,
+        "duration_ms": 1
       }
-    ],
-    "plan_sha256": "5736cf13184fbe5fd3040c9bf4cd4ac8fe8f5999885328a5f3fa00bcae8768c7",
-    "expires_at": "2026-12-13T11:52:47+00:00",
-    "confirmation_token": "1797162767.0fa7d8c03973349884c877c721fdd4684a90ee5fe8779533aa83a2880b26276f"
+    ]
   }
 }
