@@ -317,12 +317,168 @@ function imc_ingress_repair_report(PDO $pdo,string $table,string $gw,array $row)
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
 
+/** A signed profile from an existing match squad, never an arbitrary UPDATE. */
+function imc_ingress_match_player(PDO $db, array $route, array $body): array {
+    $require = static function(bool $ok, string $reason='invalid_match_player'): void {
+        if (!$ok) throw new InvalidArgumentException($reason);
+    };
+    $world = str_replace('-', '', $body['IMC_WORLD_ID'] ?? '');
+    $require(preg_match('/^IMC(?:00[1-9]|010)$/D', $world)===1 &&
+        ($body['repository']??'')==='IMC Player Codex' &&
+        imc_physical_table($route['table'])===$world.'_Player_Codex','target_not_allowed');
+    $key = <<<'PEM'
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzTihVRHNhfUY0Z42A0HE
+pCrCyp6ijXsvvHBlbAJtnc8WPnFlOlyzl0vBAJNTq4jOzACk66HhGDVMIRP16jPD
+mq5bhAN89otLG+epFWh0H3/8HKdSKvBw/ZMm+S6P3oodPf0HYwzamt1hTwBbJY9P
+NwrGrgdoiHcx86ronWAbCJwfArvoZCevdwz5P80TU3BWNU591hnt9kwRcs0ijZLY
+Fe+Ly7tkTPse+gOq0InBH6ND1nqjpFSuxC6NPOLz9BAxLgOiEkwpYdKT3xmYAu8N
+XMq0h/kbY5AChcVFdHRYHfbr8rKtvXpUAh29Ej0A9irIDzn+L73vyKFEG43qSNlG
+xQIDAQAB
+-----END PUBLIC KEY-----
+PEM;
+    $raw=$body['payload']??null;
+    $signature=base64_decode((string)($body['signature']??''),true);
+    $require(is_string($raw) && strlen($raw)<524288 && $signature!==false &&
+        openssl_verify($raw,$signature,$key,OPENSSL_ALGO_SHA256)===1,'invalid_import_signature');
+    $data=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
+    $require(($data['operation']??'')==='import_match_player' && ($data['world']??'')===$world &&
+        ($data['database']??'')===$route['database'] && abs(time()-(int)($data['ts']??0))<=300,'invalid_import_context');
+    $pc=imc_ingress_ident($world.'_Player_Codex');
+    $mr=imc_ingress_ident($world.'_Match_Reports');
+    $tr=imc_ingress_ident($world.'_Transfers');
+    $base=['protocol'=>1];
+    if (($data['check']??false)===true) {
+        $db->query("SELECT player_id,full_name,rating,market_value,current_club,imported_at,transfer_history,rating_history,last_update_source FROM $pc LIMIT 0");
+        $db->query("SELECT sm_fixture_id,imc_season,match_date,players_json FROM $mr LIMIT 0");
+        $db->query("SELECT imc_transfer_number,player_id,normalized_season,normalization_status FROM $tr LIMIT 0");
+        return $base+['ready'=>true];
+    }
+    $run=static function(string $sql,array $args) use ($db): PDOStatement {
+        $q=$db->prepare($sql);
+        $q->execute($args);
+        return $q;
+    };
+    $fixture=$data['fixture']??'';
+    $require(is_string($fixture) && preg_match('/^[1-9][0-9]{0,18}$/D',$fixture)===1);
+    $reports=$run("SELECT players_json FROM $mr WHERE sm_fixture_id=? AND imc_season=? AND match_date=? AND UPPER(competition_group) IN ('DOMESTIC','INTERNATIONAL','NATIONS') LIMIT 2",
+        [$fixture,$data['season'],$data['day']])->fetchAll(PDO::FETCH_COLUMN);
+    $require(count($reports)===1,'report_not_unique');
+    $ids=[];
+    foreach (json_decode($reports[0],true,64,JSON_THROW_ON_ERROR) as $p) {
+        $id=(int)($p['sm_player_id']??0);
+        if ($id>0) $ids[$id]=($ids[$id]??0)+1;
+    }
+    $require($ids && count($ids)<=100,'invalid_squad');
+    if (($data['list']??false)===true) {
+        $marks=implode(',',array_fill(0,count($ids),'?'));
+        $known=$run("SELECT player_id FROM $pc WHERE player_id IN ($marks)",array_keys($ids))->fetchAll(PDO::FETCH_COLUMN);
+        return $base+['known'=>array_map('intval',$known)];
+    }
+    $p=$data['profile']??[];
+    $id=$p['player_id']??null;
+    $require(is_int($id) && ($ids[$id]??0)===1,'not_in_match_report');
+    $fields=['player_id','full_name','nationality','position','rating','market_value','age','date_of_birth',
+        'height_cm','weight_kg','foot','current_club','current_sm_club_id','real_club','salary','contract_seasons',
+        'image_url','rating_history','transfer_history','imported_at'];
+    $require(is_array($p) && count($p)===count($fields) && !array_diff($fields,array_keys($p)));
+    foreach ($p as $v) $require(is_scalar($v)||$v===null);
+    $require(trim((string)$p['full_name'])!=='' && trim((string)$p['current_club'])!=='' &&
+        is_int($p['rating']) && $p['rating']>0 && $p['rating']<=100 && imc_valid_date((string)$p['date_of_birth'],'Y-m-d') &&
+        imc_valid_date((string)$p['imported_at'],'Y-m-d H:i:s') && trim((string)$p['market_value'])!=='');
+    $decode=static function($s)use($require):array{
+        $a=json_decode((string)($s??'[]'),true,32,JSON_THROW_ON_ERROR);
+        $require(is_array($a) && array_is_list($a));
+        return $a;
+    };
+    $moves=$decode($p['transfer_history']);
+    $ratings=$decode($p['rating_history']);
+    $ratingIndex=[];
+    foreach ($ratings as $event) {
+        $date=$event['change_date']??'';
+        $require(imc_valid_date($date,'Y-m-d') && !isset($ratingIndex[$date]),'rating_history_conflict');
+        $ratingIndex[$date]=[(int)$event['old_rating'],(int)$event['new_rating']];
+    }
+    if ($ratings && (int)$ratings[0]['new_rating']!==$p['rating']) $require(!empty($data['rating_unconfirmed']),'rating_mismatch');
+    $assign=static fn(array $a)=>implode(',',array_map(static fn($k)=>imc_ingress_ident($k).'=?',array_keys($a)));
+    $lock='imc.match.player.'.$world.'.'.$id;
+    $require((int)$run('SELECT GET_LOCK(?,5)',[$lock])->fetchColumn()===1,'import_busy');
+    $completed=[];$status='unchanged';
+    try {
+        $db->beginTransaction();
+        $players=$run("SELECT * FROM $pc WHERE player_id=? LIMIT 2 FOR UPDATE",[$id])->fetchAll(PDO::FETCH_ASSOC);
+        $require(count($players)<=1,'duplicate_player_id');
+        $old=$players[0]??null;
+        $require(!$old || empty($data['only_new']),'player_already_present');
+        $require(($data['known']??null)===($old!==null) && ($data['previous']??null)===($old['imported_at']??null),'player_changed');
+        $p['last_update_source']='match_report';
+        if (!$old) {
+            $require(!$run("SELECT 1 FROM $pc WHERE full_name=? AND date_of_birth=? LIMIT 1 FOR UPDATE",
+                [$p['full_name'],$p['date_of_birth']])->fetchColumn(),'duplicate_identity');
+            $cols=implode(',',array_map('imc_ingress_ident',array_keys($p)));
+            $params=implode(',',array_fill(0,count($p),'?'));
+            $run("INSERT INTO $pc ($cols) VALUES ($params)",array_values($p));
+            $status='inserted';
+        } else {
+            $require(!$old['date_of_birth'] || $old['date_of_birth']===$p['date_of_birth'],'birth_conflict');
+            foreach ($decode($old['rating_history']) as $e)
+                $require(($ratingIndex[$e['change_date']]??null)===[(int)$e['old_rating'],(int)$e['new_rating']],'lost_rating');
+            $require(count($moves)>=count($decode($old['transfer_history'])),'lost_transfers');
+            $changes=[];
+            foreach ($p as $k=>$v) {
+                if (in_array($k,['player_id','last_update_source','imported_at'],true)) continue;
+                $same=in_array($k,['rating_history','transfer_history'],true) ? $decode($old[$k])==$decode($v) :
+                    ($v===null ? $old[$k]===null : $old[$k]!==null && (string)$old[$k]===(string)$v);
+                if (!$same) $changes[$k]=$v;
+            }
+            if ($changes) {
+                $changes['last_update_source']='match_report';
+                $changes['imported_at']=$p['imported_at'];
+                $run("UPDATE $pc SET ".$assign($changes)." WHERE player_id=?",[...array_values($changes),$id]);
+                $status='updated';
+            }
+        }
+        // Only complete a unique pre-existing transfer with the same ID and route.
+        foreach (($data['links']??[]) as $link) {
+            $event=$moves[$link['index']]??null;
+            $require($event && (int)($event['season']??0)>0 && imc_valid_date($event['date'],'Y-m-d'));
+            $from=$event['club_from'];$to=$event['club_to'];
+            $rows=$run("SELECT * FROM $tr WHERE imc_season=? AND player_id=? AND club_from=? AND club_to=? LIMIT 2 FOR UPDATE",
+                [$link['season'],$id,$from,$to])->fetchAll(PDO::FETCH_ASSOC);
+            if (count($rows)!==1 || $from===$to) continue;
+            $r=$rows[0];
+            if ((int)$r['imc_transfer_number']!==$link['number'] || $r['normalization_status']==='CERTIFIED' ||
+                ($r['transfer_date'] && $r['transfer_date']!==$event['date']) ||
+                ($r['normalized_transfer_date'] && $r['normalized_transfer_date']!==$event['date']) ||
+                ($r['amount_text'] && trim(explode('+',$r['amount_text'])[0])!==$event['amount_text']) ||
+                $decode($r['exchange_players'])) continue;
+            $exchange=$event['exchange_players']??[];
+            $json=json_encode($exchange,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+            $patch=['transfer_date'=>$event['date'],'normalized_transfer_date'=>$event['date'],'season'=>$event['season'],
+                'normalized_season'=>$event['season'],'exchange_players'=>$json,'normalized_exchange_players'=>$json,
+                'amount_text'=>implode(' + ',[$event['amount_text'],...array_column($exchange,'player_name')]),
+                'normalization_status'=>'CERTIFIED'];
+            $require($run("UPDATE $tr SET ".$assign($patch)." WHERE player_id=? AND imc_season=? AND imc_transfer_number=? AND club_from=? AND club_to=?",
+                [...array_values($patch),$id,$link['season'],$link['number'],$from,$to])->rowCount()===1,'transfer_changed');
+            $completed[]=$link['number'];
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $e;
+    } finally {
+        $run('SELECT RELEASE_LOCK(?)',[$lock]);
+    }
+    if ($completed) imc_publish_committed_rows(['ok'=>true,'written_rows'=>count($completed),'table'=>$world.'_Transfers']);
+    return $base+['player_id'=>$id,'result'=>$status,'written_rows'=>(int)($status!=='unchanged'),'completed'=>$completed];
+}
+
 function imc_ingress_run(array $body): never {
     try {
         $channel = strtoupper(trim((string)($body['channel'] ?? ($_SERVER['HTTP_X_IMC_CHANNEL'] ?? ''))));
         $action = strtolower(trim((string)($body['action'] ?? '')));
         if ($channel !== 'IMPORT') throw new InvalidArgumentException('invalid_channel');
-        if (!in_array($action, ['read', 'insert_many', 'repair_report'], true)) throw new InvalidArgumentException('action_not_allowed');
+        if (!in_array($action, ['read', 'insert_many', 'repair_report', 'import_match_player'], true)) throw new InvalidArgumentException('action_not_allowed');
         if (strtolower(trim((string)($body['route_mode'] ?? ''))) !== 'explicit') throw new InvalidArgumentException('explicit_route_required');
 
         $cfg = imc_ingress_cfg();
@@ -333,6 +489,7 @@ function imc_ingress_run(array $body): never {
         $base = ['ok' => true, 'IMC_WORLD_ID' => $body['IMC_WORLD_ID'] ?? null, 'service' => 'IMC Universal Gateway', 'mode' => 'INGRESS_ONLY', 'action' => $action, 'channel' => 'IMPORT', 'game_world_id' => $route['game_world_id'], 'database' => $route['database'], 'table' => (str_starts_with($requestedTable,'GW')?$requestedTable:imc_physical_table($route['table'])), 'physical_table'=>imc_physical_table($route['table']), 'trace_id' => $body['trace_id'] ?? null];
 
         if ($action === 'read') imc_ingress_out($base + imc_ingress_read($pdo, $route['table'], $route['game_world_id'], $body));
+        if ($action==='import_match_player') imc_ingress_out($base+imc_ingress_match_player($pdo,$route,$body));
         if ($action==='repair_report') imc_ingress_out($base+imc_ingress_repair_report($pdo,$route['table'],$route['game_world_id'],is_array($body['row']??null)?$body['row']:[]));
         $rows = $body['rows'] ?? $body['items'] ?? null;
         if (!is_array($rows)) throw new InvalidArgumentException('rows_required');
