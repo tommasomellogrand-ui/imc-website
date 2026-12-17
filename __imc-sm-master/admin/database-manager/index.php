@@ -337,22 +337,10 @@ function dbm_assert_no_cross_database(string $sql, string $database): void {
     $isCoreImcGuestTrigger = strcasecmp($database, 'Sql1956795_3') === 0
         && preg_match('/^CREATE TRIGGER `imc_no_guest_ids_(imc(?:00[1-9]|010))_(results|mr|schedule)_b[iu]` BEFORE (INSERT|UPDATE) /D', $sql, $guestTrigger) === 1
         && hash_equals(dbm_core_imc_guest_trigger(strtoupper($guestTrigger[1]), $guestTrigger[2], $guestTrigger[3]), $sql);
-    // Temporary, exact BEFORE INSERT statements for the eight Schedule manager lookups only.
-    $isScheduleManagerTrigger = strcasecmp($database, 'Sql1956795_3') === 0
-        && in_array(hash('sha256', $sql), [
-            'c585084473e432ac4dee501647070d3408127ea42ea7f0c737f8aa7f50ffd5bb', // IMC001
-            '97399359238b9d0827ab09dbb2228f4ca62986987a674a9d09d119f22c6adcb3', // IMC002
-            '5f2ba7f49d424edc34fe2d8e4c419a5a3313537dcb2b19140d5cbcf7c2b2f3d7', // IMC003
-            '069da990b5899d0a49f7cfb67216cf1d6e7203bf7b954df61b8d1b6615777e5a', // IMC004
-            '52dd6a9b636f46f9bd8e858edaad52903cb1d07715cf73c541ab4e40a0aff5c1', // IMC005
-            '9ba1d5b38db05fed67091c29ebac7ef61ef95233061993bfd1fdef257cb8d983', // IMC006
-            '11671244b094b6b1f61a880ecb8dda1202efe2166c5e2c76446481f10089922c', // IMC007
-            '1dccea4e43a8c8790f6ef4bd2272d1e5462b6f023302fc764889305efa8c39df', // IMC008
-        ], true);
-    if ($isResultsManagerTrigger || $isScheduleManagerTrigger || $isCoreScheduleClubTrigger || $isCoreConnectionClubTrigger || $isCoreImcGuestTrigger) $lookupTables[] = 'IMC Game World Club Mapping';
+    if ($isResultsManagerTrigger || $isCoreScheduleClubTrigger || $isCoreConnectionClubTrigger || $isCoreImcGuestTrigger) $lookupTables[] = 'IMC Game World Club Mapping';
     if ($isCoreConnectionClubTrigger || $isCoreImcGuestTrigger) $lookupTables[] = 'IMC Club Codex Global';
     $canLookup = in_array(strtolower($database), ['sql1956795_2', 'sql1956795_3'], true)
-        && ($isRead || $isAssignmentTrigger || $isResultsManagerTrigger || $isScheduleManagerTrigger || $isCoreScheduleClubTrigger || $isCoreConnectionClubTrigger || $isCoreImcGuestTrigger);
+        && ($isRead || $isAssignmentTrigger || $isResultsManagerTrigger || $isCoreScheduleClubTrigger || $isCoreConnectionClubTrigger || $isCoreImcGuestTrigger);
     if (preg_match_all('/`?(Sql\d+_\d+)`?\s*\./i', $sql, $matches, PREG_OFFSET_CAPTURE)) {
         foreach ($matches[1] as $i => $match) {
             $found = $match[0];
