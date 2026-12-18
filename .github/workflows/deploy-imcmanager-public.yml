@@ -19,9 +19,10 @@ jobs:
       - name: Validate release
         run: |
           set -eu
-          for name in app.js leagues.js style.css index.html; do test -s "imcmanager/$name"; done
+          for name in app.js leagues.js style.css index.html juventus-roster.php; do test -s "imcmanager/$name"; done
           node --check imcmanager/app.js
           node --check imcmanager/leagues.js
+          php -l imcmanager/juventus-roster.php
       - name: Publish only /imcmanager
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
@@ -45,7 +46,7 @@ jobs:
                       raise
                   ftp.mkd('imcmanager')
                   ftp.cwd('imcmanager')
-              for name in ('app.js', 'leagues.js', 'style.css', 'index.html'):
+              for name in ('juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
                   data = (Path('imcmanager') / name).read_bytes()
                   ftp.storbinary('STOR ' + name, io.BytesIO(data))
                   readback = io.BytesIO()
@@ -56,7 +57,7 @@ jobs:
       - name: Verify the live release
         run: |
           python3 - <<'PY'
-          import os, time, urllib.request
+          import json, os, time, urllib.request
           from pathlib import Path
           base = 'https://www.italianmastersclub.it/imcmanager/'
           for attempt in range(6):
@@ -68,7 +69,13 @@ jobs:
                       with urllib.request.urlopen(req,timeout=20) as res:
                           if res.status != 200 or res.read() != (Path('imcmanager') / name).read_bytes():
                               raise RuntimeError('Live content mismatch: ' + name)
-                  print('IMC Manager live with all assets verified')
+                  request = urllib.request.Request(base + 'juventus-roster.php', headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
+                  with urllib.request.urlopen(request,timeout=20) as res:
+                      roster = json.load(res)
+                  ids = [row['id'] for row in roster.get('players',[])]
+                  if not (roster.get('ok') and roster.get('club_id') == 110 and ids and len(ids) == len(set(ids))):
+                      raise RuntimeError('Live Juventus roster invalid or unavailable')
+                  print('IMC Manager live; Juventus players verified:',len(ids))
                   break
               except Exception:
                   if attempt == 5:

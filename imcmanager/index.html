@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMC Manager</title><meta name="description" content="Scegli il tuo club e avvia una carriera in IMC Manager.">
-<link rel="stylesheet" href="/imcmanager/style.css"><script defer src="/imcmanager/leagues.js"></script><script defer src="/imcmanager/app.js"></script>
+<link rel="stylesheet" href="/imcmanager/style.css"><script defer src="/imcmanager/leagues.js"></script><script defer src="/imcmanager/app.js?v=juventus1"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar"><div class="brand"><span class="mark">IMC</span><strong>IMC Manager</strong></div><span class="edition">Prototipo · 2026/27</span></div></header>
@@ -15,9 +15,9 @@
   <form class="panel" id="create"><h2>La tua panchina</h2>
    <label for="manager">Manager</label><input id="manager" required maxlength="70" placeholder="Il tuo nome" autocomplete="off">
    <label for="club">Club</label><select id="club" required></select>
-   <label for="mode">Rosa iniziale</label><select id="mode"><option value="empty">Rosa vuota</option><option disabled value="active">Rosa attiva · non ancora disponibile</option></select>
-   <p class="note">La rosa attiva arriverà con l’import dei giocatori verificati. La carriera di prova si salva su questo browser.</p>
-   <button class="primary" type="submit">Inizia carriera</button><p class="message" id="create-status" role="status"></p>
+   <label for="mode">Rosa iniziale</label><select id="mode"><option value="empty">Rosa vuota</option><option id="active-mode" disabled value="active">Rosa attiva · Juventus</option></select>
+   <p class="note">La rosa attiva è disponibile in prova per la Juventus. Le carriere si salvano su questo browser.</p>
+   <button class="primary" id="start" type="submit">Inizia carriera</button><p class="message" id="create-status" role="status"></p>
   </form>
  </div>
 </section>
@@ -28,7 +28,9 @@
   <button type="button" class="tab" data-panel="calendar-panel">Calendario</button>
   <button type="button" class="tab" data-panel="table-panel">Classifica</button>
  </nav>
- <section class="panel" id="club-panel"><h2>Rosa e tattica</h2><p class="note">Rosa vuota. Puoi già salvare il modulo e l’impostazione tattica; giocatori e simulazione partite non sono ancora attivi.</p>
+ <section class="panel" id="club-panel"><h2>Rosa e tattica</h2><p class="note" id="roster-status"></p>
+  <div class="table-wrap" id="roster-wrap" hidden><table><thead><tr><th scope="col">Giocatore</th><th scope="col">Ruolo</th><th scope="col">Rating base</th></tr></thead><tbody id="roster-players"></tbody></table></div>
+  <p class="note">Puoi salvare modulo e impostazione tattica; la simulazione delle partite non è ancora attiva.</p>
   <form id="tactics"><div class="choices"><div><label for="shape">Modulo</label><select id="shape"></select></div><div><label for="tactic">Impostazione</label><select id="tactic"></select></div></div>
   <div id="pitch" class="pitch" aria-label="Anteprima del modulo"></div>
   <button class="primary" type="submit">Salva impostazioni</button><p class="message" id="tactic-status" role="status"></p></form>
