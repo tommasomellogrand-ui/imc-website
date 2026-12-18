@@ -21,10 +21,12 @@ try {
     $aliases=array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
     $sql="SELECT c.soccerwiki_club_id AS id,c.name,c.short_name,c.country_code,
         c.stadium_name,c.stadium_capacity,c.logo_url,l.soccerwiki_id AS league,l.name AS league_name,
-        l.country_code AS league_country,CASE WHEN c.squad_synced_at IS NULL THEN 0 ELSE COALESCE(p.total,0) END AS players
+        l.country_code AS league_country,COALESCE(p.total,0) AS players,c.squad_synced_at synced,COALESCE(o.away,0) AS away
         FROM imcm_clubs c
         LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
-        LEFT JOIN (SELECT club_id,COUNT(*) AS total FROM imcm_players GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id";
+        LEFT JOIN (SELECT club_id,COUNT(*) AS total FROM imcm_players GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id
+        LEFT JOIN (SELECT parent_club_id,COUNT(*) AS away FROM imcm_players WHERE parent_club_id IS NOT NULL
+                   GROUP BY parent_club_id) o ON o.parent_club_id=c.soccerwiki_club_id";
     if ($id!==null) $sql.=" WHERE c.soccerwiki_club_id=?";
     $stmt=$pdo->prepare($sql);
     $stmt->execute($id===null?[]:[$id]);
@@ -36,7 +38,8 @@ try {
         $clubs[]=['id'=>$cid,'name'=>$r['name'],'alias'=>$aliases[$cid]??null,'code'=>$r['short_name'],
             'country'=>$r['country_code'],'league'=>$league,'stadium'=>$r['stadium_name'],
             'capacity'=>$r['stadium_capacity']===null?null:(int)$r['stadium_capacity'],
-            'logo'=>imcm_crest($cid,$r['logo_url']),'players'=>(int)$r['players']];
+            'logo'=>imcm_crest($cid,$r['logo_url']),'players'=>(int)$r['players'],
+            'partial'=>!$r['synced'] && $r['players']>0,'away'=>(int)$r['away']];
     }
     if ($id!==null&&!$clubs) reply(['ok'=>false],404);
     reply(['ok'=>true,'clubs'=>$clubs,'leagues'=>(object)$leagues]);

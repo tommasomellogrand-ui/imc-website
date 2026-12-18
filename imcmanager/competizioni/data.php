@@ -21,16 +21,16 @@ try {
     $rosters = $members = [];
     $pdo->beginTransaction();
     $clubs = $pdo->query("SELECT c.soccerwiki_club_id, c.league_id, c.name,
-        (c.squad_synced_at IS NOT NULL AND EXISTS (
-            SELECT 1 FROM imcm_players p WHERE p.club_id=c.soccerwiki_club_id
-        )) AS has_roster
+        (p.club_id IS NOT NULL) AS has_roster,c.squad_synced_at synced
         FROM imcm_clubs c
         JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
+        LEFT JOIN (SELECT DISTINCT club_id FROM imcm_players) p ON p.club_id=c.soccerwiki_club_id
         ORDER BY c.name,c.soccerwiki_club_id");
     foreach ($clubs as $club) {
         $id = (int)$club['soccerwiki_club_id'];
         $league = (int)$club['league_id'];
-        $members[$league][] = ['id'=>$id,'name'=>$club['name'],'hasRoster'=>(bool)$club['has_roster']];
+        $members[$league][] = ['id'=>$id,'name'=>$club['name'],'hasRoster'=>(bool)$club['has_roster'],
+            'partial'=>!$club['synced'] && (bool)$club['has_roster']];
         if ($club['has_roster']) {
             $rosters[$league][] = ['id'=>$id,'name'=>$names[$id]??$club['name']];
         }

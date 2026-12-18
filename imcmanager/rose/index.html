@@ -7,8 +7,8 @@
 <meta name="description" content="Esplora le squadre di IMC Manager, i giocatori, i rating e i prestiti per campionato.">
 <link rel="stylesheet" href="../style.css?v=menu4">
 <link rel="stylesheet" href="./rose.css?v=1">
-<script defer src="../leagues.js"></script>
-<script defer src="./rose.js?v=local1"></script>
+<script defer src="../paesi.js?v=2"></script>
+<script defer src="./rose.js?v=rose3"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar">
@@ -19,16 +19,17 @@
 <p id="status" role="status">Caricamento delle squadre…</p>
 <section id="directory" hidden>
  <div class="heading">
-  <div><p class="eyebrow">STAGIONE 2026/27</p><h1>Rose club</h1></div>
+  <div><p class="eyebrow">ARCHIVIO CLUB</p><h1>Rose club</h1></div>
   <div class="stats" id="totals"></div>
  </div>
  <div class="filters">
   <label>Cerca squadra<input type="search" id="search" placeholder="Nome del club" autocomplete="off"></label>
   <label>Campionato<select id="division"><option value="">Tutti i campionati</option></select></label>
-  <label>Disponibilità<select id="availability"><option value="">Tutti i club</option><option value="ready">Con rosa</option><option value="waiting">In attesa</option></select></label>
+  <label>Disponibilità<select id="availability"><option value="">Tutti i club</option><option value="ready">Con giocatori</option><option value="partial">Rose parziali</option><option value="synced">Rose sincronizzate</option><option value="waiting">Senza giocatori</option></select></label>
  </div>
  <div class="result-line"><span id="results" role="status"></span><button id="clear" hidden>Azzera filtri</button></div>
  <div id="groups"></div>
+ <button id="more" type="button" hidden>Mostra altre squadre</button>
 </section>
 <section id="profile" hidden>
  <a class="back" href="./">← Tutte le squadre</a>

@@ -14,8 +14,7 @@
  }
  const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const fmt=n=>n==null?'—':n.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
- const leagues=globalThis.IMC_LEAGUES;
- const byClub=new Map(leagues.flatMap(l=>l.clubs.map(c=>[c,l])));
+ const nation=code=>globalThis.IMC_COUNTRIES[code]||code||'';
  function picture(url,name,cls){
   const box=node('span',name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),cls);
   if((cls==='crest'&&/^\/imcmanager\/assets\/logos\/clubs\/[1-9]\d*\.png$/.test(url))||/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
@@ -34,45 +33,85 @@
  function card(c){
   const a=link(null,c.id,'team');
   const box=node('div',null,'club-info');
-  box.append(node('strong',c.name),node('span',c.total?c.total+' giocatori':'Rosa in attesa',c.total?'ready':''));
+  box.append(node('strong',c.name),node('span',c.total?c.total+(c.total===1?' giocatore':' giocatori')+(c.updated?'':' · Parziale'):'Senza giocatori',c.total?'ready':''));
   a.append(picture(c.logo,c.name,'crest'),box);
   if(c.total){
    const avg=node('div',null,'avg');avg.append(node('strong',fmt(c.average)),node('span','Media'));a.append(avg);
   }
   a.append(node('span','›','arrow'));return a;
  }
- function directory(clubs){
-  const index=new Map(clubs.map(c=>[c.name,c]));
-  if(index.size!==byClub.size||[...byClub.keys()].some(n=>!index.has(n)))throw Error();
-  stats('totals',[[clubs.length,'Club'],[clubs.filter(c=>c.total).length,'Rose disponibili'],[clubs.reduce((sum,c)=>sum+(c.total||0),0).toLocaleString('it-IT'),'Giocatori']]);
-  for(const l of leagues)el('division').add(new Option(l.nation+' · '+l.name,l.id));
+ function directory(clubs,leagues){
+  const count=clubs.filter(c=>c.total).length;
+  const total=clubs.reduce((sum,c)=>sum+c.total,0);
+  const number=n=>n.toLocaleString('it-IT');
+  stats('totals',[[number(clubs.length),'Club'],[number(count),'Con giocatori'],[number(total),'In rosa']]);
+  const order=new Intl.Collator('it',{numeric:true,sensitivity:'base'});
+  const label=id=>leagues[id]?[nation(leagues[id].country),leagues[id].name].filter(Boolean).join(' · '):'Senza campionato';
+  const ids=Object.keys(leagues).sort((a,b)=>order.compare(label(a),label(b))||a-b);
+  for(const id of ids)el('division').add(new Option(label(id),id));
+  el('division').add(new Option('Senza campionato','nessuno'));
   const controls=['search','division','availability'];
   const params=new URLSearchParams(location.search);
+  const previous={ita:51,ita2:52,ger:39,ger2:40,fra:36,fra2:37,esp:89,esp2:90,eng:28,eng2:29};
+  if(Object.hasOwn(previous,params.get('division')))params.set('division',previous[params.get('division')]);
   for(const key of controls)el(key).value=params.get(key)||'';
+  const sections=new Map();
+  for(const c of clubs){
+   const key=c.leagueId?String(c.leagueId):'nessuno';
+   if(!sections.has(key))sections.set(key,{key,name:leagues[key]?.name||'Senza campionato',
+    country:leagues[key]?.country,teams:[],synced:0,ready:0});
+   const group=sections.get(key);
+   if(c.total){group.ready++;if(c.updated)group.synced++;}
+   c.terms=fold([c.name,c.official,c.id,nation(c.country)].join(' '));
+   group.teams.push(c);
+  }
+  const groups=[...sections.values()].sort((a,b)=>Number(!a.country)-Number(!b.country)||
+   b.synced-a.synced||Number(!a.ready)-Number(!b.ready)||order.compare(label(a.key),label(b.key)));
+  for(const g of groups)g.teams.sort((a,b)=>Number(!a.total)-Number(!b.total)||order.compare(a.name,b.name)||a.id-b.id);
+  const batch=60;
+  let visible=[],shown=0;
+  function more(){
+   const first=shown;
+   const dest=el('groups');
+   for(const {group,teams,offset} of visible){
+    const from=Math.max(0,first-offset),to=Math.min(teams.length,first+batch-offset);
+    if(to<=from)continue;
+    if(!from){
+     const section=node('section',null,'league-group');
+     const head=node('h2',group.name);
+     head.append(node('small',[nation(group.country),number(teams.length)+' club'].filter(Boolean).join(' · ')));
+     group.grid=node('div',null,'teams');
+     section.append(head,group.grid);dest.append(section);
+    }
+    const cards=teams.slice(from,to).map(card);
+    group.grid.append(...cards);
+    if(first&&first===shown)cards[0].focus({preventScroll:true});
+    shown+=cards.length;
+   }
+   const last=visible.at(-1);
+   el('more').hidden=!last||shown>=last.offset+last.teams.length;
+  }
   function draw(){
    const q=fold(el('search').value),division=el('division').value,availability=el('availability').value;
    const filters=new URLSearchParams();
    for(const key of controls)if(el(key).value)filters.set(key,el(key).value);
-   history.replaceState(null,'',location.pathname+(filters.size?'?'+filters:''));
-   el('clear').hidden=!filters.size;
-   const groups=[];
+   const url=location.pathname+(filters.toString()?'?'+filters:'');
+   if(url!==location.pathname+location.search)history.replaceState(null,'',url);
+   el('clear').hidden=!filters.toString();
    let count=0;
-   for(const l of leagues){
-    if(division&&division!==l.id)continue;
-    const teams=l.clubs.map(n=>index.get(n)).filter(c=>
-     (!q||fold(c.name+' '+c.official).includes(q))&&(!availability||Boolean(c.total)===(availability==='ready')));
-    if(!teams.length)continue;
-    count+=teams.length;
-    const section=node('section',null,'league-group');
-    const head=node('h2',l.name);head.append(node('small',l.nation+' · '+teams.length+' club'));
-    const grid=node('div',null,'teams');grid.append(...teams.map(card));
-    section.append(head,grid);groups.push({section,ready:teams.some(c=>c.total)});
+   visible=[];shown=0;
+   for(const group of groups){
+    if(division&&division!==group.key)continue;
+    const teams=group.teams.filter(c=>(!q||c.terms.includes(q))&&(!availability||
+     (availability==='waiting'?!c.total:c.total&&(availability==='ready'||(availability==='synced')===!!c.updated))));
+    if(teams.length){visible.push({group,teams,offset:count});count+=teams.length;}
    }
-   groups.sort((a,b)=>Number(b.ready)-Number(a.ready));
-   el('groups').replaceChildren(...groups.map(g=>g.section));
-   el('results').textContent=count?count+' squadre':'Nessuna squadra per questi filtri.';
+   el('groups').replaceChildren();
+   el('results').textContent=count?number(count)+(count===1?' squadra':' squadre'):'Nessuna squadra per questi filtri.';
+   more();
   }
   for(const key of controls)el(key).oninput=draw;
+  el('more').onclick=more;
   el('clear').onclick=()=>{for(const key of controls)el(key).value='';draw();};
   el('directory').hidden=false;draw();
  }
@@ -108,16 +147,15 @@
   el(where).replaceChildren(t);
  }
  function profile({club:c,players,out}){
-  const l=c.league?null:byClub.get(c.name);
   document.title=c.name+' · Rose club · IMC Manager';
-  el('competition').textContent=l?l.nation+' · '+l.name:(c.league||'');
+  el('competition').textContent=[nation(c.country),c.league||'Senza campionato'].filter(Boolean).join(' · ');
   el('club-name').textContent=c.name;
   const details=node('a','Scheda club →','back');
   details.href='../club/?id='+c.id;
   el('venue').after(details);
   el('badge').append(picture(c.logo,c.name,'crest'));
   el('venue').textContent=[c.stadium,c.capacity?c.capacity.toLocaleString('it-IT')+' posti':null].filter(Boolean).join(' · ');
-  el('date').textContent=c.total?'Aggiornata il '+c.updated.split('-').reverse().join('/'):'La rosa di questa squadra non è ancora stata importata.';
+  el('date').textContent=!c.total?'Nessun giocatore assegnato al momento.':c.updated?'Ultima sincronizzazione della rosa il '+c.updated.split('-').reverse().join('/'):'Rosa parziale. Sono visibili i giocatori importati finora.';
   el('player-filters').hidden=!c.total;
   if(c.total){
    stats('figures',[[c.total,'In rosa'],[fmt(c.average),'Media rating'],[c.loans,'In prestito da altri club']]);
@@ -134,12 +172,12 @@
  }
  async function start(){
   const club=new URLSearchParams(location.search).get('club');
-  const res=await fetch('./data.php'+(club!==null?'?club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
+  const res=await fetch('./data.php?v=rose3'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
   if(res.status===404){el('status').replaceChildren('Club non presente. ',linkBack());return;}
   if(!res.ok)throw Error();
   const data=await res.json();
   if(!data.ok)throw Error();
-  if(club===null)directory(data.clubs);else profile(data);
+  if(club===null)directory(data.clubs,data.leagues);else profile(data);
   el('status').hidden=true;
  }
  function linkBack(){const a=node('a','Tutte le squadre');a.href='./';return a;}

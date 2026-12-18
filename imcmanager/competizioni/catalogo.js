@@ -38,7 +38,7 @@
    const row=node('li',null,matches(club)?'match':'');
    const entry=node('a');
    entry.href='../club/?id='+club.id;
-   entry.append(node('span',club.name),node('small',club.hasRoster?'Con rosa ›':'Senza rosa ›'));
+   entry.append(node('span',club.name),node('small',club.partial?'Rosa parziale ›':club.hasRoster?'Con rosa ›':'Senza rosa ›'));
    row.append(entry);
    list.append(row);
   }
@@ -148,7 +148,7 @@
   byId('retry').hidden=true;
   byId('status').textContent='Caricamento delle competizioni…';
   try{
-   const response=await fetch('./data.php?v=2');
+   const response=await fetch('./data.php?v=rose3');
    if(!response.ok)throw Error();
    const data=await response.json();
    if(!data.ok||!data.items?.length)throw Error();

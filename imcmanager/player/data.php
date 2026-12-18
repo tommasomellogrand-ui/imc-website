@@ -42,7 +42,7 @@ try {
             if (in_array($field,$fields,true)) $cols.=",p.$field AS $alias";
         }
         $sql="SELECT $cols,p.shirt_number number,
-            o.name ownerName,l.name leagueName,l.soccerwiki_id league,c.squad_synced_at synced
+            o.name ownerName,l.name leagueName,l.soccerwiki_id league,c.soccerwiki_club_id roster_club
             $base LEFT JOIN imcm_clubs o ON o.soccerwiki_club_id=p.parent_club_id
             LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
             WHERE p.soccerwiki_player_id=?";
@@ -114,8 +114,8 @@ try {
         if ($detail) {
             $p['birth']=$valid?$date:null;
             $p['ownerName']=$names[$p['owner']]??$p['ownerName'];
-            $p['roster']=!empty($p['synced']);
-            unset($p['synced']);
+            $p['roster']=isset($p['roster_club']);
+            unset($p['roster_club']);
         } else unset($p['birth']);
         $rows[]=$p;
     }

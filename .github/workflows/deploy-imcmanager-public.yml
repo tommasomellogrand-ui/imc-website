@@ -112,10 +112,17 @@ jobs:
                           if not result.get('ok'):
                               raise RuntimeError('Club data unavailable')
                           return result
-                  clubs=read_roster('')['clubs']
+                  directory=read_roster('?v='+os.environ['GITHUB_SHA'])
+                  clubs=directory['clubs']
+                  totals=directory['summary']
                   expected=json.loads(Path('imcmanager/rose/clubs.json').read_text())
-                  if len(clubs)!=len(expected) or {c['name']:c['id'] for c in clubs}!=expected:
+                  directory_ids={c['id']:c for c in clubs}
+                  if len(directory_ids)!=len(clubs) or any(directory_ids[cid]['name']!=name for name,cid in expected.items()):
                       raise RuntimeError('Club directory mismatch')
+                  if (sum(c['total'] for c in clubs)!=totals['linked']
+                          or totals['players']!=totals['linked']+totals['unlinked']
+                          or any(c['loans']>c['total'] or c['total']<0 for c in clubs)):
+                      raise RuntimeError('Invalid SQLite roster totals')
                   catalog_req=urllib.request.Request(base + 'competizioni/data.php?release=' + os.environ['GITHUB_SHA'],
                       headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
                   with urllib.request.urlopen(catalog_req,timeout=20) as res:
@@ -152,23 +159,29 @@ jobs:
                       raise RuntimeError('Unlisted club lookup mismatch')
                   print('Global SQLite roster lookup verified')
                   active=[c for c in clubs if c['total']]
-                  active.extend(dict(c,total=c['players'],loans=None) for c in world if c['players'] and c['id'] not in expected.values())
-                  print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] or 0 for c in active))
+                  if set(by_id)!=set(directory_ids): raise RuntimeError('Global roster directory mismatch')
+                  print('SQLite rosters:',len(active),'players:',totals['linked'],'unlinked:',totals['unlinked'],'loans:',totals['loans'])
+                  # Counts above cover the entire snapshot. Check individual links for each kind of roster.
+                  tests={110:directory_ids[110]}
+                  for group in ([c for c in active if c['updated']], [c for c in active if not c['updated']],
+                                [c for c in active if c['loans']], [c for c in active if not c['leagueId']],
+                                [c for c in clubs if not c['total']]):
+                      for c in group[:2]: tests[c['id']]=c
                   checked=set()
-                  for club in active + [c for c in clubs if not c['total']][:1]:
-                      detail=read_roster('?club='+str(club['id']))
+                  for club in tests.values():
+                      detail=read_roster('?v='+os.environ['GITHUB_SHA']+'&club='+str(club['id']))
+                      current=detail['club']
                       members=detail['players']
                       if club['id']==110 and {p['id'] for p in members} != set(ids):
                           raise RuntimeError('Juventus inconsistent across views')
                       member_ids={p['id'] for p in members}
-                      if (detail['club']['id']!=club['id'] or len(members)!=(club['total'] or 0)
+                      if (current['id']!=club['id'] or len(members)!=current['total']
                               or len(member_ids)!=len(members) or member_ids & checked
                               or any(p['id'] in member_ids for p in detail['out'])
-                              or (club['loans'] is not None and sum(bool(p['otherClub']) for p in members)!=club['loans'])):
+                              or sum(bool(p['otherClub']) for p in members)!=current['loans']):
                           raise RuntimeError('Club roster mismatch: '+club['name'])
                       checked.update(member_ids)
-                  if len(checked)!=sum(c['players'] for c in world): raise RuntimeError('Global roster count mismatch')
-                  print('Verified unique players and loans:',len(checked))
+                  print('Checked player links and loans:',len(checked))
                   def players(query):
                       req=urllib.request.Request(base+'player/data.php?'+query+'&release='+os.environ['GITHUB_SHA'],
                           headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
@@ -177,12 +190,15 @@ jobs:
                               raise RuntimeError('Player data source mismatch')
                           return json.load(res)
                   listing=players('filtri=1')
-                  if not listing['ok'] or listing['total']<len(checked) or listing['total']!=listing['matches']:
+                  if not listing['ok'] or listing['total']<totals['linked'] or listing['total']!=listing['matches']:
                       raise RuntimeError('Player directory mismatch')
                   sample=listing['players'][0]
                   card=players('id='+str(sample['id']))['players']
                   if len(card)!=1 or any(card[0][k]!=v for k,v in sample.items()):
                       raise RuntimeError('Player detail mismatch')
+                  if sample['club'] in directory_ids and (not card[0]['roster'] or sample['id'] not in {
+                          p['id'] for p in read_roster('?v='+os.environ['GITHUB_SHA']+'&club='+str(sample['club']))['players']}):
+                      raise RuntimeError('Player missing from roster')
                   if players('q='+str(sample['id']))['players']!=[sample]:
                       raise RuntimeError('Player search mismatch')
                   if not players('q='+urllib.parse.quote(sample['name']))['matches']:

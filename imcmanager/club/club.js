@@ -27,6 +27,10 @@
  }
  const leagueName=c=>leagues[c.league]?.name||'Senza campionato';
  const seats=c=>c.capacity?fmt(c.capacity)+' posti':'Capienza non indicata';
+ function size(c){
+  if(!c.players)return c.away?'Solo prestiti in uscita':'Senza rosa';
+  return fmt(c.players)+(c.players===1?' giocatore':' giocatori')+(c.partial?' · Parziale':'');
+ }
  function team(c){
   const url=new URL(location.href);
   url.searchParams.set('id',c.id);
@@ -38,7 +42,7 @@
   const venue=node('div',null,'venue');
   venue.append(node('span',c.stadium||'Stadio non indicato'),node('small',seats(c)));
   const league=node('span',leagueName(c),'division');
-  a.append(identity,league,venue,node('span',c.players?fmt(c.players)+' giocatori':'Senza rosa',c.players?'available':'pending'),node('span','›','arrow'));
+  a.append(identity,league,venue,node('span',size(c),c.players?'available':'pending'),node('span','›','arrow'));
   return a;
  }
  function profile(c){
@@ -59,9 +63,9 @@
   fact('Capienza',c.capacity?fmt(c.capacity)+' posti':'Non indicata');
   const roster=node('div',null,'panel squad');
   const status=node('div');
-  status.append(node('h2','Rosa'),node('span',c.players?fmt(c.players)+' giocatori':'Rosa non ancora importata'));
+  status.append(node('h2','Rosa'),node('span',size(c)));
   roster.append(status);
-  if(c.players)roster.append(link('Vedi rosa →','../rose/?club='+c.id,'primary'));
+  if(c.players||c.away)roster.append(link(c.players?'Vedi rosa →':'Vedi prestiti →','../rose/?club='+c.id,'primary'));
   el('detail').replaceChildren(header,facts,roster);
   el('profile').hidden=false;
  }
@@ -137,7 +141,7 @@
   const id=params.get('id');el('retry').hidden=true;
   el('status').textContent='Caricamento dei club…';
   try{
-   const res=await fetch('./data.php?v=2'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
+   const res=await fetch('./data.php?v=rose3'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
    if(res.status===400||res.status===404){el('status').replaceChildren('Club non trovato. ',link('Tutti i club','./'));return;}
    if(!res.ok)throw Error();
    const data=await res.json();
