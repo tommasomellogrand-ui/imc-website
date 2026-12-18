@@ -1,0 +1,154 @@
+name: IMC Manager SQLite competition logos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-cmplogos01-once.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Validate competition IDs, copy logos to Aruba and verify originals over HTTPS
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, json, io, hashlib, urllib.request, time, struct, zlib, secrets
+          from ftplib import FTP_TLS,error_perm
+          from concurrent.futures import ThreadPoolExecutor
+          base='https://www.italianmastersclub.it/imcmanager/'
+          
+          def get(url,kind):
+              for i in range(3):
+                  try:
+                      req=urllib.request.Request(url,headers={'Accept':kind,'Cache-Control':'no-cache','User-Agent':'IMC-Manager/1.0'})
+                      with urllib.request.urlopen(req,timeout=18) as res:
+                          if res.status!=200 or res.geturl()!=url: raise ValueError('Unexpected URL or status')
+                          if kind=='application/json':
+                              if res.headers.get('X-IMC-Source')!='SQLite': raise ValueError('Unexpected source')
+                              return json.load(res)
+                          b=res.read(2100000)
+                          if len(b)>=2100000 or not res.headers.get_content_type().startswith('image/'): raise ValueError('Invalid image')
+                          return b
+                  except Exception as e:
+                      if i==2: raise
+                      time.sleep(i+1)
+          import re, subprocess
+          source='https://cdn.soccerwiki.org/images/logos/'
+          prefix='assets/logos/competitions/'
+          expected=["leagues/51.png","leagues/52.png","leagues/28.png","leagues/29.png","leagues/89.png","leagues/90.png","leagues/39.png","leagues/40.png","leagues/36.png","leagues/37.png","cups/5.png","cups/80.png","cups/2.png","cups/106.png","cups/23.png","cups/101.png","cups/42.png","cups/92.png","cups/24.png","cups/154.png","cups/30.png","cups/94.png","cups/218.png","cups/108.png","cups/10.png"]
+          catalog=get(base+'competizioni/data.php?release='+os.environ['GITHUB_SHA'],'application/json')['items']
+          lookup={(c['kind'],c['id']):c['logo'] for c in catalog}
+          if len(lookup)!=len(catalog): raise RuntimeError('Duplicate IDs')
+          targets={}
+          for key in expected:
+              match=re.fullmatch(r'(league|cup)s/([1-9]\d*)(?:_\d+)?\.(png|jpg)',key)
+              if not match: raise ValueError(key)
+              kind,cid,ext=match.groups()
+              path=kind+'s/'+cid+'.'+ext
+              if lookup[(kind,int(cid))] not in (source+key,'/imcmanager/'+prefix+path): raise ValueError(key)
+              targets[path]=key
+          if len(targets)!=len(expected): raise ValueError('Duplicate destinations')
+          def download(path):
+              try:
+                  b=get(source+targets[path],'image/png,image/jpeg')
+                  fmt='png' if b.startswith(b'\x89PNG\r\n\x1a\n') and b.endswith(b'IEND\xaeB\x60\x82') else 'jpg' if b.startswith(b'\xff\xd8\xff') and b.rstrip(b'\x00\r\n ').endswith(b'\xff\xd9') else None
+                  if not fmt or not path.endswith('.'+fmt): raise ValueError('Unexpected format '+str(b[:8]))
+                  info=json.loads(subprocess.check_output(['php','-r','echo json_encode(getimagesizefromstring(stream_get_contents(STDIN)));'],input=b))
+                  if not info or not all(8<=info[str(i)]<=4096 for i in [0,1]): raise ValueError('Bad dimensions')
+                  if fmt=='png':
+                      p=8; raw=[]
+                      while p<len(b):
+                          n=struct.unpack('>I',b[p:p+4])[0]
+                          chunk=b[p+4:p+8+n]
+                          if zlib.crc32(chunk)!=struct.unpack('>I',b[p+8+n:p+12+n])[0]: raise ValueError('CRC')
+                          if chunk[:4]==b'IDAT': raw.append(chunk[4:])
+                          p+=12+n
+                      if not zlib.decompress(b''.join(raw)): raise ValueError('Pixels')
+                  return path,b
+              except Exception as e:
+                  print('IMCM_REVIEW',path,str(e)[:100])
+                  return path,None
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          
+          
+          def enter(ftp,folder):
+              try: ftp.cwd(folder)
+              except error_perm as e:
+                  if not str(e).startswith('550'): raise
+                  ftp.mkd(folder)
+                  ftp.cwd(folder)
+          def check(path,b):
+              if get(base+prefix+path,'image/png,image/jpeg')!=b: raise RuntimeError('HTTPS mismatch '+path)
+              return len(b)
+          def upload(paths):
+              ftp=None
+              try:
+                  for path in paths:
+                      folder,name=path.split('/')
+                      b=files[path]
+                      for attempt in range(3):
+                          tmp=None
+                          try:
+                              if ftp is None: ftp=connect()
+                              ftp.cwd('/www.italianmastersclub.it/imcmanager/'+prefix+folder)
+                              names={n.split('/')[-1] for n in ftp.nlst()}
+                              if name in names:
+                                  buf=io.BytesIO()
+                                  ftp.retrbinary('RETR '+name,buf.write)
+                                  if buf.getvalue()!=b: raise RuntimeError('Different file exists: '+name)
+                              else:
+                                  tmp=secrets.token_hex(16)+'.'+name.split('.')[-1]
+                                  ftp.storbinary('STOR '+tmp,io.BytesIO(b))
+                                  ftp.rename(tmp,name)
+                                  tmp=None
+                              checks[path]=checker.submit(check,path,b)
+                              break
+                          except Exception:
+                              if ftp:
+                                  if tmp:
+                                      try: ftp.delete(tmp)
+                                      except Exception: pass
+                                  ftp.close()
+                                  ftp=None
+                              if attempt==2: raise
+                              time.sleep(2+attempt)
+              finally:
+                  if ftp: ftp.close()
+          sizes=[]
+          seen={}
+          order=list(targets)
+          for start in range(0,len(order),25):
+              batch=order[start:start+25]
+              with ThreadPoolExecutor(max_workers=4) as pool:
+                  files={p:b for p,b in pool.map(download,batch) if b}
+              for path,b in files.items():
+                  digest=hashlib.sha256(b).hexdigest()
+                  if digest in seen: print('IMCM_SAME_SOURCE',path,seen[digest])
+                  seen[digest]=path
+              if not start and files:
+                  with connect() as ftp:
+                      ftp.cwd('assets/logos')
+                      enter(ftp,'competitions')
+                      for d in ['leagues','cups']:
+                          enter(ftp,d)
+                          ftp.cwd('..')
+              checks={}
+              with ThreadPoolExecutor(max_workers=4) as checker, ThreadPoolExecutor(max_workers=3) as pool:
+                  list(pool.map(upload,[list(files)[i::3] for i in range(3)]))
+                  sizes.extend(checks[p].result() for p in files)
+              print('IMCM_BATCH',start//25+1,len(files),len(batch),sum(map(len,files.values())),flush=True)
+          print('IMCM_TOTAL',len(sizes),sum(sizes),len(seen))
+          if len(sizes)!=len(targets): raise ValueError('Review unresolved files')
+          PY
