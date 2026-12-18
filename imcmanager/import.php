@@ -81,6 +81,7 @@ function saveRows(PDO $db,string $type,array $rows,string $now,bool $roster=fals
             $values[$k]=$v;
         }
         if (!$prev && $type!=='players') ensure(isset($values['name']));
+        if (!$prev && $type==='competitions') ensure(isset($values['source_url'],$values['country_codes'],$values['type']),'incomplete_competition');
         $changed=!$prev;
         if ($prev) foreach ($values as $k=>$v) {
             if ($prev[$k]!==$v) { $changed=true; break; }
@@ -136,7 +137,7 @@ function verifyImport(PDO $db,string $now):array {
     $club=['soccerwiki_club_id'=>$cid,'name'=>"Test à l'essai",'country_code'=>'ITA','league_id'=>$cid];
     $player=['soccerwiki_player_id'=>$pid,'club_id'=>$cid,'parent_club_id'=>null,'surname'=>'Prova','positions'=>'GK','rating'=>81,'date_of_birth'=>'2000-01-01','nationality_code'=>'ITA'];
     $batch=['action'=>'roster','club'=>$club,'players'=>[$player]];
-    $cup=['action'=>'competitions','rows'=>[['soccerwiki_kind'=>'league','soccerwiki_id'=>$cid,'name'=>'Test','country_codes'=>['ITA'],'type'=>'league','scope'=>'national','active'=>1]]];
+    $cup=['action'=>'competitions','rows'=>[['soccerwiki_kind'=>'league','soccerwiki_id'=>$cid,'name'=>'Test','source_url'=>'https://en.soccerwiki.org/league.php?leagueid=999999991','country_codes'=>['ITA'],'type'=>'league','scope'=>'national','active'=>1]]];
     $out=[];
     $out[]=applyData($db,$cup,$now);
     $out[]=applyData($db,['action'=>'clubs','rows'=>[$club]],$now);
