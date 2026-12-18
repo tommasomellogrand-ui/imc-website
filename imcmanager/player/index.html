@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player · IMC Manager</title>
+<meta name="description" content="Cerca i giocatori di IMC Manager per nome, ID, ruolo, nazionalità e club. Consulta i profili e i prestiti.">
+<link rel="stylesheet" href="../style.css?v=menu4">
+<link rel="stylesheet" href="../club/club.css?v=1">
+<link rel="stylesheet" href="./player.css?v=1">
+<script defer src="../paesi.js?v=1"></script>
+<script defer src="./player.js?v=1"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="/imcmanager/?v=menu4"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
+<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=menu4">Club</a><a href="/imcmanager/player/?v=menu4" aria-current="page">Player</a><a href="/imcmanager/competizioni/?v=menu4">Competizioni</a><a href="/imcmanager/rose/?v=menu4">Rose club</a></nav>
+</div></header>
+<main class="wrap">
+<p id="status" role="status">Caricamento dei giocatori…</p>
+<button id="retry" hidden>Riprova</button>
+<noscript>Attiva JavaScript per consultare i giocatori.</noscript>
+<section id="archive" hidden>
+ <div class="headline">
+  <div><p class="eyebrow">Archivio giocatori</p><h1>Player</h1></div>
+  <div id="totals"></div>
+ </div>
+ <div class="panel filters">
+  <label>Cerca<input type="search" id="q" maxlength="64" placeholder="Giocatore, club o ID" autocomplete="off"></label>
+  <label>Club<select id="club"><option value="">Tutti i club</option></select></label>
+  <label>Nazionalità<select id="nazione"><option value="">Tutte le nazionalità</option></select></label>
+  <label>Reparto<select id="ruolo"><option value="">Tutti i reparti</option><option value="P">Portieri</option><option value="D">Difensori</option><option value="C">Centrocampisti</option><option value="A">Attaccanti</option></select></label>
+  <label>Ordina per<select id="ordine"><option value="">Rating più alto</option><option value="nome">Cognome A–Z</option><option value="eta">Più giovani</option></select></label>
+  <label class="loan"><input id="prestito" type="checkbox">Solo in prestito</label>
+ </div>
+ <div class="line"><strong id="count" role="status"></strong><button id="clear" type="button">Azzera filtri</button></div>
+ <div id="results"></div>
+ <nav id="pages" aria-label="Pagine dei giocatori" hidden>
+  <button type="button" id="prev">‹ Indietro</button><span id="current"></span><button type="button" id="next">Avanti ›</button>
+ </nav>
+</section>
+<section id="profile" hidden>
+ <a href="./" id="back">← Tutti i giocatori</a>
+ <div id="detail"></div>
+</section>
+</main>
+<footer class="wrap">IMC Manager · Dati SoccerWiki</footer>
+</body></html>

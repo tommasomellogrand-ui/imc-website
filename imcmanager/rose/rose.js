@@ -93,7 +93,10 @@
   const body=t.createTBody();
   for(const p of players){
    const row=body.insertRow(),th=node('th'),person=node('div',null,'person'),info=node('div');
-   th.scope='row';info.append(node('strong',p.name),node('small',p.nation));
+   const profile=node('a',p.name);
+   profile.href='../player/?id='+p.id;
+   const name=node('strong');name.append(profile);
+   th.scope='row';info.append(name,node('small',p.nation));
    if(p.otherClub){
     const loan=node('small',away?'In prestito a ':'In prestito da ','loan');
     loan.append(p.otherId?link(p.otherClub,p.otherId):p.otherClub);info.append(loan);

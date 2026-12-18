@@ -19,7 +19,9 @@ jobs:
       - name: Validate release
         run: |
           set -eu
-          for name in master.php import.php app.js leagues.js style.css index.html juventus-roster.php rose/index.html rose/data.php rose/rose.js rose/rose.css rose/clubs.json competizioni/index.html competizioni/catalogo.js competizioni/catalogo.css competizioni/data.php paesi.js club/index.html club/data.php club/club.js club/club.css; do test -s "imcmanager/$name"; done
+          for name in master.php import.php app.js leagues.js style.css index.html juventus-roster.php rose/index.html rose/data.php rose/rose.js rose/rose.css rose/clubs.json competizioni/index.html competizioni/catalogo.js competizioni/catalogo.css competizioni/data.php paesi.js club/index.html club/data.php club/club.js club/club.css player/index.html player/player.css player/player.js player/data.php; do test -s "imcmanager/$name"; done
+          php -l imcmanager/player/data.php
+          node --check imcmanager/player/player.js
           php -l imcmanager/club/data.php
           node --check imcmanager/club/club.js
           node --check imcmanager/paesi.js
@@ -63,7 +65,7 @@ jobs:
                       raise
                   ftp.mkd('imcmanager')
                   ftp.cwd('imcmanager')
-              for folder in ('rose','competizioni','club'):
+              for folder in ('rose','competizioni','club','player'):
                   try:
                       ftp.cwd(folder)
                       ftp.cwd('..')
@@ -71,7 +73,7 @@ jobs:
                       if not str(e).startswith('550'):
                           raise
                       ftp.mkd(folder)
-              for name in ('master.php','import.php','paesi.js','club/data.php','club/club.css','club/club.js','club/index.html','rose/clubs.json','competizioni/data.php','rose/data.php','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html','juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
+              for name in ('master.php','import.php','paesi.js','player/data.php','player/player.js','player/player.css','player/index.html','club/data.php','club/club.css','club/club.js','club/index.html','rose/clubs.json','competizioni/data.php','rose/data.php','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html','juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
                   data = (Path('imcmanager') / name).read_bytes()
                   ftp.storbinary('STOR ' + name, io.BytesIO(data))
                   readback = io.BytesIO()
@@ -82,12 +84,12 @@ jobs:
       - name: Verify the live release
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request
+          import json, os, time, urllib.request, urllib.parse
           from pathlib import Path
           base = 'https://www.italianmastersclub.it/imcmanager/'
           for attempt in range(6):
               try:
-                  for name in ('index.html','paesi.js','club/index.html','club/club.css','club/club.js','app.js','leagues.js','style.css','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html'):
+                  for name in ('index.html','paesi.js','player/index.html','player/player.js','player/player.css','club/index.html','club/club.css','club/club.js','app.js','leagues.js','style.css','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html'):
                       path = name.removesuffix('index.html')
                       req = urllib.request.Request(base + path + '?release=' + os.environ['GITHUB_SHA'],
                           headers={'User-Agent':'IMC-Deploy-Verify/1.0','Cache-Control':'no-cache'})
@@ -151,7 +153,7 @@ jobs:
                   print('Global SQLite roster lookup verified')
                   active=[c for c in clubs if c['total']]
                   active.extend(dict(c,total=c['players'],loans=None) for c in world if c['players'] and c['id'] not in expected.values())
-                  print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] for c in active))
+                  print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] or 0 for c in active))
                   checked=set()
                   for club in active + [c for c in clubs if not c['total']][:1]:
                       detail=read_roster('?club='+str(club['id']))
@@ -167,6 +169,25 @@ jobs:
                       checked.update(member_ids)
                   if len(checked)!=sum(c['players'] for c in world): raise RuntimeError('Global roster count mismatch')
                   print('Verified unique players and loans:',len(checked))
+                  def players(query):
+                      req=urllib.request.Request(base+'player/data.php?'+query+'&release='+os.environ['GITHUB_SHA'],
+                          headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
+                      with urllib.request.urlopen(req,timeout=25) as res:
+                          if res.headers.get('X-IMC-Source')!='SQLite':
+                              raise RuntimeError('Player data source mismatch')
+                          return json.load(res)
+                  listing=players('filtri=1')
+                  if not listing['ok'] or listing['total']<len(checked) or listing['total']!=listing['matches']:
+                      raise RuntimeError('Player directory mismatch')
+                  sample=listing['players'][0]
+                  card=players('id='+str(sample['id']))['players']
+                  if len(card)!=1 or any(card[0][k]!=v for k,v in sample.items()):
+                      raise RuntimeError('Player detail mismatch')
+                  if players('q='+str(sample['id']))['players']!=[sample]:
+                      raise RuntimeError('Player search mismatch')
+                  if not players('q='+urllib.parse.quote(sample['name']))['matches']:
+                      raise RuntimeError('Player name search mismatch')
+                  print('SQLite players verified:',listing['total'],'clubs:',len(listing['clubs']),'nations:',len(listing['nations']))
                   break
               except Exception:
                   if attempt == 5:
