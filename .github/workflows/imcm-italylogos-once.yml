@@ -1,0 +1,101 @@
+name: IMC Manager SQLite Serie A crest archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-italylogos-once.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate twenty club IDs, copy original PNGs to Aruba and compare live files
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, json, io, hashlib, urllib.request, time, struct, zlib, secrets
+          from ftplib import FTP_TLS,error_perm
+          from concurrent.futures import ThreadPoolExecutor
+          base='https://www.italianmastersclub.it/imcmanager/'
+          expected={"Atalanta":96,"Bologna":98,"Cagliari":100,"Como":1671,"Fiorentina":107,"Frosinone":858,"Genoa":108,"Inter":109,"Juventus":110,"Lazio":111,"Lecce":112,"Milan":115,"Monza":867,"Napoli":746,"Parma":118,"Roma":123,"Sassuolo":862,"Torino":128,"Udinese":131,"Venezia":132}
+          def get(url,kind):
+              for i in range(3):
+                  try:
+                      req=urllib.request.Request(url,headers={'Accept':kind,'Cache-Control':'no-cache','User-Agent':'IMC-Manager/1.0'})
+                      with urllib.request.urlopen(req,timeout=18) as res:
+                          if res.status!=200 or res.geturl()!=url: raise ValueError('Unexpected URL or status')
+                          if kind=='application/json':
+                              if res.headers.get('X-IMC-Source')!='SQLite': raise ValueError('Unexpected source')
+                              return json.load(res)
+                          b=res.read(2100000)
+                          if len(b)>=2100000 or not b.startswith(b'\x89PNG\r\n\x1a\n') or not b.endswith(b'IEND\xaeB\x60\x82'): raise ValueError('Invalid PNG '+str((len(b),res.headers.get_content_type())))
+                          return b
+                  except Exception as e:
+                      if i==2: raise
+                      time.sleep(i+1)
+          world=get(base+'club/data.php?release='+os.environ['GITHUB_SHA'],'application/json')['clubs']
+          clubs={c['id']:c for c in world if c['league']==51}
+          if len(clubs)!=20 or set(clubs)!=set(expected.values()): raise RuntimeError('Serie A mismatch')
+          def readcrest(cid):
+              url=clubs[cid]['logo']
+              if url!='https://cdn.soccerwiki.org/images/logos/clubs/'+str(cid)+'.png': raise ValueError('Unexpected crest URL')
+              b=get(url,'image/png')
+              w,h=struct.unpack('>II',b[16:24])
+              if not (16<=w<=2048 and 16<=h<=2048): raise ValueError('Size')
+              p=8; chunks=[]; raw=[]
+              while p<len(b):
+                  n=struct.unpack('>I',b[p:p+4])[0]
+                  chunk=b[p+4:p+8+n]
+                  if zlib.crc32(chunk)!=struct.unpack('>I',b[p+8+n:p+12+n])[0]: raise ValueError('CRC')
+                  chunks.append(chunk[:4])
+                  if chunk[:4]==b'IDAT': raw.append(chunk[4:])
+                  p+=12+n
+              if chunks[0]!=b'IHDR' or not zlib.decompress(b''.join(raw)): raise ValueError('Pixels')
+              print('IMCM_PNG',cid,w,h,len(b),b[25] in (4,6) or b'tRNS' in chunks)
+              return cid,b
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              files=dict(pool.map(readcrest,sorted(clubs)))
+          if len(set(files.values()))!=20: raise ValueError('Duplicate images')
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          
+          ftp=connect()
+          try:
+              for folder in ('assets','logos','clubs'):
+                  try: ftp.cwd(folder)
+                  except error_perm as e:
+                      if not str(e).startswith('550'): raise
+                      ftp.mkd(folder)
+                      ftp.cwd(folder)
+              names={x.split('/')[-1] for x in ftp.nlst()}
+              for cid,b in files.items():
+                  name=str(cid)+'.png'
+                  if name in names:
+                      buf=io.BytesIO()
+                      ftp.retrbinary('RETR '+name,buf.write)
+                      if buf.getvalue()!=b: raise RuntimeError('Different file exists: '+name)
+                  else:
+                      temp=secrets.token_hex(16)+'.png'
+                      ftp.storbinary('STOR '+temp,io.BytesIO(b))
+                      ftp.rename(temp,name)
+                  print('IMCM_STORED',name)
+          finally:
+              ftp.close()
+          def verify(cid):
+              actual=get(base+'assets/logos/clubs/'+str(cid)+'.png','image/png')
+              if actual!=files[cid]: raise RuntimeError('Readback mismatch')
+              return len(actual)
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              sizes=list(pool.map(verify,files))
+          print('IMCM_TOTAL',len(sizes),sum(sizes),min(sizes),max(sizes))
+          PY
