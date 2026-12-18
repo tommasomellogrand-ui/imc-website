@@ -13,7 +13,7 @@
   EGY:"Egitto", ELS:"El Salvador", ENG:"Inghilterra", EQG:"Guinea Equatoriale", ERI:"Eritrea", ESP:"Spagna",
   EST:"Estonia", ETH:"Etiopia", FIN:"Finlandia", FJI:"Figi", FRA:"Francia", FRO:"Isole Fær Øer",
   GAB:"Gabon", GAM:"Gambia", GEO:"Georgia", GER:"Germania", GHA:"Ghana", GIB:"Gibilterra",
-  GNB:"Guinea-Bissau", GRE:"Grecia", GRL:"Groenlandia", GRN:"Grenada", GUA:"Guatemala", GUF:"Guyana Francese",
+  GLP:"Guadalupa", GNB:"Guinea-Bissau", GRE:"Grecia", GRL:"Groenlandia", GRN:"Grenada", GUA:"Guatemala", GUF:"Guyana Francese",
   GUI:"Guinea", GUY:"Guyana", HAI:"Haiti", HKG:"RAS di Hong Kong", HON:"Honduras", HUN:"Ungheria",
   IDN:"Indonesia", IND:"India", IRL:"Irlanda", IRN:"Iran", IRQ:"Iraq", ISL:"Islanda",
   ISR:"Israele", ITA:"Italia", JAM:"Giamaica", JOR:"Giordania", JPN:"Giappone", KAZ:"Kazakistan",
