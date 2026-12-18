@@ -1,5 +1,17 @@
 'use strict';
 (()=>{
+ const archive='?v=rose261218b';
+ // Cached pages using leagues.js lack the country map and the paging button.
+ function loadCountries(){
+  if(globalThis.IMC_COUNTRIES)return Promise.resolve();
+  return new Promise(resolve=>{
+   const script=document.createElement('script');
+   const timer=setTimeout(resolve,3500);
+   script.onload=script.onerror=()=>{clearTimeout(timer);resolve();};
+   script.src='../paesi.js?v=2';
+   document.head.append(script);
+  });
+ }
  const el=id=>document.getElementById(id);
  function node(tag,text,cls){
   const n=document.createElement(tag);
@@ -9,12 +21,12 @@
  }
  function link(name,id,cls){
   const a=node('a',name,cls);
-  a.href='?v=italia2627&club='+id;
+  a.href=archive+'&club='+id;
   return a;
  }
  const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const fmt=n=>n==null?'—':n.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
- const nation=code=>globalThis.IMC_COUNTRIES[code]||code||'';
+ const nation=code=>globalThis.IMC_COUNTRIES?.[code]||code||'';
  function picture(url,name,cls){
   const box=node('span',name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),cls);
   if((cls==='crest'&&/^\/imcmanager\/assets\/logos\/clubs\/[1-9]\d*\.(?:png|jpg)$/.test(url))||/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
@@ -41,6 +53,16 @@
   a.append(node('span','›','arrow'));return a;
  }
  function directory(clubs,leagues,divisions={}){
+  if(!el('more')){
+   const button=node('button','Mostra altre squadre');
+   button.id='more';button.type='button';button.hidden=true;
+   el('groups').after(button);
+  }
+  const availability=el('availability');
+  if(!availability.querySelector('option[value="partial"]')){
+   availability.replaceChildren(new Option('Tutti i club',''),new Option('Con giocatori','ready'),
+    new Option('Rose parziali','partial'),new Option('Rose sincronizzate','synced'),new Option('Senza giocatori','waiting'));
+  }
   const remap=new Map();
   if(divisions['FRA-2627-4C'])delete leagues[360];
   for(const d of Object.values(divisions)){
@@ -104,7 +126,7 @@
    const q=fold(el('search').value),division=el('division').value,availability=el('availability').value;
    const filters=new URLSearchParams();
    for(const key of controls)if(el(key).value)filters.set(key,el(key).value);
-   const url=location.pathname+(filters.toString()?'?'+filters:'');
+   const url=location.pathname+archive+(filters.toString()?'&'+filters:'');
    if(url!==location.pathname+location.search)history.replaceState(null,'',url);
    el('clear').hidden=!filters.toString();
    let count=0;
@@ -181,17 +203,27 @@
   el('profile').hidden=false;
  }
  async function start(){
+  const countryMap=loadCountries();
+  const back=el('profile').querySelector('.back');
+  if(back)back.href=archive;
   const club=new URLSearchParams(location.search).get('club');
-  const res=await fetch('./data.php?v=italia2627'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
-  if(res.status===404){el('status').replaceChildren('Club non presente. ',linkBack());return;}
-  if(!res.ok)throw Error();
-  const data=await res.json();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),30000);
+  let data;
+  try{
+   const res=await fetch('./data.php'+archive+(club!==null?'&club='+encodeURIComponent(club):''),{signal:controller.signal,cache:'no-cache'});
+   if(res.status===404){el('status').replaceChildren('Club non presente. ',linkBack());return;}
+   if(!res.ok)throw Error('HTTP '+res.status);
+   data=await res.json();
+  }finally{clearTimeout(timer);}
+  await countryMap;
   if(!data.ok)throw Error();
   if(club===null)directory(data.clubs,data.leagues,data.divisions);else profile(data);
   el('status').hidden=true;
  }
- function linkBack(){const a=node('a','Tutte le squadre');a.href='./';return a;}
- start().catch(()=>{
+ function linkBack(){const a=node('a','Tutte le squadre');a.href=archive;return a;}
+ start().catch(error=>{
+  console.error('Caricamento rose',error);
   const retry=node('button','Riprova');retry.onclick=()=>location.reload();
   el('status').replaceChildren('Dati temporaneamente non disponibili. ',retry,' ',linkBack());
  });
