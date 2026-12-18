@@ -1,0 +1,57 @@
+name: IMC Manager slot 010 - check profile discrepancies
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-slot010-profile-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify SoccerWiki profiles without writing to SQLite
+        run: |
+          python3 - <<'PY'
+          import os, json, re, html, time, urllib.request, urllib.error, unicodedata, datetime
+          from pathlib import Path
+          clock=time.monotonic
+          def norm(s):
+              return ' '.join(unicodedata.normalize('NFC',s).split())
+          def plain(s):
+              return norm(html.unescape(re.sub(r'<[^>]*>','',s)))
+          def num(s,lo,hi):
+              return int(s) if re.fullmatch('[0-9]{1,9}',s) and lo<=int(s)<=hi else None
+          def check(ok,reason):
+              if not ok: raise ValueError(reason)
+          def parse(doc,src):
+              pid,first,last,image=src
+              heading=re.search(r'<h1\b[^>]*>(.*?)</h1>',doc,re.I|re.S)
+              check(heading,'heading')
+              title=plain(heading[1])
+              def key(s): return norm(s).casefold().replace('i\u0307','i')
+
+              fields={}
+              for m in re.finditer(r'<p\b[^>]*>\s*<span\b[^>]*>\s*([^<>:]+):\s*</span>(.*?)</p>',doc,re.I|re.S):
+                  fields.setdefault(norm(m[1]).lower(),m[2])
+              def value(key):
+                  return plain(fields.get(key,''))
+              def club(key):
+                  m=re.search(r'clubid=(\d+)\b',fields.get(key,''),re.I)
+                  return int(m[1]) if m else None
+              print('IMCM_READ',json.dumps(dict(pid=pid,title=title,club=value('club'),clubid=club('club'),loan=value('on loan at'),loanid=club('on loan at'),nation=value('nation'),age=value('age'),position=value('position'),rating=value('rating'))),flush=True)
+
+              links=re.findall(r'<a\b[^>]*?clubid=(\d+)[^>]*>(.*?)</a>',doc,re.I|re.S)
+              print('IMCM_LINK',pid,[(i,plain(n)[:50]) for i,n in links if plain(n)][:16])
+              print('IMCM_PROFILE',pid,[plain(a)[:160] for a in re.findall(r'<tr\b[^>]*>(.*?)</tr>',doc,re.S|re.I) if first.lower() in plain(a).lower() or 'clubid=' in a][:10])
+              print('IMCM_ID',pid,[t[:170] for t in doc.splitlines() if str(pid) in t and ('canonical' in t or '/images/player/' in t)][:4])
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          for row in [[155208, "Erwann", "MOKAM", "https://cdn.soccerwiki.org/images/player/155208.png"], [151873, "Sergio", "\u00c1LVAREZ", ""], [160720, "Maksym", "MUZYCHUK", "https://cdn.soccerwiki.org/images/player/160720.png"], [160829, "Ilya", "LYASHCHUK", "https://cdn.soccerwiki.org/images/player/160829.png"]]:
+              req=urllib.request.Request('https://en.soccerwiki.org/player.php?pid='+str(row[0]),headers={'User-Agent':'IMC-Manager/1.0'})
+              with urllib.request.build_opener(NoRedirect).open(req,timeout=22) as result:
+                  parse(result.read(3000000).decode('utf-8'),row)
+              time.sleep(.5)
+
+          PY
