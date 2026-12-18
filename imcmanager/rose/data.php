@@ -27,15 +27,19 @@ try {
     $summary = "SELECT c.soccerwiki_club_id id,c.name,c.logo_url,c.squad_synced_at updated,
                 c.country_code,c.stadium_name,c.stadium_capacity,l.soccerwiki_id lid,
                 l.name league,l.country_code league_country,
-                COUNT(p.soccerwiki_player_id) total,COUNT(p.parent_club_id) loans,
-                ROUND(AVG(p.rating),1) average,COUNT(DISTINCT p.soccerwiki_player_id) distinct_ids
+                COALESCE(p.total,0) total,COALESCE(p.loans,0) loans,p.average,
+                COALESCE(p.distinct_ids,0) distinct_ids
                 FROM imcm_clubs c
                 LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
-                LEFT JOIN imcm_players p ON p.club_id=c.soccerwiki_club_id AND p.status='ACTIVE'"
-                .($one ? " WHERE c.soccerwiki_club_id=?" : "")
-                ." GROUP BY c.soccerwiki_club_id";
+                LEFT JOIN (
+                    SELECT club_id,COUNT(soccerwiki_player_id) total,COUNT(parent_club_id) loans,
+                           ROUND(AVG(rating),1) average,COUNT(DISTINCT soccerwiki_player_id) distinct_ids
+                    FROM imcm_players WHERE status='ACTIVE'"
+                .($one ? " AND club_id=?" : "")
+                ." GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id"
+                .($one ? " WHERE c.soccerwiki_club_id=?" : "");
     $stmt=$db->prepare($summary);
-    $stmt->execute($one?[$id]:[]);
+    $stmt->execute($one?[$id,$id]:[]);
     $clubs=[];
     $linked=0;
     $leagues=[];
