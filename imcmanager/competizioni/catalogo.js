@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const countries=globalThis.IMC_COUNTRIES;
+ const countries=globalThis.IMC_COUNTRIES||{};
  const kinds={league:'Campionato',cup:'Coppa',supercup:'Supercoppa'};
  const scopes={national:'Nazionale',continental:'Continentale',international:'Internazionale'};
  const labels={'':'Tutte',league:'Campionati',cup:'Coppe',supercup:'Supercoppe'};
@@ -11,7 +11,19 @@
  const collator=new Intl.Collator('it',{sensitivity:'base',numeric:true});
  const params=new URLSearchParams(location.search);
  const batch=30;
- const version=byId('version');
+ // Older cached pages (including the menu4 link) predate the archive selector.
+ const version=byId('version')||createArchiveSelector();
+ function createArchiveSelector(){
+  const label=node('label','Archivio','version');
+  const select=node('select');
+  select.id='version';
+  select.append(new Option('IMC · Stagione 2026/2027 e altre competizioni','imc'),
+   new Option('Stagione 2026/2027 · Divisioni verificate','2627'),
+   new Option('SoccerWiki · Importazione originale','sw'));
+  label.append(select);
+  byId('catalog').prepend(label);
+  return select;
+ }
  let type='',items=[],limit=batch;
  function node(tag,text,cls){
   const n=document.createElement(tag);
@@ -119,6 +131,8 @@
   if(append)list.children[start]?.querySelector('summary')?.focus({preventScroll:true});
  }
  function init(data,divisions){
+  byId('types').replaceChildren();
+  country.options.length=1;
   const originals=new Map(data.filter(i=>i.kind==='league').map(i=>[i.id,i]));
   for(const d of divisions){
    const parent=originals.get(d.leagueId);
@@ -182,15 +196,20 @@
  async function load(){
   byId('retry').hidden=true;
   byId('status').textContent='Caricamento delle competizioni…';
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),30000);
   try{
-   const response=await fetch('./data.php?v=italia2627');
+   const response=await fetch('./data.php?v=italia2627',{signal:controller.signal,cache:'no-cache'});
    if(!response.ok)throw Error();
    const data=await response.json();
    if(!data.ok||!data.items?.length)throw Error();
    init(data.items,data.divisions||[]);
-  }catch{
-   byId('status').textContent='Il catalogo non è disponibile al momento.';
+  }catch(error){
+   console.error('Caricamento competizioni',error);
+   byId('status').textContent=controller.signal.aborted?'Il server ha impiegato troppo tempo a rispondere.':'Il catalogo non è disponibile al momento.';
    byId('retry').hidden=false;
+  }finally{
+   clearTimeout(timeout);
   }
  }
  byId('retry').onclick=load;
