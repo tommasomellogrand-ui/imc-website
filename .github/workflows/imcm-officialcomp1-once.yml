@@ -1,0 +1,141 @@
+name: IMC Manager SQLite competition logos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-officialcomp1-once.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Validate competition IDs, copy logos to Aruba and verify originals over HTTPS
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, json, io, hashlib, urllib.request, time, struct, zlib, secrets, threading, re, http.client, subprocess
+          from ftplib import FTP_TLS,error_perm
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urlsplit
+          base='https://www.italianmastersclub.it/imcmanager/'
+          prefix='assets/logos/competitions/'
+          local='/imcmanager/'+prefix
+          
+          key=os.environ['GITHUB_SHA']
+          tls=ssl.create_default_context()
+          state=threading.local()
+          def get(url,catalog=False):
+              u=urlsplit(url)
+              assert u.scheme=='https' and u.netloc in ('www.italianmastersclub.it','cdn.soccerwiki.org')
+              for retry in range(3):
+                  try:
+                      if not getattr(state,'conn',None) or state.conn.host!=u.netloc:
+                          if getattr(state,'conn',None): state.conn.close()
+                          state.conn=http.client.HTTPSConnection(u.netloc,timeout=18,context=tls)
+                      state.conn.request('GET',u.path+('?'+u.query if u.query else ''),headers={'User-Agent':'IMC-Manager/1.0','Cache-Control':'no-cache','Accept':'application/json' if catalog else '*/*'})
+                      r=state.conn.getresponse()
+                      if r.status!=200: raise ValueError('HTTP '+str(r.status))
+                      if catalog:
+                          if r.getheader('X-IMC-Source')!='SQLite': raise ValueError('Not SQLite')
+                          return json.loads(r.read())
+                      b=r.read(4800000)
+                      if len(b)>=4800000 or not b: raise ValueError('Unexpected length')
+                      return b
+                  except Exception as e:
+                      if getattr(state,'conn',None): state.conn.close()
+                      state.conn=None
+                      if retry==2 or 'HTTP 404' in str(e): raise
+                      time.sleep(2+retry*2)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          
+          
+          import xml.etree.ElementTree as ET
+          import html
+          manifest={"c96":["Nigerian FA Cup","https://thenff.com/wp-content/uploads/2024/06/President-Fedcuplogo-9.jpeg","da69d658d2ba29f563f346acb9203c6df9da9de6df14dc0c57dc0549067451f7","jpg"],"c226":["CONMEBOL-UEFA Cup of Champions","https://img.uefa.com/imgml/favicon/comp/finalissima.ico","401c56288e6af3eb6ff35888af4e6e42a687c25dedd2992846a0ab741fcf4f00","ico"],"c230":["David Kipiani Cup","https://cup.gff.ge/logo-2.jpg","58cf55ff4aacff3915a82e9775f52a84ef5df3764609844921a8ce218ac0f7e9","jpg"],"c231":["Cambodian Super Cup","https://cpl-cambodia.com/assets/images/csc_logo.png","74de79e08d5c52103666c72732fdeae74fa34c8fa3698b9e9a78c226fff48ebe","png"],"c232":["Japanese Super Cup","https://www.jleague.jp/img/supercup/2025/logo/logo_tate.svg","e93625cac078e03cbf96227b4844fc09354797424d57acc838340e6ece8085d6","svg"],"c233":["Leagues Cup","https://images.mlssoccer.com/image/upload/assets/lc/logos/lc-logo","aa3f505c5de9acacd41953d9f56c2617ca70461103981a43b5ff1b9020fb382b","png"],"c234":["Campeones Cup","https://images.mlssoccer.com/image/upload/v1722465362/assets/campeones-cup/logo/campeones-logo1_p1rg8i.png","59faab76487315c9ae16815b1afad29296dfb007c96585608680de256c887ccd","png"],"c238":["CAF Champions League","https://www.cafonline.com/media/rjmnzfps/logo-caf-champions-league-black-potrait.png","b181204ae7c6197dc5429cd2db394fe6b629389e89ce2969b2f8037d7e936ce7","png"],"c239":["Qatar Cup","https://www.qsl.qa/sites/default/files/2021-07/logo-no%20year-01%20%281%29%20%281%29.png","6a1f17c8c66743e9c9ae4d820e5d45648061f4159e1d87212efa53a6d09dcbe3","png"],"l371":["MLS Next Pro","https://images.mlssoccer.com/image/upload/v1644508994/assets/mnp/logos/MLSNextPro_Logo-Vertical_Light.svg","322204b7c973636250b255bc170f672440959f41e3a220e6bddaadcaa2ae459f","svg"],"l384":["Russian Media Football League","https://mfl.life/public/v3/img/mfl_logo.png","4a49238cad5967f94f75f829fee6fda2b7e61e51019c5d9233377d3190e28219","png"],"l386":["Azərbaycan 2 Divizionu","https://pfl.az/storage/games/files/67265bb6a7881_1730567094.pdf","cf01c3e619987044ea37bee0a01a5d8244b9c28261cf08be3ab7e2aff94fa164","jpg"],"l390":["NISA","https://www.nisasoccer.com/brand/nisa-logo-2026.png","a41cd98edc703e154e42534e951f877bb472283292b554156960abb72fd1cf9c","png"],"l398":["Northern Premier League Premier Division","https://tridentleagues.com/assets/logos/npl-black.svg","f2c8a40be307246cbd10e696513d1f6c6bf6b2c9275407318d281e22b3584a92","svg"],"l399":["Southern Football League","https://tridentleagues.com/assets/logos/sfl-black.svg","167d1adb70bc90d393cddf387e12f7e935a71c33d35542f726ee6b74ff0de9c2","svg"],"l400":["Southern League Premier Division South","https://tridentleagues.com/assets/logos/sfl-black.svg","167d1adb70bc90d393cddf387e12f7e935a71c33d35542f726ee6b74ff0de9c2","svg"],"l401":["Isthmian League Premier Division","https://tridentleagues.com/assets/logos/ist-black.svg","08f5f187b9a7d7acb93e22205c49f7cbfe150bf7f7068cd3511f906d7b6bd8c4","svg"],"l409":["V.League 2","https://vpf.vn/wp-content/uploads/2026/08/VLEAGUE2_MAINLOGO-300x169.png","0f03151e774aeb50393af65327f3f84a7f1772e64adc97907355d4c61beb4083","png"],"l418":["Solomon Islands S-League","https://sifflive.com/","56c710613ae6cbad0e121916d571bc78cf821bf38eb3d6529f57a14a849b43ee","jpg"]}
+          def catalog(s):
+              data=get(base+'competizioni/data.php?release='+key+s,True)['items']
+              assert len(data)==641
+              return {c['kind'][0]+str(c['id']):c for c in data}
+          before=catalog('start')
+          def retrieve(pair):
+              k,info=pair
+              name,url,digest,ext=info
+              try:
+                  assert re.fullmatch('[lc][1-9][0-9]*',k)
+                  assert before[k]['name']==name
+                  assert ext in ('svg','png','jpg','ico','webp')
+                  path=('leagues/' if k[0]=='l' else 'cups/')+k[1:]+'.'+ext
+                  assert before[k]['logo'] in (None,'',local+path)
+                  if k=='l418':
+                      page=urllib.request.urlopen('https://sifflive.com/',timeout=20).read().decode()
+                      url=html.unescape(re.search(r'https://[a-z0-9-]+[.]lovable[.]cloud/storage/v1/object/sign/competition-logos/telekom-s-league-2026-[0-9]+[.]jpeg[?]token=[A-Za-z0-9_.-]+',page).group(0))
+                  assert url.startswith('https://')
+                  for attempt in range(2):
+                      try:
+                          req=urllib.request.Request(url,headers={'Accept':'*/*','User-Agent':'IMC-Manager/1.0'})
+                          with urllib.request.urlopen(req,timeout=18) as res:
+                              assert res.status==200 and res.geturl()==url
+                              b=res.read(4700000)
+                          if k=='l386':
+                              b=b[86059:86059+18288]
+                          if hashlib.sha256(b).hexdigest()!=digest: raise ValueError('Mismatch')
+                          break
+                      except Exception:
+                          if attempt: raise
+                          time.sleep(2)
+                  assert 90<len(b)<4700000
+                  if ext=='svg':
+                      assert not re.search(br'<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|@import|javascript:|https?:(?!//www.w3.org/)|url\s*\(\s*[^#]',b,re.I)
+                      tree=ET.fromstring(b)
+                      for el in tree.iter():
+                          assert el.tag.split('}')[-1] in ('svg','g','defs','style','clipPath','circle','line','ellipse','path','polyline','polygon','rect','title','desc','linearGradient','stop','mask','radialGradient')
+                          assert not any(a.split('}')[-1].lower().startswith(('on','href','src')) for a in el.attrib)
+                  elif ext=='png': assert b.startswith(b'\x89PNG\r\n\x1a\n')
+                  elif ext=='jpg': assert b.startswith(b'\xff\xd8\xff')
+                  elif ext=='webp': assert b[8:12]==b'WEBP'
+                  elif ext=='ico': assert b.startswith(b'\x00\x00\x01\x00')
+                  return k,path,b
+              except Exception as e:
+                  print('IMCM_REVIEW',k,type(e).__name__,getattr(e,'code',0),flush=True)
+                  return k,'',None
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              files={k:(path,b) for k,path,b in pool.map(retrieve,manifest.items()) if b}
+          def upload(batch):
+              with connect() as ftp:
+                  ftp.cwd(prefix)
+                  existing={d:{x.split('/')[-1] for x in ftp.nlst(d)} for d in ['leagues','cups']}
+                  for k in batch:
+                      path,b=files[k]
+                      d,n=path.split('/')
+                      if n not in existing[d]:
+                          assert not any(q.startswith(k[1:]+'.') for q in existing[d])
+                          tmp=d+'/'+secrets.token_hex(18)+'.'+n.split('.')[-1]
+                          try:
+                              ftp.storbinary('STOR '+tmp,io.BytesIO(b),65536)
+                              ftp.rename(tmp,path)
+                          except Exception:
+                              try: ftp.delete(tmp)
+                              except Exception: pass
+                              raise
+                      if get(base+prefix+path)!=b: raise ValueError('Different file '+k)
+                      print('IMCM_CREST',k,path,len(b),flush=True)
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              list(pool.map(upload,[list(files)[i::2] for i in range(2) if list(files)[i::2]]))
+          after=catalog('done')
+          changed=[k for k in files if after[k]['logo']==local+files[k][0]]
+          print('IMCM_TOTAL',len(files),sum(len(b) for _,b in files.values()),len(changed))
+          print('IMCM_SKIP',sorted(set(manifest)-set(changed)))
+          assert all(after[k]['logo']==v['logo'] for k,v in before.items() if v['logo'])
+          if len(changed)!=len(manifest): raise RuntimeError('Review unresolved files')
+          PY
