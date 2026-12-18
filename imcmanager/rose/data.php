@@ -52,7 +52,7 @@ try {
         $linked+=(int)$row['total'];
         $club=['id'=>$cid,'soccerwikiId'=>$row['soccerwiki_club_id']===null?null:(int)$row['soccerwiki_club_id'],
             'seasonDivision'=>$seasonEntries[$cid]['division']??null,'seasonName'=>$seasonEntries[$cid]['name']??null,
-            'seasonCovered'=>isset($covered[$lid])||isset($seasonEntries[$cid]),'name'=>$seasonEntries[$cid]['name']??$names[$cid]??$row['name'],'official'=>$row['name'],
+            'seasonCovered'=>isset($covered[$lid])||isset($seasonEntries[$cid]),'name'=>$names[$cid]??$seasonEntries[$cid]['name']??$row['name'],'official'=>$row['name'],
             'leagueId'=>$lid,'country'=>$row['country_code'],
             'logo'=>imcm_crest($cid,$row['logo_url']),
             'updated'=>$row['updated']?substr($row['updated'],0,10):null,
