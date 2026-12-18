@@ -152,15 +152,16 @@ try {
     $msg=payload();
     $body=$msg['body'];
     $test=($body['action']??'')==='verify';
+    $simulate=$test || ($body['dry_run']??false)===true;
     $db=imcm_db(true);
     $db->exec('BEGIN IMMEDIATE');
     $now=gmdate('Y-m-d H:i:s');
     $result=$test?verifyImport($db,$now):applyData($db,$body,$now);
     ensure(!$db->query('PRAGMA foreign_key_check')->fetch(),'missing_relationship');
-    $db->exec($test?'ROLLBACK':'COMMIT');
+    $db->exec($simulate?'ROLLBACK':'COMMIT');
+    if ($simulate) $result['rollback']=true;
     if ($test) {
         ensure(!$db->query('SELECT 1 FROM imcm_players WHERE soccerwiki_player_id=999999992')->fetchColumn(),'rollback_failed');
-        $result['rollback']=true;
     }
     out(['ok'=>true,'storage'=>'SQLite']+$result);
 } catch(Throwable $e) {
