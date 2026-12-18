@@ -12,16 +12,13 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 70
     steps:
       - name: Install WebP encoder
         run: 'python3 -m pip install --quiet --only-binary=:all: Pillow'
-      - name: Archive and check player photos on Aruba
-        env:
-          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
-          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+      - name: Prepare archive checks
         run: |
-          python3 - <<'PY'
+          cat > "$RUNNER_TEMP/portraits.py" <<'PY'
           import os, ssl, json, io, hashlib, time, secrets, threading, re, http.client, sqlite3, collections
           from PIL import Image
           from ftplib import FTP_TLS,error_perm
@@ -31,7 +28,7 @@ jobs:
           prefix='assets/photos/players/'
           local='/imcmanager/'+prefix
 
-          key=os.environ['GITHUB_SHA']
+          key=os.environ['GITHUB_SHA']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
           tls=ssl.create_default_context()
           state=threading.local()
           def get(url,catalog=False):
@@ -54,7 +51,7 @@ jobs:
                   except Exception as e:
                       if getattr(state,'conn',None): state.conn.close()
                       state.conn=None
-                      if retry==2 or 'HTTP 404' in str(e): raise
+                      if retry==2 or ('HTTP 404' in str(e) and u.netloc=='cdn.soccerwiki.org'): raise
                       time.sleep(2+retry*2)
           ctx=ssl.create_default_context()
           ctx.check_hostname=False
@@ -70,7 +67,11 @@ jobs:
               return ftp
 
 
-          limit=100
+          import sys
+          part=int(sys.argv[1])
+          assert 1<=part<=10
+          limit=1000
+          batch="pilot-followup-001"
           start=time.monotonic()
           index='database/IMCM_PlayerPhotos.sqlite'
           def read(ftp,path):
@@ -99,41 +100,74 @@ jobs:
                   except Exception: pass
                   raise
           def digest(b): return hashlib.sha256(b).hexdigest()
-          db=sqlite3.connect(':memory:')
-          with connect() as ftp:
-              assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
-              old=read(ftp,index) if exists(ftp,index) else None
-              if old is not None:
-                  db.deserialize(old)
-                  assert db.execute('pragma integrity_check').fetchone()==('ok',)
-              for folder in ('assets/photos','assets/photos/players'):
-                  try: ftp.mkd(folder)
-                  except error_perm:
-                      home=ftp.pwd()
-                      ftp.cwd(folder)
-                      ftp.cwd(home)
-          db.execute('pragma trusted_schema=off')
-          db.execute("""CREATE TABLE IF NOT EXISTS player_photos (
-              soccerwiki_player_id INTEGER PRIMARY KEY CHECK(soccerwiki_player_id>0),
-              source_url TEXT NOT NULL UNIQUE, local_path TEXT NOT NULL UNIQUE,
-              source_sha256 TEXT NOT NULL UNIQUE, webp_sha256 TEXT NOT NULL UNIQUE,
-              width INTEGER NOT NULL, height INTEGER NOT NULL, bytes INTEGER NOT NULL,
-              saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
-          done={r[0] for r in db.execute('SELECT soccerwiki_player_id FROM player_photos')}
+          def read_index():
+              with connect() as ftp:
+                  assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
+                  return read(ftp,index)
+          def open_index(b):
+              db=sqlite3.connect(':memory:')
+              db.deserialize(b)
+              db.execute('pragma trusted_schema=off')
+              assert db.execute('pragma integrity_check').fetchone()==('ok',)
+              return db
+          def checkpoint(b,previous):
+              for attempt in range(3):
+                  try:
+                      with connect() as ftp:
+                          assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
+                          put(ftp,index,b,previous)
+                          stored=read(ftp,index)
+                          assert stored==b
+                          return open_index(stored)
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(3)
+          old=read_index()
+          db=open_index(old)
+          def all_ids(conn):
+              return {r[0] for r in conn.execute('SELECT soccerwiki_player_id FROM player_photos')}
+          done=all_ids(db)
           known={r[0] for r in db.execute('SELECT webp_sha256 FROM player_photos')}
-          selected={}
-          page=1
-          while len(selected)<limit:
-              data=get(base+'player/data.php?status=ALL&pagina='+str(page)+'&photos='+key,True)
-              if page==1: print('PHOTO_CENSUS',data['matches'],'in SQLite, indexed',len(done),flush=True)
-              if data['page']!=page: break
-              for p in data['players']:
-                  i=p['id']
-                  assert type(i)==int and i>0
-                  if i not in done: selected[i]=p
-                  if len(selected)==limit: break
-              if page>=data['pages']: break
-              page+=1
+          db.execute("""CREATE TABLE IF NOT EXISTS photo_checks (
+              batch TEXT NOT NULL, seq INTEGER NOT NULL, player_id INTEGER NOT NULL,
+              status TEXT NOT NULL, source TEXT, result TEXT, source_bytes INTEGER,
+              checked_at TEXT, PRIMARY KEY(batch,seq), UNIQUE(batch,player_id))""")
+          n=db.execute('SELECT count(*) FROM photo_checks WHERE batch=?',(batch,)).fetchone()[0]
+          if n==0:
+              assert part==1 and len(done)==100
+              selected={}
+              page=1
+              while len(selected)<limit:
+                  data=get(base+'player/data.php?status=ALL&pagina='+str(page)+'&photos='+key,True)
+                  if page==1: print('PHOTO_CENSUS',data['matches'],'in SQLite, indexed',len(done),flush=True)
+                  if data['page']!=page: break
+                  for p in data['players']:
+                      i=p['id']
+                      assert type(i)==int and i>0
+                      if i not in done: selected[i]=p
+                      if len(selected)==limit: break
+                  if page>=data['pages']: break
+                  page+=1
+              assert len(selected)==1000 and not done.intersection(selected)
+              with db:
+                  db.executemany('INSERT INTO photo_checks(batch,seq,player_id,status,source) VALUES(?,?,?,?,?)',[(batch,j,i,p['status'],p['image']) for j,(i,p) in enumerate(selected.items(),1)])
+              read_before=old
+              old=db.serialize()
+              db=checkpoint(old,read_before)
+          else:
+              assert n==1000
+          lo=100*(part-1)
+          def block(conn):
+              return conn.execute('SELECT player_id,status,source,result FROM photo_checks WHERE batch=? AND seq>? AND seq<=? ORDER BY seq',(batch,lo,lo+100)).fetchall()
+          rows=block(db)
+          assert len(rows)==100 and len({r[0] for r in rows})==100
+          if all(r[3] for r in rows):
+              assert all((i in done)==(outcome=='saved') for i,_,_,outcome in rows)
+              print('ALREADY_VERIFIED',part,collections.Counter(r[3] for r in rows))
+              sys.exit(0)
+          assert db.execute('SELECT count(*) FROM photo_checks WHERE batch=? AND result IS NOT NULL',(batch,)).fetchone()[0]==lo
+          selected={i:{'image':u,'status':st} for i,st,u,_ in rows}
+          assert not done.intersection(selected)
           def convert(pair):
               i,p=pair
               url=p['image']
@@ -156,34 +190,126 @@ jobs:
               except Exception as e:
                   print('PHOTO_REVIEW',i,type(e).__name__,str(e)[:50],flush=True)
                   return 'unavailable'
-          with ThreadPoolExecutor(max_workers=5) as pool:
+          with ThreadPoolExecutor(max_workers=8) as pool:
               results=list(pool.map(convert,selected.items()))
-          counts=collections.Counter(r[0][4] for r in results if isinstance(r,tuple))
-          issues=collections.Counter(r for r in results if isinstance(r,str))
+          hashes=collections.Counter(r[0][4] for r in results if isinstance(r,tuple))
+          issues={}
           files=[]
-          for r in results:
-              if isinstance(r,str): continue
-              h=r[0][4]
-              if h in known or counts[h]>1: issues['duplicate']+=1
+          for i,r in zip(selected,results):
+              if isinstance(r,str): issues[i]=r
+              elif r[0][4] in known or hashes[r[0][4]]>1: issues[i]='duplicate'
               else: files.append(r)
-          print('PHOTO_CHECK',len(selected),'valid',len(files),'skipped',dict(issues),'seconds',round(time.monotonic()-start,2),flush=True)
-          if not files: raise SystemExit(0 if not selected else 'No valid images')
-          def upload(rows):
+          if 'unavailable' in issues.values():
+              time.sleep(4)
+              for i,reason in list(issues.items()):
+                  if reason!='unavailable': continue
+                  r=convert((i,selected[i]))
+                  if isinstance(r,str): issues[i]=r
+                  elif r[0][4] in known or any(o[0][4]==r[0][4] for o in files): issues[i]='duplicate'
+                  else:
+                      del issues[i]
+                      files.append(r)
+          assert len(files)+len(issues)==100
+          assert sum(reason=='unavailable' for reason in issues.values())<8, 'Temporary CDN failure'
+          def pathof(row): return prefix+str(row[0][0])+'.webp'
+          def upload(chunk):
+              if not chunk: return
               with connect() as ftp:
-                  for record,b,_ in rows:
-                      path=prefix+str(record[0])+'.webp'
-                      put(ftp,path,b)
-                      if get(base+path+'?check='+key)!=b: raise ValueError('Verification failed '+path)
-          with ThreadPoolExecutor(max_workers=2) as pool:
-              list(pool.map(upload,[files[j::2] for j in range(2) if files[j::2]]))
+                  names={p.rsplit('/',1)[-1] for p in ftp.nlst(prefix.rstrip('/'))}
+                  for row in chunk:
+                      path=pathof(row)
+                      b=row[1]
+                      if path.rsplit('/',1)[-1] in names:
+                          if read(ftp,path)!=b: raise RuntimeError('Conflicting file '+path)
+                          continue
+                      tmp=prefix+secrets.token_hex(18)+'.part'
+                      try:
+                          ftp.storbinary('STOR '+tmp,io.BytesIO(b),65536)
+                          ftp.rename(tmp,path)
+                      except Exception:
+                          try: ftp.delete(tmp)
+                          except Exception: pass
+                          raise
+          def verify(row):
+              path=pathof(row)
+              if get(base+path+'?check='+key)!=row[1]: raise ValueError('Verification failed '+path)
+          for workers in (4,2,1):
+              try:
+                  with ThreadPoolExecutor(max_workers=workers) as pool:
+                      list(pool.map(upload,[files[j::workers] for j in range(workers)]))
+                  break
+              except Exception as e:
+                  print('PHOTO_RETRY',part,type(e).__name__,str(e)[:70],flush=True)
+                  if workers==1: raise
+                  time.sleep(4)
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              list(pool.map(verify,files))
+          sizes={r[0][0]:r[2] for r in files}
           with db:
               db.executemany('INSERT INTO player_photos(soccerwiki_player_id,source_url,local_path,source_sha256,webp_sha256,width,height,bytes) VALUES(?,?,?,?,?,?,?,?)',[r[0] for r in files])
-          assert db.execute('pragma integrity_check').fetchone()==('ok',)
-          assert db.execute('select count(*) from player_photos').fetchone()[0]==len(done)+len(files)
-          payload=db.serialize()
-          with connect() as ftp:
-              assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
-              put(ftp,index,payload,old)
-              assert read(ftp,index)==payload
-          print('PHOTO_SAVED',len(files),'total',len(done)+len(files),'original_bytes',sum(r[2] for r in files),'webp_bytes',sum(r[0][-1] for r in files),'seconds',round(time.monotonic()-start,2),'statuses',dict(collections.Counter(selected[r[0][0]]['status'] for r in files)),'sample',[(r[0][0],r[0][5:8]) for r in files[:3]],flush=True)
+              db.executemany('UPDATE photo_checks SET result=?,source_bytes=?,checked_at=CURRENT_TIMESTAMP WHERE batch=? AND player_id=? AND result IS NULL',[(issues.get(i,'saved'),sizes.get(i),batch,i) for i in selected])
+          assert all_ids(db)==done.union(sizes)
+          check=checkpoint(db.serialize(),old)
+          assert all_ids(check)==done.union(sizes)
+          assert block(check)==block(db) and all(r[3] for r in block(check))
+          for record,b,_ in files:
+              assert check.execute('SELECT source_url,local_path,webp_sha256,bytes FROM player_photos WHERE soccerwiki_player_id=?',(record[0],)).fetchone()==(selected[record[0]]['image'],record[2],digest(b),len(b))
+          print('PHOTO_CHECK',part,'checked',len(selected),'saved',len(files),'total',len(all_ids(check)),'source_bytes',sum(sizes.values()),'webp_bytes',sum(len(r[1]) for r in files),'issues',issues,'seconds',round(time.monotonic()-start,1),flush=True)
+          if part==10:
+              assert check.execute('select count(distinct player_id) from photo_checks where batch=? and checked_at is not null',(batch,)).fetchone()==(1000,)
+              totals=check.execute("""SELECT count(*),sum(result='saved'),sum(source_bytes),sum(p.bytes),count(distinct p.webp_sha256)
+                  FROM photo_checks c LEFT JOIN player_photos p ON p.soccerwiki_player_id=c.player_id WHERE c.batch=?""",(batch,)).fetchone()
+              assert totals[1]==totals[4]==len(all_ids(check))-100
+              print('PHOTO_FINAL',totals,'archive',check.execute('select count(*),sum(bytes) from player_photos').fetchone(),'statuses',check.execute('select status,result,count(*) from photo_checks where batch=? group by status,result',(batch,)).fetchall())
           PY
+          python3 -m py_compile "$RUNNER_TEMP/portraits.py"
+      - name: Verify 100 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 1
+      - name: Verify 200 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 2
+      - name: Verify 300 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 3
+      - name: Verify 400 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 4
+      - name: Verify 500 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 5
+      - name: Verify 600 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 6
+      - name: Verify 700 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 7
+      - name: Verify 800 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 8
+      - name: Verify 900 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 9
+      - name: Verify 1000 of 1000 players
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 -u "$RUNNER_TEMP/portraits.py" 10
