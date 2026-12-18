@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competizioni · IMC Manager</title>
+<meta name="description" content="Cerca campionati, coppe e supercoppe di SoccerWiki per paese e ambito. Esplora le rose pubblicate su IMC Manager.">
+<link rel="stylesheet" href="../style.css?v=nav2">
+<link rel="stylesheet" href="./catalogo.css?v=1">
+<script defer src="./catalogo.js?v=1"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="../"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
+<nav class="site-nav" aria-label="IMC Manager"><a href="../rose/">Rose club</a><a href="../">Torna al gioco</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><p class="eyebrow">CATALOGO SOCCERWIKI</p><h1>Competizioni</h1></div>
+<p id="status" role="status">Caricamento delle competizioni…</p>
+<button type="button" id="retry" hidden>Riprova</button>
+<noscript>Attiva JavaScript per consultare le competizioni.</noscript>
+<section id="catalog" hidden aria-label="Catalogo delle competizioni">
+ <div id="types" role="group" aria-label="Tipo di competizione"></div>
+ <div class="filters">
+  <label>Cerca<input type="search" id="search" placeholder="Competizione, paese o ID" autocomplete="off"></label>
+  <label>Paese<select id="country"><option value="">Tutti i paesi</option></select></label>
+  <label>Ambito<select id="scope"><option value="">Tutti gli ambiti</option><option value="national">Nazionale</option><option value="continental">Continentale</option><option value="international">Internazionale</option></select></label>
+ </div>
+ <div class="summary"><span role="status" id="count"></span><button type="button" id="reset">Azzera filtri</button></div>
+ <div id="results"></div>
+ <button type="button" id="more" hidden>Mostra altre competizioni</button>
+</section>
+</main>
+<footer class="wrap">IMC Manager · Il catalogo comprende anche competizioni non disponibili in carriera.</footer>
+</body>
+</html>
