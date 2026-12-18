@@ -27,26 +27,29 @@ try {
     if ($one && !isset($names[$id])) respond(['ok'=>false],404);
     $ids = $one ? (string)$id : implode(',',array_map('intval',array_keys($names)));
     $config = require dirname(__DIR__,2).'/__imc_private_gateway/config.php';
-    $core = connectRoster($config['db'],'core');
     $db = connectRoster($config['db'],'gold');
     $clubs = [];
-    foreach ($core->query("SELECT id,name,image_url FROM `IMC Club Codex Global` WHERE id IN ($ids)") as $row) {
-        $cid = (int)$row['id'];
-        $clubs[$cid] = ['id'=>$cid,'name'=>$names[$cid],'official'=>html_entity_decode($row['name'],ENT_QUOTES|ENT_HTML5,'UTF-8'),
-            'logo'=>$row['image_url'],'updated'=>null,'total'=>null,'average'=>null,'loans'=>null];
+    // The game catalog also includes clubs still awaiting their first import.
+    foreach ($names as $cid=>$name) {
+        if ($one && $id!==$cid) continue;
+        $clubs[$cid] = ['id'=>$cid,'name'=>$name,'official'=>$name,
+            'logo'=>'https://cdn.soccerwiki.org/images/logos/clubs/'.$cid.'.png',
+            'updated'=>null,'total'=>null,'average'=>null,'loans'=>null];
     }
-    if (count($clubs)!==($one?1:count($map))) throw new RuntimeException('Club mapping');
     // Keep the summary and the player list on the same snapshot during imports.
     $db->beginTransaction();
-    $summary = "SELECT c.soccerwiki_club_id id,c.core_club_id,c.squad_synced_at updated,c.stadium_name,c.stadium_capacity,
+    $summary = "SELECT c.soccerwiki_club_id id,c.name,c.logo_url,c.squad_synced_at updated,c.stadium_name,c.stadium_capacity,
                 COUNT(p.soccerwiki_player_id) total,COUNT(p.parent_club_id) loans,ROUND(AVG(p.rating),1) average,
                 COUNT(DISTINCT p.soccerwiki_player_id) distinct_ids
                 FROM imcm_clubs c LEFT JOIN imcm_players p ON p.club_id=c.soccerwiki_club_id
-                WHERE c.soccerwiki_club_id IN ($ids) AND c.squad_synced_at IS NOT NULL
-                GROUP BY c.soccerwiki_club_id,c.core_club_id,c.squad_synced_at,c.stadium_name,c.stadium_capacity";
+                WHERE c.soccerwiki_club_id IN ($ids)
+                GROUP BY c.soccerwiki_club_id,c.name,c.logo_url,c.squad_synced_at,c.stadium_name,c.stadium_capacity";
     foreach ($db->query($summary) as $row) {
         $cid = (int)$row['id'];
-        if ((int)$row['core_club_id']!==$cid || $row['distinct_ids']!=$row['total']) throw new RuntimeException('Roster mismatch');
+        $clubs[$cid]['official']=$row['name'];
+        if (!empty($row['logo_url'])) $clubs[$cid]['logo']=$row['logo_url'];
+        if (!$row['updated']) continue;
+        if ($row['distinct_ids']!=$row['total']) throw new RuntimeException('Roster mismatch');
         if ((int)$row['total']===0) continue;
         $clubs[$cid] = array_replace($clubs[$cid],[
             'updated'=>substr($row['updated'],0,10),'total'=>(int)$row['total'],'loans'=>(int)$row['loans'],
