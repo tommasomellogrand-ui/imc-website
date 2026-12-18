@@ -38,6 +38,20 @@ try {
     // The catalog includes competitions outside the career selection.
     $rows = $pdo->query("SELECT soccerwiki_kind,soccerwiki_id,name,country_codes,country_code,
         type,scope,division_level,teams_count,founded_year,logo_url FROM imcm_competitions ORDER BY competition_id");
+    // League and cup IDs overlap. Super cups share the cup namespace.
+    $localLogos = [];
+    foreach (['league'=>'leagues', 'cup'=>'cups'] as $kind=>$folder) {
+        $path = '/assets/logos/competitions/'.$folder.'/';
+        $dir = dirname(__DIR__).$path;
+        if (!is_dir($dir)) continue;
+        foreach (new DirectoryIterator($dir) as $file) {
+            $name = $file->getFilename();
+            if (preg_match('/^([1-9][0-9]*)[.](?:png|jpg)$/D', $name, $match)
+                && $file->isFile() && $file->getSize() > 0) {
+                $localLogos[$kind][(int)$match[1]] = '/imcmanager'.$path.$name;
+            }
+        }
+    }
     $items = [];
     foreach ($rows as $row) {
         $id = (int)$row['soccerwiki_id'];
@@ -47,7 +61,7 @@ try {
             'kind'=>$row['soccerwiki_kind'],'id'=>$id,'name'=>$row['name'],'countries'=>$codes ?: [],
             'type'=>$row['type'],'scope'=>$row['scope'],'level'=>(int)$row['division_level'] ?: null,
             'teams'=>(int)$row['teams_count'] ?: null,'year'=>(int)$row['founded_year'] ?: null,
-            'logo'=>$row['logo_url'],
+            'logo'=>$localLogos[$row['soccerwiki_kind']][$id] ?? $row['logo_url'],
             'clubs'=>$row['soccerwiki_kind']==='league' ? ($members[$id] ?? []) : [],
             'rosters'=>$row['soccerwiki_kind']==='league' ? ($rosters[$id] ?? []) : []
         ];
