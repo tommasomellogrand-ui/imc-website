@@ -1,0 +1,189 @@
+name: IMC Manager player photos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-player-photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: imcm-player-photos
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install WebP encoder
+        run: 'python3 -m pip install --quiet --only-binary=:all: Pillow'
+      - name: Archive and check player photos on Aruba
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, json, io, hashlib, time, secrets, threading, re, http.client, sqlite3, collections
+          from PIL import Image
+          from ftplib import FTP_TLS,error_perm
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urlsplit
+          base='https://www.italianmastersclub.it/imcmanager/'
+          prefix='assets/photos/players/'
+          local='/imcmanager/'+prefix
+
+          key=os.environ['GITHUB_SHA']
+          tls=ssl.create_default_context()
+          state=threading.local()
+          def get(url,catalog=False):
+              u=urlsplit(url)
+              assert u.scheme=='https' and u.netloc in ('www.italianmastersclub.it','cdn.soccerwiki.org')
+              for retry in range(3):
+                  try:
+                      if not getattr(state,'conn',None) or state.conn.host!=u.netloc:
+                          if getattr(state,'conn',None): state.conn.close()
+                          state.conn=http.client.HTTPSConnection(u.netloc,timeout=18,context=tls)
+                      state.conn.request('GET',u.path+('?'+u.query if u.query else ''),headers={'User-Agent':'IMC-Manager/1.0','Cache-Control':'no-cache','Accept':'application/json' if catalog else '*/*'})
+                      r=state.conn.getresponse()
+                      if r.status!=200: raise ValueError('HTTP '+str(r.status))
+                      if catalog:
+                          if r.getheader('X-IMC-Source')!='SQLite': raise ValueError('Not SQLite')
+                          return json.loads(r.read())
+                      b=r.read(4800000)
+                      if len(b)>=4800000 or not b: raise ValueError('Unexpected length')
+                      return b
+                  except Exception as e:
+                      if getattr(state,'conn',None): state.conn.close()
+                      state.conn=None
+                      if retry==2 or 'HTTP 404' in str(e): raise
+                      time.sleep(2+retry*2)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.auth()
+              dns=[v.lower() for t,v in ftp.sock.getpeercert().get('subjectAltName',[]) if t=='DNS']
+              assert any(v in ('ftp.italianmastersclub.it','*.italianmastersclub.it','aruba.it') or v.endswith('.aruba.it') for v in dns), 'Unexpected Aruba certificate'
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+
+
+          limit=100
+          start=time.monotonic()
+          index='database/IMCM_PlayerPhotos.sqlite'
+          def read(ftp,path):
+              out=io.BytesIO()
+              ftp.retrbinary('RETR '+path,out.write)
+              return out.getvalue()
+          def exists(ftp,path):
+              ftp.voidcmd('TYPE I')
+              try: return ftp.size(path) is not None
+              except error_perm as e:
+                  if not str(e).startswith('550'): raise
+                  return False
+          def put(ftp,path,b,original=None):
+              if exists(ftp,path):
+                  current=read(ftp,path)
+                  if current==b: return
+                  if original is None or original!=current: raise RuntimeError('Conflicting file '+path)
+              elif original is not None: raise RuntimeError('Index changed')
+              tmp=path.rsplit('/',1)[0]+'/'+secrets.token_hex(18)+'.part'
+              try:
+                  ftp.storbinary('STOR '+tmp,io.BytesIO(b),65536)
+                  if read(ftp,tmp)!=b: raise RuntimeError('Transfer failed')
+                  ftp.rename(tmp,path)
+              except Exception:
+                  try: ftp.delete(tmp)
+                  except Exception: pass
+                  raise
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          db=sqlite3.connect(':memory:')
+          with connect() as ftp:
+              assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
+              old=read(ftp,index) if exists(ftp,index) else None
+              if old is not None:
+                  db.deserialize(old)
+                  assert db.execute('pragma integrity_check').fetchone()==('ok',)
+              for folder in ('assets/photos','assets/photos/players'):
+                  try: ftp.mkd(folder)
+                  except error_perm:
+                      home=ftp.pwd()
+                      ftp.cwd(folder)
+                      ftp.cwd(home)
+          db.execute('pragma trusted_schema=off')
+          db.execute("""CREATE TABLE IF NOT EXISTS player_photos (
+              soccerwiki_player_id INTEGER PRIMARY KEY CHECK(soccerwiki_player_id>0),
+              source_url TEXT NOT NULL UNIQUE, local_path TEXT NOT NULL UNIQUE,
+              source_sha256 TEXT NOT NULL UNIQUE, webp_sha256 TEXT NOT NULL UNIQUE,
+              width INTEGER NOT NULL, height INTEGER NOT NULL, bytes INTEGER NOT NULL,
+              saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+          done={r[0] for r in db.execute('SELECT soccerwiki_player_id FROM player_photos')}
+          known={r[0] for r in db.execute('SELECT webp_sha256 FROM player_photos')}
+          selected={}
+          page=1
+          while len(selected)<limit:
+              data=get(base+'player/data.php?status=ALL&pagina='+str(page)+'&photos='+key,True)
+              if page==1: print('PHOTO_CENSUS',data['matches'],'in SQLite, indexed',len(done),flush=True)
+              if data['page']!=page: break
+              for p in data['players']:
+                  i=p['id']
+                  assert type(i)==int and i>0
+                  if i not in done: selected[i]=p
+                  if len(selected)==limit: break
+              if page>=data['pages']: break
+              page+=1
+          def convert(pair):
+              i,p=pair
+              url=p['image']
+              if not url: return 'absent'
+              if not re.fullmatch(r'https://cdn\.soccerwiki\.org/images/player/'+str(i)+r'(?:_[0-9]+)?\.(?:png|jpe?g|webp)',url,re.I): return 'id_or_url'
+              try:
+                  raw=get(url)
+                  with Image.open(io.BytesIO(raw),formats=('PNG','JPEG','WEBP')) as im:
+                      w,h=im.size
+                      if min(w,h)<32 or max(w,h)>2048 or getattr(im,'is_animated',False): return 'dimensions'
+                      pic=im.convert('RGBA')
+                      if not pic.getbbox() or pic.convert('L').getextrema()[1]-pic.convert('L').getextrema()[0]<10: return 'blank'
+                      out=io.BytesIO()
+                      pic.save(out,format='WEBP',quality=90,method=6)
+                  b=out.getvalue()
+                  with Image.open(io.BytesIO(b),formats=('WEBP',)) as verify:
+                      verify.load()
+                      assert verify.size==(w,h)
+                  return (i,url,local+str(i)+'.webp',digest(raw),digest(b),w,h,len(b)),b,len(raw)
+              except Exception as e:
+                  print('PHOTO_REVIEW',i,type(e).__name__,str(e)[:50],flush=True)
+                  return 'unavailable'
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              results=list(pool.map(convert,selected.items()))
+          counts=collections.Counter(r[0][4] for r in results if isinstance(r,tuple))
+          issues=collections.Counter(r for r in results if isinstance(r,str))
+          files=[]
+          for r in results:
+              if isinstance(r,str): continue
+              h=r[0][4]
+              if h in known or counts[h]>1: issues['duplicate']+=1
+              else: files.append(r)
+          print('PHOTO_CHECK',len(selected),'valid',len(files),'skipped',dict(issues),'seconds',round(time.monotonic()-start,2),flush=True)
+          if not files: raise SystemExit(0 if not selected else 'No valid images')
+          def upload(rows):
+              with connect() as ftp:
+                  for record,b,_ in rows:
+                      path=prefix+str(record[0])+'.webp'
+                      put(ftp,path,b)
+                      if get(base+path+'?check='+key)!=b: raise ValueError('Verification failed '+path)
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              list(pool.map(upload,[files[j::2] for j in range(2) if files[j::2]]))
+          with db:
+              db.executemany('INSERT INTO player_photos(soccerwiki_player_id,source_url,local_path,source_sha256,webp_sha256,width,height,bytes) VALUES(?,?,?,?,?,?,?,?)',[r[0] for r in files])
+          assert db.execute('pragma integrity_check').fetchone()==('ok',)
+          assert db.execute('select count(*) from player_photos').fetchone()[0]==len(done)+len(files)
+          payload=db.serialize()
+          with connect() as ftp:
+              assert read(ftp,'database/.htaccess').strip()==b'Require all denied'
+              put(ftp,index,payload,old)
+              assert read(ftp,index)==payload
+          print('PHOTO_SAVED',len(files),'total',len(done)+len(files),'original_bytes',sum(r[2] for r in files),'webp_bytes',sum(r[0][-1] for r in files),'seconds',round(time.monotonic()-start,2),'statuses',dict(collections.Counter(selected[r[0][0]]['status'] for r in files)),'sample',[(r[0][0],r[0][5:8]) for r in files[:3]],flush=True)
+          PY
