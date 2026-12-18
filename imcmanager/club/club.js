@@ -43,7 +43,7 @@
   const venue=node('div',null,'venue');
   venue.append(node('span',c.stadium||'Stadio non indicato'),node('small',seats(c)));
   const league=node('span',leagueName(c),'division');
-  if(c.seasonDivision)league.prepend(node('small','Stagione 2026/2027','season'));
+  if(c.seasonCovered)league.prepend(node('small','Stagione 2026/2027','season'));
   a.append(identity,league,venue,node('span',size(c),c.players?'available':'pending'),node('span','›','arrow'));
   return a;
  }
