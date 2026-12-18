@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rose club · IMC Manager</title>
+<meta name="description" content="Esplora le squadre di IMC Manager, i giocatori, i rating e i prestiti per campionato.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./rose.css?v=1">
+<script defer src="../leagues.js"></script>
+<script defer src="./rose.js?v=1"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="../"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
+<a class="return" href="../">Torna al gioco</a>
+</div></header>
+<main class="wrap">
+<p id="status" role="status">Caricamento delle squadre…</p>
+<section id="directory" hidden>
+ <div class="heading">
+  <div><p class="eyebrow">STAGIONE 2026/27</p><h1>Rose club</h1></div>
+  <div class="stats" id="totals"></div>
+ </div>
+ <div class="filters">
+  <label>Cerca squadra<input type="search" id="search" placeholder="Nome del club" autocomplete="off"></label>
+  <label>Campionato<select id="division"><option value="">Tutti i campionati</option></select></label>
+  <label>Disponibilità<select id="availability"><option value="">Tutti i club</option><option value="ready">Con rosa</option><option value="waiting">In attesa</option></select></label>
+ </div>
+ <div class="result-line"><span id="results" role="status"></span><button id="clear" hidden>Azzera filtri</button></div>
+ <div id="groups"></div>
+</section>
+<section id="profile" hidden>
+ <a class="back" href="./">← Tutte le squadre</a>
+ <div class="heading">
+  <div class="identity"><div id="badge"></div><div><p class="eyebrow" id="competition"></p><h1 id="club-name"></h1><p id="venue"></p></div></div>
+  <div class="stats" id="figures"></div>
+ </div>
+ <div class="panel squad">
+  <h2>Rosa</h2>
+  <p class="note" id="date"></p>
+  <div class="filters" id="player-filters">
+   <label>Cerca giocatore<input type="search" id="player" placeholder="Nome o cognome" autocomplete="off"></label>
+   <label>Reparto<select id="role"><option value="">Tutti i reparti</option><option>Portieri</option><option>Difensori</option><option>Centrocampisti</option><option>Attaccanti</option></select></label>
+   <label>Ordina per<select id="sort"><option value="rating">Rating più alto</option><option value="number">Numero di maglia</option><option value="name">Nome</option></select></label>
+  </div>
+  <div id="list"></div>
+ </div>
+ <section class="panel squad" id="away" hidden><h2>Ceduti in prestito</h2><p class="note">Prestiti rilevati nelle rose importate. Questi giocatori sono esclusi dal totale e dalla media rating.</p><div id="loans"></div></section>
+</section>
+</main>
+<footer class="wrap">IMC Manager · Club da IMC CORE · Rose e prestiti da SoccerWiki</footer>
+</body>
+</html>

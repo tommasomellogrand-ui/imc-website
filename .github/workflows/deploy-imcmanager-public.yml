@@ -19,10 +19,20 @@ jobs:
       - name: Validate release
         run: |
           set -eu
-          for name in app.js leagues.js style.css index.html juventus-roster.php; do test -s "imcmanager/$name"; done
+          for name in app.js leagues.js style.css index.html juventus-roster.php rose/index.html rose/data.php rose/rose.js rose/rose.css rose/clubs.json; do test -s "imcmanager/$name"; done
           node --check imcmanager/app.js
           node --check imcmanager/leagues.js
           php -l imcmanager/juventus-roster.php
+          php -l imcmanager/rose/data.php
+          node --check imcmanager/rose/rose.js
+          node <<'JS'
+          require('./imcmanager/leagues.js');
+          const map=require('./imcmanager/rose/clubs.json');
+          const names=globalThis.IMC_LEAGUES.flatMap(l=>l.clubs);
+          const ids=names.map(n=>map[n]);
+          if (names.length!==Object.keys(map).length || new Set(ids).size!==names.length ||
+              ids.some(n=>!Number.isSafeInteger(n)||n<=0)) throw Error('Invalid club mapping');
+          JS
       - name: Publish only /imcmanager
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
@@ -46,7 +56,14 @@ jobs:
                       raise
                   ftp.mkd('imcmanager')
                   ftp.cwd('imcmanager')
-              for name in ('juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
+              try:
+                  ftp.cwd('rose')
+                  ftp.cwd('..')
+              except error_perm as e:
+                  if not str(e).startswith('550'):
+                      raise
+                  ftp.mkd('rose')
+              for name in ('rose/clubs.json','rose/data.php','rose/rose.js','rose/rose.css','rose/index.html','juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
                   data = (Path('imcmanager') / name).read_bytes()
                   ftp.storbinary('STOR ' + name, io.BytesIO(data))
                   readback = io.BytesIO()
@@ -62,8 +79,8 @@ jobs:
           base = 'https://www.italianmastersclub.it/imcmanager/'
           for attempt in range(6):
               try:
-                  for name in ('index.html','app.js','leagues.js','style.css'):
-                      path = '' if name == 'index.html' else name
+                  for name in ('index.html','app.js','leagues.js','style.css','rose/rose.js','rose/rose.css','rose/index.html'):
+                      path = name.removesuffix('index.html')
                       req = urllib.request.Request(base + path + '?release=' + os.environ['GITHUB_SHA'],
                           headers={'User-Agent':'IMC-Deploy-Verify/1.0','Cache-Control':'no-cache'})
                       with urllib.request.urlopen(req,timeout=20) as res:
@@ -76,6 +93,31 @@ jobs:
                   if not (roster.get('ok') and roster.get('club_id') == 110 and ids and len(ids) == len(set(ids))):
                       raise RuntimeError('Live Juventus roster invalid or unavailable')
                   print('IMC Manager live; Juventus players verified:',len(ids))
+                  def read_roster(suffix):
+                      req = urllib.request.Request(base + 'rose/data.php' + suffix,headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
+                      with urllib.request.urlopen(req,timeout=20) as res:
+                          result=json.load(res)
+                          if not result.get('ok'):
+                              raise RuntimeError('Club data unavailable')
+                          return result
+                  clubs=read_roster('')['clubs']
+                  expected=json.loads(Path('imcmanager/rose/clubs.json').read_text())
+                  if len(clubs)!=len(expected) or {c['name']:c['id'] for c in clubs}!=expected:
+                      raise RuntimeError('Club directory mismatch')
+                  active=[c for c in clubs if c['total']]
+                  print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] for c in active))
+                  checked=set()
+                  for club in active + [c for c in clubs if not c['total']][:1]:
+                      detail=read_roster('?club='+str(club['id']))
+                      members=detail['players']
+                      member_ids={p['id'] for p in members}
+                      if (detail['club']['id']!=club['id'] or len(members)!=(club['total'] or 0)
+                              or len(member_ids)!=len(members) or member_ids & checked
+                              or any(p['id'] in member_ids for p in detail['out'])
+                              or sum(bool(p['otherClub']) for p in members)!=(club['loans'] or 0)):
+                          raise RuntimeError('Club roster mismatch: '+club['name'])
+                      checked.update(member_ids)
+                  print('Verified unique players and loans:',len(checked))
                   break
               except Exception:
                   if attempt == 5:
