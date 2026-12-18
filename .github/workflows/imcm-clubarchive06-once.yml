@@ -1,0 +1,207 @@
+name: IMC Manager SQLite club archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-clubarchive06-once.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Copy missing club crests by SQLite ID, validate formats and compare every public file
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, json, io, hashlib, urllib.request, time, struct, zlib, secrets, threading, re, http.client, subprocess
+          from ftplib import FTP_TLS,error_perm
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urlsplit
+          base='https://www.italianmastersclub.it/imcmanager/'
+          prefix='assets/logos/clubs/'
+          local='/imcmanager/'+prefix
+          source='https://cdn.soccerwiki.org/images/logos/clubs/'
+          key=os.environ['GITHUB_SHA']
+          tls=ssl.create_default_context()
+          state=threading.local()
+          def get(url,catalog=False):
+              u=urlsplit(url)
+              assert u.scheme=='https' and u.netloc in ('www.italianmastersclub.it','cdn.soccerwiki.org')
+              for retry in range(3):
+                  try:
+                      if not getattr(state,'conn',None) or state.conn.host!=u.netloc:
+                          if getattr(state,'conn',None): state.conn.close()
+                          state.conn=http.client.HTTPSConnection(u.netloc,timeout=18,context=tls)
+                      state.conn.request('GET',u.path+('?'+u.query if u.query else ''),headers={'User-Agent':'IMC-Manager/1.0','Cache-Control':'no-cache','Accept':'application/json' if catalog else 'image/png,image/jpeg'})
+                      r=state.conn.getresponse()
+                      if r.status!=200: raise ValueError('HTTP '+str(r.status))
+                      if catalog:
+                          if r.getheader('X-IMC-Source')!='SQLite': raise ValueError('Not SQLite')
+                          return json.loads(r.read())
+                      b=r.read(2100000)
+                      if len(b)>=2100000 or not b: raise ValueError('Unexpected length')
+                      return b
+                  except Exception as e:
+                      if getattr(state,'conn',None): state.conn.close()
+                      state.conn=None
+                      if retry==2 or 'HTTP 404' in str(e): raise
+                      time.sleep(2+retry*2)
+          def world(suffix):
+              data=get(base+'club/data.php?release='+key+suffix,True)['clubs']
+              rows={c['id']:c for c in data}
+              if len(rows)!=7094 or len(data)!=len(rows): raise RuntimeError('Club count mismatch')
+              return rows
+          clubs=world('start')
+          targets={}
+          for i,c in clubs.items():
+              u=c['logo']
+              if not u or u in [local+str(i)+'.png',local+str(i)+'.jpg']: continue
+              if not isinstance(i,int) or i<=0 or not re.fullmatch(re.escape(source)+str(i)+r'(?:_\d+)?\.(png|jpg)',u): raise ValueError('Invalid source ID '+str(i))
+              targets[i]=u
+          leagues=sorted({clubs[i]['league'] for i in targets if clubs[i]['league']})
+          print('IMCM_START',len(clubs),len(targets),len(leagues),flush=True)
+          def fetch(i):
+              try:
+                  b=get(targets[i])
+                  if b.startswith(b'\x89PNG\r\n\x1a\n'):
+                      fmt='png'
+                      w,h=struct.unpack('>II',b[16:24])
+                      if not 8<=w<=4096 or not 8<=h<=4096: raise ValueError('Wrong dimensions')
+                      p=8; raw=[]
+                      while p<len(b):
+                          n=struct.unpack('>I',b[p:p+4])[0]
+                          chunk=b[p+4:p+8+n]
+                          if zlib.crc32(chunk)!=struct.unpack('>I',b[p+8+n:p+12+n])[0]: raise ValueError('CRC')
+                          if chunk[:4]==b'IDAT': raw.append(chunk[4:])
+                          p+=12+n
+                          if chunk[:4]==b'IEND': break
+                      if chunk[:4]!=b'IEND' or not zlib.decompress(b''.join(raw)): raise ValueError('PNG pixels')
+                  elif b.startswith(b'\xff\xd8\xff') and b'\xff\xd9' in b[-2048:]:
+                      fmt='jpg'
+                  else: raise ValueError('Unexpected image '+str(b[:8]))
+                  if not targets[i].endswith('.'+fmt): print('IMCM_FORMAT',i,fmt)
+                  return i,(fmt,b)
+              except Exception as e:
+                  print('IMCM_REVIEW',i,str(e)[:100],flush=True)
+                  return i,None
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          
+          
+          # Fixed, signed release payload. No paths or file bytes accepted from HTTP.
+          template=r'''<?php
+          declare(strict_types=1);
+          ini_set('display_errors','0');
+          header('Cache-Control: no-store');
+          if ($_SERVER['REQUEST_METHOD']!=='POST' || time()>EXPIRY || !hash_equals('DIGEST',hash('sha256',$_SERVER['HTTP_X_IMC_RELEASE']??''))) {http_response_code(404);exit;}
+          header('Content-Type: application/json');
+          $dir=__DIR__.'/assets/logos/clubs/';
+          if(!is_dir($dir) || is_link(rtrim($dir,'/'))) throw new Exception('Folder');
+          $f=fopen(__FILE__,'rb');
+          if (!flock($f,LOCK_EX|LOCK_NB) || fseek($f,__COMPILER_HALT_OFFSET__)!==0) throw new Exception('Release');
+          $manifest=json_decode('MANIFEST',true,8,JSON_THROW_ON_ERROR);
+          $out=[];
+          foreach ($manifest as [$id,$ext,$n,$hash]) {
+              if(!is_int($id) || $id<1 || !in_array($ext,['jpg','png'],true) || $n<1 || $n>2100000) throw new Exception('Manifest');
+              $b=stream_get_contents($f,$n);
+              if(strlen($b)!==$n || hash('sha256',$b)!==$hash) throw new Exception('Bytes');
+              $sz=@getimagesizefromstring($b);
+              if(!$sz || $sz[2]!==($ext==='png'?IMAGETYPE_PNG:IMAGETYPE_JPEG) || min($sz[0],$sz[1])<8 || max($sz[0],$sz[1])>4096) { $out[$id]='size';continue; }
+              $to=$dir.$id.'.'.$ext;
+              if(is_link($to) || file_exists($dir.$id.'.'.($ext==='png'?'jpg':'png'))) { $out[$id]='conflict';continue; }
+              if(!file_exists($to)) {
+                  $tmp=$dir.bin2hex(random_bytes(24)).'.'.$ext;
+                  try {
+                      if(file_put_contents($tmp,$b,LOCK_EX)!==$n || hash_file('sha256',$tmp)!==$hash) throw new Exception('Store');
+                      if(!file_exists($to) && !rename($tmp,$to)) throw new Exception('Publish');
+                  } finally { if(file_exists($tmp)) unlink($tmp); }
+              }
+              $out[$id]=hash_file('sha256',$to)===$hash?'ok':'mismatch';
+          }
+          fclose($f);
+          echo json_encode($out,JSON_THROW_ON_ERROR);
+          __halt_compiler();'''
+          def publish(files):
+              secret=secrets.token_hex(32)
+              name='crest-release-'+secrets.token_hex(24)+'.php'
+              manifest=[[i,ext,len(b),hashlib.sha256(b).hexdigest()] for i,(ext,b) in files.items()]
+              header=template.replace('EXPIRY',str(int(time.time())+600)).replace('DIGEST',hashlib.sha256(secret.encode()).hexdigest()).replace('MANIFEST',json.dumps(manifest,separators=(',',':')))
+              payload=header.encode()+b''.join(b for ext,b in files.values())
+              subprocess.run(['php','-l'],input=payload,stdout=subprocess.DEVNULL,check=True)
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(payload),65536)
+                  req=urllib.request.Request(base+name,data=b'',headers={'X-IMC-Release':secret,'User-Agent':'IMC-Manager/1.0'})
+                  with urllib.request.urlopen(req,timeout=60) as res:
+                      if res.geturl()!=base+name or res.status!=200: raise ValueError('Release status')
+                      result=json.load(res)
+                  if set(map(int,result))!=set(files): raise ValueError('Incorrect manifest')
+                  for i,v in result.items():
+                      if v!='ok': print('IMCM_REVIEW',i,v)
+                  return [i for i in files if result[str(i)]=='ok']
+              finally:
+                  try: ftp.delete(name)
+                  except Exception:
+                      ftp.close()
+                      ftp=connect()
+                      try: ftp.delete(name)
+                      except error_perm as e:
+                          if not str(e).startswith('550'): raise
+                  finally: ftp.close()
+          
+          def verify(i):
+              url,digest,n=sent[i]
+              try:
+                  b=get(base+prefix+url)
+                  if len(b)!=n or hashlib.sha256(b).digest()!=digest: raise ValueError('Different bytes')
+                  return n
+              except Exception as e:
+                  print('IMCM_READBACK',i,str(e)[:100])
+                  return 0
+          sent={}
+          seen={}
+          groups=[sorted([i for i in targets if clubs[i]['league'] in leagues[j:j+25]],key=lambda i:(clubs[i]['league'],i)) for j in range(0,len(leagues),25)]
+          free=sorted(i for i in targets if not clubs[i]['league'])
+          groups.extend([free[j:j+250] for j in range(0,len(free),250)])
+          assert sum(map(len,groups))==len(targets)
+          checks={}
+          with ThreadPoolExecutor(max_workers=8) as pool, ThreadPoolExecutor(max_workers=6) as reader:
+              for group,ids in enumerate(groups,1):
+                  for start in range(0,len(ids),160):
+                      sel=ids[start:start+160]
+                      files={i:v for i,v in pool.map(fetch,sel) if v}
+                      if not files: continue
+                      for retry in range(3):
+                          try:
+                              valid=publish(files)
+                              break
+                          except Exception as e:
+                              print('IMCM_RETRY',group,start,type(e).__name__,getattr(e,'code',0),flush=True)
+                              if retry==2: raise
+                              time.sleep(4+retry*4)
+                      for i in valid:
+                          ext,b=files[i]
+                          digest=hashlib.sha256(b).digest()
+                          if digest in seen: print('IMCM_SHARED',i,seen[digest])
+                          seen[digest]=i
+                          sent[i]=(str(i)+'.'+ext,digest,len(b))
+                          checks[i]=reader.submit(verify,i)
+                  print('IMCM_GROUP',group,len(ids),len(sent),sum(x[2] for x in sent.values()),flush=True)
+              sizes={i:r.result() for i,r in checks.items()}
+          after=world('end')
+          paths={i for i in sent if after[i]['logo']==local+sent[i][0]}
+          print('IMCM_TOTAL',len(targets),len(sent),len(paths),sum(1 for n in sizes.values() if n),sum(sizes.values()),len(seen))
+          bad=sorted(set(targets)-{i for i in paths if sizes.get(i)})
+          print('IMCM_UNRESOLVED',len(bad),bad[:50])
+          if bad: raise ValueError('Review unresolved files')
+          PY
