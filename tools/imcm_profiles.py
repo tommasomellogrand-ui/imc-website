@@ -101,12 +101,33 @@ def read(src):
     finally:
         with lock: busy-=1
     return pid,row,error,clock()-tick
+def submit(rows,dry_run):
+    # Sign only the already validated rows. Never follow redirects with the signed payload.
+    import hashlib,hmac,secrets
+    secret=os.environ.get('IMCM_IMPORT_KEY','').encode()
+    check(len(secret)==64,'IMCM_IMPORT_KEY is not configured')
+    opener=urllib.request.build_opener(NoRedirect)
+    for offset in range(0,len(rows),1000):
+        batch=rows[offset:offset+1000]
+        body=dict(action='players',rows=batch,dry_run=dry_run)
+        raw=json.dumps(dict(ts=int(time.time()),nonce=secrets.token_hex(16),body=body),separators=(',',':'))
+        signature=hmac.new(secret,raw.encode(),hashlib.sha256).hexdigest()
+        payload=json.dumps(dict(payload=raw,signature=signature)).encode()
+        req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/import.php',data=payload,headers={'Content-Type':'application/json','User-Agent':'IMC-Manager/1.0'})
+        with opener.open(req,timeout=60) as response:
+            result=json.load(response)
+        check(result.get('ok') and result.get('storage')=='SQLite' and bool(result.get('rollback'))==dry_run,'import failed')
+        stats=result['players']
+        check(sum(stats[k] for k in ('added','updated','unchanged'))==len(batch),'inconsistent write count')
+        print('IMCM_CHECK',json.dumps(dict(offset=offset,dry_run=dry_run,**stats)),flush=True)
+
 if __name__ == '__main__':
     import argparse
     parser=argparse.ArgumentParser(description="Read one SoccerWiki batch (up to 5000 players), including retired players.")
     parser.add_argument('input',nargs='?',default='bench-input.json',help="JSON PlayerData or list of [id, first, surname, image_url]")
     parser.add_argument('--output',default='bench-data.json')
     parser.add_argument('--retired-only',action='store_true',help="Refuse to save any non-retired player in a recovery batch")
+    parser.add_argument('--submit',choices=('dry-run','commit'),help="Send all validated statuses to IMC Manager using IMCM_IMPORT_KEY. Default: local output only.")
     args=parser.parse_args()
     batch=json.loads(Path(args.input).read_text())
     if isinstance(batch,dict):
@@ -139,3 +160,7 @@ if __name__ == '__main__':
     if halt.is_set(): raise SystemExit('Source requested a stop')
     Path(args.output).write_text(json.dumps(dict(metrics=summary,rows=rows)))
     if not rows: raise SystemExit('No validated profiles')
+
+    if args.submit:
+        submit(rows,True)
+        if args.submit=='commit': submit(rows,False)
