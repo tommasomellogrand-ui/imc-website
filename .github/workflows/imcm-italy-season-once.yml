@@ -1,0 +1,95 @@
+name: IMC Manager Italy 2026-27 Pavonese spelling
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-italy-season-once.yml']
+permissions:
+  contents: read
+jobs:
+  season:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Correct Pavonese (13 December LND standings) in one transaction and verify SQLite
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          cat > season.php <<'PHP'
+          <?php
+          declare(strict_types=1);
+          header('Cache-Control: no-store');
+          if ($_SERVER['REQUEST_METHOD']!=='POST' || time()>EXPIRES || !hash_equals('HASHHERE',hash('sha256',file_get_contents('php://input')))) { http_response_code(404); exit; }
+          header('Content-Type: application/json');
+          function checkIt($ok,$msg){ if(!$ok)throw new RuntimeException($msg); }
+          function auditSeason(PDO $db) {
+              $rows=$db->query("SELECT d.label,d.team_count,count(e.club_id) n,count(c.soccerwiki_club_id) sw,count(distinct c.club_id) ids
+                FROM imcm_season_divisions d LEFT JOIN imcm_season_entries e ON e.division_id=d.division_id AND e.season=d.season
+                LEFT JOIN imcm_club_directory c ON c.club_id=e.club_id AND c.stagione_2026_2027=d.label
+                WHERE d.season='2026/2027' AND d.country_code='ITA' GROUP BY d.division_id ORDER BY d.tier,d.group_code")->fetchAll();
+              checkIt(count($rows)===14,'groups');
+              foreach($rows as $r) checkIt($r['n']==$r['team_count'] && $r['n']==$r['ids'],'count '.$r['label']);
+              checkIt(array_sum(array_column($rows,'n'))===262 && array_sum(array_column($rows,'sw'))===191,'numbers');
+              checkIt((int)$db->query("SELECT count(*) FROM imcm_local_clubs WHERE soccerwiki_club_id IS NULL AND country_code='ITA' AND stagione_2026_2027 IS NOT NULL")->fetchColumn()===71,'blank');
+              checkIt(!$db->query("SELECT club_id FROM imcm_club_directory GROUP BY club_id HAVING COUNT(*)>1 LIMIT 1")->fetchColumn(),'duplicate');
+              checkIt((int)$db->query("SELECT count(*) FROM imcm_club_directory WHERE country_code='ITA' AND stagione_2026_2027 IS NOT NULL")->fetchColumn()===262,'directory');
+              return $rows;
+          }
+          try{
+           require __DIR__.'/master.php';
+           $db=imcm_db(true);
+           $db->exec("PRAGMA busy_timeout=12000");
+           $db->exec("BEGIN IMMEDIATE");
+           $before=$db->query("SELECT name FROM imcm_local_clubs WHERE club_id=1000000013 AND country_code='ITA' AND soccerwiki_club_id IS NULL AND stagione_2026_2027='Serie D Girone B'")->fetchColumn();
+           checkIt(in_array($before,['Paveonese','Pavonese'],true),'unexpected name');
+           $db->exec("UPDATE imcm_local_clubs SET name='Pavonese',source_url='https://comunicati.lnd.it/storage/comunicati/2026/2027/Interregionale/1796988128_Comunicazioni_alle_societ___variazioni_del_13_12_2026_classifica_emittenti_autorizzate.pdf' WHERE club_id=1000000013 AND name='Paveonese' AND soccerwiki_club_id IS NULL");
+           $db->exec("UPDATE imcm_season_entries SET display_name='Pavonese',source_name='A.S.D. CALCIO PAVONESE' WHERE season='2026/2027' AND division_id='ITA-2627-4B' AND club_id=1000000013 AND display_name='Paveonese'");
+           checkIt((int)$db->query("SELECT COUNT(*) FROM imcm_season_entries e JOIN imcm_local_clubs c ON c.club_id=e.club_id WHERE e.division_id='ITA-2627-4B' AND c.name='Pavonese' AND e.display_name=c.name AND c.soccerwiki_club_id IS NULL")->fetchColumn()===1,'check');
+           auditSeason($db);
+           $db->exec("COMMIT");
+           $db=null;
+           echo json_encode(['ok'=>true,'rows'=>auditSeason(imcm_db())]);
+          }catch(Throwable $e){
+           if(isset($db)){try{$db->exec('ROLLBACK');}catch(Throwable $ignored){}}
+           echo json_encode(['ok'=>false,'line'=>$e->getLine(),'reason'=>substr($e->getMessage(),0,160)]);
+          }
+          PHP
+          python3 - <<'PY'
+          import os, ssl, secrets, hashlib, io, json, time, urllib.request, subprocess
+          from ftplib import FTP_TLS
+          payload=secrets.token_bytes(48)
+          name='season-'+secrets.token_hex(18)+'.php'
+          source=open('season.php').read().replace('EXPIRES',str(int(time.time()+600))).replace('HASHHERE',hashlib.sha256(payload).hexdigest()).encode()
+          subprocess.run(['php','-l'],input=source,check=True)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=30)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          with connect() as ftp:
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(source))
+                  check=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,check.write)
+                  assert check.getvalue()==source
+                  req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/'+name,data=payload,headers={'Content-Type':'application/octet-stream','Cache-Control':'no-store'})
+                  with urllib.request.urlopen(req,timeout=90) as r:
+                      out=json.load(r)
+                      print('IMCM_ITALY',out,flush=True)
+                      assert out['ok'] and r.headers.get('X-IMC-Source')=='SQLite'
+              finally:
+                  for i in range(3):
+                      try:
+                          with connect() as clean:
+                              if name in clean.nlst(): clean.delete(name)
+                              assert name not in clean.nlst()
+                          print('IMCM_CLEAN',flush=True)
+                          break
+                      except Exception:
+                          if i==2:raise
+                          time.sleep(2)
+          PY
