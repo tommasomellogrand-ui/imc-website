@@ -21,13 +21,17 @@ select{appearance:none;padding-right:2.1rem;background:#fff url("data:image/svg+
 @media(max-width:680px){.grid{grid-template-columns:1fr}.intro{padding-top:1.4rem}.bar{min-height:3.75rem}.edition{font-size:.8rem}.choices{gap:.65rem}}
 
 .nation + .nation{border-top:1px solid var(--line);padding-top:.6rem}.nation h3{margin:0 0 .4rem;font-size:.95rem}.nation-divisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.nation-divisions .league{align-items:flex-start;overflow-wrap:anywhere;min-height:3.85rem;padding:.48rem .6rem}.nation-divisions small{margin-top:.18rem}
-
-.mast a.brand,.site-nav a{color:white;text-decoration:none}
-.site-nav{display:flex;align-items:center;gap:1.35rem}
-.site-nav a{display:flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:650;text-underline-offset:.25rem}
-.site-nav a:hover,.site-nav a:focus-visible{text-decoration:underline}
-@media(max-width:480px){
- .mast .bar:has(.site-nav){gap:.5rem;flex-wrap:wrap}
- .site-nav{gap:.9rem}.site-nav a{font-size:.84rem}
- .mast .brand:has(+.site-nav) strong{display:none}
+.mast a.brand,.mast .site-nav a{color:white;text-decoration:none}
+.mast .brand{flex-shrink:0}
+.site-nav{display:flex;align-items:stretch;gap:1.55rem;align-self:stretch}
+.site-nav a{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:.94rem;font-weight:650;white-space:nowrap}
+.mast .site-nav a[aria-current],.mast .site-nav a:hover,.mast .site-nav a:focus-visible{color:#9df2c9}
+.site-nav a[aria-current]::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#88e8b6;border-radius:4px 4px 0 0}
+.mast a:focus-visible{outline:2px solid #9df2c9;outline-offset:2px}
+@media(max-width:720px){
+ .mast .bar{flex-direction:column;align-items:flex-start;gap:0}
+ .mast a.brand{min-height:3.25rem}
+ .mast .site-nav{width:100%;gap:.25rem;justify-content:space-between;border-top:1px solid #ffffff24}
+ .mast .site-nav a{font-size:clamp(.77rem,3.55vw,.92rem);padding:0 .12rem}
 }
+@media(max-width:310px){.mast .site-nav{display:grid;grid-template-columns:1fr 1fr}}

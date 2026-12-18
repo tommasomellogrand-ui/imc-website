@@ -109,6 +109,9 @@
   document.title=c.name+' · Rose club · IMC Manager';
   el('competition').textContent=l.nation+' · '+l.name;
   el('club-name').textContent=c.name;
+  const details=node('a','Scheda club →','back');
+  details.href='../club/?id='+c.id;
+  el('venue').after(details);
   el('badge').append(picture(c.logo,c.name,'crest'));
   el('venue').textContent=[c.stadium,c.capacity?c.capacity.toLocaleString('it-IT')+' posti':null].filter(Boolean).join(' · ');
   el('date').textContent=c.total?'Aggiornata il '+c.updated.split('-').reverse().join('/'):'La rosa di questa squadra non è ancora stata importata.';

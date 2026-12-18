@@ -1,43 +1,6 @@
 'use strict';
 (()=>{
- // Country codes follow SoccerWiki, including its legacy federation codes.
- const countries={
-  ABW:"Aruba", AFG:"Afghanistan", AIA:"Anguilla", ALB:"Albania", ALG:"Algeria", AND:"Andorra",
-  ANG:"Angola", ANT:"Antigua e Barbuda", ARG:"Argentina", ARM:"Armenia", ASM:"Samoa Americane", AUS:"Australia",
-  AUT:"Austria", AZE:"Azerbaigian", BDI:"Burundi", BEL:"Belgio", BEN:"Benin", BER:"Bermuda",
-  BFA:"Burkina Faso", BGD:"Bangladesh", BHR:"Bahrein", BHS:"Bahamas", BIH:"Bosnia ed Erzegovina", BLR:"Bielorussia",
-  BLZ:"Belize", BOL:"Bolivia", BOT:"Botswana", BRA:"Brasile", BRB:"Barbados", BRN:"Brunei",
-  BTN:"Bhutan", BUL:"Bulgaria", CAN:"Canada", CAR:"Repubblica Centrafricana", CHA:"Ciad", CHI:"Cile",
-  CHN:"Cina", CIV:"Costa d’Avorio", CMR:"Camerun", COD:"Congo - Kinshasa", COK:"Isole Cook", COL:"Colombia",
-  COM:"Comore", CON:"Congo-Brazzaville", CPV:"Capo Verde", CRC:"Costa Rica", CRO:"Croazia", CUB:"Cuba",
-  CYP:"Cipro", CZE:"Cechia", DEN:"Danimarca", DJI:"Gibuti", DOM:"Repubblica Dominicana", ECU:"Ecuador",
-  EGY:"Egitto", ELS:"El Salvador", ENG:"Inghilterra", EQG:"Guinea Equatoriale", ERI:"Eritrea", ESP:"Spagna",
-  EST:"Estonia", ETH:"Etiopia", FIN:"Finlandia", FJI:"Figi", FRA:"Francia", FRO:"Isole Fær Øer",
-  GAB:"Gabon", GAM:"Gambia", GEO:"Georgia", GER:"Germania", GHA:"Ghana", GIB:"Gibilterra",
-  GNB:"Guinea-Bissau", GRE:"Grecia", GRL:"Groenlandia", GRN:"Grenada", GUA:"Guatemala", GUF:"Guyana Francese",
-  GUI:"Guinea", GUY:"Guyana", HAI:"Haiti", HKG:"RAS di Hong Kong", HON:"Honduras", HUN:"Ungheria",
-  IDN:"Indonesia", IND:"India", IRL:"Irlanda", IRN:"Iran", IRQ:"Iraq", ISL:"Islanda",
-  ISR:"Israele", ITA:"Italia", JAM:"Giamaica", JOR:"Giordania", JPN:"Giappone", KAZ:"Kazakistan",
-  KEN:"Kenya", KGZ:"Kirghizistan", KHM:"Cambogia", KIR:"Kiribati", KNA:"Saint Kitts e Nevis", KOR:"Corea del Sud",
-  KOS:"Kosovo", KSA:"Arabia Saudita", KWT:"Kuwait", LAO:"Laos", LBR:"Liberia", LCA:"Saint Lucia",
-  LEB:"Libano", LES:"Lesotho", LIB:"Libia", LIE:"Liechtenstein", LKA:"Sri Lanka", LTU:"Lituania",
-  LUX:"Lussemburgo", LVA:"Lettonia", MAC:"Macedonia del Nord", MCA:"RAS di Macao", MDG:"Madagascar", MDV:"Maldive",
-  MEX:"Messico", MLI:"Mali", MLT:"Malta", MMR:"Myanmar (Birmania)", MNG:"Mongolia", MNT:"Montenegro",
-  MOL:"Moldavia", MOR:"Marocco", MOZ:"Mozambico", MRI:"Mauritius", MRT:"Mauritania", MTQ:"Martinica",
-  MWI:"Malawi", MYS:"Malaysia", NAM:"Namibia", NCL:"Nuova Caledonia", NDA:"Curaçao", NED:"Paesi Bassi",
-  NGA:"Nigeria", NIC:"Nicaragua", NIG:"Niger", NIR:"Irlanda del Nord", NKR:"Corea del Nord", NOR:"Norvegia",
-  NPL:"Nepal", NWZ:"Nuova Zelanda", OMN:"Oman", PAK:"Pakistan", PAN:"Panama", PAR:"Paraguay",
-  PER:"Perù", PHL:"Filippine", PLW:"Palau", PNG:"Papua Nuova Guinea", POL:"Polonia", POR:"Portogallo",
-  PRI:"Portorico", PSE:"Territori Palestinesi", PYF:"Polinesia Francese", QAT:"Qatar", REU:"Riunione", ROM:"Romania",
-  RSA:"Sudafrica", RUS:"Russia", RWA:"Ruanda", SCG:"Serbia", SCO:"Scozia", SEN:"Senegal",
-  SGP:"Singapore", SLB:"Isole Salomone", SLE:"Sierra Leone", SLO:"Slovenia", SMA:"San Marino", SOM:"Somalia",
-  STP:"São Tomé e Príncipe", SUD:"Sudan", SUI:"Svizzera", SUR:"Suriname", SVK:"Slovacchia", SWE:"Svezia",
-  SWZ:"Eswatini", SYR:"Siria", TAJ:"Tagikistan", TCA:"Isole Turks e Caicos", THA:"Thailandia", TKL:"Tokelau",
-  TKM:"Turkmenistan", TLS:"Timor Est", TOG:"Togo", TON:"Tonga", TRI:"Trinidad e Tobago", TUN:"Tunisia",
-  TUR:"Turchia", TUV:"Tuvalu", TZA:"Tanzania", UAE:"Emirati Arabi Uniti", UGA:"Uganda", UKR:"Ucraina",
-  URU:"Uruguay", USA:"Stati Uniti", UZB:"Uzbekistan", VCT:"Saint Vincent e Grenadine", VEN:"Venezuela", VNM:"Vietnam",
-  VUT:"Vanuatu", WAL:"Galles", WSM:"Samoa", YEM:"Yemen", ZAM:"Zambia", ZIM:"Zimbabwe",
- };
+ const countries=globalThis.IMC_COUNTRIES;
  const kinds={league:'Campionato',cup:'Coppa',supercup:'Supercoppa'};
  const scopes={national:'Nazionale',continental:'Continentale',international:'Internazionale'};
  const labels={'':'Tutte',league:'Campionati',cup:'Coppe',supercup:'Supercoppe'};
@@ -73,14 +36,9 @@
   const clubs=item.clubs.slice().sort((a,b)=>Number(matches(b))-Number(matches(a))||collator.compare(a.name,b.name));
   for(const club of clubs){
    const row=node('li',null,matches(club)?'match':'');
-   const entry=node(club.published?'a':'div');
-   entry.append(node('span',club.name));
-   if(club.published){
-    entry.href='../rose/?club='+club.id;
-    entry.append(node('small','Vedi rosa →'));
-   }else{
-    entry.append(node('small',club.hasRoster?'Rosa importata':'Senza rosa'));
-   }
+   const entry=node('a');
+   entry.href='../club/?id='+club.id;
+   entry.append(node('span',club.name),node('small',club.hasRoster?'Con rosa ›':'Senza rosa ›'));
    row.append(entry);
    list.append(row);
   }
@@ -116,6 +74,7 @@
   source.href='https://en.soccerwiki.org/'+(item.kind==='league'?'league.php?leagueid=':'cup.php?cupid=')+item.id;
   source.target='_blank';source.rel='noopener noreferrer';
   detail.append(source);
+  if(item.kind==='league'&&type==='league'&&fold(search.value).replace(/^#/,'')===String(item.id))box.open=true;
   box.append(head,detail);
   return box;
  }

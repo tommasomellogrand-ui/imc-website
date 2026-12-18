@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club · IMC Manager</title>
+<meta name="description" content="Cerca i club di IMC Manager per nome, nazione, campionato e stadio. Consulta la capienza e le rose disponibili.">
+<link rel="stylesheet" href="../style.css?v=menu3">
+<link rel="stylesheet" href="./club.css?v=1">
+<script defer src="../paesi.js?v=1"></script>
+<script defer src="./club.js?v=1"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="/imcmanager/"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
+<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/">Home</a><a href="/imcmanager/club/" aria-current="page">Club</a><a href="/imcmanager/competizioni/">Competizioni</a><a href="/imcmanager/rose/">Rose club</a></nav>
+</div></header>
+<main class="wrap">
+<p id="status" role="status">Caricamento dei club…</p>
+<button id="retry" hidden>Riprova</button>
+<noscript>Attiva JavaScript per consultare i club.</noscript>
+<section id="archive" hidden>
+ <div class="headline">
+  <div><p class="eyebrow">ARCHIVIO MONDIALE</p><h1>Club</h1></div>
+  <div id="totals"></div>
+ </div>
+ <div class="panel filters">
+  <label>Cerca<input type="search" id="q" placeholder="Club, stadio o ID" autocomplete="off"></label>
+  <label>Nazione<select id="paese"><option value="">Tutte le nazioni</option></select></label>
+  <label>Campionato<select id="lega"><option value="">Tutti i campionati</option><option value="nessuno">Senza campionato</option></select></label>
+  <label>Rosa<select id="rosa"><option value="">Tutti i club</option><option value="si">Con rosa</option><option value="no">Senza rosa</option></select></label>
+ </div>
+ <div class="line"><strong id="count" role="status"></strong><button id="clear" type="button">Azzera filtri</button></div>
+ <div id="results"></div>
+ <nav id="pages" aria-label="Pagine dei club">
+  <button type="button" id="prev">‹ Indietro</button><span id="current"></span><button type="button" id="next">Avanti ›</button>
+ </nav>
+</section>
+<section id="profile" hidden>
+ <a href="./" id="back">← Tutti i club</a>
+ <div id="detail"></div>
+</section>
+</main>
+<footer class="wrap">IMC Manager · Dati SoccerWiki</footer>
+</body></html>
