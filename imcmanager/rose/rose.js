@@ -18,7 +18,7 @@
  const byClub=new Map(leagues.flatMap(l=>l.clubs.map(c=>[c,l])));
  function picture(url,name,cls){
   const box=node('span',name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),cls);
-  if(/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
+  if((cls==='crest'&&/^\/imcmanager\/assets\/logos\/clubs\/[1-9]\d*\.png$/.test(url))||/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
    const img=node('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.onload=()=>{box.classList.add('loaded');};
    img.onerror=()=>img.remove();img.src=url;box.append(img);

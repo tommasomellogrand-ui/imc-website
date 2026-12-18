@@ -36,7 +36,7 @@ try {
         $clubs[]=['id'=>$cid,'name'=>$r['name'],'alias'=>$aliases[$cid]??null,'code'=>$r['short_name'],
             'country'=>$r['country_code'],'league'=>$league,'stadium'=>$r['stadium_name'],
             'capacity'=>$r['stadium_capacity']===null?null:(int)$r['stadium_capacity'],
-            'logo'=>$r['logo_url'],'players'=>(int)$r['players']];
+            'logo'=>imcm_crest($cid,$r['logo_url']),'players'=>(int)$r['players']];
     }
     if ($id!==null&&!$clubs) reply(['ok'=>false],404);
     reply(['ok'=>true,'clubs'=>$clubs,'leagues'=>(object)$leagues]);

@@ -18,7 +18,7 @@
  function emblem(c){
   const box=node('span',c.code||c.name.slice(0,2).toUpperCase(),'emblem');
   box.setAttribute('aria-hidden','true');
-  if(/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\/clubs\//.test(c.logo)){
+  if(c.logo==='/imcmanager/assets/logos/clubs/'+c.id+'.png'||/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\/clubs\//.test(c.logo)){
    const img=node('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.onload=()=>box.classList.add('loaded');img.onerror=()=>img.remove();
    img.src=c.logo;box.append(img);

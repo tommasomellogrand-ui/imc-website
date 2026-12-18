@@ -51,7 +51,7 @@ try {
     foreach ($db->query($summary) as $row) {
         $cid = (int)$row['id'];
         $clubs[$cid]['official']=$row['name'];
-        if (!empty($row['logo_url'])) $clubs[$cid]['logo']=$row['logo_url'];
+        $clubs[$cid]['logo']=imcm_crest($cid,$row['logo_url'] ?: $clubs[$cid]['logo']);
         if (!$row['updated']) continue;
         if ($row['distinct_ids']!=$row['total']) throw new RuntimeException('Roster mismatch');
         if ((int)$row['total']===0) continue;

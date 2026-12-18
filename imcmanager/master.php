@@ -19,3 +19,15 @@ function imcm_db(bool $write = false): PDO {
     header('X-IMC-Source: SQLite');
     return $db;
 }
+
+// Scan once per request, including the global directory with thousands of clubs.
+// Keep the original URL in SQLite so later imports cannot overwrite local paths.
+function imcm_crest(int $id, ?string $source): ?string {
+    static $files = null;
+    if ($files === null) {
+        $dir = __DIR__.'/assets/logos/clubs';
+        $files = is_dir($dir) ? array_fill_keys(scandir($dir, SCANDIR_SORT_NONE) ?: [], true) : [];
+    }
+    $name = $id.'.png';
+    return isset($files[$name]) ? '/imcmanager/assets/logos/clubs/'.$name : $source;
+}
