@@ -1,0 +1,262 @@
+name: IMC Manager slot 012 - 12251 players with 25 workers
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-slot012-x25-once.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/imcm-slot012
+            tools
+      - name: Prepare read and insert scripts
+        run: |
+          cat > source.py <<'PYSOURCE'
+          import sys,json,time,subprocess
+          from pathlib import Path
+          part=int(sys.argv[1])
+          file=Path(f'.github/imcm-slot012/{part}.json')
+          out=Path('bench-data.json')
+          out.unlink(missing_ok=True)
+          if part==1:
+              allids=[p[0] for k in range(1,6) for p in json.loads(Path(f'.github/imcm-slot012/{k}.json').read_text())]
+              assert len(allids)==len(set(allids))==12251 and all(type(pid)==int and pid>0 for pid in allids)
+              Path('start.txt').write_text(str(time.monotonic()))
+          subprocess.run([sys.executable,'tools/imcm_profiles.py',str(file)],check=True)
+          doc=json.loads(out.read_text())
+          doc['metrics']['part']=part
+          assert len(doc['rows'])+len(doc['metrics']['errors'])==(2500 if part<5 else 2251)
+          transient={int(pid) for pid,reason in doc['metrics']['errors'].items() if reason in ('TimeoutError','URLError','ConnectionResetError','HTTP 502','HTTP 504')}
+          if 0<len(transient)<=50:
+              time.sleep(3)
+              retry=Path('transient.json')
+              retry.write_text(json.dumps([p for p in json.loads(file.read_text()) if p[0] in transient]))
+              subprocess.run([sys.executable,'tools/imcm_profiles.py',str(retry),'--output','transient-result.json'],check=True)
+              again=json.loads(Path('transient-result.json').read_text())
+              for player in again['rows']:
+                  doc['metrics']['errors'].pop(str(player['soccerwiki_player_id']))
+                  doc['rows'].append(player)
+              doc['metrics']['fetch_s']+=again['metrics']['fetch_s']
+              doc['metrics']['valid']=len(doc['rows'])
+              assert len(doc['rows'])+len(doc['metrics']['errors'])==(2500 if part<5 else 2251)
+          assert set(p[0] for p in json.loads(file.read_text()))==set(p['soccerwiki_player_id'] for p in doc['rows'])|set(map(int,doc['metrics']['errors']))
+          out.write_text(json.dumps(doc))
+
+          PYSOURCE
+          cat > save.py <<'PYSAVE'
+          import os, ssl, secrets, hashlib, io, json, time, urllib.request, subprocess
+          from ftplib import FTP_TLS
+          from pathlib import Path
+          doc=json.loads(Path('bench-data.json').read_text())
+          started=time.monotonic()
+          rows=doc['rows']
+          assert len(rows)==len(set(r['soccerwiki_player_id'] for r in rows))<=2500
+          payloads=[json.dumps(dict(rows=rows[offset:offset+250],nonce=secrets.token_hex(32))).encode() for offset in range(0,len(rows),250)]
+          hashes=json.dumps([hashlib.sha256(payload).hexdigest() for payload in payloads])
+          name='bench-'+secrets.token_hex(16)+'.php'
+          source=r'''<?php
+          declare(strict_types=1);
+          ini_set('display_errors','0');
+          header('Cache-Control: no-store');
+          $body=file_get_contents('php://input',false,null,0,524288);
+          if ($_SERVER['REQUEST_METHOD']!=='POST' || time()>EXPIRES || !in_array(hash('sha256',$body),HASHHERE,true)) { http_response_code(404); exit; }
+          header('Content-Type: application/json');
+          function check_bench($v,$msg) { if (!$v) throw new RuntimeException($msg); }
+          function countPlayers($db) {return (int)$db->query('SELECT count(*) FROM imcm_players')->fetchColumn();}
+          try {
+              require __DIR__.'/master.php';
+              $rows=json_decode($body,true,10,JSON_THROW_ON_ERROR)['rows'];
+              $expected=EXPECTED;
+              check_bench(count($rows)>0&&count($rows)<=250,'batch');
+              $begin=hrtime(true);
+              $db=imcm_db(true);
+              $db->exec('PRAGMA busy_timeout=20000');
+              $db->exec('BEGIN IMMEDIATE');
+              $before=countPlayers($db);
+              if($before===92571) {
+                  $ids=$db->query('SELECT soccerwiki_player_id FROM imcm_players ORDER BY CAST(soccerwiki_player_id AS INTEGER)')->fetchAll(PDO::FETCH_COLUMN);
+                  check_bench(hash('sha256',implode(',',$ids))==='93c44d6e83123e1014d371e37db710d24ecefd687480b87f9897a1ed084bd894','previous IDs');
+              }
+              $cols=array_column($db->query('PRAGMA table_info(imcm_players)')->fetchAll(),'name');
+              $legal=explode(' ','soccerwiki_player_id forename surname short_name nationality_code date_of_birth positions preferred_foot height_cm weight_kg image_url club_id parent_club_id shirt_number rating status');
+              $seen=[]; $saved=[]; $skip=[];
+              $lookup=$db->prepare('SELECT * FROM imcm_players WHERE soccerwiki_player_id=?');
+              $club=$db->prepare('SELECT soccerwiki_club_id FROM imcm_clubs WHERE soccerwiki_club_id=?');
+              $now=gmdate('Y-m-d H:i:s');
+              foreach ($rows as $item) {
+                  $id=$item['soccerwiki_player_id'];
+                  check_bench(is_int($id)&&in_array($id,$expected,true)&&!isset($seen[$id]),'unexpected ID');
+                  $seen[$id]=1;
+                  check_bench(!array_diff(array_keys($item),$legal),'unexpected field');
+                  foreach (['forename','surname','status'] as $k) check_bench(!empty($item[$k]),'incomplete');
+                  check_bench(in_array($item['status'],['ACTIVE','FREE_AGENT','RETIRED'],true),'status');
+                  if($item['status']!=='RETIRED') foreach (['nationality_code','date_of_birth','positions','rating'] as $k) check_bench(!empty($item[$k]),'incomplete');
+                  if($item['status']==='ACTIVE') check_bench(isset($item['club_id']) && $item['club_id']>0 && $item['club_id']!==($item['parent_club_id']??null),'club');
+                  else check_bench(!isset($item['club_id']) && !isset($item['parent_club_id']) && !isset($item['shirt_number']),'inactive with club');
+                  check_bench(!isset($item['rating']) || ($item['rating']>=1 && $item['rating']<=100),'rating');
+                  $lookup->execute([$id]); $old=$lookup->fetch(); $lookup->closeCursor();
+                  if($old) { $skip[$id]='already present'; continue; }
+                  foreach (['club_id','parent_club_id'] as $k) if(isset($item[$k])) {
+                      $club->execute([$item[$k]]); $found=$club->fetchColumn(); $club->closeCursor();
+                      if(!$found) { $skip[$id]='missing club '.$item[$k];continue 2; }
+                  }
+                  $item['created_at']=$item['updated_at']=$item['profile_synced_at']=$now;
+                  $keys=array_keys($item);
+                  check_bench(!array_diff($keys,$cols),'schema mismatch');
+                  $sql='INSERT INTO imcm_players ('.implode(',',$keys).') VALUES ('.implode(',',array_fill(0,count($keys),'?')).')';
+                  $db->prepare($sql)->execute(array_values($item));
+                  $lookup->execute([$id]);$read=$lookup->fetch();$lookup->closeCursor();
+                  foreach ($item as $k=>$v) check_bench($read[$k]===$v,'readback '.$k);
+                  $saved[]=$id;
+              }
+              $after=countPlayers($db);
+              check_bench($after===$before+count($saved),'count');
+              check_bench(!$db->query('PRAGMA foreign_key_check')->fetch(),'foreign key');
+              $db->exec('COMMIT');
+              $ms=(hrtime(true)-$begin)/1000000;
+              $read=imcm_db();
+              $verified=0;
+              $verify=$read->prepare('SELECT rating,club_id,status,parent_club_id,shirt_number FROM imcm_players WHERE soccerwiki_player_id=?');
+              foreach ($rows as $p) if(in_array($p['soccerwiki_player_id'],$saved,true)) {
+                  $verify->execute([$p['soccerwiki_player_id']]);$r=$verify->fetch();$verify->closeCursor();
+                  if($r && $r['status']===$p['status'] && $r['parent_club_id']===($p['parent_club_id']??null) && $r['shirt_number']===($p['shirt_number']??null) && $r['rating']===($p['rating']??null) && $r['club_id']===($p['club_id']??null)) ++$verified;
+              }
+              $totals=$read->query('SELECT status,COUNT(*) FROM imcm_players GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
+              $distinct=(int)$read->query('SELECT COUNT(DISTINCT soccerwiki_player_id) FROM imcm_players')->fetchColumn();
+              $exact=null;
+              if($after===104822) {
+                  $ids=$read->query('SELECT soccerwiki_player_id FROM imcm_players ORDER BY CAST(soccerwiki_player_id AS INTEGER)')->fetchAll(PDO::FETCH_COLUMN);
+                  $exact=hash('sha256',implode(',',$ids))==='768f0195d172660e225ed457c2a7f96fdca399ee82ae3361493863095abc7fc7';
+              }
+              echo json_encode(['totals'=>$totals,'distinct'=>$distinct,'exact'=>$exact,'ok'=>$verified===count($saved),'before'=>$before,'after'=>$after,'saved'=>$saved,'skipped'=>$skip,'verified'=>$verified,'sqlite_ms'=>round($ms,2),'read_ms'=>round((hrtime(true)-$begin)/1000000-$ms,2)]);
+          } catch(Throwable $e) {
+              if(isset($db)) try{$db->exec('ROLLBACK');}catch(Throwable $ignored){}
+              echo json_encode(['ok'=>false,'line'=>$e->getLine(),'error'=>substr($e->getMessage(),0,140)]);
+          }
+          '''.replace('EXPECTED',json.dumps([r['soccerwiki_player_id'] for r in rows])).replace('HASHHERE',hashes).replace('EXPIRES',str(int(time.time())+300)).encode()
+          subprocess.run(['php','-l'],input=source,check=True)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          ftp=connect()
+          try:
+              ftp.storbinary('STOR '+name,io.BytesIO(source))
+              check=io.BytesIO()
+              ftp.retrbinary('RETR '+name,check.write)
+              if check.getvalue()!=source: raise RuntimeError('Tool mismatch')
+              tick=time.monotonic()
+              saved=set()
+              results=[]
+              for payload in payloads:
+                  req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/'+name,data=payload,headers={'Cache-Control':'no-cache','Content-Type':'application/json','User-Agent':'IMC-Manager/1.0'})
+                  for attempt in range(3):
+                      with urllib.request.urlopen(req,timeout=55) as res:
+                          result=json.load(res)
+                      if 'database is locked' not in result.get('error',''): break
+                      time.sleep(3+attempt*2)
+                  if result.get('skipped') or not result.get('ok'): print('IMCM_REVIEW',json.dumps(result),flush=True)
+                  if not result.get('ok'): raise SystemExit('SQLite validation failed')
+                  ids=set(result['saved'])
+                  assert len(ids)==result['verified']==result['after']-result['before']
+                  assert not ids.intersection(saved)
+                  assert ids<={r['soccerwiki_player_id'] for r in json.loads(payload)['rows']}
+                  saved.update(ids)
+                  results.append(result)
+              assert len(saved)+sum(len(r['skipped']) for r in results)==len(rows)
+              allskips={int(k):v for r in results for k,v in (r['skipped'] or {}).items()}
+              assert saved.union(allskips)=={r['soccerwiki_player_id'] for r in rows}
+              assert not saved.intersection(allskips)
+              assert results[-1]['after']-results[0]['before']==len(saved)
+              print('IMCM_CHECK',json.dumps(dict(part=doc['metrics']['part'],before=results[0]['before'],after=results[-1]['after'],batches=len(results),verified=sum(r['verified'] for r in results),skips=sum(len(r['skipped']) for r in results),distinct=len(saved),continuous=all(a['after']==b['before'] for a,b in zip(results,results[1:])))),flush=True)
+              print('IMCM_TIME',json.dumps(dict(part=doc['metrics']['part'],post_s=round(time.monotonic()-tick,3),total_until_verified_s=round(time.time()-doc['metrics']['start_ms']/1000,3),saved=len(saved),clubs=sum(bool(r.get('club_id')) for r in rows if r['soccerwiki_player_id'] in saved),loan=sum(bool(r.get('parent_club_id')) for r in rows if r['soccerwiki_player_id'] in saved),sqlite_ms=round(sum(r['sqlite_ms'] for r in results),3))),flush=True)
+          finally:
+              for attempt in range(3):
+                  try:
+                      if attempt: ftp=connect()
+                      if not attempt or name in [x.split('/')[-1] for x in ftp.nlst()]: ftp.delete(name)
+                      if name in [x.split('/')[-1] for x in ftp.nlst()]: raise RuntimeError('cleanup')
+                      print('IMCM_REMOVED',flush=True)
+                      ftp.close()
+                      break
+                  except Exception:
+                      if attempt==2: raise SystemExit('Check cleanup of '+name)
+                      time.sleep(2)
+          if not result['ok']: raise SystemExit('Verify result')
+          print('IMCM_FINISH',round(time.time()-doc['metrics']['start_ms']/1000,3))
+          part=doc['metrics']['part']
+          from collections import Counter
+          states=Counter(p['status'] for p in rows if p['soccerwiki_player_id'] in saved)
+          print('IMCM_DB',json.dumps({k:result[k] for k in ('after','distinct','totals','exact')}))
+          assert result['distinct']==result['after']==sum(result['totals'].values()) and result['exact']!=False
+          print('IMCM_VERIFY',json.dumps(dict(part=part,states=states,skipped=allskips,exceptions=doc['metrics']['errors'])))
+          Path(f'checkpoint-{part}.json').write_text(json.dumps(dict(states=states,metrics=doc['metrics'],saved=sorted(saved),skipped=allskips,after=results[-1]['after'])))
+          if Path('halted').exists(): raise SystemExit('Stopped on upstream limit')
+
+          PYSAVE
+          python3 -m py_compile source.py save.py
+      - name: Read and validate IDs 1 to 2500
+        run: python3 source.py 1
+      - name: Save and verify checkpoint 1 of 5
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 save.py
+      - name: Read and validate IDs 2501 to 5000
+        run: python3 source.py 2
+      - name: Save and verify checkpoint 2 of 5
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 save.py
+      - name: Read and validate IDs 5001 to 7500
+        run: python3 source.py 3
+      - name: Save and verify checkpoint 3 of 5
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 save.py
+      - name: Read and validate IDs 7501 to 10000
+        run: python3 source.py 4
+      - name: Save and verify checkpoint 4 of 5
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 save.py
+      - name: Read and validate IDs 10001 to 12251
+        run: python3 source.py 5
+      - name: Save and verify checkpoint 5 of 5
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: python3 save.py
+
+      - name: Reconcile 12251 IDs
+        run: |
+          python3 - <<'PY'
+          import json,time
+          from pathlib import Path
+          summaries=[json.loads(Path(f'checkpoint-{j}.json').read_text()) for j in range(1,6)]
+          saved=[i for s in summaries for i in s['saved']]
+          issues=[int(i) for s in summaries for i in [*s['metrics']['errors'],*s['skipped']]]
+          cohort=[r[0] for i in range(1,6) for r in json.loads(Path(f'.github/imcm-slot012/{i}.json').read_text())]
+          assert len(saved)+len(issues)==len(set(saved+issues))==12251 and set(saved+issues)==set(cohort)
+          from collections import Counter
+          stats=sum((Counter(s['states']) for s in summaries),Counter())
+          assert sum(stats.values())==len(saved)
+          print('IMCM_TOTAL',json.dumps(dict(states=stats,checked=len(cohort),imported=len(saved),excluded=len(issues),after=summaries[-1]['after'],read_seconds=round(sum(s['metrics']['fetch_s'] for s in summaries),3),wall_seconds=round(time.monotonic()-float(Path('start.txt').read_text()),3))))
+
+          PY
