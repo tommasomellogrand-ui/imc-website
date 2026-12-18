@@ -1,0 +1,210 @@
+name: IMC Manager France 2026-27 season import
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-fra-2627-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: imcmanager-public-production
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Test a duplicate, transaction rollback and two runs in isolated SQLite
+        run: |
+          cat > season.php <<'PHP'
+          <?php
+          declare(strict_types=1);
+          header('Cache-Control: no-store');
+          if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || time()>EXPIRES || !hash_equals('HASHHERE',hash('sha256',file_get_contents('php://input')))) { http_response_code(404); exit; }
+          header('Content-Type: application/json');
+          function ensure($ok,$msg){ if(!$ok)throw new RuntimeException($msg); }
+          function directoryDigest(PDO $db) {
+              $ctx=hash_init('sha256');
+              foreach ($db->query('SELECT club_id, country_code, name FROM imcm_club_directory ORDER BY club_id') as $c) {
+                  hash_update($ctx,$c['club_id'].':'.$c['country_code'].':'.$c['name']."\n");
+              }
+              return hash_final($ctx);
+          }
+          function auditFrance(PDO $db,array $groups){
+              $rows=$db->query("SELECT d.division_id,d.team_count,d.label,d.tier,d.group_code,d.league_id,e.club_id,e.display_name,e.source_name,c.name,c.soccerwiki_club_id AS sw,c.country_code,c.stagione_2026_2027 AS season_label
+                FROM imcm_season_divisions d LEFT JOIN imcm_season_entries e ON e.division_id=d.division_id AND e.season=d.season
+                LEFT JOIN imcm_club_directory c ON c.club_id=e.club_id WHERE d.season='2026/2027' AND d.country_code='FRA'")->fetchAll();
+              ensure(count($rows)===214,'total');
+              $seen=$byGroup=[];$added=0;
+              foreach($rows as $r){
+                  ensure($r['country_code']==='FRA' && !isset($seen[$r['club_id']]) && $r['label']===$r['season_label'],'unique assignment');
+                  $seen[$r['club_id']]=true;
+                  if ($r['sw']===null) {ensure($r['club_id']>=1000000000,'local');$added++;}
+                  $byGroup[$r['division_id']][$r['display_name']]=$r;
+              }
+              ensure(count($byGroup)===14 && $added===81,'composition');
+              $sizes=[];
+              foreach ($groups as $g) {
+                  $key='FRA-2627-'.$g['tier'].$g['grp'];
+                  $list=$byGroup[$key]??[];
+                  $sizes[$key]=count($list);
+                  ensure(count($list)===count($g['entries']),'group size');
+                  foreach($g['entries'] as [$name,$src,$id,$raw]){
+                      $r=$list[$name]??null;
+                      ensure($r && $r['team_count']==count($list) && $r['label']===$g['label'] && $r['league_id']==$g['league'] && $r['group_code']===$g['grp'] && $r['tier']==$g['tier'],'group identity');
+                      ensure($r['sw']===$id && ($id===null || $r['club_id']===$id) && $r['name']===($raw??$name) && $src===$r['source_name'],'club identity');
+                  }
+              }
+              ensure((int)$db->query("SELECT count(*) FROM imcm_club_directory WHERE country_code='FRA' AND stagione_2026_2027 IS NOT NULL")->fetchColumn()===214,'directory count');
+              ensure(!$db->query('SELECT club_id FROM imcm_club_directory GROUP BY club_id HAVING COUNT(*)>1 LIMIT 1')->fetchColumn(),'duplicate id');
+              return ['groups'=>$sizes,'local'=>$added,'matched'=>count($seen)-$added];
+          }
+          function recordFrance(PDO $db,array $groups,string $baseline){
+              $db->exec('PRAGMA busy_timeout=16000');
+              $db->exec('BEGIN IMMEDIATE');
+              try{
+                  $n=(int)$db->query("SELECT count(*) FROM imcm_season_divisions WHERE country_code='FRA' AND season='2026/2027'")->fetchColumn();
+                  ensure($n===0 || $n===14,'partial season');
+                  if (!$n) {
+                      ensure(hash_equals($baseline,directoryDigest($db)),'directory changed');
+                      $old=(int)$db->query('SELECT count(*) FROM imcm_club_directory')->fetchColumn();
+                      $next=(int)$db->query('SELECT MAX(club_id) FROM imcm_local_clubs')->fetchColumn();
+                      ensure($next>=1000000000,'local id base');
+                      $new=$db->prepare("INSERT INTO imcm_local_clubs(club_id,soccerwiki_club_id,name,country_code,stagione_2026_2027,source_url) VALUES(?,NULL,?,'FRA',?,?)");
+                      $set=$db->prepare("UPDATE imcm_clubs SET stagione_2026_2027=? WHERE soccerwiki_club_id=? AND name=? AND country_code='FRA' AND stagione_2026_2027 IS NULL");
+                      $comp=$db->prepare("UPDATE imcm_competitions SET stagione_2026_2027=? WHERE soccerwiki_kind='league' AND soccerwiki_id=? AND country_code='FRA' AND stagione_2026_2027 IS NULL");
+                      $division=$db->prepare("INSERT INTO imcm_season_divisions(division_id,season,country_code,league_id,tier,group_code,label,team_count,source_url,verified_on) VALUES(?,'2026/2027','FRA',?,?,?,?,?,?,'2026-12-18')");
+                      $entry=$db->prepare("INSERT INTO imcm_season_entries(season,division_id,club_id,display_name,source_name) VALUES('2026/2027',?,?,?,?)");
+                      $check=$db->prepare("SELECT count(*) FROM imcm_club_directory WHERE country_code='FRA' AND lower(trim(name)) IN (lower(?),lower(?))");
+                      $done=[];
+                      foreach ($groups as $g) {
+                          $code='FRA-2627-'.$g['tier'].$g['grp'];$lg=$g['league'];$label=$g['label'];
+                          if(!isset($done[$lg])){
+                              $comp->execute([$lg===380?'National 2 · Gironi A–H':$label,$lg]);
+                              ensure($comp->rowCount()===1,'competition '.$lg);$done[$lg]=1;
+                          }
+                          $division->execute([$code,$lg,$g['tier'],$g['grp'],$label,count($g['entries']),$g['source']]);
+                          foreach ($g['entries'] as [$name,$src,$id,$raw]){
+                              if ($id===null){
+                                  $check->execute([$name,$src]);ensure(!$check->fetchColumn(),'duplicate name');$check->closeCursor();
+                                  $id=++$next;
+                                  $new->execute([$id,$name,$label,$g['source']]);
+                              }else{
+                                  $set->execute([$label,$id,$raw]);ensure($set->rowCount()===1,'previous identity '.$id);
+                              }
+                              $entry->execute([$code,$id,$name,$src]);
+                          }
+                      }
+                      ensure((int)$db->query('SELECT count(*) FROM imcm_club_directory')->fetchColumn()===$old+81,'new count');
+                  }
+                  $result=auditFrance($db,$groups);
+                  $db->exec('COMMIT');
+                  return $n===0;
+              } catch (Throwable $e) { $db->exec('ROLLBACK');throw $e; }
+          }
+          $groups=json_decode(<<<'DATA'
+          [{"label":"Ligue 1","tier":1,"grp":"","league":36,"source":"https://ligue1.com/en/articles/l1_article_5284-","entries":[["Angers SCO","Angers SCO",310,"Angers SCO"],["Lille OSC","LOSC",432,"Lille OSC"],["Le Havre AC","Havre AC",325,"Le Havre AC"],["AS Monaco","AS Monaco",332,"AS Monaco"],["Le Mans FC","Le Mans FC",326,"Le Mans FC"],["Stade Brestois 29","Stade Brestois 29",314,"Stade Brestois 29"],["RC Lens","RC Lens",327,"RC Lens"],["AJ Auxerre","AJ Auxerre",311,"AJ Auxerre"],["Olympique de Marseille","Olympique de Marseille",330,"Olympique Marseille"],["RC Strasbourg Alsace","RC Strasbourg Alsace",344,"RC Strasbourg Alsace"],["OGC Nice","OGC Nice",336,"OGC Nice"],["FC Lorient","FC Lorient",328,"FC Lorient"],["Paris Saint-Germain","Paris Saint-Germain",338,"Paris Saint-Germain"],["Stade Rennais","Stade Rennais FC",340,"Stade Rennais"],["Toulouse FC","Toulouse FC",345,"Toulouse FC"],["Olympique Lyonnais","Olympique Lyonnais",329,"Olympique Lyonnais"],["ESTAC Troyes","ESTAC Troyes",346,"ES Troyes AC"],["Paris FC","Paris FC",1692,"Paris FC"]]},{"label":"Ligue 2","tier":2,"grp":"","league":37,"source":"https://ligue1.com/fr/articles/l1_article_5291-","entries":[["FC Sochaux-Montbéliard","FC Sochaux-Montbéliard",343,"FC Sochaux-Montbéliard"],["AS Saint-Étienne","AS Saint-Étienne",341,"AS Saint-Etienne"],["US Boulogne","US Boulogne CO",1115,"US Boulogne"],["AS Nancy Lorraine","AS Nancy Lorraine",334,"AS Nancy Lorraine"],["Clermont Foot 63","Clermont Foot 63",317,"Clermont Foot 63"],["Stade de Reims","Stade de Reims",339,"Stade de Reims"],["USL Dunkerque","USL Dunkerque",2808,"USL Dunkerque"],["Grenoble Foot 38","Grenoble Foot 38",320,"Grenoble Foot 38"],["FC Metz","FC Metz",331,"FC Metz"],["EA Guingamp","En Avant Guingamp",322,"EA Guingamp"],["Montpellier HSC","Montpellier Hérault SC",333,"Montpellier HSC"],["Dijon FCO","Dijon FCO",319,"Dijon FCO"],["FC Nantes","FC Nantes",335,"FC Nantes"],["Red Star","Red Star FC",1883,"Red Star"],["Pau FC","Pau FC",2696,"Pau FC"],["FC Annecy","FC Annecy",4693,"FC Annecy"],["Rodez AF","Rodez Aveyron Football",3905,"Rodez AF"],["Stade Lavallois","Stade Lavallois MFC",324,"Stade Lavallois"]]},{"label":"Ligue 3","tier":3,"grp":"","league":38,"source":"https://ligue1.com/fr/articles/l1_article_5407-ligue-3-le-calendrier-de-la-saison-2026-2027","entries":[["SC Aubagne Air Bel","SC Aubagne Air Bel",4520,"SC Aubagne Air Bel"],["US Thionville Lusitanos","US Thionville Lusitanos",6796,"US Thionville Lusitanos"],["US Concarneau","US Concarneau",3653,"US Concarneau"],["US Orléans Loiret","US Orléans",1881,"US Orléans Loiret"],["Bourg-en-Bresse Péronnas","Bourg-en-Bresse 01",2805,"Bourg-en-Bresse Péronnas"],["FC Villefranche Beaujolais","FC Villefranche Beaujolais",4424,"FC Villefranche"],["FC Rouen","FC Rouen",1746,"FC Rouen"],["AS Cannes","AS Cannes",1691,"AS Cannes"],["Paris 13 Atletico","Paris 13 Atlético",5850,"Paris 13 Atletico"],["US Quevilly-Rouen Métropole","QRM",1889,"US Quevilly-Rouen Métropole"],["VFC La Roche-sur-Yon","Vendée FC La Roche/Yon",6099,"VFC La Roche-sur-Yon"],["FC Versailles 78","FC Versailles",5582,"FC Versailles 78"],["FC Fleury 91","FC Fleury 91",4983,"FC Fleury 91"],["Amiens SC","Amiens SC",309,"Amiens SC"],["SM Caen","SM Caen",315,"SM Caen"],["Valenciennes","Valenciennes FC",434,"Valenciennes"],["SC Bastia","SC Bastia",312,"SC Bastia"],["Le Puy Foot 43","Le Puy-en-Velay FC",4025,"Le Puy-en-Velay"]]},{"label":"National 1 Girone A","tier":4,"grp":"A","league":357,"source":"https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-de-la-premiere-journee-2026/","entries":[["AS Furiani-Agliani","AS Furiani Agliani",6110,"AS Furiani-Agliani"],["ASC Biesheim","Biesheim ASC",6109,"ASC Biesheim"],["SR Colmar","Colmar SR FA",1959,"SR Colmar"],["FC Borgo","FC Borgo",4454,"FC Borgo"],["FC Chambly Oise","FC Chambly Oise",3297,"FC Chambly Oise"],["FC Dieppe","FC Dieppe",4082,"FC Dieppe"],["FC Montlouis","FC Montlouis",null,null],["Feignies Aulnoye","Feignies Aulnoye EFC",4627,"Feignies Aulnoye"],["FCSR Haguenau","Haguenau FCSR",5274,"FCSR Haguenau"],["Racing Club de France","Racing CFF",5594,"Racing Club de France"],["SAS Épinal","SA Épinal",1956,"SAS Épinal"],["US Lusitanos Saint-Maur","St Maur Lusitanos US",4697,"US Lusitanos Saint-Maur"],["Saint-Pryvé Saint-Hilaire","St Pryvé St Hilaire FC",4981,"Saint-Pryvé Saint-Hilaire"],["US Chantilly","US Chantilly",null,null],["US Créteil Football","US Créteil Football",318,"US Créteil"],["US Pays du Valois","US Pays du Valois",null,null]]},{"label":"National 1 Girone B","tier":4,"grp":"B","league":358,"source":"https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-de-la-premiere-journee-2026/","entries":[["Angoulême Charente FC","Angoulême Cha. FC",5851,"Angoulême Charente FC"],["Aviron Bayonnais","Aviron Bayonnais",4024,"Aviron Bayonnais"],["Voltigeurs de Châteaubriant","Châteaubriant Volt.",6106,"Voltigeurs de Châteaubriant"],["Dinan Léhon","Dinan Léhon FC",6102,"Dinan Léhon"],["FC Chauray","FC Chauray",null,null],["GSI Pontivy","GSI Pontivy",3781,"GSI Pontivy"],["Vendée Poiré-sur-Vie","Le Poiré-sur-Vie VF",1960,"Vendée Poiré-sur-Vie"],["Les Herbiers VF","Les Herbiers VF",3863,"Les Herbiers VF"],["Saint-Colomban Locminé","Locminé St Colomban",null,null],["FC Lorient B","Lorient FC 2",6104,"FC Lorient B"],["Olympique Saumur","Olympique Saumur FC",6100,"Olympique Saumur"],["US Saint-Malo","St Malo US",4943,"US Saint-Malo"],["Stade Briochin","Stade Briochin",5532,"Stade Briochin"],["Tarbes Pyrénées","Tarbes PF",4356,"Tarbes Pyrénées"],["US Avranches","US Avranches MSM",3299,"US Avranches"],["US Granville","US Granville",4319,"US Granville"]]},{"label":"National 1 Girone C","tier":4,"grp":"C","league":359,"source":"https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-de-la-premiere-journee-2026/","entries":[["Andrézieux-Bouthéon FC","Andrézieux-Bouthéon FC",4704,"ASF Andrézieux"],["AS Saint-Priest","AS St Priest",5360,"AS Saint-Priest"],["Bourges FC","Bourges FC",5558,"Bourges Foot 18"],["Canet Roussillon","Canet RFC",5621,"Canet Roussillon"],["ESTAC Troyes B","ESTAC Troyes 2",7101,"ES Troyes AC B"],["FC Limonest Dardilly Saint-Didier","FC Limonest Dard. St Didier",6783,"FC Limonest"],["Étoile Fréjus Saint-Raphaël","Fréjus St Raphaël EFC",1755,"Etoile Fréjus Saint-Raphaël"],["GFA Rumilly-Vallières","GFA Rumilly Vallières",6933,"GFA Rumilly-Vallières"],["GOAL FC","Goal FC",3544,"GOAL FC"],["Hauts Lyonnais","Hauts Lyonnais",null,null],["Hyères FC","Hyères FC",4026,"Hyères FC"],["FC Istres","Istres FC",323,"FC Istres"],["LB Châteauroux","LB Châteauroux",316,"LB Châteauroux"],["Lyon La Duchère","Lyon La Duchère",4020,"Lyon La Duchère"],["Nîmes Olympique","Nîmes Olympique",1290,"Nîmes Olympique"],["Sporting Club Toulon","SC Toulon",4223,"Sporting Club Toulon"],["Union Foot de Touraine","Union Foot de Touraine",null,null]]},{"label":"National 2 Girone A","tier":5,"grp":"A","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["US Colomiers","Colomiers US",2806,"US Colomiers"],["FC Bassin d’Arcachon","FC Bassin Arcachon",null,null],["Blagnac FC","FC Blagnac",null,null],["FC Chamalières","FC Chamalières",5852,"FC Chamalières"],["Pau FC B","FC Pau 2",null,null],["FCE Mérignac Arlac","FCE Mérignac Arlac",null,null],["Genêts d’Anglet","Genets Anglet",null,null],["Onet-le-Château Football","Onet le Château Foot",null,null],["Rodez AF B","Rodez AF 2",null,null],["SAG Cestas","SAG Cestas",null,null],["Toulouse FC B","Toulouse FC 2",6096,"Toulouse FC B"],["Trélissac FC","Trélissac Antonne Périgord FC",3577,"Trélissac FC"],["US Castanet-Tolosan","US Castanet",null,null],["US Lège-Cap-Ferret","US Lège Cap Ferret",null,null]]},{"label":"National 2 Girone B","tier":5,"grp":"B","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AS Panazol","AS Panazol",null,null],["Avoine OCC","Avoine O. Chinon C",4625,"Avoine OCC"],["FC Challans 85","Challans FC 85",null,null],["FC Nantes B","FC Nantes 2",7098,"FC Nantes B"],["AS La Châtaigneraie","La Châtaigneraie AS",null,null],["Le Mans FC B","Le Mans FC 2",null,null],["Sablé FC","Sablé FC",null,null],["Les Sables Vendée Football","Sables VF",null,null],["US Saint-Philbert-de-Grand-Lieu","St Philbert Gd Lieu US",null,null],["Stade Lavallois B","Stade Lavallois MFC 2",null,null],["US Alençon 61","US Alençonnaise 61",null,null],["US Chauvigny","US Chauvigny",null,null],["Vendée Fontenay Foot","Vendée Fontenay F.",3543,"Vendée Fontenay Foot"],["USSA Vertou","Vertou USSA",3541,"USSA Vertou"]]},{"label":"National 2 Girone C","tier":5,"grp":"C","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AF Virois","AF Virois",6105,"AF Virois"],["AS Ginglin-Cesson Saint-Brieuc","AS St Brieuc Ginglin Cesson",null,null],["AS Vitré","AS Vitré",4022,"AS Vitré"],["ASPTT Caen","ASPTT Caen Football",null,null],["EA Guingamp B","EA Guingamp 2",6103,"EA Guingamp B"],["FC Saint-Lô Manche","FC St Lô Manche",null,null],["Saint-Pierre Milizac","La St Pierre de Milizac",null,null],["Lannion FC","Lannion FC",3537,"Lannion FC"],["OC Cesson-Sévigné","OC Cesson",null,null],["TA Rennes","Rennes TA",null,null],["SM Caen B","SM Caen 2",null,null],["Stade Brestois 29 B","Stade Brestois 29 2",7099,"Stade Brestois 29 B"],["Stade Rennais B","Stade Rennais 2",null,null],["Vannes OC","Vannes OC",1289,"Vannes OC"]]},{"label":"National 2 Girone D","tier":5,"grp":"D","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AS Steenvoorde","AS Steenvoorde",null,null],["AS Trouville-Deauville-Villers","AS Trouville DV",null,null],["C'Chartres Football","C’Chartres Foot",4695,"C'Chartres Football"],["CMS Oissel","CMS Oissel",null,null],["Iris Club de Croix","Croix FIC",4703,"Iris Club de Croix"],["FC Balagne","FC Balagne",6834,"FC Balagne"],["FC Versailles 78 B","FC Versailles 2",null,null],["Lille OSC B","LOSC 2",7097,"Lille OSC B"],["Olympique Saint-Quentin","Olympique St Quentin",4450,"Olympique Saint-Quentin"],["Red Star B","Red Star FC 2",null,null],["AS Saint-Ouen-l’Aumône","Saint Ouen l’Aumône AS",null,null],["SC Bastia B","SC Bastia 2",null,null],["Saint-Amand FC","St Amand FC",null,null],["US Vimy","Vimy US",null,null]]},{"label":"National 2 Girone E","tier":5,"grp":"E","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AS Nancy Lorraine B","AS Nancy Lorraine 2",null,null],["FCM Aubervilliers","Aubervilliers FCM",4023,"FCM Aubervilliers"],["ASM Belfort","Belfort ASM FC",3540,"ASM Belfort"],["Olympique Charleville Prix Ardenne Métropole","Charleville Prix OAM",null,null],["FC Metz B","FC Metz 2",7100,"FC Metz B"],["FC Mulhouse","FC Mulhouse",3207,"FC Mulhouse"],["FC Sochaux-Montbéliard B","FC Sochaux M. 2",null,null],["US Ivry","Ivry Foot US",3015,"US Ivry"],["JA Drancy","JA Drancy",3160,"JA Drancy"],["APM Metz","Metz APM",null,null],["SFC Neuilly-sur-Marne","Neuilly sur Marne SFC",null,null],["RC Strasbourg Alsace B","RC Strasbourg Alsace 2",null,null],["ES Thaon","Thaon ES",null,null],["US Torcy PVM","Torcy PVM US",null,null]]},{"label":"National 2 Girone F","tier":5,"grp":"F","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["ASPTT Dijon","ASPTT Dijon",null,null],["CA Pontarlier","CA Pontarlier",null,null],["Dijon FCO B","Dijon FCO 2",null,null],["FC Annecy B","FC Annecy 2",null,null],["Bourgoin-Jallieu","FC Bourgoin Jallieu",6095,"Bourgoin-Jallieu"],["FC Chalon","FC Chalon",null,null],["FC Vesoul","FC Vesoul",null,null],["Is-Selongey Football","IS/Selongey Foot",null,null],["Jura Dolois Football","Jura Dolois Football",null,null],["Mâcon 71","Mâcon 71",6111,"UF Mâconnais"],["Olympique Lyonnais B","Olympique Lyonnais 2",7096,"Olympique Lyonnais B"],["Racing Besançon","Racing Besançon",6108,"Racing Besançon"],["Thonon Évian Grand Genève FC","Thonon Évian GG FC",1627,"Thonon Évian"],["US Feurs","US Feurs",null,null]]},{"label":"National 2 Girone G","tier":5,"grp":"G","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AS Saint-Étienne B","AS St Étienne 2",null,null],["Stade Beaucairois 30","Beaucaire Stade 30",null,null],["ES Cannet-Rocheville","ES Cannet Rocheville",null,null],["Étoile Sportive Fosséenne","ETS Fosséenne",null,null],["FC Espaly","FC Espaly",null,null],["FC Rousset Sainte-Victoire","FC Rousset SVO",null,null],["Gallia Club Lucciana","Gallia de Lucciana",null,null],["Montpellier Atlas Paillade","Montpellier Atlas Paillade",null,null],["Montpellier HSC B","Montpellier HSC 2",null,null],["Olympique Alès","Olympique Alès-en-Cévennes",6094,"Olympique Alès"],["Olympique de Marseille B","Olympique Marseille 2",7095,"Olympique Marseille B"],["Riviera FC","Riviera FC",null,null],["Berre SC","SC Berre",null,null],["US Mandelieu-la-Napoule","US Mandelieu Napoule Football",null,null]]},{"label":"National 2 Girone H","tier":5,"grp":"H","league":380,"source":"https://footamateur.ouest-france.fr/national-2-les-resultats-complets-de-la-premiere-journee/","entries":[["AJ Auxerre B","AJ Auxerre 2",6107,"AJ Auxerre B"],["Blois Football 41","Blois F.41",5848,"Blois Football 41"],["LB Châteauroux B","Châteauroux Ber. 2",null,null],["ESA Linas-Montlhéry","ESA Linas Montlhéry",null,null],["FC Saint-Jean-le-Blanc","FC St Jean le Blanc",null,null],["CS Brétigny","FCS Brétigny",null,null],["Gazélec Ajaccio","GFC Ajaccio",1958,"Gazélec Ajaccio"],["Paris FC B","Paris FC 2",null,null],["SO Romorantin","Sologne Foot Romorantin 41",4694,"SO Romorantin"],["Sainte-Geneviève Sports","Ste Geneviève FC",5476,"Sainte-Geneviève Sports"],["US Orléans Loiret B","US Orléans 2",null,null],["USC Corte","USC Corte",null,null],["Vierzon FC","Vierzon FC",null,null]]}]
+          DATA,true,512,JSON_THROW_ON_ERROR);
+          try{
+              require __DIR__.'/master.php';
+              $changed=recordFrance(imcm_db(true),$groups,'6d64376a57e4b65cbc6556b6550846c713ae651e4f22900056c200eec9a95fc7');
+              echo json_encode(['ok'=>true,'changed'=>$changed,'audit'=>auditFrance(imcm_db(),$groups)]);
+          }catch(Throwable $e){
+              echo json_encode(['ok'=>false,'line'=>$e->getLine(),'reason'=>$e instanceof PDOException?'database statement failed '.(string)$e->getCode():substr($e->getMessage(),0,80)]);
+          }
+          PHP
+          cat > test.php <<'PHP'
+          <?php
+          require 'lib.php';
+          $db=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+          $db->exec('PRAGMA foreign_keys=ON');
+          $db->exec(<<<'SQL'
+          CREATE TABLE imcm_clubs(soccerwiki_club_id INTEGER PRIMARY KEY,name,short_name,country_code,league_id,stadium_name,stadium_capacity,logo_url,squad_synced_at);
+          CREATE TABLE imcm_competitions(soccerwiki_id INTEGER,soccerwiki_kind TEXT,country_code TEXT);
+          ALTER TABLE imcm_clubs ADD COLUMN stagione_2026_2027 TEXT;
+          ALTER TABLE imcm_competitions ADD COLUMN stagione_2026_2027 TEXT;
+          CREATE TABLE imcm_local_clubs(
+           club_id INTEGER PRIMARY KEY CHECK(club_id>=1000000000),
+           soccerwiki_club_id INTEGER UNIQUE DEFAULT NULL REFERENCES imcm_clubs(soccerwiki_club_id),
+           name TEXT NOT NULL COLLATE NOCASE, country_code TEXT NOT NULL, short_name TEXT, stadium_name TEXT,
+           stadium_capacity INTEGER, logo_url TEXT, stagione_2026_2027 TEXT, source_url TEXT NOT NULL,
+           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(country_code,name));
+          CREATE TABLE imcm_season_divisions(
+           division_id TEXT PRIMARY KEY NOT NULL, season TEXT NOT NULL, country_code TEXT NOT NULL,
+           league_id INTEGER NOT NULL, tier INTEGER NOT NULL, group_code TEXT NOT NULL, label TEXT NOT NULL,
+           team_count INTEGER NOT NULL CHECK(team_count>0), source_url TEXT NOT NULL, verified_on TEXT NOT NULL,
+           UNIQUE(season,division_id), UNIQUE(season,country_code,league_id,group_code));
+          CREATE TABLE imcm_season_entries(
+           season TEXT NOT NULL, division_id TEXT NOT NULL, club_id INTEGER NOT NULL,
+           display_name TEXT NOT NULL, source_name TEXT NOT NULL,
+           PRIMARY KEY(season,club_id), UNIQUE(division_id,display_name),
+           FOREIGN KEY(season,division_id) REFERENCES imcm_season_divisions(season,division_id));
+          CREATE VIEW imcm_club_directory AS
+           SELECT soccerwiki_club_id AS club_id,soccerwiki_club_id,name,short_name,country_code,league_id,stadium_name,stadium_capacity,logo_url,squad_synced_at,stagione_2026_2027 FROM imcm_clubs
+           UNION ALL SELECT club_id,soccerwiki_club_id,name,short_name,country_code,NULL,stadium_name,stadium_capacity,logo_url,NULL,stagione_2026_2027 FROM imcm_local_clubs;
+          CREATE TRIGGER imcm_entry_club_check BEFORE INSERT ON imcm_season_entries WHEN NOT EXISTS(SELECT 1 FROM imcm_club_directory WHERE club_id=NEW.club_id)
+           BEGIN SELECT RAISE(ABORT,'Unknown season club'); END;
+          SQL);
+          $db->exec("INSERT INTO imcm_local_clubs(club_id,name,country_code,source_url) VALUES(1000000071,'test','ITA','test')");
+          $sw=$db->prepare("INSERT INTO imcm_clubs(soccerwiki_club_id,name,country_code) VALUES(?,?,'FRA')");
+          foreach($groups as $g)foreach($g['entries'] as [$name,$src,$id,$raw])if($id!==null)$sw->execute([$id,$raw]);
+          foreach ([36,37,38,357,358,359,360,380] as $i) $db->exec("INSERT INTO imcm_competitions VALUES($i,'league','FRA')");
+          $hash=directoryDigest($db);
+          $bad=$groups;
+          $bad[13]['entries'][12][0]=$bad[3]['entries'][6][0];
+          $rejected=false;
+          try {recordFrance($db,$bad,$hash);}catch(Throwable $e){$rejected=true;}
+          ensure($rejected && $hash===directoryDigest($db) && !$db->query('SELECT count(*) FROM imcm_season_entries')->fetchColumn(),'test rollback');
+          ensure(recordFrance($db,$groups,$hash),'initial write');
+          ensure(!recordFrance($db,$groups,$hash),'idempotence');
+          echo "Verified duplicate rejection, rollback, import and repeat.\n";
+          PHP
+          python3 - <<'PY'
+          import subprocess
+          s=open('season.php').read()
+          open('lib.php','w').write('<?php\n'+s[s.index('function ensure'):s.index("    require __DIR__")].rsplit('try{',1)[0])
+          subprocess.run(['php','test.php'],check=True)
+          PY
+      - name: Apply only the verified French rosters and check every season entry
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, secrets, hashlib, io, json, time, urllib.request, subprocess
+          from ftplib import FTP_TLS
+          payload=secrets.token_bytes(48)
+          name='fra-season-'+secrets.token_hex(18)+'.php'
+          source=open('season.php').read().replace('EXPIRES',str(int(time.time()+600))).replace('HASHHERE',hashlib.sha256(payload).hexdigest()).encode()
+          subprocess.run(['php','-l'],input=source,check=True)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=30)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          with connect() as ftp:
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(source))
+                  check=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,check.write)
+                  assert check.getvalue()==source
+                  req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/'+name,data=payload,headers={'Content-Type':'application/octet-stream','Cache-Control':'no-store'})
+                  with urllib.request.urlopen(req,timeout=90) as r:
+                      out=json.load(r)
+                      print('IMCM_FRANCE',out,flush=True)
+                      assert out['ok'] and r.headers.get('X-IMC-Source')=='SQLite'
+              finally:
+                  for i in range(3):
+                      try:
+                          with connect() as clean:
+                              if name in clean.nlst(): clean.delete(name)
+                              assert name not in clean.nlst()
+                          print('IMCM_CLEAN',flush=True)
+                          break
+                      except Exception:
+                          if i==2:raise
+                          time.sleep(2)
+          PY
