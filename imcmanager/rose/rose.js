@@ -105,9 +105,9 @@
   el(where).replaceChildren(t);
  }
  function profile({club:c,players,out}){
-  const l=byClub.get(c.name);
+  const l=c.league?null:byClub.get(c.name);
   document.title=c.name+' · Rose club · IMC Manager';
-  el('competition').textContent=l.nation+' · '+l.name;
+  el('competition').textContent=l?l.nation+' · '+l.name:(c.league||'');
   el('club-name').textContent=c.name;
   const details=node('a','Scheda club →','back');
   details.href='../club/?id='+c.id;

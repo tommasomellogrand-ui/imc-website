@@ -31,8 +31,8 @@ try {
         $id = (int)$club['soccerwiki_club_id'];
         $league = (int)$club['league_id'];
         $members[$league][] = ['id'=>$id,'name'=>$club['name'],'hasRoster'=>(bool)$club['has_roster']];
-        if ($club['has_roster'] && isset($names[$id])) {
-            $rosters[$league][] = ['id'=>$id,'name'=>$names[$id]];
+        if ($club['has_roster']) {
+            $rosters[$league][] = ['id'=>$id,'name'=>$names[$id]??$club['name']];
         }
     }
     // The catalog includes competitions outside the career selection.

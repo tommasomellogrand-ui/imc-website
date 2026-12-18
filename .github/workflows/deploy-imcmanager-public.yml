@@ -124,7 +124,7 @@ jobs:
                   if not catalog.get('ok') or len(keys)!=len(items) or {x['type'] for x in items}!={'league','cup','supercup'}:
                       raise RuntimeError('Invalid competition catalog')
                   if any(x['rosters'] and x['kind']!='league' for x in items) or any(
-                          expected.get(c['name'])!=c['id'] for x in items for c in x['rosters']):
+                          c['id'] not in {m['id'] for m in x['clubs'] if m['hasRoster']} for x in items for c in x['rosters']):
                       raise RuntimeError('Invalid competition roster links')
                   print('Competition catalog verified:',len(items),'rosters:',sum(len(x['rosters']) for x in items))
                   def archive(suffix=''):
@@ -145,7 +145,12 @@ jobs:
                       if archive('?id='+str(sample['id']))!=[sample]:
                           raise RuntimeError('Club detail mismatch')
                   print('SQLite world clubs verified:',len(world),'linked:',len(linked),'unassigned:',len(world)-len(linked),'players:',sum(c['players'] for c in world))
+                  outside=next(c for c in world if c['id'] not in expected.values())
+                  if read_roster('?club='+str(outside['id']))['club']['id']!=outside['id']:
+                      raise RuntimeError('Unlisted club lookup mismatch')
+                  print('Global SQLite roster lookup verified')
                   active=[c for c in clubs if c['total']]
+                  active.extend(dict(c,total=c['players'],loans=None) for c in world if c['players'] and c['id'] not in expected.values())
                   print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] for c in active))
                   checked=set()
                   for club in active + [c for c in clubs if not c['total']][:1]:
@@ -157,9 +162,10 @@ jobs:
                       if (detail['club']['id']!=club['id'] or len(members)!=(club['total'] or 0)
                               or len(member_ids)!=len(members) or member_ids & checked
                               or any(p['id'] in member_ids for p in detail['out'])
-                              or sum(bool(p['otherClub']) for p in members)!=(club['loans'] or 0)):
+                              or (club['loans'] is not None and sum(bool(p['otherClub']) for p in members)!=club['loans'])):
                           raise RuntimeError('Club roster mismatch: '+club['name'])
                       checked.update(member_ids)
+                  if len(checked)!=sum(c['players'] for c in world): raise RuntimeError('Global roster count mismatch')
                   print('Verified unique players and loans:',len(checked))
                   break
               except Exception:

@@ -20,19 +20,28 @@ try {
     $names = array_flip($map);
     $one = isset($_GET['club']);
     $id = $one ? filter_var($_GET['club'],FILTER_VALIDATE_INT) : null;
-    if ($one && !isset($names[$id])) respond(['ok'=>false],404);
-    $ids = $one ? (string)$id : implode(',',array_map('intval',array_keys($names)));
     $db = imcm_db();
+    $db->beginTransaction();
+    $league = null;
+    if ($one && !isset($names[$id])) {
+        if (!$id || $id<1) respond(['ok'=>false],404);
+        $detail=$db->prepare('SELECT name,league_name FROM imcm_clubs WHERE soccerwiki_club_id=?');
+        $detail->execute([$id]);
+        $extra=$detail->fetch();
+        if (!$extra) respond(['ok'=>false],404);
+        $names[$id]=$extra['name'];
+        $league=$extra['league_name'];
+    }
+    $ids = $one ? (string)$id : implode(',',array_map('intval',array_keys($names)));
     $clubs = [];
     // The game catalog also includes clubs still awaiting their first import.
     foreach ($names as $cid=>$name) {
         if ($one && $id!==$cid) continue;
-        $clubs[$cid] = ['id'=>$cid,'name'=>$name,'official'=>$name,
+        $clubs[$cid] = ['id'=>$cid,'name'=>$name,'official'=>$name,'league'=>$league,
             'logo'=>'https://cdn.soccerwiki.org/images/logos/clubs/'.$cid.'.png',
             'updated'=>null,'total'=>null,'average'=>null,'loans'=>null];
     }
     // Keep the summary and the player list on the same snapshot during imports.
-    $db->beginTransaction();
     $summary = "SELECT c.soccerwiki_club_id id,c.name,c.logo_url,c.squad_synced_at updated,c.stadium_name,c.stadium_capacity,
                 COUNT(p.soccerwiki_player_id) total,COUNT(p.parent_club_id) loans,ROUND(AVG(p.rating),1) average,
                 COUNT(DISTINCT p.soccerwiki_player_id) distinct_ids

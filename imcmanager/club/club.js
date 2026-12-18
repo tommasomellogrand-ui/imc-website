@@ -61,7 +61,7 @@
   const status=node('div');
   status.append(node('h2','Rosa'),node('span',c.players?fmt(c.players)+' giocatori':'Rosa non ancora importata'));
   roster.append(status);
-  if(c.players&&c.alias)roster.append(link('Vedi rosa →','../rose/?club='+c.id,'primary'));
+  if(c.players)roster.append(link('Vedi rosa →','../rose/?club='+c.id,'primary'));
   el('detail').replaceChildren(header,facts,roster);
   el('profile').hidden=false;
  }
