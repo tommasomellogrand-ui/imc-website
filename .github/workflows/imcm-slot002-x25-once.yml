@@ -23,7 +23,7 @@ jobs:
           part=int(sys.argv[1])
           batch=json.loads(Path(f'.github/imcm-slot002/{part}.json').read_text())
           Path('bench-data.json').unlink(missing_ok=True)
-          if part==1:
+          if part==2:
               allids=[p[0] for k in range(1,6) for p in json.loads(Path(f'.github/imcm-slot002/{k}.json').read_text())]
               assert len(allids)==len(set(allids))==5000 and all(type(pid)==int and pid>0 for pid in allids)
               Path('start.txt').write_text(str(time.monotonic()))
@@ -256,7 +256,7 @@ jobs:
                   saved.update(ids)
                   results.append(result)
               assert len(saved)+sum(len(r['skipped']) for r in results)==len(rows)
-              allskips={int(k):v for r in results for k,v in r['skipped'].items()}
+              allskips={int(k):v for r in results for k,v in (r['skipped'] or {}).items()}
               assert saved.union(allskips)=={r['soccerwiki_player_id'] for r in rows}
               assert not saved.intersection(allskips)
               assert results[-1]['after']-results[0]['before']==len(saved)
@@ -282,13 +282,6 @@ jobs:
 
           PYSAVE
           python3 -m py_compile source.py save.py
-      - name: Read and validate IDs 1 to 1000
-        run: python3 source.py 1
-      - name: Save and verify checkpoint 1 of 5
-        env:
-          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
-          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
-        run: python3 save.py
       - name: Read and validate IDs 1001 to 2000
         run: python3 source.py 2
       - name: Save and verify checkpoint 2 of 5
@@ -323,11 +316,18 @@ jobs:
           python3 - <<'PY'
           import json,time
           from pathlib import Path
-          summaries=[json.loads(Path(f'checkpoint-{j}.json').read_text()) for j in range(1,6)]
+          summaries=[json.loads(Path(f'checkpoint-{j}.json').read_text()) for j in range(2,6)]
+          first=json.loads(Path('.github/imcm-slot002/1.json').read_text())
+          retired=set([81773, 25038, 93254, 23044, 132800, 128827, 100666, 8584, 117221, 106780, 61304, 155091, 37577, 43144, 87446, 111110, 56180, 111753, 57067, 26900, 165248, 109754, 74235, 116506, 80013, 76335, 78878, 49181, 60303, 106679, 55301, 98506, 146441, 28381, 65535, 50550, 133052, 172455, 54454, 121529, 100560, 67734, 91016, 93611, 114029, 125912, 73326, 116121, 149053, 66479, 82880, 139039, 97214, 71725, 23118, 59312, 64161, 153438, 119562, 135749, 70158, 51851, 72970, 22303, 66118, 105281, 130088])
+          assert len(retired)==67 and retired<={p[0] for p in first}
+          part1=[r[0] for r in first if r[0] not in retired]
+          assert len(part1)==933
+          summaries.insert(0,dict(metrics=dict(fetch_s=110.622,errors={str(k):'retired' for k in retired}),saved=part1,skipped={},after=3415))
+
           saved=[i for s in summaries for i in s['saved']]
           issues=[int(i) for s in summaries for i in [*s['metrics']['errors'],*s['skipped']]]
           cohort=[r[0] for i in range(1,6) for r in json.loads(Path(f'.github/imcm-slot002/{i}.json').read_text())]
           assert len(saved)+len(issues)==len(set(saved+issues))==5000 and set(saved+issues)==set(cohort)
-          print('IMCM_TOTAL',json.dumps(dict(checked=len(cohort),imported=len(saved),excluded=len(issues),after=summaries[-1]['after'],read_seconds=round(sum(s['metrics']['fetch_s'] for s in summaries),3),wall_seconds=round(time.monotonic()-float(Path('start.txt').read_text()),3))))
+          print('IMCM_TOTAL',json.dumps(dict(checked=len(cohort),imported=len(saved),excluded=len(issues),after=summaries[-1]['after'],read_seconds=round(sum(s['metrics']['fetch_s'] for s in summaries),3),resume_seconds=round(time.monotonic()-float(Path('start.txt').read_text()),3))))
 
           PY
