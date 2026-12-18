@@ -1,0 +1,77 @@
+name: Deploy IMC Manager to Aruba
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'imcmanager/**'
+      - '.github/workflows/deploy-imcmanager-public.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: imcmanager-public-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release
+        run: |
+          set -eu
+          for name in app.js leagues.js style.css index.html; do test -s "imcmanager/$name"; done
+          node --check imcmanager/app.js
+          node --check imcmanager/leagues.js
+      - name: Publish only /imcmanager
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import io, os, ssl
+          from ftplib import FTP_TLS, error_perm
+          from pathlib import Path
+          context = ssl.create_default_context()
+          context.check_hostname = False  # Match the existing Aruba FTPS publisher.
+          with FTP_TLS(context=context, timeout=45) as ftp:
+              ftp.connect('ftp.italianmastersclub.it', 21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'], os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it')
+              try:
+                  ftp.cwd('imcmanager')
+              except error_perm as e:
+                  if not str(e).startswith('550'):
+                      raise
+                  ftp.mkd('imcmanager')
+                  ftp.cwd('imcmanager')
+              for name in ('app.js', 'leagues.js', 'style.css', 'index.html'):
+                  data = (Path('imcmanager') / name).read_bytes()
+                  ftp.storbinary('STOR ' + name, io.BytesIO(data))
+                  readback = io.BytesIO()
+                  ftp.retrbinary('RETR ' + name, readback.write)
+                  if readback.getvalue() != data:
+                      raise SystemExit('Aruba upload mismatch: ' + name)
+          PY
+      - name: Verify the live release
+        run: |
+          python3 - <<'PY'
+          import os, time, urllib.request
+          from pathlib import Path
+          base = 'https://www.italianmastersclub.it/imcmanager/'
+          for attempt in range(6):
+              try:
+                  for name in ('index.html','app.js','leagues.js','style.css'):
+                      path = '' if name == 'index.html' else name
+                      req = urllib.request.Request(base + path + '?release=' + os.environ['GITHUB_SHA'],
+                          headers={'User-Agent':'IMC-Deploy-Verify/1.0','Cache-Control':'no-cache'})
+                      with urllib.request.urlopen(req,timeout=20) as res:
+                          if res.status != 200 or res.read() != (Path('imcmanager') / name).read_bytes():
+                              raise RuntimeError('Live content mismatch: ' + name)
+                  print('IMC Manager live with all assets verified')
+                  break
+              except Exception:
+                  if attempt == 5:
+                      raise
+                  time.sleep(5)
+          PY

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMC Manager</title><meta name="description" content="Scegli il tuo club e avvia una carriera in IMC Manager.">
+<link rel="stylesheet" href="/imcmanager/style.css"><script defer src="/imcmanager/leagues.js"></script><script defer src="/imcmanager/app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar"><div class="brand"><span class="mark">IMC</span><strong>IMC Manager</strong></div><span class="edition">Prototipo · 2026/27</span></div></header>
+<main class="wrap">
+<section id="setup">
+ <div class="intro"><p class="eyebrow">NUOVA CARRIERA</p><h1>La tua squadra.</h1><p>Scegli il club da cui iniziare: dieci campionati in cinque nazioni.</p></div>
+ <div class="grid">
+  <section class="panel"><h2>Campionati</h2><div id="leagues" class="league-list" aria-label="Campionato"></div></section>
+  <form class="panel" id="create"><h2>La tua panchina</h2>
+   <label for="manager">Manager</label><input id="manager" required maxlength="70" placeholder="Il tuo nome" autocomplete="off">
+   <label for="club">Club</label><select id="club" required></select>
+   <label for="mode">Rosa iniziale</label><select id="mode"><option value="empty">Rosa vuota</option><option disabled value="active">Rosa attiva · non ancora disponibile</option></select>
+   <p class="note">La rosa attiva arriverà con l’import dei giocatori verificati. La carriera di prova si salva su questo browser.</p>
+   <button class="primary" type="submit">Inizia carriera</button><p class="message" id="create-status" role="status"></p>
+  </form>
+ </div>
+</section>
+<section id="career" hidden>
+ <div class="intro"><p class="eyebrow" id="career-league"></p><h1 id="career-club"></h1><p id="career-manager"></p></div>
+ <nav class="tabs" aria-label="Sezioni della carriera">
+  <button type="button" class="tab" data-panel="club-panel">Club</button>
+  <button type="button" class="tab" data-panel="calendar-panel">Calendario</button>
+  <button type="button" class="tab" data-panel="table-panel">Classifica</button>
+ </nav>
+ <section class="panel" id="club-panel"><h2>Rosa e tattica</h2><p class="note">Rosa vuota. Puoi già salvare il modulo e l’impostazione tattica; giocatori e simulazione partite non sono ancora attivi.</p>
+  <form id="tactics"><div class="choices"><div><label for="shape">Modulo</label><select id="shape"></select></div><div><label for="tactic">Impostazione</label><select id="tactic"></select></div></div>
+  <div id="pitch" class="pitch" aria-label="Anteprima del modulo"></div>
+  <button class="primary" type="submit">Salva impostazioni</button><p class="message" id="tactic-status" role="status"></p></form>
+ </section>
+ <section class="panel" id="calendar-panel" hidden><h2>Calendario di gioco</h2><p class="note">Sorteggio del prototipo con andata e ritorno, non il calendario ufficiale.</p><div class="choices"><div><label for="round">Giornata</label><select id="round"></select></div><label class="check"><input id="all" type="checkbox" checked> Tutte le partite</label></div><ul id="fixtures" class="fixtures"></ul></section>
+ <section class="panel" id="table-panel" hidden><h2>Classifica iniziale</h2><p class="note">Tutte le squadre partono da zero, in ordine alfabetico.</p><div class="table-wrap"><table><thead><tr><th scope="col">Squadra</th><th scope="col">G</th><th scope="col">Pt</th></tr></thead><tbody id="standings"></tbody></table></div></section>
+ <details class="settings"><summary>Gestisci salvataggio</summary><p>Elimina la carriera di prova da questo browser per scegliere un altro club.</p><button id="reset" type="button">Elimina carriera</button><p class="message" role="status" id="reset-status"></p></details>
+</section>
+</main>
+<footer class="wrap">Italian Masters Club · Prima versione</footer>
+</body></html>
