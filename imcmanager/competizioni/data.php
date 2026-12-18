@@ -24,7 +24,7 @@ try {
         (p.club_id IS NOT NULL) AS has_roster,c.squad_synced_at synced
         FROM imcm_clubs c
         JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
-        LEFT JOIN (SELECT DISTINCT club_id FROM imcm_players) p ON p.club_id=c.soccerwiki_club_id
+        LEFT JOIN (SELECT DISTINCT club_id FROM imcm_players WHERE status='ACTIVE') p ON p.club_id=c.soccerwiki_club_id
         ORDER BY c.name,c.soccerwiki_club_id");
     foreach ($clubs as $club) {
         $id = (int)$club['soccerwiki_club_id'];

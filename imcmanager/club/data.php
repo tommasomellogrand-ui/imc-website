@@ -24,8 +24,8 @@ try {
         l.country_code AS league_country,COALESCE(p.total,0) AS players,c.squad_synced_at synced,COALESCE(o.away,0) AS away
         FROM imcm_clubs c
         LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
-        LEFT JOIN (SELECT club_id,COUNT(*) AS total FROM imcm_players GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id
-        LEFT JOIN (SELECT parent_club_id,COUNT(*) AS away FROM imcm_players WHERE parent_club_id IS NOT NULL
+        LEFT JOIN (SELECT club_id,COUNT(*) AS total FROM imcm_players WHERE status='ACTIVE' GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id
+        LEFT JOIN (SELECT parent_club_id,COUNT(*) AS away FROM imcm_players WHERE status='ACTIVE' AND parent_club_id IS NOT NULL
                    GROUP BY parent_club_id) o ON o.parent_club_id=c.soccerwiki_club_id";
     if ($id!==null) $sql.=" WHERE c.soccerwiki_club_id=?";
     $stmt=$pdo->prepare($sql);

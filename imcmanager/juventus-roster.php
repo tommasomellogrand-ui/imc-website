@@ -25,7 +25,7 @@ try {
         "SELECT p.soccerwiki_player_id player_id, TRIM(COALESCE(p.forename,'') || ' ' || COALESCE(p.surname,'')) AS name,
                 p.positions AS position,p.rating,c.squad_synced_at
          FROM imcm_players p JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id
-         WHERE p.club_id=? AND c.squad_synced_at IS NOT NULL AND p.soccerwiki_player_id>0
+         WHERE p.status='ACTIVE' AND p.club_id=? AND c.squad_synced_at IS NOT NULL AND p.soccerwiki_player_id>0
          ORDER BY p.soccerwiki_player_id LIMIT 251"
     );
     $stmt->execute([110]);

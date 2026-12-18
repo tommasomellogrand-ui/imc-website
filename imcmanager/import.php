@@ -40,7 +40,7 @@ function payload():array {
 function allowed(string $type):array {
     return match ($type) {
         'clubs'=>['imcm_clubs',['soccerwiki_club_id'],'name short_name country_code league_id league_name stadium_name stadium_capacity logo_url'],
-        'players'=>['imcm_players',['soccerwiki_player_id'],'forename surname short_name nationality_code date_of_birth positions preferred_foot height_cm weight_kg image_url club_id parent_club_id shirt_number rating market_value'],
+        'players'=>['imcm_players',['soccerwiki_player_id'],'forename surname short_name nationality_code date_of_birth positions preferred_foot height_cm weight_kg image_url club_id parent_club_id shirt_number rating market_value status'],
         'competitions'=>['imcm_competitions',['soccerwiki_kind','soccerwiki_id'],'name short_name country_code country_codes type scope division_level teams_count founded_year logo_url source_url active review_note'],
         default=>throw new InvalidArgumentException('unsupported')
     };
@@ -64,6 +64,20 @@ function saveRows(PDO $db,string $type,array $rows,string $now,bool $roster=fals
         ensure(!isset($seen[$key]),'duplicate_id');
         $seen[$key]=true;
         $find->execute($ids); $prev=$find->fetch(); $find->closeCursor();
+        if ($type==='players') {
+            $state=$item['status']??($roster?'ACTIVE':null);
+            ensure(in_array($state,['ACTIVE','FREE_AGENT','RETIRED'],true),'player_status_required');
+            ensure(!$roster || $state==='ACTIVE','inactive_roster_member');
+            ensure(!$prev || $prev['status']!=='RETIRED' || $state==='RETIRED','retired_player');
+            $item['status']=$state;
+            if ($state==='ACTIVE') {
+                ensure(($item['club_id']??0)>0,'missing_club');
+                ensure(($item['parent_club_id']??null)!==$item['club_id'],'invalid_loan');
+                $item['parent_club_id']=$item['parent_club_id']??null;
+            } else {
+                $item['club_id']=$item['parent_club_id']=$item['shirt_number']=null;
+            }
+        }
         if (isset($item['country_codes']) && is_array($item['country_codes'])) {
             ensure(array_is_list($item['country_codes']));
             foreach ($item['country_codes'] as $c) ensure(is_string($c) && preg_match('/^[A-Z]{3}$/D',$c)===1);
@@ -71,10 +85,11 @@ function saveRows(PDO $db,string $type,array $rows,string $now,bool $roster=fals
         }
         $values=[];
         foreach ($item as $k=>$v) {
-            if ($v===null && $k!=='parent_club_id') continue;
+            if ($v===null && !($type==='players' && ($k==='parent_club_id' ||
+                ($item['status']!=='ACTIVE' && in_array($k,['club_id','shirt_number'],true))))) continue;
             ensure(is_string($v)||is_int($v)||$v===null);
             if (is_string($v)) ensure(strlen($v)<=4096 && trim($v)!=='');
-            if (in_array($k,['league_id','club_id','parent_club_id','rating','height_cm','weight_kg','shirt_number','market_value','stadium_capacity','active','teams_count','division_level','founded_year'],true) && $v!==null) ensure(is_int($v) && $v>=0);
+            if ($v!==null && in_array($k,['league_id','club_id','parent_club_id','rating','height_cm','weight_kg','shirt_number','market_value','stadium_capacity','active','teams_count','division_level','founded_year'],true)) ensure(is_int($v) && $v>=0);
             if (in_array($k,['logo_url','image_url','source_url'],true)) ensure(is_string($v)&&preg_match('~^https://(?:[a-z0-9-]+[.])*soccerwiki[.]org/~i',$v)===1);
             if ($k==='rating') ensure($v>=1 && $v<=100);
             if ($k==='active') ensure($v<=1);
@@ -112,6 +127,15 @@ function saveRows(PDO $db,string $type,array $rows,string $now,bool $roster=fals
 }
 function applyData(PDO $db,array $body,string $now):array {
     $action=$body['action']??'';
+    if ($action==='players') {
+        $rows=$body['rows']??null;
+        ensure(is_array($rows) && array_is_list($rows),'invalid_players');
+        foreach ($rows as $p) {
+            ensure(is_array($p) && !empty($p['surname']) && isset($p['status']),'missing_identity');
+            if ($p['status']!=='RETIRED') ensure(isset($p['positions'],$p['rating'],$p['date_of_birth'],$p['nationality_code']),'incomplete_player');
+        }
+        return ['players'=>saveRows($db,'players',$rows,$now)];
+    }
     if ($action==='roster') {
         $club=$body['club']??[]; $players=$body['players']??[];
         $id=$club['soccerwiki_club_id']??null;
@@ -146,7 +170,14 @@ function verifyImport(PDO $db,string $now):array {
     $out[]=applyData($db,$batch,$now);
     $out[]=applyData($db,$batch,$now);
     ensure($out[0]['competitions']['added']===1 && $out[1]['clubs']['added']===1 && $out[2]['players']['added']===1 && $out[3]['players']['updated']===1 && $out[4]['players']['unchanged']===1,'test_failed');
-    return ['verified'=>['clubs','competitions','roster','update','idempotence']];
+    $retired=['action'=>'players','rows'=>[array_merge($player,['status'=>'RETIRED'])]];
+    $st=applyData($db,$retired,$now);
+    $query=$db->prepare("SELECT status,club_id,parent_club_id,shirt_number FROM imcm_players WHERE soccerwiki_player_id=?");
+    $query->execute([$pid]);
+    ensure($st['players']['updated']===1 && $query->fetch()===['status'=>'RETIRED','club_id'=>null,'parent_club_id'=>null,'shirt_number'=>null],'retirement_failed');
+    $query->closeCursor();
+    ensure(applyData($db,$retired,$now)['players']['unchanged']===1,'retirement_idempotence');
+    return ['verified'=>['clubs','competitions','roster','update','idempotence','retirement']];
 }
 try {
     $msg=payload();

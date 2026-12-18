@@ -5,7 +5,7 @@
  const fmt=n=>n.toLocaleString('it-IT');
  const nation=code=>globalThis.IMC_COUNTRIES[code]||code||'—';
  const names=new Intl.Collator('it',{sensitivity:'base'});
- const controls=['q','club','nazione','ruolo','ordine','prestito'];
+ const controls=['q','status','club','nazione','ruolo','ordine','prestito'];
  let page=1,request,timer;
  function node(tag,text,cls){
   const n=document.createElement(tag);
@@ -39,13 +39,15 @@
   const who=node('div',null,'identity'),info=node('div');
   info.append(node('strong',p.name),node('small',[nation(p.nation),p.age==null?'':p.age+' anni'].filter(Boolean).join(' · ')));
   who.append(face(p),info);
-  const club=node('span',p.clubName||'Club non indicato','division');
+  const club=node('span',p.retired?'Ritirato':p.clubName||'Svincolato','division');
+  if(p.retired)club.classList.add('retired');
   if(p.owner)club.append(node('small','In prestito'));
   a.append(who,club,node('span',p.position||'—','venue'),score(p),node('span','›','arrow'));
   return a;
  }
  function profile(p){
   const back=new URL(location.href);back.searchParams.delete('id');
+  if(p.retired&&!back.searchParams.has('status'))back.searchParams.set('status','RETIRED');
   el('back').href=back.href;
   document.title=p.name+' · Player · IMC Manager';
   const head=node('div',null,'headline'),name=node('div');
@@ -56,6 +58,7 @@
    const group=node('div'),dd=node('dd');
    dd.append(value||'—');group.append(node('dt',label),dd);facts.append(group);
   }
+  fact('Stato',p.retired?'Ritirato':p.club?'In attività':'Svincolato');
   fact('Nazionalità',nation(p.nation));
   fact('Nascita',p.birth?p.birth.split('-').reverse().join('/')+' · '+p.age+' anni':null);
   fact('Ruoli',p.position);
@@ -63,11 +66,16 @@
   if(p.foot)fact('Piede',foot[String(p.foot).toUpperCase()]||p.foot);
   if(p.height)fact('Altezza',p.height+' cm');
   if(p.weight)fact('Peso',p.weight+' kg');
-  if(p.number)fact('Numero di maglia',String(p.number));
+  if(p.number&&!p.retired)fact('Numero di maglia',String(p.number));
+  if(p.retired){
+   el('detail').replaceChildren(head,facts);
+   el('profile').hidden=false;
+   return;
+  }
   const team=node('div',null,'panel squad'),box=node('div');
   box.append(node('p','Club attuale','eyebrow'));
   const club=node('h2');
-  club.append(p.club&&p.clubName?link(p.clubName,'../club/?id='+p.club):'Club non indicato');
+  club.append(p.club&&p.clubName?link(p.clubName,'../club/?id='+p.club):'Svincolato');
   box.append(club);
   if(p.league)box.append(link(p.leagueName,'../competizioni/?tipo=league&q='+p.league));
   if(p.owner){
@@ -80,17 +88,21 @@
   el('profile').hidden=false;
  }
  function setup(data){
-  for(const [value,title] of [[data.total,'Giocatori'],[data.clubs.length,'Club'],[data.nations.length,'Nazionalità']]){
+  for(const [value,title] of [[data.archiveTotal,'In archivio'],[data.counts.ACTIVE,'Con club'],[data.counts.FREE_AGENT,'Svincolati'],[data.counts.RETIRED,'Ritirati']]){
    const box=node('div');box.append(node('strong',fmt(value)),node('span',title));el('totals').append(box);
   }
   for(const c of data.clubs.sort((a,b)=>names.compare(a.name,b.name)))el('club').add(new Option(c.name,c.id));
   for(const code of data.nations.sort((a,b)=>names.compare(nation(a),nation(b))))el('nazione').add(new Option(nation(code),code));
+  for(const opt of el('status').options){
+   if(data.counts[opt.value]!=null)opt.text+=' ('+fmt(data.counts[opt.value])+')';
+  }
   for(const key of controls){
    const field=el(key);
    if(key==='prestito')field.checked=params.get(key)==='si';
    else field.value=params.get(key)||'';
    field[key==='q'?'oninput':'onchange']=()=>change(1,key==='q');
   }
+  syncFilters();
   el('clear').onclick=()=>{
    for(const k of controls)el(k).value='';
    el('prestito').checked=false;el('q').focus();change(1);
@@ -98,7 +110,16 @@
   el('prev').onclick=()=>change(page-1,false,true);
   el('next').onclick=()=>change(page+1,false,true);
  }
+ function syncFilters(){
+  const disabled=['RETIRED','FREE_AGENT'].includes(el('status').value);
+  el('club').disabled=el('prestito').disabled=disabled;
+  if(disabled){
+   el('club').value='';el('prestito').checked=false;
+   params.delete('club');params.delete('prestito');
+  }
+ }
  function change(target,delay=false,scroll=false){
+  syncFilters();
   clearTimeout(timer);
   request?.abort();request=null;
   for(const key of controls){
@@ -130,7 +151,10 @@
  }
  async function load(first=true,scroll=false){
   const detail=params.has('id');
-  const query=new URLSearchParams();
+  const query=new URLSearchParams({v:'status2'});
+  if(!detail&&['RETIRED','FREE_AGENT'].includes(params.get('status'))){
+   params.delete('prestito');params.delete('club');
+  }
   if(detail)query.set('id',params.get('id'));
   else {
    for(const key of [...controls,'pagina'])if(params.get(key))query.set(key,params.get(key));
@@ -143,8 +167,8 @@
    const r=await fetch('./data.php?'+query,{signal:task.signal});
    if(request!==task)return;
    if(r.status===404||r.status===400){
-    el('status').replaceChildren(detail?'Giocatore non trovato. ':'Filtri non validi. ',link('Tutti i giocatori','./'));
-    el('status').hidden=false;return;
+    el('message').replaceChildren(detail?'Giocatore non trovato. ':'Filtri non validi. ',link('Tutti i giocatori','./'));
+    el('message').hidden=false;return;
    }
    if(!r.ok)throw Error();
    const data=await r.json();
@@ -152,11 +176,11 @@
    if(!data.ok)throw Error();
    if(detail)profile(data.players[0]);
    else {if(first)setup(data);render(data,scroll);}
-   el('status').hidden=true;
+   el('message').hidden=true;
   }catch{
    if(request!==task)return;
-   el('status').hidden=false;
-   el('status').textContent='Archivio dei giocatori temporaneamente non disponibile.';
+   el('message').hidden=false;
+   el('message').textContent='Archivio dei giocatori temporaneamente non disponibile.';
    el('retry').hidden=false;
    el('retry').onclick=()=>load(first,scroll);
   }finally{clearTimeout(timeout);}

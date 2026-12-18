@@ -192,6 +192,20 @@ jobs:
                   listing=players('filtri=1')
                   if not listing['ok'] or listing['total']<totals['linked'] or listing['total']!=listing['matches']:
                       raise RuntimeError('Player directory mismatch')
+                  statuses=listing['counts']
+                  if (listing['total']!=totals['players'] or statuses['ACTIVE']!=totals['linked']
+                          or statuses['FREE_AGENT']!=totals['unlinked'] or sum(statuses.values())!=listing['archiveTotal']
+                          or any(p['status']=='RETIRED' for p in listing['players'])):
+                      raise RuntimeError('Player status totals')
+                  for status,number in statuses.items():
+                      sample_page=players('status='+status)
+                      if sample_page['matches']!=number or any(p['status']!=status for p in sample_page['players']):
+                          raise RuntimeError('Player status filter mismatch')
+                      if number and status=='RETIRED':
+                          retired=players('id='+str(sample_page['players'][0]['id']))['players'][0]
+                          if retired['club'] or retired['owner'] or retired['roster'] or not retired['retired']:
+                              raise RuntimeError('Retired roster association')
+                  print('SQLite player statuses verified:',statuses)
                   sample=listing['players'][0]
                   card=players('id='+str(sample['id']))['players']
                   if len(card)!=1 or any(card[0][k]!=v for k,v in sample.items()):

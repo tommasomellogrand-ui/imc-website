@@ -32,7 +32,7 @@ try {
     $names=array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
     $db->beginTransaction();
     $base=" FROM imcm_players p LEFT JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id";
-    $cols="p.soccerwiki_player_id id,p.forename,p.surname,p.nationality_code nation,p.positions position,
+    $cols="p.soccerwiki_player_id id,p.status,p.forename,p.surname,p.nationality_code nation,p.positions position,
         p.rating,p.image_url image,p.club_id club,c.name clubName,p.parent_club_id owner,p.date_of_birth birth";
     $detail=isset($_GET['id']);
     $payload=['ok'=>true];
@@ -49,6 +49,11 @@ try {
         $args=[(int)$_GET['id']];
     } else {
         $where=[]; $args=[];
+        $status=strtoupper($_GET['status']??'');
+        if ($status==='') $where[]="p.status IN ('ACTIVE','FREE_AGENT')";
+        elseif (in_array($status,['ACTIVE','FREE_AGENT','RETIRED'],true)) {
+            $where[]='p.status=?'; $args[]=$status;
+        } elseif ($status!=='ALL') sendPlayers(['ok'=>false],400);
         $q=trim($_GET['q']??'');
         if (preg_match('/^#?[0-9]+$/D',$q)) {
             $where[]='p.soccerwiki_player_id=?';
@@ -87,7 +92,12 @@ try {
         $offset=($page-1)*$limit;
         $payload+=['matches'=>$total,'page'=>$page,'pages'=>$pages];
         if (isset($_GET['filtri'])) {
-            $payload['total']=(int)$db->query('SELECT COUNT(*) FROM imcm_players')->fetchColumn();
+            $counts=['ACTIVE'=>0,'FREE_AGENT'=>0,'RETIRED'=>0];
+            foreach ($db->query('SELECT status,COUNT(*) n FROM imcm_players GROUP BY status') as $row)
+                $counts[$row['status']]=(int)$row['n'];
+            $payload['counts']=$counts;
+            $payload['total']=$counts['ACTIVE']+$counts['FREE_AGENT'];
+            $payload['archiveTotal']=array_sum($counts);
             $payload['nations']=$db->query("SELECT DISTINCT nationality_code FROM imcm_players WHERE length(nationality_code)>0")->fetchAll(PDO::FETCH_COLUMN);
             $clubs=[];
             foreach ($db->query("SELECT DISTINCT p.club_id,c.name $base WHERE c.name IS NOT NULL") as $c) {
@@ -104,6 +114,7 @@ try {
     foreach ($stmt as $p) {
         foreach (['id','rating','club','owner','number','height','weight','league'] as $k)
             if (isset($p[$k])) $p[$k]=(int)$p[$k];
+        $p['retired']=$p['status']==='RETIRED';
         $p['name']=trim($p['forename'].' '.$p['surname']);
         unset($p['forename'],$p['surname']);
         $p['clubName']=$names[$p['club']]??$p['clubName'];
@@ -114,7 +125,7 @@ try {
         if ($detail) {
             $p['birth']=$valid?$date:null;
             $p['ownerName']=$names[$p['owner']]??$p['ownerName'];
-            $p['roster']=isset($p['roster_club']);
+            $p['roster']=$p['status']==='ACTIVE' && isset($p['roster_club']);
             unset($p['roster_club']);
         } else unset($p['birth']);
         $rows[]=$p;

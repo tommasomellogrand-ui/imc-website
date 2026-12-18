@@ -31,7 +31,7 @@ try {
                 ROUND(AVG(p.rating),1) average,COUNT(DISTINCT p.soccerwiki_player_id) distinct_ids
                 FROM imcm_clubs c
                 LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
-                LEFT JOIN imcm_players p ON p.club_id=c.soccerwiki_club_id"
+                LEFT JOIN imcm_players p ON p.club_id=c.soccerwiki_club_id AND p.status='ACTIVE'"
                 .($one ? " WHERE c.soccerwiki_club_id=?" : "")
                 ." GROUP BY c.soccerwiki_club_id";
     $stmt=$db->prepare($summary);
@@ -58,7 +58,7 @@ try {
     if (!$one) {
         $counts=$db->query("SELECT COUNT(*) total,COUNT(DISTINCT p.soccerwiki_player_id) ids,
            COUNT(c.soccerwiki_club_id) linked,COUNT(p.parent_club_id) loans
-           FROM imcm_players p LEFT JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id")->fetch();
+           FROM imcm_players p LEFT JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id WHERE p.status<>'RETIRED'")->fetch();
         if ((int)$counts['total']!==(int)$counts['ids'] || (int)$counts['linked']!==$linked)
             throw new RuntimeException('Membership mismatch');
         $db->commit();
@@ -73,7 +73,7 @@ try {
         p.positions,p.rating,p.image_url,p.club_id,p.parent_club_id,c.name current_name,o.name owner_name
         FROM imcm_players p JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id
         LEFT JOIN imcm_clubs o ON o.soccerwiki_club_id=p.parent_club_id
-        WHERE p.club_id=? OR p.parent_club_id=?
+        WHERE p.status='ACTIVE' AND (p.club_id=? OR p.parent_club_id=?)
         ORDER BY p.rating DESC,p.surname,p.forename,p.soccerwiki_player_id");
     $stmt->execute([$id,$id]);
     foreach ($stmt as $row) {
