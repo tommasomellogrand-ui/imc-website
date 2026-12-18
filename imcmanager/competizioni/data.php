@@ -46,7 +46,7 @@ try {
         if (!is_dir($dir)) continue;
         foreach (new DirectoryIterator($dir) as $file) {
             $name = $file->getFilename();
-            if (preg_match('/^([1-9][0-9]*)[.](?:png|jpg)$/D', $name, $match)
+            if (preg_match('/^([1-9][0-9]*)[.](?:png|jpg|svg|webp|ico)$/D', $name, $match)
                 && $file->isFile() && $file->getSize() > 0) {
                 $localLogos[$kind][(int)$match[1]] = '/imcmanager'.$path.$name;
             }

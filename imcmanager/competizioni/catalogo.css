@@ -22,7 +22,7 @@ details[open] summary::after{transform:rotate(225deg);margin-block:.22rem 0}
 summary:hover strong,details[open] summary strong,a{color:var(--green)}
 .emblem{position:relative;display:grid;place-items:center;flex:none;width:2.9rem;height:2.9rem;background:var(--paper);border-radius:.5rem;color:var(--green);font-weight:750}
 .emblem img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;opacity:0}
-.emblem.loaded{color:transparent;background:white}.loaded img{opacity:1}
+.emblem.loaded{color:transparent;background:white}.emblem.loaded.reverse{background:#122c40}.emblem.reverse img{box-sizing:border-box;padding:3px}.loaded img{opacity:1}
 .title{display:grid;gap:.25rem;flex:1;overflow-wrap:anywhere}
 .title small,.extra,.detail p,.empty{color:var(--muted);font-size:.89rem}
 .empty{margin:1.5rem}

@@ -22,7 +22,9 @@
   const box=node('span',item.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),'emblem');
   box.setAttribute('aria-hidden','true');
   const prefix='/imcmanager/assets/logos/competitions/'+(item.kind==='league'?'leagues':'cups')+'/'+item.id;
-  if(item.logo===prefix+'.png'||item.logo===prefix+'.jpg'||/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\//.test(item.logo)){
+  if(['png','jpg','svg','webp','ico'].some(ext=>item.logo===prefix+'.'+ext)||/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\//.test(item.logo)){
+   // White artwork needs contrast against the light cards.
+   if(['cup:232','cup:233','cup:234','cup:239','league:372'].includes(item.kind+':'+item.id))box.classList.add('reverse');
    const img=node('img');
    img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.onload=()=>box.classList.add('loaded');
@@ -149,7 +151,7 @@
   byId('retry').hidden=true;
   byId('status').textContent='Caricamento delle competizioni…';
   try{
-   const response=await fetch('./data.php?v=rose3-logo1');
+   const response=await fetch('./data.php?v=rose3-logo2');
    if(!response.ok)throw Error();
    const data=await response.json();
    if(!data.ok||!data.items?.length)throw Error();
