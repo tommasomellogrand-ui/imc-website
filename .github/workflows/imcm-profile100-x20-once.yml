@@ -1,0 +1,258 @@
+name: IMC Manager 100 player HTML benchmark at concurrency 20
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-profile100-x20-once.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Time direct SoccerWiki HTML reads for 100 sampled IDs using up to 20 workers
+        run: |
+          cat >bench-input.json <<'DATA'
+          [[44787, "Milan", "RODI\u0106", "https://cdn.soccerwiki.org/images/player/44787.png"], [157632, "Clinton", "DUODU", ""], [93097, "Maksim", "MILOVI\u0106", "https://cdn.soccerwiki.org/images/player/93097.png"], [88938, "Diego", "FACCIOLI", "https://cdn.soccerwiki.org/images/player/88938.png"], [54278, "Tristan", "DO", "https://cdn.soccerwiki.org/images/player/54278.png"], [64927, "Stefan", "KUTSCHKE", "https://cdn.soccerwiki.org/images/player/64927.png"], [77187, "Bo", "XU", ""], [122785, "Irakliy", "CHEZHIA", ""], [51209, "Jo\u00e3o", "PAULO", "https://cdn.soccerwiki.org/images/player/51209.png"], [54295, "Alexander", "GONZ\u00c1LEZ", "https://cdn.soccerwiki.org/images/player/54295.png"], [134643, "Mohamed", "RAMADHAN", ""], [161890, "Ibrahim", "MENDES", ""], [127372, "Sanele", "BARNS", ""], [157985, "Aleks", "RADZHABOV", ""], [136130, "Daniil", "KHRYPCHUK", "https://cdn.soccerwiki.org/images/player/136130.png"], [167438, "Blarin", "KIBAMA", ""], [114864, "Andy", "SMITH", "https://cdn.soccerwiki.org/images/player/114864.png"], [152871, "Daniel", "KVARTSKHAVA", "https://cdn.soccerwiki.org/images/player/152871.png"], [47181, "Arnaud", "SOUQUET", "https://cdn.soccerwiki.org/images/player/47181.png"], [122533, "Artem", "POGOSOV", "https://cdn.soccerwiki.org/images/player/122533.png"], [72658, "Efthymios", "KOULOURIS", "https://cdn.soccerwiki.org/images/player/72658.png"], [153013, "Samer", "FARID", ""], [147472, "Stanislav", "BOLDYSH", ""], [167000, "Arnold", "COTITO", ""], [157833, "Engjell", "AJAZAJ", ""], [47148, "Lucas", "ALBRECHT", "https://cdn.soccerwiki.org/images/player/47148.png"], [118942, "Milos", "BRNOVI\u0106", "https://cdn.soccerwiki.org/images/player/118942.png"], [95693, "Carlos", "G\u00d3MEZ", "https://cdn.soccerwiki.org/images/player/95693.png"], [107764, "John", "PATRICK", "https://cdn.soccerwiki.org/images/player/107764.png"], [110636, "Ekin", "BULUT", ""], [73220, "\u00c1ngel", "LUNA", "https://cdn.soccerwiki.org/images/player/73220.png"], [173695, "Fahd", "EL KAABA", ""], [132539, "Artur", "PLASKOWSKI", "https://cdn.soccerwiki.org/images/player/132539.png"], [169126, "Gabriel Hrannar", "EYJ\u00d3LFSSON", ""], [43105, "David", "SIM\u00c3O", "https://cdn.soccerwiki.org/images/player/43105.png"], [89006, "Aaron", "WAN-BISSAKA", "https://cdn.soccerwiki.org/images/player/89006.png"], [161184, "Christoffer", "DALUISO", ""], [145465, "Thomas", "WHIFFEN", ""], [159095, "Mohamed", "SAID", ""], [174707, "Aidan", "KELLY", ""], [139880, "Mahmoud", "ABUNADA", "https://cdn.soccerwiki.org/images/player/139880.png"], [154494, "Davinchi", "CORD\u00d3N", "https://cdn.soccerwiki.org/images/player/154494.png"], [58158, "Akim", "ORINEL", "https://cdn.soccerwiki.org/images/player/58158.png"], [168200, "Jan", "KOZOJED", ""], [159866, "Eetu", "VEN\u00c4L\u00c4INEN", "https://cdn.soccerwiki.org/images/player/159866.png"], [151221, "Bandar", "DARWISH", ""], [94710, "Wanderson", "CAVALCANTE", "https://cdn.soccerwiki.org/images/player/94710.png"], [136468, "Hendry", "BLANK", "https://cdn.soccerwiki.org/images/player/136468.png"], [145058, "El\u00edas", "CALDER\u00d3N", "https://cdn.soccerwiki.org/images/player/145058.png"], [97139, "Hendri", "SATRIADI", "https://cdn.soccerwiki.org/images/player/97139.png"], [137312, "Jay", "WILLIAMS", "https://cdn.soccerwiki.org/images/player/137312.png"], [54742, "Alexi", "LEMOS", "https://cdn.soccerwiki.org/images/player/54742.jpg"], [102961, "Tician", "TUSHI", "https://cdn.soccerwiki.org/images/player/102961.png"], [134488, "Galymzhan", "KENZHEBEK", ""], [172438, "Aliyu", "ADAM", ""], [82086, "Peter", "KURZWEG", "https://cdn.soccerwiki.org/images/player/82086.png"], [157317, "Sava", "JOVANOVIC", ""], [74771, "Luis", "MONGE", "https://cdn.soccerwiki.org/images/player/74771.png"], [169767, "Cl\u00e9ment", "MOULUN", ""], [149221, "Dovydas", "SASNAUSKAS", "https://cdn.soccerwiki.org/images/player/149221.png"], [168886, "Vitinho", "HUGO", ""], [103983, "Matthew", "SORINOLA", "https://cdn.soccerwiki.org/images/player/103983.png"], [135267, "Anouar", "FRINDI", ""], [150390, "Carl", "LANGE", "https://cdn.soccerwiki.org/images/player/150390.png"], [145585, "Mohamd Aziz", "GASMI", ""], [145123, "Sebasti\u00e0n", "RIVERO", ""], [114065, "Artem", "MAKSIMENKO", ""], [106489, "Jordan", "PIGGOTT", "https://cdn.soccerwiki.org/images/player/106489.png"], [75792, "Sander", "COOPMAN", "https://cdn.soccerwiki.org/images/player/75792.png"], [129710, "Mario", "HOLLY", "https://cdn.soccerwiki.org/images/player/129710.png"], [159283, "Ryota", "HAYASHI", ""], [156568, "Love", "ARRHOV", "https://cdn.soccerwiki.org/images/player/156568.png"], [170790, "Mamady", "CISS\u00c9", "https://cdn.soccerwiki.org/images/player/170790.png"], [136886, "Aleksey", "USANOV", ""], [101069, "Dmytro", "SEMENOV", "https://cdn.soccerwiki.org/images/player/101069.png"], [83289, "Colby", "BISHOP", "https://cdn.soccerwiki.org/images/player/83289.png"], [140620, "Badrian", "ILHAM", "https://cdn.soccerwiki.org/images/player/140620.png"], [96165, "Andr\u00e9", "FARINHA", ""], [109863, "Lucas", "LISSENS", "https://cdn.soccerwiki.org/images/player/109863.png"], [99323, "Iv\u00e1n", "MORENO", "https://cdn.soccerwiki.org/images/player/99323.png"], [33072, "Gary", "KING", ""], [122010, "Daniel", "GUERRERO", ""], [162988, "Stewart", "YETTON", "https://cdn.soccerwiki.org/images/player/162988.png"], [120131, "Zikos", "CHUA", ""], [75157, "Adeoye", "YUSUFF", "https://cdn.soccerwiki.org/images/player/75157.jpg"], [117760, "Gon\u00e7alo", "LOUREIRO", "https://cdn.soccerwiki.org/images/player/117760.png"], [126821, "Piero", "ZEVALLOS", ""], [163871, "Loukas", "STAMELLOS", ""], [91699, "Matheus", "BORGES", "https://cdn.soccerwiki.org/images/player/91699.png"], [172053, "Alex", "COMPARADA", ""], [85269, "Jos\u00e9 Luis", "MARRUFO", "https://cdn.soccerwiki.org/images/player/85269.png"], [37625, "Milo\u0161", "NIKOLI\u0106", "https://cdn.soccerwiki.org/images/player/37625.png"], [128961, "Roy", "REVIVO", "https://cdn.soccerwiki.org/images/player/128961.png"], [176751, "Salih", "ARICI", ""], [92202, "Bowen", "HUANG", ""], [82602, "Godswill", "EKPOLO", "https://cdn.soccerwiki.org/images/player/82602.png"], [176128, "Chrystopher", "ANDRADE", ""], [101615, "Akira", "IBAYASHI", "https://cdn.soccerwiki.org/images/player/101615.png"], [136400, "J\u00e9r\u00e9my", "JACQUET", "https://cdn.soccerwiki.org/images/player/136400.png"], [145097, "Naoufal", "ZANNANE", ""]]
+          DATA
+          python3 - <<'PY'
+          import os, json, re, html, time, urllib.request, urllib.error, unicodedata, datetime
+          from pathlib import Path
+          batch=json.loads(Path('bench-input.json').read_text())
+          assert len(batch)==len(set(p[0] for p in batch))==100
+          clock=time.monotonic
+          def norm(s):
+              return ' '.join(unicodedata.normalize('NFC',s).split())
+          def plain(s):
+              return norm(html.unescape(re.sub(r'<[^>]*>','',s)))
+          def num(s,lo,hi):
+              return int(s) if re.fullmatch('[0-9]{1,9}',s) and lo<=int(s)<=hi else None
+          def check(ok,reason):
+              if not ok: raise ValueError(reason)
+          def parse(doc,src):
+              pid,first,last,image=src
+              heading=re.search(r'<h1\b[^>]*>(.*?)</h1>',doc,re.I|re.S)
+              check(heading,'heading')
+              title=plain(heading[1])
+              check(title.casefold()==norm(first+' '+last).casefold(),'name')
+              fields={}
+              for m in re.finditer(r'<p\b[^>]*>\s*<span\b[^>]*>\s*([^<>:]+):\s*</span>(.*?)</p>',doc,re.I|re.S):
+                  fields.setdefault(norm(m[1]).lower(),m[2])
+              def value(key):
+                  return plain(fields.get(key,''))
+              def club(key):
+                  m=re.search(r'clubid=(\d+)\b',fields.get(key,''),re.I)
+                  return int(m[1]) if m else None
+              owner=club('club')
+              loan=club('on loan at')
+              check(not loan or owner and owner!=loan,'loan')
+              check(not value('on loan at') or loan or value('on loan at') in ['-','None','N/A'],'unclear loan')
+              if not owner and not loan and value('club').casefold()=='retired':
+                  raise ValueError('retired')
+              check(owner or value('club').lower() in ('free agent','no club','unattached','free transfer','without club'),'club')
+              rating=num(value('rating'),1,100)
+              check(rating,'rating')
+              pos=value('position').upper()
+              check(0<len(pos)<90,'position')
+              nation=re.search(r'countryId=([A-Z]{3})\b',fields.get('nation',''),re.I)
+              check(nation,'nation')
+              d=re.search(r'\(([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\)',value('age'))
+              check(d,'birth')
+              dob=datetime.datetime.strptime(d[1][:3]+' '+d[2]+' '+d[3],'%b %d %Y').date()
+              check(datetime.date(1900,1,1)<dob<datetime.date.today(),'date')
+              foot=value('preferred foot').title()
+              pattern=r'https://cdn\.soccerwiki\.org/images/player/'+str(pid)+r'(?:_[0-9]+)?\.(?:png|jpe?g|webp)'
+              images=[url for url in re.findall(r"""(?:data-)?src=["']([^"']+)["']""",doc,re.I) if re.fullmatch(pattern,url,re.I)]
+              photo=images[0] if images else (image if re.fullmatch(pattern,image,re.I) else None)
+              row=dict(soccerwiki_player_id=pid,forename=first,surname=last,short_name=value('shirt name'),
+                  nationality_code=nation[1].upper(),date_of_birth=dob.isoformat(),positions=pos,
+                  preferred_foot=foot if foot in ('Left','Right','Both') else None,height_cm=num(value('height (cm)'),80,260),
+                  weight_kg=num(value('weight (kg)'),20,240),shirt_number=num(value('squad number'),0,999),
+                  rating=rating,image_url=photo,club_id=loan or owner,parent_club_id=owner if loan else None)
+              return {k:v for k,v in row.items() if v is not None and v!=''}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          from concurrent.futures import ThreadPoolExecutor
+          from threading import Event, Lock, local
+          import statistics
+          halt=Event()
+          lock=Lock()
+          worker=local()
+          busy=peak=0
+          def read(src):
+              global busy,peak
+              pid=src[0]
+              if getattr(worker,'used',False): halt.wait(.5)
+              if halt.is_set(): return None
+              worker.used=True
+              opener=urllib.request.build_opener(NoRedirect)
+              with lock:
+                  busy+=1
+                  peak=max(busy,peak)
+              tick=clock()
+              row=None
+              error=None
+              try:
+                  req=urllib.request.Request('https://en.soccerwiki.org/player.php?pid='+str(pid),headers={'Accept':'text/html','Accept-Language':'en','User-Agent':'IMC-Manager/1.0'})
+                  with opener.open(req,timeout=14) as r:
+                      check(r.status==200 and r.headers.get_content_type()=='text/html','invalid response')
+                      doc=r.read(3000001)
+                      check(len(doc)<=3000000,'size')
+                      doc=doc.decode('utf-8')
+                  if re.search(r'<title>[^<]*(?:captcha|just a moment|access denied|robot check)',doc,re.I):
+                      halt.set()
+                      raise ValueError('site challenge')
+                  row=parse(doc,src)
+              except urllib.error.HTTPError as ex:
+                  error='HTTP '+str(ex.code)
+                  if ex.code in (401,403,429,503) or ex.headers.get('Retry-After'): halt.set()
+              except ValueError as ex:
+                  error=str(ex)[:60]
+              except Exception as ex:
+                  error=type(ex).__name__
+              finally:
+                  with lock: busy-=1
+              return pid,row,error,clock()-tick
+          start_ms=round(time.time()*1000)
+          start=clock()
+          with ThreadPoolExecutor(max_workers=20) as pool:
+              results=[x for x in pool.map(read,batch) if x]
+          elapsed=clock()-start
+          rows=[r[1] for r in results if r[1]]
+          skipped={r[0]:r[2] for r in results if r[2]}
+          durations=[r[3] for r in results]
+          summary=dict(start_ms=start_ms,attempts=len(durations),peak=peak,valid=len(rows),errors=skipped,halt=halt.is_set(),fetch_s=round(elapsed,3),request_s=round(sum(durations),3),median_s=round(statistics.median(durations),3),max_s=round(max(durations),3))
+          print('IMCM_FETCH',json.dumps(summary),flush=True)
+          Path('bench-data.json').write_text(json.dumps(dict(metrics=summary,rows=rows)))
+          if not rows: raise SystemExit('No validated profiles')
+
+          PY
+
+      - name: Write verified players to SQLite in groups of 25, check IDs and clean up
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, secrets, hashlib, io, json, time, urllib.request, subprocess
+          from ftplib import FTP_TLS
+          from pathlib import Path
+          doc=json.loads(Path('bench-data.json').read_text())
+          started=time.monotonic()
+          rows=doc['rows']
+          assert len(rows)==len(set(r['soccerwiki_player_id'] for r in rows))<=100
+          payloads=[json.dumps(dict(rows=rows[offset:offset+25],nonce=secrets.token_hex(32))).encode() for offset in range(0,len(rows),25)]
+          hashes=json.dumps([hashlib.sha256(payload).hexdigest() for payload in payloads])
+          name='bench-'+secrets.token_hex(16)+'.php'
+          source=r'''<?php
+          declare(strict_types=1);
+          ini_set('display_errors','0');
+          header('Cache-Control: no-store');
+          $body=file_get_contents('php://input',false,null,0,131072);
+          if ($_SERVER['REQUEST_METHOD']!=='POST' || time()>EXPIRES || !in_array(hash('sha256',$body),HASHHERE,true)) { http_response_code(404); exit; }
+          header('Content-Type: application/json');
+          function check_bench($v,$msg) { if (!$v) throw new RuntimeException($msg); }
+          function countPlayers($db) {return (int)$db->query('SELECT count(*) FROM imcm_players')->fetchColumn();}
+          try {
+              require __DIR__.'/master.php';
+              $rows=json_decode($body,true,10,JSON_THROW_ON_ERROR)['rows'];
+              $expected=[44787, 157632, 93097, 88938, 54278, 64927, 77187, 122785, 51209, 54295, 134643, 161890, 127372, 157985, 136130, 167438, 114864, 152871, 47181, 122533, 72658, 153013, 147472, 167000, 157833, 47148, 118942, 95693, 107764, 110636, 73220, 173695, 132539, 169126, 43105, 89006, 161184, 145465, 159095, 174707, 139880, 154494, 58158, 168200, 159866, 151221, 94710, 136468, 145058, 97139, 137312, 54742, 102961, 134488, 172438, 82086, 157317, 74771, 169767, 149221, 168886, 103983, 135267, 150390, 145585, 145123, 114065, 106489, 75792, 129710, 159283, 156568, 170790, 136886, 101069, 83289, 140620, 96165, 109863, 99323, 33072, 122010, 162988, 120131, 75157, 117760, 126821, 163871, 91699, 172053, 85269, 37625, 128961, 176751, 92202, 82602, 176128, 101615, 136400, 145097];
+              check_bench(count($rows)>0&&count($rows)<=25,'batch');
+              $begin=hrtime(true);
+              $db=imcm_db(true);
+              $db->exec('BEGIN IMMEDIATE');
+              $before=countPlayers($db);
+              $cols=array_column($db->query('PRAGMA table_info(imcm_players)')->fetchAll(),'name');
+              $legal=explode(' ','soccerwiki_player_id forename surname short_name nationality_code date_of_birth positions preferred_foot height_cm weight_kg image_url club_id parent_club_id shirt_number rating');
+              $seen=[]; $saved=[]; $skip=[];
+              $lookup=$db->prepare('SELECT * FROM imcm_players WHERE soccerwiki_player_id=?');
+              $club=$db->prepare('SELECT soccerwiki_club_id FROM imcm_clubs WHERE soccerwiki_club_id=?');
+              $now=gmdate('Y-m-d H:i:s');
+              foreach ($rows as $item) {
+                  $id=$item['soccerwiki_player_id'];
+                  check_bench(is_int($id)&&in_array($id,$expected,true)&&!isset($seen[$id]),'unexpected ID');
+                  $seen[$id]=1;
+                  check_bench(!array_diff(array_keys($item),$legal),'unexpected field');
+                  foreach (['forename','surname','nationality_code','date_of_birth','positions','rating'] as $k) check_bench(!empty($item[$k]),'incomplete');
+                  check_bench($item['rating']>=1 && $item['rating']<=100,'rating');
+                  $lookup->execute([$id]); $old=$lookup->fetch(); $lookup->closeCursor();
+                  if($old) { $skip[$id]='already present'; continue; }
+                  foreach (['club_id','parent_club_id'] as $k) if(isset($item[$k])) {
+                      $club->execute([$item[$k]]); $found=$club->fetchColumn(); $club->closeCursor();
+                      if(!$found) { $skip[$id]='missing club '.$item[$k];continue 2; }
+                  }
+                  $item['created_at']=$item['updated_at']=$item['profile_synced_at']=$now;
+                  $keys=array_keys($item);
+                  check_bench(!array_diff($keys,$cols),'schema mismatch');
+                  $sql='INSERT INTO imcm_players ('.implode(',',$keys).') VALUES ('.implode(',',array_fill(0,count($keys),'?')).')';
+                  $db->prepare($sql)->execute(array_values($item));
+                  $lookup->execute([$id]);$read=$lookup->fetch();$lookup->closeCursor();
+                  foreach ($item as $k=>$v) check_bench($read[$k]===$v,'readback '.$k);
+                  $saved[]=$id;
+              }
+              $after=countPlayers($db);
+              check_bench($after===$before+count($saved),'count');
+              check_bench(!$db->query('PRAGMA foreign_key_check')->fetch(),'foreign key');
+              $db->exec('COMMIT');
+              $ms=(hrtime(true)-$begin)/1000000;
+              $read=imcm_db();
+              $verified=0;
+              $verify=$read->prepare('SELECT rating,club_id FROM imcm_players WHERE soccerwiki_player_id=?');
+              foreach ($rows as $p) if(in_array($p['soccerwiki_player_id'],$saved,true)) {
+                  $verify->execute([$p['soccerwiki_player_id']]);$r=$verify->fetch();$verify->closeCursor();
+                  if($r && $r['rating']===$p['rating'] && $r['club_id']===($p['club_id']??null)) ++$verified;
+              }
+              echo json_encode(['ok'=>$verified===count($saved),'before'=>$before,'after'=>$after,'saved'=>$saved,'skipped'=>$skip,'verified'=>$verified,'sqlite_ms'=>round($ms,2),'read_ms'=>round((hrtime(true)-$begin)/1000000-$ms,2)]);
+          } catch(Throwable $e) {
+              if(isset($db)) try{$db->exec('ROLLBACK');}catch(Throwable $ignored){}
+              echo json_encode(['ok'=>false,'line'=>$e->getLine(),'error'=>substr($e->getMessage(),0,140)]);
+          }
+          '''.replace('HASHHERE',hashes).replace('EXPIRES',str(int(time.time())+180)).encode()
+          subprocess.run(['php','-l'],input=source,check=True)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          ftp=connect()
+          try:
+              ftp.storbinary('STOR '+name,io.BytesIO(source))
+              check=io.BytesIO()
+              ftp.retrbinary('RETR '+name,check.write)
+              if check.getvalue()!=source: raise RuntimeError('Tool mismatch')
+              tick=time.monotonic()
+              saved=set()
+              results=[]
+              for payload in payloads:
+                  req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/'+name,data=payload,headers={'Cache-Control':'no-cache','Content-Type':'application/json','User-Agent':'IMC-Manager/1.0'})
+                  with urllib.request.urlopen(req,timeout=40) as res:
+                      result=json.load(res)
+                  print('IMCM_STORE',json.dumps(result),flush=True)
+                  if not result.get('ok'): raise SystemExit('SQLite validation failed')
+                  ids=set(result['saved'])
+                  assert len(ids)==result['verified']==result['after']-result['before']
+                  assert not ids.intersection(saved)
+                  assert ids<={r['soccerwiki_player_id'] for r in json.loads(payload)['rows']}
+                  saved.update(ids)
+                  results.append(result)
+              print('IMCM_TIME',json.dumps(dict(post_s=round(time.monotonic()-tick,3),total_until_verified_s=round(time.time()-doc['metrics']['start_ms']/1000,3),saved=len(saved),clubs=sum(bool(r.get('club_id')) for r in rows if r['soccerwiki_player_id'] in saved),loan=sum(bool(r.get('parent_club_id')) for r in rows if r['soccerwiki_player_id'] in saved),sqlite_ms=round(sum(r['sqlite_ms'] for r in results),3))),flush=True)
+          finally:
+              for attempt in range(3):
+                  try:
+                      if attempt: ftp=connect()
+                      if not attempt or name in [x.split('/')[-1] for x in ftp.nlst()]: ftp.delete(name)
+                      if name in [x.split('/')[-1] for x in ftp.nlst()]: raise RuntimeError('cleanup')
+                      print('IMCM_REMOVED',flush=True)
+                      ftp.close()
+                      break
+                  except Exception:
+                      if attempt==2: raise SystemExit('Check cleanup of '+name)
+                      time.sleep(2)
+          if not result['ok']: raise SystemExit('Verify result')
+          print('IMCM_FINISH',round(time.time()-doc['metrics']['start_ms']/1000,3))
+          PY
