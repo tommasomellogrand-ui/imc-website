@@ -130,6 +130,10 @@
   if(divisions.some(d=>d.code==='FRA-2627-4C')&&originals.has(360))originals.get(360).originalOnly=true;
   // Keep the former Regionalliga Süd in the SoccerWiki archive.
   if(divisions.some(d=>d.code==='GER-2627-4SUEDWEST')&&originals.has(42))originals.get(42).originalOnly=true;
+  // Spanish coverage ends at Segunda Federación. Preserve the legacy Tercera groups in the source archive.
+  if(divisions.some(d=>d.code==='ESP-2627-4G5')){
+   for(const id of [287,289,295,304,314,315,334,335,341])if(originals.has(id))originals.get(id).originalOnly=true;
+  }
   if(divisions.length){
    // Obsolete Italian divisions remain searchable in the original import.
    for(const id of [163,169])if(originals.has(id))originals.get(id).originalOnly=true;
