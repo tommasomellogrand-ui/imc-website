@@ -147,7 +147,7 @@ jobs:
           $db->exec("INSERT INTO imcm_local_clubs(club_id,name,country_code,source_url) VALUES(1000000071,'test','ITA','test')");
           $sw=$db->prepare("INSERT INTO imcm_clubs(soccerwiki_club_id,name,country_code) VALUES(?,?,'FRA')");
           foreach($groups as $g)foreach($g['entries'] as [$name,$src,$id,$raw])if($id!==null)$sw->execute([$id,$raw]);
-          foreach ([36,37,38,357,358,359,360,380] as $i) $db->exec("INSERT INTO imcm_competitions VALUES($i,'league','FRA')");
+          foreach ([36,37,38,357,358,359,360,380] as $i) $db->exec("INSERT INTO imcm_competitions(soccerwiki_id,soccerwiki_kind,country_code) VALUES($i,'league','FRA')");
           $hash=directoryDigest($db);
           $bad=$groups;
           $bad[13]['entries'][12][0]=$bad[3]['entries'][6][0];
