@@ -14,11 +14,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     respond(['ok'=>false],405);
 }
 try {
-    $config = require dirname(__DIR__,2).'/__imc_private_gateway/config.php';
-    $db = $config['db'];
-    $pdo = new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',$db['host'],$db['port'],$db['gold']),
-        $db['user'],$db['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+    require_once dirname(__DIR__).'/master.php';
+    $pdo = imcm_db();
     // Only link rosters that are published in the club directory.
     $names = array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
     $rosters = $members = [];

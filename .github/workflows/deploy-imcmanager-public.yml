@@ -19,12 +19,14 @@ jobs:
       - name: Validate release
         run: |
           set -eu
-          for name in app.js leagues.js style.css index.html juventus-roster.php rose/index.html rose/data.php rose/rose.js rose/rose.css rose/clubs.json competizioni/index.html competizioni/catalogo.js competizioni/catalogo.css competizioni/data.php paesi.js club/index.html club/data.php club/club.js club/club.css; do test -s "imcmanager/$name"; done
+          for name in master.php import.php app.js leagues.js style.css index.html juventus-roster.php rose/index.html rose/data.php rose/rose.js rose/rose.css rose/clubs.json competizioni/index.html competizioni/catalogo.js competizioni/catalogo.css competizioni/data.php paesi.js club/index.html club/data.php club/club.js club/club.css; do test -s "imcmanager/$name"; done
           php -l imcmanager/club/data.php
           node --check imcmanager/club/club.js
           node --check imcmanager/paesi.js
           node --check imcmanager/app.js
           node --check imcmanager/leagues.js
+          php -l imcmanager/master.php
+          php -l imcmanager/import.php
           php -l imcmanager/juventus-roster.php
           php -l imcmanager/rose/data.php
           node --check imcmanager/rose/rose.js
@@ -69,7 +71,7 @@ jobs:
                       if not str(e).startswith('550'):
                           raise
                       ftp.mkd(folder)
-              for name in ('paesi.js','club/data.php','club/club.css','club/club.js','club/index.html','rose/clubs.json','competizioni/data.php','rose/data.php','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html','juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
+              for name in ('master.php','import.php','paesi.js','club/data.php','club/club.css','club/club.js','club/index.html','rose/clubs.json','competizioni/data.php','rose/data.php','rose/rose.js','rose/rose.css','competizioni/catalogo.css','competizioni/catalogo.js','competizioni/index.html','rose/index.html','juventus-roster.php', 'app.js', 'leagues.js', 'style.css', 'index.html'):
                   data = (Path('imcmanager') / name).read_bytes()
                   ftp.storbinary('STOR ' + name, io.BytesIO(data))
                   readback = io.BytesIO()
@@ -94,6 +96,7 @@ jobs:
                               raise RuntimeError('Live content mismatch: ' + name)
                   request = urllib.request.Request(base + 'juventus-roster.php', headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
                   with urllib.request.urlopen(request,timeout=20) as res:
+                      if res.headers.get('X-IMC-Source')!='SQLite': raise RuntimeError('Juventus data source')
                       roster = json.load(res)
                   ids = [row['id'] for row in roster.get('players',[])]
                   if not (roster.get('ok') and roster.get('club_id') == 110 and ids and len(ids) == len(set(ids))):
@@ -102,6 +105,7 @@ jobs:
                   def read_roster(suffix):
                       req = urllib.request.Request(base + 'rose/data.php' + suffix,headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
                       with urllib.request.urlopen(req,timeout=20) as res:
+                          if res.headers.get('X-IMC-Source')!='SQLite': raise RuntimeError('Rosters data source')
                           result=json.load(res)
                           if not result.get('ok'):
                               raise RuntimeError('Club data unavailable')
@@ -113,6 +117,7 @@ jobs:
                   catalog_req=urllib.request.Request(base + 'competizioni/data.php?release=' + os.environ['GITHUB_SHA'],
                       headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
                   with urllib.request.urlopen(catalog_req,timeout=20) as res:
+                      if res.headers.get('X-IMC-Source')!='SQLite': raise RuntimeError('Catalog data source')
                       catalog=json.load(res)
                   items=catalog.get('items',[])
                   keys={(x['kind'],x['id']) for x in items}
@@ -146,6 +151,8 @@ jobs:
                   for club in active + [c for c in clubs if not c['total']][:1]:
                       detail=read_roster('?club='+str(club['id']))
                       members=detail['players']
+                      if club['id']==110 and {p['id'] for p in members} != set(ids):
+                          raise RuntimeError('Juventus inconsistent across views')
                       member_ids={p['id'] for p in members}
                       if (detail['club']['id']!=club['id'] or len(members)!=(club['total'] or 0)
                               or len(member_ids)!=len(members) or member_ids & checked

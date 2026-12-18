@@ -19,27 +19,18 @@ if (!empty($_GET)) {
 }
 
 try {
-    $config = require dirname(__DIR__).'/__imc_private_gateway/config.php';
-    $db = $config['db'];
-    $pdo = new PDO(
-        sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], $db['port'], $db['core']),
-        $db['user'], $db['pass'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+    require_once __DIR__.'/master.php';
+    $pdo=imcm_db();
+    $stmt=$pdo->prepare(
+        "SELECT p.soccerwiki_player_id player_id, TRIM(COALESCE(p.forename,'') || ' ' || COALESCE(p.surname,'')) AS name,
+                p.positions AS position,p.rating,c.squad_synced_at
+         FROM imcm_players p JOIN imcm_clubs c ON c.soccerwiki_club_id=p.club_id
+         WHERE p.club_id=? AND c.squad_synced_at IS NOT NULL AND p.soccerwiki_player_id>0
+         ORDER BY p.soccerwiki_player_id LIMIT 251"
     );
-    // Juventus first team only. Do not query or expose other clubs or private Codex fields.
-    $stmt = $pdo->prepare(
-        "SELECT d.player_id, TRIM(COALESCE(NULLIF(TRIM(d.full_name),''), CONCAT_WS(' ', p.forename, p.surname))) AS name,
-                d.position, d.rating
-         FROM `IMC Player Codex Global Data` d
-         JOIN `IMC Player Codex Global` p ON p.id = d.player_id
-         JOIN `IMC Club Codex Global` c ON c.id = d.soccerwiki_club_id
-         WHERE c.id = ? AND c.name = ? AND d.player_id > 0
-         ORDER BY d.player_id
-         LIMIT 251"
-    );
-    $stmt->execute([110, 'Juventus']);
+    $stmt->execute([110]);
     $rows = $stmt->fetchAll();
-    if (count($rows) > 250) throw new RuntimeException('Unexpected roster size');
+    if (!$rows || count($rows) > 250) throw new RuntimeException('Unexpected roster size');
     $players = [];
     foreach ($rows as $row) {
         $id = (int)$row['player_id'];
@@ -48,7 +39,7 @@ try {
         $rating = filter_var($row['rating'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
         $players[$id] = ['id' => $id, 'name' => $row['name'], 'position' => trim((string)$row['position']), 'rating' => $rating === false ? null : $rating];
     }
-    roster_response(['ok' => true, 'club_id' => 110, 'source' => 'IMC CORE · Club SoccerWiki', 'date' => (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d'), 'players' => array_values($players)]);
+    roster_response(['ok' => true, 'club_id' => 110, 'source' => 'IMC Manager · SQLite', 'date' => substr($rows[0]['squad_synced_at'],0,10), 'players' => array_values($players)]);
 } catch (Throwable $e) {
     error_log('IMC Manager: Juventus roster source unavailable');
     roster_response(['ok' => false, 'error' => 'roster_unavailable'], 503);

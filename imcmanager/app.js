@@ -108,7 +108,7 @@ function boot(leagues){
   if(!active){el('roster-status').textContent='La carriera è partita a rosa vuota.';return;}
   const list=state.roster.slice().sort((a,b)=>(b.rating??0)-(a.rating??0)||a.name.localeCompare(b.name,'it'));
   const missing=list.filter(p=>p.rating===null).length;
-  el('roster-status').textContent=list.length+' giocatori associati alla Juventus nel CORE · fotografia '+state.rosterDate.split('-').reverse().join('/')+(missing?' · '+missing+' senza rating':'');
+  el('roster-status').textContent=list.length+' giocatori nella rosa Juventus · fotografia '+state.rosterDate.split('-').reverse().join('/')+(missing?' · '+missing+' senza rating':'');
   el('roster-players').replaceChildren(...list.map(p=>{const row=node('tr'),name=node('th',p.name);name.scope='row';row.append(name,node('td',p.position||'—'),node('td',p.rating??'—'));return row;}));
  }
  el('club').onchange=renderMode;
@@ -120,7 +120,7 @@ function boot(leagues){
   const x={manager,league:leagueId,club,mode,shape:shapes[0],tactic:styles[0]};
   if(mode==='active'){
    busy=true;el('start').disabled=true;el('club').disabled=true;el('mode').disabled=true;
-   el('create-status').textContent='Carico la rosa Juventus dal CORE…';
+   el('create-status').textContent='Carico la rosa Juventus da IMC Manager…';
    try{
     const reply=await fetch('/imcmanager/juventus-roster.php',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
     if(!reply.ok)throw Error('Rosa non disponibile');

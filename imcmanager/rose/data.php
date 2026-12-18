@@ -14,11 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     respond(['ok'=>false],405);
 }
 if (array_diff(array_keys($_GET),['club'])) respond(['ok'=>false],400);
-function connectRoster(array $db, string $key): PDO {
-    return new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',$db['host'],$db['port'],$db[$key]),
-        $db['user'],$db['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
-}
+require_once dirname(__DIR__).'/master.php';
 try {
     $map = json_decode(file_get_contents(__DIR__.'/clubs.json'),true,512,JSON_THROW_ON_ERROR);
     $names = array_flip($map);
@@ -26,8 +22,7 @@ try {
     $id = $one ? filter_var($_GET['club'],FILTER_VALIDATE_INT) : null;
     if ($one && !isset($names[$id])) respond(['ok'=>false],404);
     $ids = $one ? (string)$id : implode(',',array_map('intval',array_keys($names)));
-    $config = require dirname(__DIR__,2).'/__imc_private_gateway/config.php';
-    $db = connectRoster($config['db'],'gold');
+    $db = imcm_db();
     $clubs = [];
     // The game catalog also includes clubs still awaiting their first import.
     foreach ($names as $cid=>$name) {

@@ -16,15 +16,8 @@ if (($_SERVER['REQUEST_METHOD']??'')!=='GET') {
 $id=isset($_GET['id'])?filter_var($_GET['id'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]):null;
 if ($id===false) reply(['ok'=>false],400);
 try {
-    // Read the protected IMC Manager master only. A missing file must never be recreated.
-    $path=dirname(__DIR__).'/database/IMCM_Master.sqlite';
-    if (!is_file($path) || is_link($path) || !is_readable($path)) throw new RuntimeException('Master unavailable');
-    $pdo=new PDO('sqlite:'.$path,null,null,[
-        PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
-        PDO::SQLITE_ATTR_OPEN_FLAGS=>PDO::SQLITE_OPEN_READONLY
-    ]);
-    $pdo->exec('PRAGMA query_only=ON');
+    require_once dirname(__DIR__).'/master.php';
+    $pdo=imcm_db();
     $aliases=array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
     $sql="SELECT c.soccerwiki_club_id AS id,c.name,c.short_name,c.country_code,
         c.stadium_name,c.stadium_capacity,c.logo_url,l.soccerwiki_id AS league,l.name AS league_name,
@@ -46,7 +39,6 @@ try {
             'logo'=>$r['logo_url'],'players'=>(int)$r['players']];
     }
     if ($id!==null&&!$clubs) reply(['ok'=>false],404);
-    header('X-IMC-Source: SQLite');
     reply(['ok'=>true,'clubs'=>$clubs,'leagues'=>(object)$leagues]);
 } catch(Throwable $e) {
     error_log('IMC Manager club directory unavailable at line '.$e->getLine());
