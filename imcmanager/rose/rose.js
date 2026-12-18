@@ -133,7 +133,7 @@
   for(const p of players){
    const row=body.insertRow(),th=node('th'),person=node('div',null,'person'),info=node('div');
    const profile=node('a',p.name);
-   profile.href='../player/?id='+p.id;
+   profile.href='../player/?v=player3&id='+p.id;
    const name=node('strong');name.append(profile);
    th.scope='row';info.append(name,node('small',p.nation));
    if(p.otherClub){

@@ -2,6 +2,25 @@
 (()=>{
  const el=id=>document.getElementById(id);
  const params=new URLSearchParams(location.search);
+ // The cached pre-status page used a paragraph with id=status and no message node.
+ // A single replacement keeps search, pagination and the selected player intact.
+ if(!el('message')||el('status')?.tagName!=='SELECT'){
+  const url=new URL(location.href);
+  if(params.get('v')!=='player3'){
+   url.searchParams.set('v','player3');
+   location.replace(url.href);
+  }else{
+   const notice=el('message')||document.querySelector('p[role="status"]');
+   if(notice){
+    url.searchParams.set('refresh',Date.now());
+    const reload=document.createElement('a');
+    reload.href=url.href;
+    reload.textContent='Ricarica la pagina';
+    notice.replaceChildren('Pagina da aggiornare. ',reload);
+   }
+  }
+  return;
+ }
  const fmt=n=>n.toLocaleString('it-IT');
  const nation=code=>globalThis.IMC_COUNTRIES[code]||code||'—';
  const names=new Intl.Collator('it',{sensitivity:'base'});
@@ -88,13 +107,20 @@
   el('profile').hidden=false;
  }
  function setup(data){
+  el('totals').replaceChildren();
   for(const [value,title] of [[data.archiveTotal,'In archivio'],[data.counts.ACTIVE,'Con club'],[data.counts.FREE_AGENT,'Svincolati'],[data.counts.RETIRED,'Ritirati']]){
    const box=node('div');box.append(node('strong',fmt(value)),node('span',title));el('totals').append(box);
   }
-  for(const c of data.clubs.sort((a,b)=>names.compare(a.name,b.name)))el('club').add(new Option(c.name,c.id));
-  for(const code of data.nations.sort((a,b)=>names.compare(nation(a),nation(b))))el('nazione').add(new Option(nation(code),code));
+  // Insert the options in one batch, including when a failed load is retried.
+  function options(id,values){
+   const select=el(id),fragment=document.createDocumentFragment();
+   for(const [name,value] of values)fragment.append(new Option(name,value));
+   select.replaceChildren(select.options[0],fragment);
+  }
+  options('club',data.clubs.sort((a,b)=>names.compare(a.name,b.name)).map(c=>[c.name,c.id]));
+  options('nazione',data.nations.sort((a,b)=>names.compare(nation(a),nation(b))).map(code=>[nation(code),code]));
   for(const opt of el('status').options){
-   if(data.counts[opt.value]!=null)opt.text+=' ('+fmt(data.counts[opt.value])+')';
+   if(data.counts[opt.value]!=null)opt.text=opt.text.replace(/\s+\([\d.]+\)$/,'')+' ('+fmt(data.counts[opt.value])+')';
   }
   for(const key of controls){
    const field=el(key);

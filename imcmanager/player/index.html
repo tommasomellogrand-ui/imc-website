@@ -7,17 +7,27 @@
 <meta name="description" content="Cerca i giocatori di IMC Manager per nome, ID, ruolo, nazionalità e club. Consulta i profili e i prestiti.">
 <link rel="stylesheet" href="../style.css?v=menu4">
 <link rel="stylesheet" href="../club/club.css?v=1">
-<link rel="stylesheet" href="./player.css?v=2">
+<link rel="stylesheet" href="./player.css?v=player3">
 <script defer src="../paesi.js?v=2"></script>
-<script defer src="./player.js?v=2"></script>
+<script defer src="./player.js?v=player3"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar">
 <a class="brand" href="/imcmanager/?v=menu4"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
-<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=menu4">Club</a><a href="/imcmanager/player/?v=menu4" aria-current="page">Player</a><a href="/imcmanager/competizioni/?v=menu4">Competizioni</a><a href="/imcmanager/rose/?v=menu4">Rose club</a></nav>
+<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=menu4">Club</a><a href="/imcmanager/player/?v=player3" aria-current="page">Player</a><a href="/imcmanager/competizioni/?v=menu4">Competizioni</a><a href="/imcmanager/rose/?v=menu4">Rose club</a></nav>
 </div></header>
 <main class="wrap">
 <p id="message" role="status">Caricamento dei giocatori…</p>
+<script>
+// Leave a recovery path even if the deferred script never starts.
+window.setTimeout(function(){
+ const message=document.getElementById("message");
+ if(message.hidden||message.textContent!=="Caricamento dei giocatori…")return;
+ const fresh=new URL(location.href);fresh.searchParams.set("refresh",Date.now());
+ const link=document.createElement("a");link.href=fresh.href;link.textContent="Ricarica la pagina";
+ message.replaceChildren("Il caricamento sta richiedendo più tempo del previsto. ",link);
+},15000);
+</script>
 <button id="retry" hidden>Riprova</button>
 <noscript>Attiva JavaScript per consultare i giocatori.</noscript>
 <section id="archive" hidden>
