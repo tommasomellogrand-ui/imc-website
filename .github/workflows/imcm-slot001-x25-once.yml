@@ -1,0 +1,1270 @@
+name: IMC Manager slot 001 - 1000 player profiles at concurrency 25
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/imcm-slot001-x25-once.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Time direct SoccerWiki HTML reads for 1000 new IDs using up to 25 workers
+        run: |
+          cat >bench-input.json <<'DATA'
+          [[171231,"Mekhi","GRAY",""],
+          [149592,"Gon\u00e7alo","MOREIRA",".png"],
+          [137477,"Plamen","PETROV",".png"],
+          [147400,"Guilherme","CACHOEIRA",".png"],
+          [165887,"Oscar","D\u00cdAZ",""],
+          [86505,"Norbert","POLGAR",".png"],
+          [84067,"Premysl","LIPS",".jpg"],
+          [142263,"Adilbek","ZHUMAKHANOV",".png"],
+          [112542,"Kaito","CHIDA",".png"],
+          [149165,"Francesco","STANTE",".png"],
+          [140513,"Lukas","BORNSCHEIN",".png"],
+          [101176,"J\u00e1n","KRIV\u00c1K",".png"],
+          [155579,"Myron","MAU-ASAM",".png"],
+          [10478,"Daniele","PAPONI",".png"],
+          [142884,"Mats","BRUNE",""],
+          [99241,"Luan","SANTOS",".png"],
+          [119865,"Dillon","HOOGEWERF",".png"],
+          [97512,"Sabri","AMMERI",""],
+          [103362,"Ao","CHEN",""],
+          [76639,"Ricardinho","MIRANDA",".png"],
+          [127664,"Peerapat","KAMINTHONG",".png"],
+          [98606,"Ibrahime","MBAYE",""],
+          [44947,"Filip","GACEVSKI",".png"],
+          [168504,"Jack","DENTON",""],
+          [168183,"Miguel","RAJANI",""],
+          [136481,"Bladimir","ANGULO",".png"],
+          [77377,"John","MCCARTHY",".png"],
+          [172222,"Pukhrambam","MEITEI",""],
+          [67884,"Kristijan","JAJALO",".png"],
+          [107802,"Alexandre","PHLIPONEAU",".png"],
+          [125891,"Marius","WORL",".png"],
+          [129148,"Maximilian","SCHMID",".png"],
+          [58296,"\u00d6zg\u00fcr","\u00d6ZKAYA",".png"],
+          [89225,"Pablo","L\u00d3PEZ",".png"],
+          [84325,"Mayron","DE ALMEIDA",".png"],
+          [160879,"Gabriel","SOUZA",".png"],
+          [105245,"Tiago","ALMEIDA",".png"],
+          [147914,"Peemwit","THONGNITIROJ",""],
+          [58433,"Patricio","RUBIO",".png"],
+          [97736,"Jonathan","ROUGIER",".png"],
+          [115849,"Kevin","NU\u00d1EZ",""],
+          [98568,"David","TAVARES",".png"],
+          [152038,"Mauro","ZALAZAR",".png"],
+          [31982,"Nathaniel","KNIGHT-PERCIVAL",".png"],
+          [62820,"Petar","STOJANOVI\u0106",".png"],
+          [131628,"Jos\u00e9","HERRERA",""],
+          [53023,"Michal","SZROMNIK",".png"],
+          [144188,"Roy","NAWI",".png"],
+          [177388,"Enzo","DOVLO",""],
+          [80672,"K\u00e1ri","P\u00c9TURSSON",".png"],
+          [148732,"Gustav","WAGNER",".png"],
+          [138892,"Dzaky","ASRAF",".png"],
+          [161053,"Dzhilindo","BEZGUBCHENKO",".png"],
+          [108963,"Bence","B\u00cdR\u00d3",""],
+          [157206,"Alexandru","BURCEA",".png"],
+          [113347,"Tim","SEIFERT",".png"],
+          [149413,"Aniello","BOCCIA",""],
+          [116161,"Paulo","BAYA",".png"],
+          [91180,"Alma","WAKILI",".png"],
+          [119286,"Paulo","COSTA",""],
+          [90748,"\u00d3scar","SALAS",".png"],
+          [133219,"Yanier","RODR\u00cdGUEZ",""],
+          [165243,"Francisco","DAZA",".png"],
+          [138570,"Mohamed","BAMBA",".png"],
+          [51744,"Nicolas","HASLER",".png"],
+          [39806,"Esteban","RAM\u00cdREZ","_1346496954.jpg"],
+          [141883,"Romualdas","JANSONAS",""],
+          [123863,"Gebson","TITO",".png"],
+          [103857,"Jamshid","ISKANDEROV",".png"],
+          [72982,"Manuel","SARAO",".png"],
+          [175362,"Mofe","JEMIDE",""],
+          [137199,"Abel","OGWUCHE",".png"],
+          [146348,"Matheus","FERREIRA",".png"],
+          [113405,"Bruno","BOLAS",".png"],
+          [110665,"Victor","KARLSSON",""],
+          [167315,"Asri","ASPAR",""],
+          [92251,"Hanwen","DENG",".png"],
+          [159366,"Glen","MALESA",""],
+          [165778,"Lorenzo","CARVALHO",""],
+          [126085,"Jakub","OKUSAMI",".png"],
+          [157640,"Jalil","SAADI",""],
+          [124332,"Philipp","SONN",".png"],
+          [134303,"Juan","MOLINA",""],
+          [169116,"Arn\u00f3r Valur","\u00c1G\u00daSTSSON",""],
+          [101344,"Till","CISSOKHO",".png"],
+          [153563,"Roberto","RAYCHEV",""],
+          [102405,"Adri\u00e0","ROJAS",""],
+          [177619,"Mateo","HAESAERT",""],
+          [176577,"Aymen","SADI",""],
+          [146554,"Mohamed Hacene","BENGRINA",""],
+          [133108,"Omry","BELLO",""],
+          [141518,"Nicholas","SWIRAD",".png"],
+          [137733,"Alexandros","KYRIAKIDIS",""],
+          [178121,"Alassane","SY",""],
+          [164885,"Y\u00e9nio","HOLDER",".png"],
+          [110363,"T'sharne","GALLIMORE",""],
+          [116686,"Levi","SMANS",".png"],
+          [129657,"Lewis","PAYNE",".png"],
+          [57310,"Hang","WU",".jpg"],
+          [89784,"Ryuki","MIURA",".png"],
+          [101401,"Attila","SZALAI",".png"],
+          [163059,"Pawel","DEPKA",""],
+          [74474,"Nick","SPAENHOVEN",".png"],
+          [104980,"Jer\u00f3","RODR\u00cdGUEZ",".png"],
+          [98011,"Thomas","ROBERTS",".png"],
+          [175540,"Juan","PERROTTA",".png"],
+          [173459,"Igor","SALATIEL",""],
+          [128947,"Marcus","MCCOY",""],
+          [176781,"Matt","JONES",""],
+          [116942,"Oussama","RAOUI",""],
+          [95373,"Luca","MEISL",".png"],
+          [168320,"Anzor","KASRADZE",".png"],
+          [80217,"Shota","ARAI",".png"],
+          [160442,"Christos","MITSIS",""],
+          [132485,"Fabio","GIRALDO",""],
+          [95126,"Gerardo","GUIROLA",""],
+          [175384,"Dominykas","TAU\u010cAS",""],
+          [120319,"Chadeem","RODRIGUES",""],
+          [133668,"Saleh","RATIB",".png"],
+          [86531,"Argjend","MALAJ",""],
+          [170418,"Dae-Young","CHUNG",""],
+          [169454,"Javi","PAUL",""],
+          [18729,"Pawel","KIESZEK",".png"],
+          [86477,"Herman","HALLBERG",".jpg"],
+          [33338,"Robert","ARDILES","_1284315869.jpg"],
+          [149433,"Andrea","MANCINI",""],
+          [139376,"Darius","OROIAN",".png"],
+          [139656,"Antoine","LAROSE",".png"],
+          [149778,"Oscar","FRYER",".png"],
+          [156430,"Han-Sol","CHOI",""],
+          [163901,"Aar\u00f3n","TROCHE",""],
+          [153776,"Giorgi","BEDIASHVILI",".png"],
+          [47918,"Mat\u00edas","DITURO",".png"],
+          [107420,"Matthias","LLAMBRICH",".png"],
+          [101669,"Kevin","IBRAHIM",".png"],
+          [163773,"David","SANTOS DAIBER",".png"],
+          [90090,"Chi-In","JEONG",".png"],
+          [115294,"Manuel","CAPASSO",".png"],
+          [126435,"Milad","SARLAK",".png"],
+          [86694,"Uerdi","MARA",".png"],
+          [149992,"Chibuike","NWOSU",""],
+          [156776,"Dmitriy","MIKHAILOV",""],
+          [162395,"Leon","PARDUZI",""],
+          [154476,"Jonathan","MART\u00cdNEZ",""],
+          [102167,"Rok","MAHER",".png"],
+          [93948,"Zoran","RAKI\u0106",".png"],
+          [102159,"Matheus","ALVES",".png"],
+          [132601,"Ryuma","NAKANO",".png"],
+          [130931,"Luca","B\u00d6GGEMANN",".png"],
+          [135607,"Muhlis","DAGASAN",".png"],
+          [121886,"Juan Carlos","ROBLES",""],
+          [168299,"Jimmy","PERALTA",""],
+          [74905,"Andrea","TRAINOTTI",".png"],
+          [108376,"Alfie","DEVINE",".png"],
+          [169550,"Renan","BERNARDES",""],
+          [30978,"Gavin","HOYTE",".png"],
+          [144075,"Adam","BANIM",""],
+          [163052,"Mario","TADI\u0106",""],
+          [99717,"Anton","ZINKOVSKIY",".png"],
+          [167488,"Mykhaylo","KOZHUSHKO",".png"],
+          [176475,"Iker","DOBLAS",""],
+          [170080,"Abdullah","AL-MUHAISEN",""],
+          [118990,"Pablo","MAIA",".png"],
+          [116216,"Ger\u00f3nimo","BORTAGARAY",".png"],
+          [158317,"Bintang","YUDHA",""],
+          [68267,"Wil","TRAPP",".png"],
+          [140260,"Mojtaba","FAKHRIAN",""],
+          [176676,"Oriola","SUNDAY",".png"],
+          [97631,"Arnar","GUDJONSSON",""],
+          [123272,"Jayden","ADAMS",""],
+          [135238,"Abdelkader","KAIBOU",".png"],
+          [146184,"Torsu","CHRISTIAN DODZI",""],
+          [132048,"Finn","ROBSON",""],
+          [93786,"Moayad","AJAN",".png"],
+          [135299,"Lilian","VERGEYLEN",""],
+          [84098,"Michal","MLYNARIK",".jpg"],
+          [163066,"Strahinja","CARAPIC",""],
+          [68672,"Masatoshi","KUSHIBIKI",".jpg"],
+          [82825,"Waldemar","ANTON",".png"],
+          [160936,"Kevin","ORTEGA",".png"],
+          [146632,"Aleksandr","LUKYANOV",""],
+          [103554,"Abdiel","AYARZA",".png"],
+          [78897,"Jos\u00e9 Antonio","ESP\u00cdN",".jpg"],
+          [119531,"Nordine","KANDIL",".png"],
+          [163668,"Stijan","GOBEC",""],
+          [116073,"Auli","OLIVEROS",".png"],
+          [177973,"Ben","KOOP",""],
+          [169088,"J\u00f3hann Aegir","ARNARSSON",""],
+          [64871,"Ryan","MCLAUGHLIN",".png"],
+          [113382,"Aleksandar","ZLATKOV",".png"],
+          [157316,"Strahinja","ZIVIC",""],
+          [114310,"Clemens","RIEDEL",".png"],
+          [147388,"Karl","MICALLEF",""],
+          [93728,"Fran","CALLEJ\u00d3N",""],
+          [85155,"Ivan","CRUZ",".png"],
+          [50804,"Valent\u00edn","VIOLA",".png"],
+          [72138,"Jacob","BARRETT LAURSEN",".png"],
+          [82429,"Emiliano","BOGADO",".png"],
+          [94229,"Mateo","MARI\u0106",".png"],
+          [172688,"Mujtaba","SALEH",""],
+          [140671,"Rifky","ANANTA",".png"],
+          [145587,"\u00c1lvaro","MONTORO",".png"],
+          [58177,"Ilya","KUTEPOV",".png"],
+          [172309,"Daniel","DARZI",""],
+          [101432,"Enzo","LOMBARDO",".png"],
+          [130515,"Anton","SUSHA",""],
+          [152953,"Erekle","JIJAVADZE",".png"],
+          [63366,"Iker","GUARROTXENA",".png"],
+          [170129,"Djibril","KHOUMA",""],
+          [172146,"Chi-Lok","LAU",""],
+          [119047,"Goran","TOMOVSKI",".png"],
+          [133838,"Jamal","HARKASS",".png"],
+          [97318,"Vahid","MOHAMMADZADEH",""],
+          [113504,"Kaili","SHIMBO",".png"],
+          [164513,"Ilia","IVANSCHITZ",""],
+          [132771,"Kwasi","POKU",".png"],
+          [135479,"Fares","EL SAYED",""],
+          [108392,"Shay","KONSTANTIN",".png"],
+          [154992,"Anej","JELOVICA",".png"],
+          [112463,"Daniel","KELLY",""],
+          [172368,"Nikitas","PAPAKONSTANTINOU",""],
+          [168060,"Yuriy","GAVRILOV",""],
+          [152467,"Mihai","R\u0102C\u0102\u0218AN",".png"],
+          [128067,"Hassan","AL-ASMARI",""],
+          [120941,"Ivan","MAMI\u0106",""],
+          [84142,"Wolke","JANSSENS",".png"],
+          [115268,"Brian","NIEVAS",".png"],
+          [173339,"Mohamad","SAFWAN",".png"],
+          [157698,"Andriy","BOROVSKYI",".png"],
+          [165085,"Mat\u00edas","ZEPEDA",""],
+          [146269,"Christian","SAILE",""],
+          [162832,"Kirill","BELEVSKIKH",""],
+          [146435,"Robi","SAARMA",".png"],
+          [93380,"Eros","DACAJ",".png"],
+          [126428,"Dominik","WEIXELBRAUN",".png"],
+          [166700,"Rafael","GUZM\u00c1N",".png"],
+          [153664,"Sa\u00fal","ZAMORA",""],
+          [92834,"Bashar","RESAN",".png"],
+          [74927,"Kristoffer","AJER",".png"],
+          [120039,"Viktor","DAMJANI\u0106",".png"],
+          [102866,"Daniel","OBBEKJAER",".png"],
+          [70386,"Niall","THOMPSON",".png"],
+          [171944,"Joserra","DE DIEGO",""],
+          [130881,"Sanson","PEREIRA",""],
+          [139490,"Harvey","WALKER",""],
+          [144911,"Abdelkarim","MOSTAFA",""],
+          [47633,"Guido","KO\u00c7ER",".jpg"],
+          [121826,"Tuomas","P\u00d6YH\u00d6NEN",".png"],
+          [156199,"Abdelmajid","DJAE",".png"],
+          [107507,"Samuel","GUIBERT",""],
+          [112409,"Risto","JANKOV",".png"],
+          [154128,"Gheorghe","SPINU",""],
+          [145814,"Ntandoyenkosi","NKOSI",""],
+          [173938,"Ant\u00f3nio","SUMBANE",""],
+          [125572,"Hugo","OZ\u00c9E",".png"],
+          [148581,"Julius","LORENTS",".png"],
+          [151331,"Achref","JABRI",""],
+          [120263,"James","BAYLISS",".png"],
+          [54247,"Andr\u00e9","POKO",".png"],
+          [86242,"Erik","EIKENG",".png"],
+          [99438,"Igor","DIVEEV",".png"],
+          [76913,"Vedat","BORA",".png"],
+          [102370,"Artem","SHABOLIN",".png"],
+          [63932,"Darijan","BOJANI\u0106",".png"],
+          [35620,"Liam","HENDERSON",".jpg"],
+          [126456,"Julian","BRANDES",".png"],
+          [168984,"Gabriel","ABELDA\u00d1O",".png"],
+          [167329,"Soknet","HAV",""],
+          [168502,"James","THOMAS",""],
+          [159061,"Artem","NYZHNYK",".png"],
+          [46400,"David","DAVIS",".png"],
+          [64192,"Roberto","INSIGNE",".png"],
+          [105228,"Yevgeniy","SERDYUK",".png"],
+          [87655,"Jordy","BRUIJN",".png"],
+          [54637,"Henrik","OJAMAA",".png"],
+          [160568,"Klevis","SHAQE",""],
+          [152606,"Sainey","CORR",""],
+          [52718,"Morato","FEITOSA",".png"],
+          [165102,"Miguel","NOGUEIRA",""],
+          [134478,"Almas","ARMENOV",""],
+          [127975,"Kirill","SHEVCHENKO",""],
+          [122226,"Ivan","KHOMUKHA",".png"],
+          [43407,"Alessandro","MARCHI",".png"],
+          [126795,"Jimmy","JIM\u00c9NEZ",".png"],
+          [85358,"Oktay","AYDIN",""],
+          [163422,"Corey","SHERIDAN",""],
+          [148660,"Nicol\u00f2","DALMONTE",""],
+          [102466,"Hakan","DEMIRCI",""],
+          [118779,"Yogi","HERMAWAN",".png"],
+          [96169,"Omar","ZEKRI",".png"],
+          [128392,"Sajjad","DANAEI BAGHAKI",""],
+          [141012,"Amadou","KON\u00c9",".png"],
+          [173904,"Alex","BOLTON",".png"],
+          [88347,"Tamas","SZASZ",".png"],
+          [146083,"Thakasani","MBANJWA",""],
+          [76340,"Oscar","THRELKELD",".jpg"],
+          [175856,"Nikolai","MICALLEF",""],
+          [148443,"Steven","SALMISTU",".png"],
+          [168168,"Nico","PINTO",""],
+          [33508,"Vladislav","SARVELI",".png"],
+          [159400,"Chems-Eddine","REDAOUI",""],
+          [124459,"Esey","GEBREYESUS",".png"],
+          [134640,"Al-Mandhar","AL-ALAWI",".png"],
+          [134074,"Ludvig","SVANBERG",".png"],
+          [125256,"Josh","FAWOLE",""],
+          [56695,"Antonio","MILI\u0106",".png"],
+          [130862,"Samik","MITRA",""],
+          [124515,"Johan","CAMPA\u00d1A",".png"],
+          [146671,"Kittipong","BUNMAK",".png"],
+          [79834,"Abel","M\u00c9NDEZ",".png"],
+          [139637,"Franciszek","CHOJAK",".png"],
+          [106919,"Markus","KARLSBAKK",".png"],
+          [87480,"Cristian","VALENCIA",".jpg"],
+          [175872,"Aiden","ZAMMIT",""],
+          [61727,"Steven","HETHERINGTON",".jpg"],
+          [105990,"Harvey","BUNKER",".png"],
+          [176327,"Volkan","CELIKTAS",""],
+          [61407,"Rashid","BROWNE",".png"],
+          [109938,"Hiran","AHMED",""],
+          [112676,"Christian","EBERE",".png"],
+          [121067,"Enver","KULA\u0160IN",".png"],
+          [77287,"Daiki","YAGISHITA",".jpg"],
+          [52465,"Marek","HANOUSEK",".png"],
+          [67000,"Henrik","BJORDAL",".png"],
+          [134403,"Oleg","MURACHEV",""],
+          [127972,"Daniil","MIROSHNIKOV",""],
+          [146326,"Mark","KRASNOV",""],
+          [121813,"Niklas","ORJALA",".png"],
+          [54283,"Romaine","SAWYERS",".png"],
+          [176847,"Raphael","LONDON",""],
+          [157993,"Eurolind","AVDIMETAJ",".png"],
+          [136380,"Yanis","ISSOUFOU",".png"],
+          [171315,"Pedro","MELO",".png"],
+          [122055,"Aleksandr","KOROTKOV",""],
+          [33136,"Tommy","SMITH",".png"],
+          [158114,"Sukham Yoihenba","MEITEI",""],
+          [130089,"Nathan","Z\u00c9Z\u00c9",".png"],
+          [81655,"Jack","BYRNE",".png"],
+          [125927,"Moritz","ONKEN",""],
+          [69187,"Luis","HURTADO",".png"],
+          [172380,"Joe","RILEY",""],
+          [120372,"Jasper","L\u00d6FFELSEND",".png"],
+          [66035,"Ol\u00edvio","APARECIDO",".jpg"],
+          [76505,"Henry","MART\u00cdN",".png"],
+          [171173,"Connor","DOUGLAS",""],
+          [65967,"Neil","PARRY",".png"],
+          [63694,"Kevin","MERCADO",".png"],
+          [63569,"Alain","OYARZUN",".png"],
+          [159441,"Tarek","BOUABTA",""],
+          [143771,"Riku","TERAKADO",".png"],
+          [129332,"Tristan","DEGREEF",".png"],
+          [154318,"Tsotne","PATSATSIA",".png"],
+          [172528,"Mohammed","HUSSEIN",""],
+          [64135,"Jonathan","SANTIAGO",".png"],
+          [141886,"Klevis","HAXHARI",""],
+          [98397,"K\u00e9vin","APPIN",".png"],
+          [39669,"Gonzalo","GODOY",".png"],
+          [67350,"Mauricio","G\u00d3MEZ",".jpg"],
+          [125549,"Aeron","ZINGA",".png"],
+          [78044,"Juan Cruz","KOMAR",".png"],
+          [76942,"Douglas","OLIVEIRA",".jpg"],
+          [111757,"Lars","OESSWEIN",""],
+          [77294,"Ryohei","YOSHIHAMA",""],
+          [133291,"Lu\u00eds","FELIPE",""],
+          [150282,"Nuno","CUNHA",".png"],
+          [147623,"Nicol\u00e1s","RENGIFO",""],
+          [37791,"Kamil","GLIK",".png"],
+          [158912,"Maksym","RADCHENKO",".png"],
+          [134321,"Andrey","IVASHIN",""],
+          [151215,"Abdulbari","AL-DERAAN",""],
+          [79997,"Manuel","CASTRO",".png"],
+          [125524,"Ali","BABAEI",""],
+          [80171,"Cyle","LARIN",".png"],
+          [84654,"Darius","KAZUBOVICIUS",".jpg"],
+          [165723,"Luca","CR\u0102CIUN",".png"],
+          [131815,"Andriy","BULEZA",".png"],
+          [159842,"Nazariy","PASTERNAK",".png"],
+          [177278,"Antoni","FOJUT",""],
+          [146118,"Housseyn","SELMI",""],
+          [136206,"Emirhan","DEMIRCAN",".png"],
+          [60442,"Emre","\u00d6ZT\u00dcRK",".jpg"],
+          [149550,"Aly","SIDIB\u00c9",".png"],
+          [93257,"Malaly","DEMB\u00c9L\u00c9",".png"],
+          [120055,"Nascimento","RHUAN",".png"],
+          [66957,"Emil","BELLANDER",".png"],
+          [101257,"Djibril","DIANI",".png"],
+          [159730,"Reda","EL MHADRI",""],
+          [81986,"Erdi","YOKUSLU",".png"],
+          [124088,"Salvatore","CAROTENUTO",""],
+          [171969,"Omar","OUHDADI",""],
+          [87158,"Juhan","JOGRAF",".png"],
+          [95114,"Selmir","PIDRO",".png"],
+          [116208,"Mart\u00edn","BUENO",".png"],
+          [175548,"Vladyslav","KOLISNYK",".png"],
+          [142097,"Firat","TULGAYOGLU",""],
+          [153232,"Finley","WILKINSON",".png"],
+          [115338,"Berkay","ERKUL",""],
+          [160398,"Oskari","JAKONEN",".png"],
+          [89793,"Honoya","SHOJI",".png"],
+          [126091,"Zhiyuan","LU",""],
+          [150938,"Abner","SALLES",".png"],
+          [117041,"Arapenta","POERBA",".png"],
+          [158475,"Edon","MURATAJ",""],
+          [137432,"Keisuke","GOTO",".png"],
+          [80351,"Yong-Woo","PARK",".png"],
+          [164215,"Emian-Johar","SEMEDO",""],
+          [72781,"Pier","LARRAURI",".png"],
+          [113534,"Maksym","KOVALENKO",".png"],
+          [71223,"Jimmy","NIRLO",".png"],
+          [113693,"Dimitrios","KALOSKAMIS",".png"],
+          [94808,"Ilya","FERAPONTOV",".png"],
+          [154680,"Gala","PAGAMO",".png"],
+          [126230,"Nikita","ALEKSEEV",".png"],
+          [88422,"Rasmus","THELLUFSEN",".png"],
+          [72511,"Chang-Yong","LEE",".png"],
+          [141604,"Sead","AHMETI",".png"],
+          [129280,"Christian","AUCELLI",""],
+          [120188,"Filippo","D'ANDREA",""],
+          [149403,"Alex","BALFOUR",""],
+          [163246,"Rostislav","OGIENKO",""],
+          [165565,"Matvey","URVANTSEV",""],
+          [175916,"Gianluca","SCIBERRAS",""],
+          [104098,"Juan","VEGA",""],
+          [85457,"Brian","ANDRADA",".png"],
+          [167627,"Adam","REZEK",""],
+          [159213,"Dimitrios","POLYCHRONIS",""],
+          [143802,"Ryo","ARITA",""],
+          [121821,"Fortuna","NAMPUTU",".png"],
+          [93735,"Manu","HERNANDO",".png"],
+          [128671,"Hossein","ZAMEHRAN",""],
+          [166158,"Matthew","GILLIES",""],
+          [144972,"Hugo","BOUTSINGKHAM",".png"],
+          [92519,"Joe","ARIBO",".png"],
+          [96337,"Joonas","VAHTERA",".png"],
+          [149182,"Th\u00e9o","CHENNAHI",".png"],
+          [130218,"Gbemi","ARUBI",""],
+          [110476,"Youssef","CHALLOUK",".png"],
+          [27612,"Blaz","BREZOVACKI",""],
+          [136728,"Fabi\u00e1n","S\u00c1NCHEZ",".png"],
+          [143512,"Hadji","DRAM\u00c9",".png"],
+          [95100,"Van Thanh","VU",".png"],
+          [146446,"Amanuel","YOHANNES",""],
+          [115373,"Alejandro","MART\u00cdNEZ",".png"],
+          [117553,"Vinko","ROZI\u0106",".png"],
+          [173615,"Riad","BEY",""],
+          [57087,"Gen","SHOJI",".png"],
+          [150179,"Jamaldeen","JIMOH-ALOBA",".png"],
+          [136589,"Alberto","ARCURI",""],
+          [76763,"Aristote","NDONGALA",".png"],
+          [132280,"Akhtam","NAZAROV",".png"],
+          [68596,"Matty","PEARSON",".png"],
+          [42132,"Lorenzo","PIQUE",".png"],
+          [146261,"Janus","SEEHUSEN",""],
+          [163923,"Juan","CUELLAR",""],
+          [138971,"Robi","DARWIS",".png"],
+          [50519,"Byron","GUAJARDO",""],
+          [59647,"Enva","WILTWER",".jpg"],
+          [105414,"Tyrhys","DOLAN",".png"],
+          [83323,"Lonsana","DOUMBOUYA",".png"],
+          [148948,"Veljko","KIJEVCANIN",""],
+          [130391,"Gabriel","SEGAL",".png"],
+          [91361,"Gaizka","CAMPOS",".png"],
+          [169954,"Ignacio","MUJICA",""],
+          [116060,"Alfonso","SIMARRA",".png"],
+          [139715,"Drew","BAIERA",".png"],
+          [139905,"Gaizka","GARC\u00cdA",".png"],
+          [168982,"Facundo","CARRIZO",".png"],
+          [165831,"Amar","HADZIMURATOVIC",""],
+          [162922,"Lucas","WEAVER",".png"],
+          [135032,"Ethan","ENNIS",".png"],
+          [177521,"Marco","LEITON",""],
+          [142320,"Sergio","VENTURA",""],
+          [64901,"D\u00e1vid","M\u00c1RKV\u00c1RT",".png"],
+          [69885,"Tin","KARAMATI\u0106",".png"],
+          [116562,"Oleksandr","MELNYK",".png"],
+          [106928,"Erikson","NENASS",".png"],
+          [173403,"Mthetheleli","MTHIYANE",""],
+          [97805,"Facundo","JU\u00c1REZ",".png"],
+          [172231,"Ashley Alban","KOLI",""],
+          [64370,"Aaron","CALVER",".png"],
+          [67213,"Eder","CHAUX",".png"],
+          [93889,"Dominykas","BARAUSKAS",".png"],
+          [107419,"Christopher","BAPTISTA",""],
+          [89426,"Dar\u00edo","AIMAR",".png"],
+          [91554,"Bastien","TOMA",".png"],
+          [76489,"Omar","ROSAS",".jpg"],
+          [152402,"Ilie","DAMASCAN",".png"],
+          [170960,"Jack","SYKES",""],
+          [173307,"Edu","L\u00d3PEZ",""],
+          [141703,"Elis","BISHESARI",".png"],
+          [165864,"Jos\u00e9","TORRES",""],
+          [53503,"Billel","OMRANI",".png"],
+          [149009,"Denis","TEREKHOV",""],
+          [120210,"Ross","LYON",""],
+          [175034,"Cameron","ZEKOU",""],
+          [162240,"Ivan","BILYI",".png"],
+          [71354,"Jordan","PIERRE-CHARLES",".png"],
+          [92744,"Scott","TWINE",".png"],
+          [154335,"Anwar","MOUTAWAFIQ",""],
+          [117926,"Math\u00edas","LLONTOP",".png"],
+          [111588,"Angelo","CAPPELLO",".png"],
+          [134797,"Makerlo","TELLEZ",""],
+          [20896,"Pablo","VRANJIC\u00c1N",".png"],
+          [89591,"Renzo","RAM\u00cdREZ",".png"],
+          [157088,"Luciano","VALLEJO",".png"],
+          [128743,"Sheriddin","BOBOEV",".png"],
+          [121843,"Hannes","WOIVALIN",".png"],
+          [92942,"Spasoje","STEFANOVI\u0106",".png"],
+          [145953,"Hampus","SKOGLUND",".png"],
+          [172418,"Halo","FAYAQ",""],
+          [103881,"Hugo","VALLEJO",".png"],
+          [124970,"Nachon","NSINGI",".png"],
+          [74787,"Mauricio","ANT\u00d4NIO",".png"],
+          [113962,"Takayuki","TAKAYASU",""],
+          [91447,"Petr","BREDA",".png"],
+          [122314,"Akram","MAHINAN",".png"],
+          [115767,"Tim","OLSSON",".png"],
+          [85844,"Daiki","OGAWA",".jpg"],
+          [109699,"Dominik","FRELEK",".png"],
+          [123195,"Nqobeko","DLAMINI",""],
+          [169829,"Andrew","LACHHAB",""],
+          [149364,"Finn","B\u00d6HMKER",""],
+          [163606,"Richkov","BOEVI",""],
+          [121951,"Ren\u00e9","BARBOSA",".png"],
+          [141435,"Avery","APPIAH",""],
+          [93863,"Ga\u00ebtan","POUSSIN",".png"],
+          [119291,"Rafli","MURSALIM",""],
+          [70533,"Patrick","BROUGH",".png"],
+          [157715,"Roman","GERESH",".png"],
+          [66934,"Jack","SAMPSON",".png"],
+          [152774,"Ebrahim","MORDOU",""],
+          [106798,"Axel","NOR\u00c9N",".png"],
+          [158321,"Safna","DELPI",""],
+          [141285,"Ricardo","RIBEIRO",".png"],
+          [130580,"Riku","OCHIAI",".png"],
+          [134502,"Kuanysh","KALMURATOV",".png"],
+          [45544,"Francisco","RODR\u00cdGUEZ",""],
+          [129728,"Octavio","BIANCHI",".png"],
+          [90163,"Jung-Hwan","KIM",".png"],
+          [151868,"Minato","YOSHIDA",""],
+          [159817,"Yuriy","MYROSHNYCHENKO",".png"],
+          [92506,"Elvis","BWOMONO",".png"],
+          [131207,"Rafael","ARACE",""],
+          [103949,"Lucas","ESTEVES",".png"],
+          [127881,"Igor","JESUS",".png"],
+          [112547,"Vieira","MOIS\u00c9S",".png"],
+          [171227,"Jonah","BERGHOFF",""],
+          [53734,"Emir","HALILOVI\u0106",".png"],
+          [176013,"Luiz","FELIPE",".png"],
+          [91425,"Konstantinos","APOSTOLAKIS",".png"],
+          [147149,"Bechir","GHARIANI",""],
+          [137965,"Filipe","QUINTAS",".png"],
+          [117708,"Ibryam","IBRYAM",".png"],
+          [156215,"J\u00e9r\u00e9mie","MATUMONA",".png"],
+          [96259,"Danny","MUSOVSKI",".png"],
+          [121946,"Carlos","A\u00d1EZ",".png"],
+          [123601,"Ilya","GRITSAK",""],
+          [85552,"Juan","GALEANO",".png"],
+          [113306,"Timur","SULEYMANOV",".png"],
+          [90662,"Decarrey","SHERIFF",""],
+          [177969,"Jasper","CHIPMAN",""],
+          [103135,"Kamil","ANTONIK",""],
+          [111004,"Shion","INOUE",".png"],
+          [107290,"Amadou","SEYDI",""],
+          [73225,"\u00c1lvaro","DELGADO",".jpg"],
+          [134541,"Eldar","ABDRAKHMANOV",""],
+          [172676,"Ahmed","AL-WAJEEH",""],
+          [59708,"Augusto","BARRIOS",".png"],
+          [82015,"Ben","CHILWELL",".png"],
+          [99794,"Trevor","DOORNBUSCH",".png"],
+          [70853,"Milan","HAVEL",".png"],
+          [117273,"Adam","PAYCE",".png"],
+          [90488,"Mauricio","KOZLINSKI",".png"],
+          [154513,"Andrew","IDOKO",".png"],
+          [153600,"Suhail","ABDULLA",""],
+          [133447,"Gustavo","M\u00c9NDEZ",""],
+          [126742,"Bruno","PORTUGAL",".png"],
+          [119088,"Onyeka","OSEMENE",""],
+          [62907,"Luis","AL\u00cd",".png"],
+          [119155,"Dorin","CODREA",".png"],
+          [172230,"Lalngaihsaka","LALNUNTLUANGA",""],
+          [132261,"Zoir","DZHURABOEV",".png"],
+          [131912,"Seok-Hwan","JANG",""],
+          [111090,"Ben","MCCORMACK",""],
+          [170637,"Youcef","FELLAHI",""],
+          [99948,"Zafer","G\u00d6RGEN",".png"],
+          [86220,"Tae-Su","YUN",""],
+          [138862,"Maor","KANDIL",".png"],
+          [170928,"Franco","JAROSZEWICZ",".png"],
+          [148176,"Michael","HIDALGO",""],
+          [82788,"Jamie","PHILPOT",".png"],
+          [142478,"Ja-In","JEONG",".png"],
+          [129797,"Gast\u00f3n","NOVERO",".png"],
+          [147866,"Calum","HALL",""],
+          [62631,"Liam","DICK",".png"],
+          [133771,"Saimon","RAM\u00cdREZ",""],
+          [124188,"Hayrullah","ERKIP",""],
+          [116482,"Esteban","LECOURTOIS",""],
+          [37594,"Besart","ABDURAHIMI",".png"],
+          [143920,"Norbert","MATTA",""],
+          [127216,"Aldo","BAREIRO",""],
+          [101413,"Ryan","GILES",".png"],
+          [112585,"Daniel","JEBBISON",".png"],
+          [173687,"Mohamed","ABDOURAMANE",""],
+          [49592,"Marco","CIVILLERI",".png"],
+          [121411,"Andrey","YORDANOV",".png"],
+          [81395,"Andries","NOPPERT",".png"],
+          [109775,"Eric","BOAKYE",".png"],
+          [58750,"Andreas","CORNELIUS",".png"],
+          [82857,"Pape Abou","CISS\u00c9",".png"],
+          [127637,"Jakkit","PALAPON",".png"],
+          [122943,"Rafik","EL ARGUIOUI",".png"],
+          [150805,"Moritz","EDER",".png"],
+          [68689,"Joel","EDWARDS",".jpg"],
+          [127826,"Jirunpong","THAMASIHA",".png"],
+          [166990,"Ahmed","OMAR",""],
+          [126844,"Kevin","MORENO",".png"],
+          [97415,"Vincent","PEUGNET",""],
+          [57207,"Peng","LI",".jpg"],
+          [150797,"Kyeong-Jun","KIM",""],
+          [172134,"Taiga","KAWANO",""],
+          [130422,"Jack","HARRINGTON",""],
+          [163684,"Jo\u00e3o Pedro","DOS SANTOS",""],
+          [112683,"T\u00e1fine","CAMPOS",""],
+          [128694,"Mohammad","NASSERI",""],
+          [174866,"Paolo","RRAPAJ",""],
+          [114588,"Erhan","YILMAZ",""],
+          [73622,"Adri\u00e1n","SCIFO",".png"],
+          [155544,"Dylan","TEVREDEN",""],
+          [125236,"Dante","BAPTISTE",".png"],
+          [77317,"Kei","KOIZUMI",".png"],
+          [95955,"Hiroya","MATSUMOTO",".png"],
+          [102337,"Thomas","O'CONNOR",".png"],
+          [109968,"Kastrijot","NDAU",".png"],
+          [119481,"Rocco","ASCONE",".png"],
+          [72993,"Davide","D'APPOLONIA",".jpg"],
+          [121431,"Anton","TOLORDAVA",".png"],
+          [108444,"Gabi","KANICHOWSKY",".png"],
+          [90808,"Glenn","MIDDLETON",".png"],
+          [176332,"Christian","MISTL",""],
+          [134276,"Boniface","HABA",""],
+          [153486,"Zac","BELL",".png"],
+          [150658,"Kai","EDWARDS",""],
+          [107557,"Iliya","YURUKOV",".png"],
+          [126986,"Gorman","ESTACIO",""],
+          [136519,"Francesco","TOFFANIN",""],
+          [96307,"Mehmed","\u0106OSI\u0106",".png"],
+          [129053,"Eilon","YERUSHALMI",".png"],
+          [125301,"Dan","WARD",""],
+          [60861,"R\u00fanar M\u00e1r","SIGURJ\u00d3NSSON",".png"],
+          [156488,"Ryunosuke","OTA",""],
+          [98271,"Francisco","PEJI\u00d1O",".png"],
+          [99421,"Ashley","NATHANIEL-GEORGE",".png"],
+          [104327,"Ryan","TROTMAN",".png"],
+          [151549,"Ahmed","BEJI",""],
+          [77018,"Ewerton","PEREIRA",".png"],
+          [92753,"Calum","FLANAGAN",""],
+          [106345,"Callum","YEATS",""],
+          [67768,"Tilen","MLAKAR",".png"],
+          [53525,"Caner","OSMANPA\u015eA",".png"],
+          [74857,"Timo","K\u00d6NIGSMANN",".jpg"],
+          [164636,"Carlos","GUGENHEIM",".png"],
+          [128021,"Ilian","BOUDACHE",".png"],
+          [90263,"Oyvind","ALSETH",".png"],
+          [52591,"Zijian","BAI",""],
+          [128439,"Balal","ARAZI",""],
+          [135642,"Jiaqiang","L\u00dc",""],
+          [133435,"Dilan","BRAN",""],
+          [125698,"Bahri Can","TOSUN",""],
+          [116484,"Ricardo","RODR\u00cdGUEZ",""],
+          [114602,"Tom\u00e1s","OLIVEIRA",""],
+          [175187,"Erk","ASLAN",""],
+          [115740,"Josh","WILSON-ESBRAND",".png"],
+          [89662,"Yeferson","QUINTANA",".png"],
+          [143728,"Azalinullah","ALIAS",".png"],
+          [157792,"Alibek","ABDURAKHMANOV",""],
+          [120340,"Marc","JURADO",".png"],
+          [119078,"Darko","GROZDANOSKI",""],
+          [94160,"Bambo","DIABY",".png"],
+          [50919,"Digno","GONZ\u00c1LEZ",".jpg"],
+          [169732,"Aimen","SALMI",""],
+          [178077,"Kau\u00e3","FREIRE",""],
+          [101205,"Jean","PE\u00d1A",""],
+          [123730,"Jo\u00e3o","CESCO",".png"],
+          [156552,"El Hadji","SECK",".png"],
+          [158908,"Daniil","ROMANENKO",".png"],
+          [169218,"Yongze","CHEN",""],
+          [128238,"Lautaro","D\u00cdAZ",".png"],
+          [162467,"Pedro","RAMOS",".png"],
+          [42150,"Ismael","QU\u00cdLEZ",".png"],
+          [149540,"Samuele","IN\u00c1CIO",".png"],
+          [137751,"Denis","BORDUN",".png"],
+          [151045,"Leon","HERDES",""],
+          [104336,"Mislav","MATI\u0106",".png"],
+          [44317,"Mat\u00edas","TELLECHEA",".png"],
+          [142328,"Leonardo","ROCHA DE ALMEIDA",""],
+          [142528,"Fairuz","ZAKARIA",".png"],
+          [151098,"Sturla Sagatun","KRISTJ\u00c1NSSON",".png"],
+          [102399,"Abdallah","BASIT",".png"],
+          [73388,"Glody","ZINGU",".png"],
+          [163955,"Aleksandr","VAKULICH",""],
+          [106282,"Abdoulaye","YAHAYA",".png"],
+          [75937,"Andr\u00e9s","IBARG\u00dcEN",".png"],
+          [135521,"Ahmed","ABOU-EGELA",""],
+          [169802,"Lachlan","ALLEN",".png"],
+          [137168,"\u00c1ron","DR\u00c1GONER",".png"],
+          [44704,"Cenk","TOSUN",".png"],
+          [76560,"Lukas","GUGGANIG",".png"],
+          [164813,"Adrian","DAMASIEWICZ",".png"],
+          [113700,"Bogdan","VIUNNYK",".png"],
+          [45660,"Ayoub","SKOUMA",".png"],
+          [145019,"Abdurakhmon","KOMILOV",""],
+          [109154,"Jorge","ORELLANA",""],
+          [148283,"Alex","SERV\u00cdAN",""],
+          [149892,"Jorn","TRIEP",""],
+          [55131,"Jonas","HOFMANN",".png"],
+          [120845,"Jusef","ERABI",".png"],
+          [112833,"Gabriel","BISPO",".png"],
+          [166195,"Georgi","GERGINOV",""],
+          [102014,"Milan","VAN EWIJK",".png"],
+          [157099,"Santiago","POSTEL",".png"],
+          [134544,"Ivan","ANTIPOV",""],
+          [118325,"Hamdan","AL-RUWAILI",""],
+          [56558,"Cleiton","SILVA",".jpg"],
+          [162781,"Paolo","CALIONE",".png"],
+          [71645,"Samu","ARA\u00daJO",".png"],
+          [107838,"Andr\u00e9","VIEIRA",""],
+          [98019,"Konrad","KUMOR",""],
+          [63621,"Luis","GOROCITO",".jpg"],
+          [85589,"Mariano","V\u00c1ZQUEZ",".png"],
+          [163968,"Anthony","MOTOSUNA",""],
+          [145528,"Tyren","BURNIE",""],
+          [135049,"Ravshan","AZIZOV",""],
+          [130453,"Yusuf","OLATUNJI",".png"],
+          [171273,"Jahlani","FONTENI",".png"],
+          [160218,"Sean","KARANI",""],
+          [176700,"Max","BEDDOW",""],
+          [143209,"Nikola","DISIC",""],
+          [79687,"Sheyi","OJO",".png"],
+          [142457,"Tomas","PONDECA",".png"],
+          [163444,"Oladotun","OLATUNDE-MATTHEW",""],
+          [120329,"Julian","HETTWER",".png"],
+          [96276,"Carlos","CORREA",".png"],
+          [47444,"Guilherme","MARQUES",".png"],
+          [42108,"Henrik","DALSGAARD",".png"],
+          [39754,"Nahuel","VALENTINI",".png"],
+          [119216,"Fadilah","NUR RAHMAN",""],
+          [106913,"Ibrahim","MUSTAPHA",".png"],
+          [126295,"Bilal","MAZHAR",".png"],
+          [87772,"Okan","BAYDEMIR",""],
+          [138586,"Tony","MENZEL",".png"],
+          [144771,"Mateusz","WYPYCH",""],
+          [177184,"Liam","STAM",""],
+          [96593,"Yuriy","GLUSHCHUK",".png"],
+          [137508,"Kane","TAYLOR",".png"],
+          [140069,"Lorenzo","BOGANINI",""],
+          [81508,"Cazim","SULJIC",".png"],
+          [158693,"Lorenco","VILA",""],
+          [129547,"Lukas","LEGINUS",""],
+          [114486,"Abdulkadir","SUNGER",".png"],
+          [176439,"Jonathan","FRIEMEL",""],
+          [134224,"Mukhammadali","GIYOSOV",""],
+          [137736,"Evangelos","MELETIOU",""],
+          [104664,"Robin","TIHI",".png"],
+          [92844,"Paddy","WHARTON",""],
+          [174503,"Manuel","AZC\u00c1RATE",""],
+          [173202,"Kamiel","TIMMERMANS",""],
+          [140049,"Leonardo","PIRAN",""],
+          [107877,"Elias","B\u00d6RDNER",".png"],
+          [160395,"Reino","RUPONEN",""],
+          [77849,"J\u00falio","C\u00c9SAR",".png"],
+          [163070,"Josito","GONZ\u00c1LEZ",""],
+          [166529,"Marshall","HEYS",""],
+          [74527,"Craig","WIGHTON",".png"],
+          [101287,"Nino","ZISWILER",".png"],
+          [133076,"Heyler","G\u00d3MEZ",""],
+          [171855,"Ivan","SOROKIN",""],
+          [129853,"Emre","G\u00d6KAY",".png"],
+          [165071,"Egor","BIRYUKOV",""],
+          [131344,"Alessio","TUDOR",".png"],
+          [166428,"Elias","SORUM",""],
+          [45009,"Sergi","G\u00d3MEZ",".png"],
+          [115093,"Hugo","BARBET",".png"],
+          [89705,"Brooks","LENNON",".png"],
+          [68355,"Adrien","MONFRAY",".png"],
+          [103925,"Callum","SLATTERY",".png"],
+          [150741,"Nick","STEPANTSEV",""],
+          [141732,"Richard","CHIN",".png"],
+          [73585,"Raul","PRATA",".png"],
+          [170190,"Brian","QUINTEROS",""],
+          [150314,"Maxence","MAISONNEUVE",".png"],
+          [167852,"Fabio","MORENO FELL",""],
+          [146656,"Reyki","FARIZ",".png"],
+          [109211,"Nicol\u00e1s","AEDO",".png"],
+          [107929,"Daniil","PAROUTIS",".png"],
+          [173107,"Ward","AL-BARRI",""],
+          [151825,"Vincent","SCHAUB",""],
+          [64363,"Blair","TURGOTT",".png"],
+          [127999,"Jibril","OTHMAN",".png"],
+          [104091,"Kyle","ADAMS",".png"],
+          [108121,"Aleksandar","STANISAVLJEVIC",".png"],
+          [123406,"Shane","ROBERTS",""],
+          [110120,"Zeno","DEBAST",".png"],
+          [159055,"Ayman","MUKKA",""],
+          [100094,"Peter","KEKERIS",""],
+          [121715,"Marcelo","RYAN",".png"],
+          [59156,"Micha\u00ebl","BARRETO",".png"],
+          [135847,"Vasilios","GROSDIS",""],
+          [103794,"Adnan","MARIC",".png"],
+          [147932,"Ognjen","GASEVI\u0106",""],
+          [139185,"Relebohile","MOFOKENG",".png"],
+          [93512,"Hussein","FALAH",".png"],
+          [136919,"Iv\u00e1n","GARRIEL",".png"],
+          [138074,"Rom\u00e1n","RIQUELME",".png"],
+          [103066,"Juraj","LJUBI\u0106",".png"],
+          [111462,"Byung-Wook","LEE",""],
+          [105291,"Boipelo","MASHIGO",".png"],
+          [121674,"Ralf-Sander","SUVIN\u00d5MM",".png"],
+          [53118,"Cristian","TECHERA",".png"],
+          [81525,"Rodrigues","SERGINHO",".png"],
+          [116713,"Mitchel","VAN ROSMALEN",""],
+          [117011,"Beckham","PUTRA",".png"],
+          [103207,"Pawel","\u017bUK",".png"],
+          [139449,"Cyprian","POPIELEC",".png"],
+          [90646,"Stefan","MLADENOVI\u0106",".png"],
+          [142274,"Aykhan","ERZHANOV",""],
+          [101656,"Seung-Yeop","LEE",""],
+          [161706,"Mateo","AYRES",""],
+          [142707,"Tural","BAYRAMLY",".png"],
+          [64216,"Fonseca","NIRLEY",".jpg"],
+          [98920,"Shermaine","MARTINA",""],
+          [136997,"Javi","MORENO",".png"],
+          [80505,"Carlos","ROSEL",".jpg"],
+          [82634,"Rafa","MIRANDA",".png"],
+          [156058,"Mohammed","AL-ABDULLAH",""],
+          [44056,"L\u00f3pez","JUANMI",".png"],
+          [160297,"Facundo","GUCH",".png"],
+          [117597,"Kenneth","OTABOR",""],
+          [159894,"Mykola","GAVRYSH",".png"],
+          [86867,"Jordan","GREEN",".png"],
+          [128704,"Saman","FALLAH",".png"],
+          [59842,"Ryan","DE JONGH",".png"],
+          [138478,"David","IGBOANUGO",""],
+          [92626,"Freddie","HINDS",".png"],
+          [78051,"Mark-Patrick","REDL",".png"],
+          [47646,"Martin","DAUSCH",".png"],
+          [119495,"Delvin","RUMBINO",".png"],
+          [124231,"Finn","YEATS",""],
+          [66080,"Georg","MAKDESIE",".png"],
+          [151634,"Rodrigo","MENDES",".png"],
+          [177291,"Kyliann","FOFANA",""],
+          [151596,"Malek","DOUKALI",""],
+          [90098,"Dong-Min","KIM",".png"],
+          [73588,"Alex","SILVA",".png"],
+          [101885,"Romoney","CRICHLOW",".png"],
+          [165587,"Simon","BOOGMANS",""],
+          [164579,"Jan","BECKER",""],
+          [97362,"Hamid","BOUHAMDAN",".png"],
+          [106133,"Edin","LYNCH",".png"],
+          [150276,"Germ\u00e1n","FUENTES",""],
+          [54218,"Marc-Aur\u00e8le","CAILLARD",".png"],
+          [160629,"Adham","EL IDRISSI",""],
+          [173201,"Lyuboslav","STOYANOV",""],
+          [132726,"L\u00e9o","COSTA",".png"],
+          [120191,"Giuseppe","AGOSTINO",".png"],
+          [68529,"J\u00e9r\u00e9my","MANZORRO",".png"],
+          [142538,"Goki","YAMADA",".png"],
+          [138405,"Mayed","MUHSIN",""],
+          [149699,"Elmedin","RAMA",".png"],
+          [124203,"Arjanit","KRASNIQI",""],
+          [161700,"Jared","TIMMER",""],
+          [40024,"Kyohei","NOBORIZATO",".png"],
+          [62894,"Diogo","MATEUS",".png"],
+          [131428,"Jean Franco","FALCON\u00cd",""],
+          [76704,"Filipe","MELO",".jpg"],
+          [109498,"Johnson","NSUMOH",".png"],
+          [86393,"Valon","FAZLIU",".png"],
+          [172633,"Karrar","AL-MUKHTAR",""],
+          [47321,"Marco","ANGHILERI",".png"],
+          [157330,"Juan","SAAB",""],
+          [102025,"M\u00e1rcio","MEIRA",".png"],
+          [103370,"Zhiwei","XIE",".png"],
+          [128585,"Lorenzo","PESCHETOLA",".png"],
+          [75699,"Juan Manuel","T\u00c9VEZ",".png"],
+          [177626,"Thomas","UDE",""],
+          [134384,"Sultan","BUSURMANOV",".png"],
+          [159408,"Noureddine","HAMRI",""],
+          [56394,"Sadio","MAN\u00c9",".png"],
+          [124906,"Iv\u00e1n","GIL",".png"],
+          [90354,"Mohamed","BUYA TURAY",".png"],
+          [166023,"Josh","CARSON",""],
+          [177945,"Marvin","EMMANUEL",""],
+          [140702,"Maikel","BERM\u00daDEZ",""],
+          [56878,"Marko","GOBELJI\u0106",".png"],
+          [140762,"Rafa","N\u00da\u00d1EZ",""],
+          [102115,"Victor","PARA\u00cdBA",".png"],
+          [161385,"Abdelrahman","AZIZ",""],
+          [118903,"Vivi","ASRIZAL",".png"],
+          [72578,"Manuel","QUINTERO",".jpg"],
+          [99479,"Leon","KREKOVI\u0106",".png"],
+          [170488,"Oguzhan","YURTDAS",""],
+          [72406,"Fatih","KIRAN",".png"],
+          [99530,"Ivan","VASILJEVI\u0106",".png"],
+          [98522,"Ersin","ZEHIR",".png"],
+          [94387,"Muhammad","RAHMAT",".png"],
+          [103433,"Jordan","COURTNEY-PERKINS",".png"],
+          [164506,"Stefano","MANGIAPOCO",""],
+          [101213,"Jan","STEJSKAL",".png"],
+          [174713,"Eamon","TOHILL",""],
+          [153897,"Christopher","GUARDADO",""],
+          [34878,"Krzysztof","JANUS",".png"],
+          [127894,"Crist\u00f3bal","MU\u00d1OZ",".png"],
+          [120491,"Adam","KOVAC",""],
+          [54437,"Saido","BERAHINO",".png"],
+          [130953,"Hitesh","SHARMA",".png"],
+          [124938,"Oliver","KAMDEM",".png"],
+          [123941,"Caleb","ROBERTS",".png"],
+          [146351,"Ammar","EL ORFI",""],
+          [165659,"Agust\u00edn","OBREG\u00d3N",".png"],
+          [79813,"Fran","RODR\u00cdGUEZ",".png"],
+          [87797,"Lorenzo","BENUCCI",""],
+          [175563,"David","REHACEK",""],
+          [165371,"Chivano","WIJKS",""],
+          [132380,"Emiliano","P\u00c9REZ",""],
+          [172963,"\u00c1lvaro","MERENCIO",""],
+          [30421,"Juan","NEIRA",".png"],
+          [114166,"Celso","RAPOSO",".png"],
+          [157364,"Emmanuel","ADIMCHUKWUNOBI",".png"],
+          [159491,"Damoth","THONGKHAMSAVATH",""],
+          [151658,"Dar\u00edo","RAM\u00cdREZ",".png"],
+          [67390,"Ragab","NABIL",".jpg"],
+          [56973,"Kevin","WIMMER",".png"],
+          [114450,"Arjan","RAIKHY",".png"],
+          [128902,"Rocco","SUTTERL\u00dcTY",""],
+          [168236,"Christian","SORTO",""],
+          [50585,"Facundo","MOREIRA",".png"],
+          [108274,"Andrei","CORDEA",".png"],
+          [88477,"Pawel","OLSZEWSKI",".png"],
+          [76256,"Queensy","MENIG",".png"],
+          [159145,"Yassin","EL MALLAH",""],
+          [15694,"Martin","SCOTT",".png"],
+          [93536,"Inza","DIARRASSOUBA",""],
+          [79600,"Jordy","MATHEI",".jpg"],
+          [45936,"Ben","MEE",".png"],
+          [119236,"Nikita","SARANINS",".png"],
+          [122331,"Danil","TRUKHANOV",""],
+          [61222,"Marcos","AND\u00cdA",""],
+          [117067,"Luis","CH\u00c1VEZ",".png"],
+          [128425,"Amir","JAFARI",""],
+          [89985,"Chengjun","JIN",""],
+          [157258,"Myroslav","SERDYUK",".png"],
+          [91798,"Vedran","DALI\u0106",".png"],
+          [151501,"Dimitrios","TSIAKAS",".png"],
+          [143251,"Adama","COULIBALY",".png"],
+          [42550,"Jo\u00e3o","VITOR",".jpg"],
+          [164822,"Alex","NIZIOLEK",""],
+          [118731,"Mauro","P\u00c9REZ",""],
+          [130723,"Mil\u00e1n","KLAUSZ",".png"],
+          [110324,"Evgeni","TUNTEV",".png"],
+          [80714,"William","TOGUI",".png"],
+          [119723,"Joel","P\u00c9REZ",""],
+          [118327,"Hassan","KADESH",".png"],
+          [89325,"Sebasti\u00e1n","GUTI\u00c9RREZ",""],
+          [151264,"Miguel","PIRES",".png"],
+          [172596,"Jonathan","LAWSON",""],
+          [35269,"Florian","RIEDEL",".png"],
+          [94185,"Miguel","JACQUET",".png"],
+          [157376,"Andrey","TIMCHUR",""],
+          [99136,"Feliphe","GABRIEL",".png"],
+          [170940,"Alan","SANTOS",""],
+          [172985,"Abbas","BADEEA",""],
+          [82627,"Gian","MARTINS",".png"],
+          [144179,"Matan","GOSHA",""],
+          [140958,"Mohamed","ATWA",""],
+          [155166,"Nino","VUKASOVI\u0106",".png"],
+          [53471,"Benjamin","MENDY",".png"],
+          [107586,"Thiago","NASCENTE",".png"],
+          [131765,"John","ALLAN",""],
+          [101291,"Leotrim","KRYEZIU",".png"],
+          [173523,"Robert","SAIZI",""],
+          [106046,"Milan","TUCIC",".png"],
+          [106455,"Ben","GERRING",""],
+          [106538,"Arkadiusz","LESZCZYNSKI",""],
+          [98365,"Alexandre","RAMALINGOM",".png"],
+          [160975,"Thomas","DUNN",""],
+          [142675,"Romain","CAUMET",""],
+          [172818,"Dan","LAURI",""],
+          [111856,"Adrian","DURRER",".png"],
+          [91534,"Giotto","MORANDI",".png"],
+          [82223,"Fernando","CORNEJO",".png"],
+          [104037,"Ciar\u00e1n","KELLY",".png"],
+          [131937,"Hyeong-Keun","KIM",""],
+          [122177,"Matija","BURIN",""],
+          [99768,"Harvey","SAUNDERS",".png"],
+          [115247,"Alexander","SATARIANO",""],
+          [115810,"Carlos","PATERNINA",""],
+          [124021,"Silva","MICAEL",".png"],
+          [176039,"Matija","ZUPANJAC",""],
+          [145988,"Aiman","JOANNY",".png"],
+          [168321,"Rostyslav","BELOV",""]]
+          DATA
+          python3 - <<'PY'
+          import os, json, re, html, time, urllib.request, urllib.error, unicodedata, datetime
+          from pathlib import Path
+          batch=json.loads(Path('bench-input.json').read_text())
+          assert len(batch)==len(set(p[0] for p in batch))==1000
+          for entry in batch:
+              if entry[3]: entry[3]='https://cdn.soccerwiki.org/images/player/'+str(entry[0])+entry[3]
+          clock=time.monotonic
+          def norm(s):
+              return ' '.join(unicodedata.normalize('NFC',s).split())
+          def plain(s):
+              return norm(html.unescape(re.sub(r'<[^>]*>','',s)))
+          def num(s,lo,hi):
+              return int(s) if re.fullmatch('[0-9]{1,9}',s) and lo<=int(s)<=hi else None
+          def check(ok,reason):
+              if not ok: raise ValueError(reason)
+          def parse(doc,src):
+              pid,first,last,image=src
+              heading=re.search(r'<h1\b[^>]*>(.*?)</h1>',doc,re.I|re.S)
+              check(heading,'heading')
+              title=plain(heading[1])
+              check(title.casefold()==norm(first+' '+last).casefold(),'name')
+              fields={}
+              for m in re.finditer(r'<p\b[^>]*>\s*<span\b[^>]*>\s*([^<>:]+):\s*</span>(.*?)</p>',doc,re.I|re.S):
+                  fields.setdefault(norm(m[1]).lower(),m[2])
+              def value(key):
+                  return plain(fields.get(key,''))
+              def club(key):
+                  m=re.search(r'clubid=(\d+)\b',fields.get(key,''),re.I)
+                  return int(m[1]) if m else None
+              owner=club('club')
+              loan=club('on loan at')
+              check(not loan or owner and owner!=loan,'loan')
+              check(not value('on loan at') or loan or value('on loan at') in ['-','None','N/A'],'unclear loan')
+              if not owner and not loan and value('club').casefold()=='retired':
+                  raise ValueError('retired')
+              check(owner or value('club').lower() in ('free agent','no club','unattached','free transfer','without club'),'club')
+              rating=num(value('rating'),1,100)
+              check(rating,'rating')
+              pos=value('position').upper()
+              check(0<len(pos)<90,'position')
+              nation=re.search(r'countryId=([A-Z]{3})\b',fields.get('nation',''),re.I)
+              check(nation,'nation')
+              d=re.search(r'\(([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\)',value('age'))
+              check(d,'birth')
+              dob=datetime.datetime.strptime(d[1][:3]+' '+d[2]+' '+d[3],'%b %d %Y').date()
+              check(datetime.date(1900,1,1)<dob<datetime.date.today(),'date')
+              foot=value('preferred foot').title()
+              pattern=r'https://cdn\.soccerwiki\.org/images/player/'+str(pid)+r'(?:_[0-9]+)?\.(?:png|jpe?g|webp)'
+              images=[url for url in re.findall(r"""(?:data-)?src=["']([^"']+)["']""",doc,re.I) if re.fullmatch(pattern,url,re.I)]
+              photo=images[0] if images else (image if re.fullmatch(pattern,image,re.I) else None)
+              check(first and last,'incomplete name')
+              row=dict(soccerwiki_player_id=pid,forename=first,surname=last,short_name=value('shirt name'),
+                  nationality_code=nation[1].upper(),date_of_birth=dob.isoformat(),positions=pos,
+                  preferred_foot=foot if foot in ('Left','Right','Both') else None,height_cm=num(value('height (cm)'),80,260),
+                  weight_kg=num(value('weight (kg)'),20,240),shirt_number=num(value('squad number'),0,999),
+                  rating=rating,image_url=photo,club_id=loan or owner,parent_club_id=owner if loan else None)
+              return {k:v for k,v in row.items() if v is not None and v!=''}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          from concurrent.futures import ThreadPoolExecutor
+          from threading import Event, Lock, local
+          import statistics
+          halt=Event()
+          lock=Lock()
+          worker=local()
+          busy=peak=0
+          def read(src):
+              global busy,peak
+              pid=src[0]
+              if getattr(worker,'used',False): halt.wait(.5)
+              if halt.is_set(): return None
+              worker.used=True
+              opener=urllib.request.build_opener(NoRedirect)
+              with lock:
+                  busy+=1
+                  peak=max(busy,peak)
+              tick=clock()
+              row=None
+              error=None
+              try:
+                  req=urllib.request.Request('https://en.soccerwiki.org/player.php?pid='+str(pid),headers={'Accept':'text/html','Accept-Language':'en','User-Agent':'IMC-Manager/1.0'})
+                  with opener.open(req,timeout=14) as r:
+                      check(r.status==200 and r.headers.get_content_type()=='text/html','invalid response')
+                      doc=r.read(3000001)
+                      check(len(doc)<=3000000,'size')
+                      doc=doc.decode('utf-8')
+                  if re.search(r'<title>[^<]*(?:captcha|just a moment|access denied|robot check)',doc,re.I):
+                      halt.set()
+                      raise ValueError('site challenge')
+                  row=parse(doc,src)
+              except urllib.error.HTTPError as ex:
+                  error='HTTP '+str(ex.code)
+                  if ex.code in (401,403,429,503) or ex.headers.get('Retry-After'): halt.set()
+              except ValueError as ex:
+                  error=str(ex)[:60]
+              except Exception as ex:
+                  error=type(ex).__name__
+              finally:
+                  with lock: busy-=1
+              return pid,row,error,clock()-tick
+          start_ms=round(time.time()*1000)
+          start=clock()
+          with ThreadPoolExecutor(max_workers=25) as pool:
+              results=[]
+              for x in pool.map(read,batch):
+                  if not x: continue
+                  results.append(x)
+                  if len(results)%100==0: print('IMCM_PROGRESS',len(results),round(clock()-start,2),flush=True)
+          elapsed=clock()-start
+          rows=[r[1] for r in results if r[1]]
+          skipped={r[0]:r[2] for r in results if r[2]}
+          durations=[r[3] for r in results]
+          summary=dict(start_ms=start_ms,attempts=len(durations),peak=peak,valid=len(rows),errors=skipped,halt=halt.is_set(),fetch_s=round(elapsed,3),request_s=round(sum(durations),3),median_s=round(statistics.median(durations),3),max_s=round(max(durations),3))
+          from collections import Counter
+          counts=Counter(skipped.values())
+          print('IMCM_FETCH',json.dumps(dict(summary,errors=dict(counts))),flush=True)
+          for reason in counts:
+              print('IMCM_EXCLUDED',json.dumps(dict(reason=reason,ids=[i for i in skipped if skipped[i]==reason])),flush=True)
+          Path('bench-data.json').write_text(json.dumps(dict(metrics=summary,rows=rows)))
+          if not rows: raise SystemExit('No validated profiles')
+
+          PY
+
+      - name: Write verified players to SQLite in groups of 25, check IDs and clean up
+        env:
+          ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
+          ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, secrets, hashlib, io, json, time, urllib.request, subprocess
+          from ftplib import FTP_TLS
+          from pathlib import Path
+          doc=json.loads(Path('bench-data.json').read_text())
+          started=time.monotonic()
+          rows=doc['rows']
+          assert len(rows)==len(set(r['soccerwiki_player_id'] for r in rows))<=1000
+          payloads=[json.dumps(dict(rows=rows[offset:offset+25],nonce=secrets.token_hex(32))).encode() for offset in range(0,len(rows),25)]
+          hashes=json.dumps([hashlib.sha256(payload).hexdigest() for payload in payloads])
+          name='bench-'+secrets.token_hex(16)+'.php'
+          source=r'''<?php
+          declare(strict_types=1);
+          ini_set('display_errors','0');
+          header('Cache-Control: no-store');
+          $body=file_get_contents('php://input',false,null,0,131072);
+          if ($_SERVER['REQUEST_METHOD']!=='POST' || time()>EXPIRES || !in_array(hash('sha256',$body),HASHHERE,true)) { http_response_code(404); exit; }
+          header('Content-Type: application/json');
+          function check_bench($v,$msg) { if (!$v) throw new RuntimeException($msg); }
+          function countPlayers($db) {return (int)$db->query('SELECT count(*) FROM imcm_players')->fetchColumn();}
+          try {
+              require __DIR__.'/master.php';
+              $rows=json_decode($body,true,10,JSON_THROW_ON_ERROR)['rows'];
+              $expected=[171231, 149592, 137477, 147400, 165887, 86505, 84067, 142263, 112542, 149165, 140513, 101176, 155579, 10478, 142884, 99241, 119865, 97512, 103362, 76639, 127664, 98606, 44947, 168504, 168183, 136481, 77377, 172222, 67884, 107802, 125891, 129148, 58296, 89225, 84325, 160879, 105245, 147914, 58433, 97736, 115849, 98568, 152038, 31982, 62820, 131628, 53023, 144188, 177388, 80672, 148732, 138892, 161053, 108963, 157206, 113347, 149413, 116161, 91180, 119286, 90748, 133219, 165243, 138570, 51744, 39806, 141883, 123863, 103857, 72982, 175362, 137199, 146348, 113405, 110665, 167315, 92251, 159366, 165778, 126085, 157640, 124332, 134303, 169116, 101344, 153563, 102405, 177619, 176577, 146554, 133108, 141518, 137733, 178121, 164885, 110363, 116686, 129657, 57310, 89784, 101401, 163059, 74474, 104980, 98011, 175540, 173459, 128947, 176781, 116942, 95373, 168320, 80217, 160442, 132485, 95126, 175384, 120319, 133668, 86531, 170418, 169454, 18729, 86477, 33338, 149433, 139376, 139656, 149778, 156430, 163901, 153776, 47918, 107420, 101669, 163773, 90090, 115294, 126435, 86694, 149992, 156776, 162395, 154476, 102167, 93948, 102159, 132601, 130931, 135607, 121886, 168299, 74905, 108376, 169550, 30978, 144075, 163052, 99717, 167488, 176475, 170080, 118990, 116216, 158317, 68267, 140260, 176676, 97631, 123272, 135238, 146184, 132048, 93786, 135299, 84098, 163066, 68672, 82825, 160936, 146632, 103554, 78897, 119531, 163668, 116073, 177973, 169088, 64871, 113382, 157316, 114310, 147388, 93728, 85155, 50804, 72138, 82429, 94229, 172688, 140671, 145587, 58177, 172309, 101432, 130515, 152953, 63366, 170129, 172146, 119047, 133838, 97318, 113504, 164513, 132771, 135479, 108392, 154992, 112463, 172368, 168060, 152467, 128067, 120941, 84142, 115268, 173339, 157698, 165085, 146269, 162832, 146435, 93380, 126428, 166700, 153664, 92834, 74927, 120039, 102866, 70386, 171944, 130881, 139490, 144911, 47633, 121826, 156199, 107507, 112409, 154128, 145814, 173938, 125572, 148581, 151331, 120263, 54247, 86242, 99438, 76913, 102370, 63932, 35620, 126456, 168984, 167329, 168502, 159061, 46400, 64192, 105228, 87655, 54637, 160568, 152606, 52718, 165102, 134478, 127975, 122226, 43407, 126795, 85358, 163422, 148660, 102466, 118779, 96169, 128392, 141012, 173904, 88347, 146083, 76340, 175856, 148443, 168168, 33508, 159400, 124459, 134640, 134074, 125256, 56695, 130862, 124515, 146671, 79834, 139637, 106919, 87480, 175872, 61727, 105990, 176327, 61407, 109938, 112676, 121067, 77287, 52465, 67000, 134403, 127972, 146326, 121813, 54283, 176847, 157993, 136380, 171315, 122055, 33136, 158114, 130089, 81655, 125927, 69187, 172380, 120372, 66035, 76505, 171173, 65967, 63694, 63569, 159441, 143771, 129332, 154318, 172528, 64135, 141886, 98397, 39669, 67350, 125549, 78044, 76942, 111757, 77294, 133291, 150282, 147623, 37791, 158912, 134321, 151215, 79997, 125524, 80171, 84654, 165723, 131815, 159842, 177278, 146118, 136206, 60442, 149550, 93257, 120055, 66957, 101257, 159730, 81986, 124088, 171969, 87158, 95114, 116208, 175548, 142097, 153232, 115338, 160398, 89793, 126091, 150938, 117041, 158475, 137432, 80351, 164215, 72781, 113534, 71223, 113693, 94808, 154680, 126230, 88422, 72511, 141604, 129280, 120188, 149403, 163246, 165565, 175916, 104098, 85457, 167627, 159213, 143802, 121821, 93735, 128671, 166158, 144972, 92519, 96337, 149182, 130218, 110476, 27612, 136728, 143512, 95100, 146446, 115373, 117553, 173615, 57087, 150179, 136589, 76763, 132280, 68596, 42132, 146261, 163923, 138971, 50519, 59647, 105414, 83323, 148948, 130391, 91361, 169954, 116060, 139715, 139905, 168982, 165831, 162922, 135032, 177521, 142320, 64901, 69885, 116562, 106928, 173403, 97805, 172231, 64370, 67213, 93889, 107419, 89426, 91554, 76489, 152402, 170960, 173307, 141703, 165864, 53503, 149009, 120210, 175034, 162240, 71354, 92744, 154335, 117926, 111588, 134797, 20896, 89591, 157088, 128743, 121843, 92942, 145953, 172418, 103881, 124970, 74787, 113962, 91447, 122314, 115767, 85844, 109699, 123195, 169829, 149364, 163606, 121951, 141435, 93863, 119291, 70533, 157715, 66934, 152774, 106798, 158321, 141285, 130580, 134502, 45544, 129728, 90163, 151868, 159817, 92506, 131207, 103949, 127881, 112547, 171227, 53734, 176013, 91425, 147149, 137965, 117708, 156215, 96259, 121946, 123601, 85552, 113306, 90662, 177969, 103135, 111004, 107290, 73225, 134541, 172676, 59708, 82015, 99794, 70853, 117273, 90488, 154513, 153600, 133447, 126742, 119088, 62907, 119155, 172230, 132261, 131912, 111090, 170637, 99948, 86220, 138862, 170928, 148176, 82788, 142478, 129797, 147866, 62631, 133771, 124188, 116482, 37594, 143920, 127216, 101413, 112585, 173687, 49592, 121411, 81395, 109775, 58750, 82857, 127637, 122943, 150805, 68689, 127826, 166990, 126844, 97415, 57207, 150797, 172134, 130422, 163684, 112683, 128694, 174866, 114588, 73622, 155544, 125236, 77317, 95955, 102337, 109968, 119481, 72993, 121431, 108444, 90808, 176332, 134276, 153486, 150658, 107557, 126986, 136519, 96307, 129053, 125301, 60861, 156488, 98271, 99421, 104327, 151549, 77018, 92753, 106345, 67768, 53525, 74857, 164636, 128021, 90263, 52591, 128439, 135642, 133435, 125698, 116484, 114602, 175187, 115740, 89662, 143728, 157792, 120340, 119078, 94160, 50919, 169732, 178077, 101205, 123730, 156552, 158908, 169218, 128238, 162467, 42150, 149540, 137751, 151045, 104336, 44317, 142328, 142528, 151098, 102399, 73388, 163955, 106282, 75937, 135521, 169802, 137168, 44704, 76560, 164813, 113700, 45660, 145019, 109154, 148283, 149892, 55131, 120845, 112833, 166195, 102014, 157099, 134544, 118325, 56558, 162781, 71645, 107838, 98019, 63621, 85589, 163968, 145528, 135049, 130453, 171273, 160218, 176700, 143209, 79687, 142457, 163444, 120329, 96276, 47444, 42108, 39754, 119216, 106913, 126295, 87772, 138586, 144771, 177184, 96593, 137508, 140069, 81508, 158693, 129547, 114486, 176439, 134224, 137736, 104664, 92844, 174503, 173202, 140049, 107877, 160395, 77849, 163070, 166529, 74527, 101287, 133076, 171855, 129853, 165071, 131344, 166428, 45009, 115093, 89705, 68355, 103925, 150741, 141732, 73585, 170190, 150314, 167852, 146656, 109211, 107929, 173107, 151825, 64363, 127999, 104091, 108121, 123406, 110120, 159055, 100094, 121715, 59156, 135847, 103794, 147932, 139185, 93512, 136919, 138074, 103066, 111462, 105291, 121674, 53118, 81525, 116713, 117011, 103207, 139449, 90646, 142274, 101656, 161706, 142707, 64216, 98920, 136997, 80505, 82634, 156058, 44056, 160297, 117597, 159894, 86867, 128704, 59842, 138478, 92626, 78051, 47646, 119495, 124231, 66080, 151634, 177291, 151596, 90098, 73588, 101885, 165587, 164579, 97362, 106133, 150276, 54218, 160629, 173201, 132726, 120191, 68529, 142538, 138405, 149699, 124203, 161700, 40024, 62894, 131428, 76704, 109498, 86393, 172633, 47321, 157330, 102025, 103370, 128585, 75699, 177626, 134384, 159408, 56394, 124906, 90354, 166023, 177945, 140702, 56878, 140762, 102115, 161385, 118903, 72578, 99479, 170488, 72406, 99530, 98522, 94387, 103433, 164506, 101213, 174713, 153897, 34878, 127894, 120491, 54437, 130953, 124938, 123941, 146351, 165659, 79813, 87797, 175563, 165371, 132380, 172963, 30421, 114166, 157364, 159491, 151658, 67390, 56973, 114450, 128902, 168236, 50585, 108274, 88477, 76256, 159145, 15694, 93536, 79600, 45936, 119236, 122331, 61222, 117067, 128425, 89985, 157258, 91798, 151501, 143251, 42550, 164822, 118731, 130723, 110324, 80714, 119723, 118327, 89325, 151264, 172596, 35269, 94185, 157376, 99136, 170940, 172985, 82627, 144179, 140958, 155166, 53471, 107586, 131765, 101291, 173523, 106046, 106455, 106538, 98365, 160975, 142675, 172818, 111856, 91534, 82223, 104037, 131937, 122177, 99768, 115247, 115810, 124021, 176039, 145988, 168321];
+              check_bench(count($rows)>0&&count($rows)<=25,'batch');
+              $begin=hrtime(true);
+              $db=imcm_db(true);
+              $db->exec('BEGIN IMMEDIATE');
+              $before=countPlayers($db);
+              $cols=array_column($db->query('PRAGMA table_info(imcm_players)')->fetchAll(),'name');
+              $legal=explode(' ','soccerwiki_player_id forename surname short_name nationality_code date_of_birth positions preferred_foot height_cm weight_kg image_url club_id parent_club_id shirt_number rating');
+              $seen=[]; $saved=[]; $skip=[];
+              $lookup=$db->prepare('SELECT * FROM imcm_players WHERE soccerwiki_player_id=?');
+              $club=$db->prepare('SELECT soccerwiki_club_id FROM imcm_clubs WHERE soccerwiki_club_id=?');
+              $now=gmdate('Y-m-d H:i:s');
+              foreach ($rows as $item) {
+                  $id=$item['soccerwiki_player_id'];
+                  check_bench(is_int($id)&&in_array($id,$expected,true)&&!isset($seen[$id]),'unexpected ID');
+                  $seen[$id]=1;
+                  check_bench(!array_diff(array_keys($item),$legal),'unexpected field');
+                  foreach (['forename','surname','nationality_code','date_of_birth','positions','rating'] as $k) check_bench(!empty($item[$k]),'incomplete');
+                  check_bench($item['rating']>=1 && $item['rating']<=100,'rating');
+                  $lookup->execute([$id]); $old=$lookup->fetch(); $lookup->closeCursor();
+                  if($old) { $skip[$id]='already present'; continue; }
+                  foreach (['club_id','parent_club_id'] as $k) if(isset($item[$k])) {
+                      $club->execute([$item[$k]]); $found=$club->fetchColumn(); $club->closeCursor();
+                      if(!$found) { $skip[$id]='missing club '.$item[$k];continue 2; }
+                  }
+                  $item['created_at']=$item['updated_at']=$item['profile_synced_at']=$now;
+                  $keys=array_keys($item);
+                  check_bench(!array_diff($keys,$cols),'schema mismatch');
+                  $sql='INSERT INTO imcm_players ('.implode(',',$keys).') VALUES ('.implode(',',array_fill(0,count($keys),'?')).')';
+                  $db->prepare($sql)->execute(array_values($item));
+                  $lookup->execute([$id]);$read=$lookup->fetch();$lookup->closeCursor();
+                  foreach ($item as $k=>$v) check_bench($read[$k]===$v,'readback '.$k);
+                  $saved[]=$id;
+              }
+              $after=countPlayers($db);
+              check_bench($after===$before+count($saved),'count');
+              check_bench(!$db->query('PRAGMA foreign_key_check')->fetch(),'foreign key');
+              $db->exec('COMMIT');
+              $ms=(hrtime(true)-$begin)/1000000;
+              $read=imcm_db();
+              $verified=0;
+              $verify=$read->prepare('SELECT rating,club_id FROM imcm_players WHERE soccerwiki_player_id=?');
+              foreach ($rows as $p) if(in_array($p['soccerwiki_player_id'],$saved,true)) {
+                  $verify->execute([$p['soccerwiki_player_id']]);$r=$verify->fetch();$verify->closeCursor();
+                  if($r && $r['rating']===$p['rating'] && $r['club_id']===($p['club_id']??null)) ++$verified;
+              }
+              echo json_encode(['ok'=>$verified===count($saved),'before'=>$before,'after'=>$after,'saved'=>$saved,'skipped'=>$skip,'verified'=>$verified,'sqlite_ms'=>round($ms,2),'read_ms'=>round((hrtime(true)-$begin)/1000000-$ms,2)]);
+          } catch(Throwable $e) {
+              if(isset($db)) try{$db->exec('ROLLBACK');}catch(Throwable $ignored){}
+              echo json_encode(['ok'=>false,'line'=>$e->getLine(),'error'=>substr($e->getMessage(),0,140)]);
+          }
+          '''.replace('HASHHERE',hashes).replace('EXPIRES',str(int(time.time())+180)).encode()
+          subprocess.run(['php','-l'],input=source,check=True)
+          ctx=ssl.create_default_context()
+          ctx.check_hostname=False
+          def connect():
+              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['ARUBA_FTP_USERNAME'],os.environ['ARUBA_FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it/imcmanager')
+              return ftp
+          ftp=connect()
+          try:
+              ftp.storbinary('STOR '+name,io.BytesIO(source))
+              check=io.BytesIO()
+              ftp.retrbinary('RETR '+name,check.write)
+              if check.getvalue()!=source: raise RuntimeError('Tool mismatch')
+              tick=time.monotonic()
+              saved=set()
+              results=[]
+              for payload in payloads:
+                  req=urllib.request.Request('https://www.italianmastersclub.it/imcmanager/'+name,data=payload,headers={'Cache-Control':'no-cache','Content-Type':'application/json','User-Agent':'IMC-Manager/1.0'})
+                  with urllib.request.urlopen(req,timeout=40) as res:
+                      result=json.load(res)
+                  print('IMCM_STORE',json.dumps(result),flush=True)
+                  if not result.get('ok'): raise SystemExit('SQLite validation failed')
+                  ids=set(result['saved'])
+                  assert len(ids)==result['verified']==result['after']-result['before']
+                  assert not ids.intersection(saved)
+                  assert ids<={r['soccerwiki_player_id'] for r in json.loads(payload)['rows']}
+                  saved.update(ids)
+                  results.append(result)
+              assert len(saved)+sum(len(r['skipped']) for r in results)==len(rows)
+              print('IMCM_CHECK',json.dumps(dict(before=results[0]['before'],after=results[-1]['after'],batches=len(results),verified=sum(r['verified'] for r in results),skips=sum(len(r['skipped']) for r in results),distinct=len(saved),continuous=all(a['after']==b['before'] for a,b in zip(results,results[1:])))),flush=True)
+              print('IMCM_TIME',json.dumps(dict(post_s=round(time.monotonic()-tick,3),total_until_verified_s=round(time.time()-doc['metrics']['start_ms']/1000,3),saved=len(saved),clubs=sum(bool(r.get('club_id')) for r in rows if r['soccerwiki_player_id'] in saved),loan=sum(bool(r.get('parent_club_id')) for r in rows if r['soccerwiki_player_id'] in saved),sqlite_ms=round(sum(r['sqlite_ms'] for r in results),3))),flush=True)
+          finally:
+              for attempt in range(3):
+                  try:
+                      if attempt: ftp=connect()
+                      if not attempt or name in [x.split('/')[-1] for x in ftp.nlst()]: ftp.delete(name)
+                      if name in [x.split('/')[-1] for x in ftp.nlst()]: raise RuntimeError('cleanup')
+                      print('IMCM_REMOVED',flush=True)
+                      ftp.close()
+                      break
+                  except Exception:
+                      if attempt==2: raise SystemExit('Check cleanup of '+name)
+                      time.sleep(2)
+          if not result['ok']: raise SystemExit('Verify result')
+          print('IMCM_FINISH',round(time.time()-doc['metrics']['start_ms']/1000,3))
+          PY
