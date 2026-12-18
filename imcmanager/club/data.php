@@ -16,15 +16,19 @@ if (($_SERVER['REQUEST_METHOD']??'')!=='GET') {
 $id=isset($_GET['id'])?filter_var($_GET['id'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]):null;
 if ($id===false) reply(['ok'=>false],400);
 try {
-    $cfg=require dirname(__DIR__,2).'/__imc_private_gateway/config.php';
-    $db=$cfg['db'];
-    $pdo=new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',$db['host'],$db['port'],$db['gold']),
-        $db['user'],$db['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,
-        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+    // Read the protected IMC Manager master only. A missing file must never be recreated.
+    $path=dirname(__DIR__).'/database/IMCM_Master.sqlite';
+    if (!is_file($path) || is_link($path) || !is_readable($path)) throw new RuntimeException('Master unavailable');
+    $pdo=new PDO('sqlite:'.$path,null,null,[
+        PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
+        PDO::SQLITE_ATTR_OPEN_FLAGS=>PDO::SQLITE_OPEN_READONLY
+    ]);
+    $pdo->exec('PRAGMA query_only=ON');
     $aliases=array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
     $sql="SELECT c.soccerwiki_club_id AS id,c.name,c.short_name,c.country_code,
         c.stadium_name,c.stadium_capacity,c.logo_url,l.soccerwiki_id AS league,l.name AS league_name,
-        l.country_code AS league_country,IF(c.squad_synced_at IS NULL,0,COALESCE(p.total,0)) AS players
+        l.country_code AS league_country,CASE WHEN c.squad_synced_at IS NULL THEN 0 ELSE COALESCE(p.total,0) END AS players
         FROM imcm_clubs c
         LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
         LEFT JOIN (SELECT club_id,COUNT(*) AS total FROM imcm_players GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id";
@@ -42,6 +46,7 @@ try {
             'logo'=>$r['logo_url'],'players'=>(int)$r['players']];
     }
     if ($id!==null&&!$clubs) reply(['ok'=>false],404);
+    header('X-IMC-Source: SQLite');
     reply(['ok'=>true,'clubs'=>$clubs,'leagues'=>(object)$leagues]);
 } catch(Throwable $e) {
     error_log('IMC Manager club directory unavailable at line '.$e->getLine());

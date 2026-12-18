@@ -137,7 +137,7 @@
   const id=params.get('id');el('retry').hidden=true;
   el('status').textContent='Caricamento dei club…';
   try{
-   const res=await fetch('./data.php'+(id===null?'':'?id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
+   const res=await fetch('./data.php?v=2'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
    if(res.status===400||res.status===404){el('status').replaceChildren('Club non trovato. ',link('Tutti i club','./'));return;}
    if(!res.ok)throw Error();
    const data=await res.json();

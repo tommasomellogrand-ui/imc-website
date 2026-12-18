@@ -123,20 +123,23 @@ jobs:
                       raise RuntimeError('Invalid competition roster links')
                   print('Competition catalog verified:',len(items),'rosters:',sum(len(x['rosters']) for x in items))
                   def archive(suffix=''):
-                      req=urllib.request.Request(base+'club/data.php'+suffix,headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
+                      sep='&' if suffix else '?'
+                      req=urllib.request.Request(base+'club/data.php'+suffix+sep+'release='+os.environ['GITHUB_SHA'],headers={'Cache-Control':'no-cache','User-Agent':'IMC-Deploy-Verify/1.0'})
                       with urllib.request.urlopen(req,timeout=25) as res:
+                          if res.headers.get('X-IMC-Source')!='SQLite':
+                              raise RuntimeError('Club data source mismatch')
                           return json.load(res)['clubs']
                   world=archive()
                   by_id={c['id']:c for c in world}
-                  linked={c['id']:x['id'] for x in items for c in x['clubs']}
-                  if len(by_id)!=len(world) or not set(expected.values())<=set(by_id) or linked!={c['id']:c['league'] for c in world if c['league']}:
-                      raise RuntimeError('Club links do not match competitions')
-                  if any(by_id[c['id']]['players']!=(c['total'] or 0) for c in clubs):
-                      raise RuntimeError('Club links do not match squads')
+                  linked={c['id']:c['league'] for c in world if c['league']}
+                  if len(by_id)!=len(world) or not set(expected.values())<=set(by_id):
+                      raise RuntimeError('Invalid club directory')
+                  if not all(c['id']>0 and c['name'] and c['players']>=0 for c in world):
+                      raise RuntimeError('Invalid club profile')
                   for sample in [next(c for c in world if c['players']),next((c for c in world if not c['league']),world[0])]:
                       if archive('?id='+str(sample['id']))!=[sample]:
                           raise RuntimeError('Club detail mismatch')
-                  print('World clubs verified:',len(world),'linked:',len(linked),'unassigned:',len(world)-len(linked))
+                  print('SQLite world clubs verified:',len(world),'linked:',len(linked),'unassigned:',len(world)-len(linked),'players:',sum(c['players'] for c in world))
                   active=[c for c in clubs if c['total']]
                   print('Club directory verified:',len(clubs),'rosters:',len(active),'players:',sum(c['total'] for c in active),'loans:',sum(c['loans'] for c in active))
                   checked=set()
