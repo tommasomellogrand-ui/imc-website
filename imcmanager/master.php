@@ -28,6 +28,9 @@ function imcm_crest(int $id, ?string $source): ?string {
         $dir = __DIR__.'/assets/logos/clubs';
         $files = is_dir($dir) ? array_fill_keys(scandir($dir, SCANDIR_SORT_NONE) ?: [], true) : [];
     }
-    $name = $id.'.png';
-    return isset($files[$name]) ? '/imcmanager/assets/logos/clubs/'.$name : $source;
+    foreach (['png','jpg'] as $ext) {
+        $name = $id.'.'.$ext;
+        if (isset($files[$name])) return '/imcmanager/assets/logos/clubs/'.$name;
+    }
+    return $source;
 }

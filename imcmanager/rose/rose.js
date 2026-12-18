@@ -17,7 +17,7 @@
  const nation=code=>globalThis.IMC_COUNTRIES[code]||code||'';
  function picture(url,name,cls){
   const box=node('span',name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),cls);
-  if((cls==='crest'&&/^\/imcmanager\/assets\/logos\/clubs\/[1-9]\d*\.png$/.test(url))||/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
+  if((cls==='crest'&&/^\/imcmanager\/assets\/logos\/clubs\/[1-9]\d*\.(?:png|jpg)$/.test(url))||/^https:\/\/cdn\.soccerwiki\.org\/images\//.test(url)){
    const img=node('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.onload=()=>{box.classList.add('loaded');};
    img.onerror=()=>img.remove();img.src=url;box.append(img);
@@ -172,7 +172,7 @@
  }
  async function start(){
   const club=new URLSearchParams(location.search).get('club');
-  const res=await fetch('./data.php?v=rose3'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
+  const res=await fetch('./data.php?v=rose3-crest2'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
   if(res.status===404){el('status').replaceChildren('Club non presente. ',linkBack());return;}
   if(!res.ok)throw Error();
   const data=await res.json();

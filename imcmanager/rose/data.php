@@ -47,7 +47,7 @@ try {
         $linked+=(int)$row['total'];
         $club=['id'=>$cid,'name'=>$names[$cid]??$row['name'],'official'=>$row['name'],
             'leagueId'=>$lid,'country'=>$row['country_code'],
-            'logo'=>imcm_crest($cid,$row['logo_url'] ?: 'https://cdn.soccerwiki.org/images/logos/clubs/'.$cid.'.png'),
+            'logo'=>imcm_crest($cid,$row['logo_url']),
             'updated'=>$row['updated']?substr($row['updated'],0,10):null,
             'total'=>(int)$row['total'],'loans'=>(int)$row['loans'],
             'average'=>$row['average']===null?null:(float)$row['average']];

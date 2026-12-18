@@ -18,7 +18,8 @@
  function emblem(c){
   const box=node('span',c.code||c.name.slice(0,2).toUpperCase(),'emblem');
   box.setAttribute('aria-hidden','true');
-  if(c.logo==='/imcmanager/assets/logos/clubs/'+c.id+'.png'||/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\/clubs\//.test(c.logo)){
+  const local='/imcmanager/assets/logos/clubs/'+c.id;
+  if(c.logo===local+'.png'||c.logo===local+'.jpg'||/^https:\/\/cdn\.soccerwiki\.org\/images\/logos\/clubs\//.test(c.logo)){
    const img=node('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
    img.onload=()=>box.classList.add('loaded');img.onerror=()=>img.remove();
    img.src=c.logo;box.append(img);
@@ -141,7 +142,7 @@
   const id=params.get('id');el('retry').hidden=true;
   el('status').textContent='Caricamento dei club…';
   try{
-   const res=await fetch('./data.php?v=rose3'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
+   const res=await fetch('./data.php?v=rose3-crest2'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
    if(res.status===400||res.status===404){el('status').replaceChildren('Club non trovato. ',link('Tutti i club','./'));return;}
    if(!res.ok)throw Error();
    const data=await res.json();
