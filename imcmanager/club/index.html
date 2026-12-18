@@ -6,14 +6,14 @@
 <title>Club · IMC Manager</title>
 <meta name="description" content="Cerca i club di IMC Manager per nome, nazione, campionato e stadio. Consulta la capienza e le rose disponibili.">
 <link rel="stylesheet" href="../style.css?v=menu4">
-<link rel="stylesheet" href="./club.css?v=1">
+<link rel="stylesheet" href="./club.css?v=italia2627">
 <script defer src="../paesi.js?v=1"></script>
-<script defer src="./club.js?v=rose3-crest2"></script>
+<script defer src="./club.js?v=italia2627"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar">
 <a class="brand" href="/imcmanager/?v=menu4"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
-<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=menu4" aria-current="page">Club</a><a href="/imcmanager/player/?v=player3">Player</a><a href="/imcmanager/competizioni/?v=menu4">Competizioni</a><a href="/imcmanager/rose/?v=menu4">Rose club</a></nav>
+<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=italia2627" aria-current="page">Club</a><a href="/imcmanager/player/?v=player3">Player</a><a href="/imcmanager/competizioni/?v=italia2627">Competizioni</a><a href="/imcmanager/rose/?v=italia2627">Rose club</a></nav>
 </div></header>
 <main class="wrap">
 <p id="status" role="status">Caricamento dei club…</p>
@@ -27,7 +27,7 @@
  <div class="panel filters">
   <label>Cerca<input type="search" id="q" placeholder="Club, stadio o ID" autocomplete="off"></label>
   <label>Nazione<select id="paese"><option value="">Tutte le nazioni</option></select></label>
-  <label>Campionato<select id="lega"><option value="">Tutti i campionati</option><option value="nessuno">Senza campionato</option></select></label>
+  <label>Divisione<select id="lega"><option value="">Tutti i campionati</option><option value="nessuno">Senza campionato</option></select></label>
   <label>Rosa<select id="rosa"><option value="">Tutti i club</option><option value="si">Con rosa</option><option value="no">Senza rosa</option></select></label>
  </div>
  <div class="line"><strong id="count" role="status"></strong><button id="clear" type="button">Azzera filtri</button></div>
@@ -41,5 +41,5 @@
  <div id="detail"></div>
 </section>
 </main>
-<footer class="wrap">IMC Manager · Dati SoccerWiki</footer>
+<footer class="wrap">IMC Manager · Archivio IMC e SoccerWiki</footer>
 </body></html>

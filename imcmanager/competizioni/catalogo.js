@@ -11,6 +11,7 @@
  const collator=new Intl.Collator('it',{sensitivity:'base',numeric:true});
  const params=new URLSearchParams(location.search);
  const batch=30;
+ const version=byId('version');
  let type='',items=[],limit=batch;
  function node(tag,text,cls){
   const n=document.createElement(tag);
@@ -40,7 +41,7 @@
   for(const club of clubs){
    const row=node('li',null,matches(club)?'match':'');
    const entry=node('a');
-   entry.href='../club/?id='+club.id;
+   entry.href='../club/?v=italia2627&id='+club.id;
    entry.append(node('span',club.name),node('small',club.partial?'Rosa parziale ›':club.hasRoster?'Con rosa ›':'Senza rosa ›'));
    row.append(entry);
    list.append(row);
@@ -50,6 +51,7 @@
  function card(item){
   const box=node('details'),head=node('summary'),title=node('span',null,'title');
   title.append(node('strong',item.name),node('small',[kinds[item.type],item.place||scopes[item.scope]].join(' · ')));
+  if(item.code)title.append(node('small','Stagione 2026/2027','season'));
   const coverage=item.clubs.length+(item.clubs.length===1?' club associato · ':' club associati · ')+(item.rosters.length===1?'1 rosa':item.rosters.length+' rose');
   const extra=item.kind==='league'?coverage:item.year?'Dal '+item.year:'';
   if(item.kind==='league')title.append(node('small',coverage,'mobile-count'));
@@ -57,7 +59,11 @@
   const detail=node('div',null,'detail');
   const facts=[scopes[item.scope]];
   if(item.level)facts.push('Livello '+item.level);
-  if(item.teams)facts.push(item.teams+' squadre su SoccerWiki');
+  if(item.code){
+   facts.push(item.teams+' partecipanti');
+   const local=item.clubs.filter(c=>c.soccerwikiId===null).length;
+   if(local)facts.push(local+' con solo ID IMC');
+  }else if(item.teams)facts.push(item.teams+' squadre su SoccerWiki');
   if(item.year)facts.push('Fondazione '+item.year);
   detail.append(node('p',facts.join(' · ')));
   if(item.clubs.length){
@@ -73,18 +79,23 @@
   }else if(item.kind==='league'){
    detail.append(node('p','Nessun club associato al momento.'));
   }
-  const source=node('a','SoccerWiki · ID '+item.id+' ↗','source');
-  source.href='https://en.soccerwiki.org/'+(item.kind==='league'?'league.php?leagueid=':'cup.php?cupid=')+item.id;
+  const source=node('a',item.code?'Fonte stagione ↗':'SoccerWiki · ID '+item.id+' ↗','source');
+  source.href=item.code?item.source:'https://en.soccerwiki.org/'+(item.kind==='league'?'league.php?leagueid=':'cup.php?cupid=')+item.id;
   source.target='_blank';source.rel='noopener noreferrer';
+  if(item.code){
+   const directory=node('a','Vedi tutti i club ›','source');
+   directory.href='../club/?v=italia2627&lega='+encodeURIComponent(item.code);
+   detail.append(directory);
+  }
   detail.append(source);
-  if(item.kind==='league'&&type==='league'&&fold(search.value).replace(/^#/,'')===String(item.id))box.open=true;
+  if(item.kind==='league'&&type==='league'&&(fold(search.value).replace(/^#/,'')===String(item.id)||(item.code&&fold(search.value)===fold(item.name))))box.open=true;
   box.append(head,detail);
   return box;
  }
  function render(append=false){
   if(!append)limit=batch;
   const q=fold(search.value);
-  const filtered=items.filter(x=>(!country.value||x.countries.includes(country.value))&&
+  const filtered=items.filter(x=>(version.value==='sw'?!x.code:version.value==='2627'?!!x.code:!x.originalOnly)&&(!country.value||x.countries.includes(country.value))&&
    (!scope.value||x.scope===scope.value)&&(!q||(/^#?\d+$/.test(q)?String(x.id)===q.replace('#',''):x.key.includes(q))));
   for(const button of byId('types').children){
    button.setAttribute('aria-pressed',String(type===button.value));
@@ -98,16 +109,29 @@
   if(!rows.length)list.append(node('p','Nessuna competizione trovata. Prova a cambiare i filtri.','empty'));
   byId('more').hidden=rows.length<=limit;
   byId('count').textContent=rows.length===1?'1 competizione':rows.length+' competizioni';
-  byId('reset').disabled=!(type||q||country.value||scope.value);
+  byId('reset').disabled=!(type||q||country.value||scope.value||version.value!=='imc');
   const url=new URL(location.href);
-  for(const [key,value] of Object.entries({q:search.value,paese:country.value,ambito:scope.value,tipo:type})){
+  for(const [key,value] of Object.entries({q:search.value,paese:country.value,ambito:scope.value,tipo:type,archivio:version.value==='imc'?'':version.value})){
    if(value)url.searchParams.set(key,value);
    else url.searchParams.delete(key);
   }
   if(location.href!==url.href)history.replaceState(null,'',url);
   if(append)list.children[start]?.querySelector('summary')?.focus({preventScroll:true});
  }
- function init(data){
+ function init(data,divisions){
+  const originals=new Map(data.filter(i=>i.kind==='league').map(i=>[i.id,i]));
+  for(const d of divisions){
+   const parent=originals.get(d.leagueId);
+   if(!parent)continue;
+   parent.originalOnly=true;
+   data.push({...parent,...d,originalOnly:false,rosters:d.clubs.filter(c=>c.hasRoster)});
+  }
+  if(divisions.length){
+   // Obsolete Italian divisions remain searchable in the original import.
+   for(const id of [163,169])if(originals.has(id))originals.get(id).originalOnly=true;
+  }
+  if(['sw','2627'].includes(params.get('archivio')))version.value=params.get('archivio');
+  version.onchange=()=>{type='';country.value=scope.value=search.value='';render();};
   const codes=new Set();
   for(const item of data){
    item.countries.forEach(c=>codes.add(c));
@@ -142,7 +166,7 @@
   search.value=params.get('q')||'';
   search.oninput=country.onchange=scope.onchange=()=>render();
   byId('more').onclick=()=>{limit+=batch;render(true);};
-  byId('reset').onclick=()=>{type=country.value=scope.value=search.value='';render();search.focus();};
+  byId('reset').onclick=()=>{type=country.value=scope.value=search.value='';version.value='imc';render();search.focus();};
   render();
   byId('catalog').hidden=false;
   byId('status').hidden=true;
@@ -151,11 +175,11 @@
   byId('retry').hidden=true;
   byId('status').textContent='Caricamento delle competizioni…';
   try{
-   const response=await fetch('./data.php?v=rose3-logo3');
+   const response=await fetch('./data.php?v=italia2627');
    if(!response.ok)throw Error();
    const data=await response.json();
    if(!data.ok||!data.items?.length)throw Error();
-   init(data.items);
+   init(data.items,data.divisions||[]);
   }catch{
    byId('status').textContent='Il catalogo non è disponibile al momento.';
    byId('retry').hidden=false;

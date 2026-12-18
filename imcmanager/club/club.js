@@ -7,7 +7,7 @@
  const display=code=>globalThis.IMC_COUNTRIES[code]||code||'Nazione non indicata';
  const order=new Intl.Collator('it',{numeric:true,sensitivity:'base'});
  const batch=30;
- let leagues={};
+ let leagues={},divisions={};
  function node(tag,value,cls){
   const n=document.createElement(tag);
   if(value!=null)n.textContent=value;
@@ -26,7 +26,7 @@
   }
   return box;
  }
- const leagueName=c=>leagues[c.league]?.name||'Senza campionato';
+ const leagueName=c=>leagues[c.league]?.name||(c.seasonCovered?'Fuori dalle divisioni verificate':'Senza campionato');
  const seats=c=>c.capacity?fmt(c.capacity)+' posti':'Capienza non indicata';
  function size(c){
   if(!c.players)return c.away?'Solo prestiti in uscita':'Senza rosa';
@@ -43,6 +43,7 @@
   const venue=node('div',null,'venue');
   venue.append(node('span',c.stadium||'Stadio non indicato'),node('small',seats(c)));
   const league=node('span',leagueName(c),'division');
+  if(c.seasonDivision)league.prepend(node('small','Stagione 2026/2027','season'));
   a.append(identity,league,venue,node('span',size(c),c.players?'available':'pending'),node('span','›','arrow'));
   return a;
  }
@@ -51,7 +52,7 @@
   document.title=c.name+' · Club · IMC Manager';
   const header=node('div',null,'headline');
   const name=node('div');
-  name.append(node('p',display(c.country)+' · ID '+c.id,'eyebrow'),node('h1',c.name));
+  name.append(node('p',display(c.country)+(c.soccerwikiId===null?' · ID IMC ':' · ID ')+c.id,'eyebrow'),node('h1',c.name));
   header.append(emblem(c),name);
   const facts=node('dl',null,'panel facts');
   function fact(label,value){
@@ -59,14 +60,16 @@
    dd.append(value);group.append(node('dt',label),dd);facts.append(group);
   }
   fact('Nazione',display(c.country));
-  fact('Campionato',c.league?link(leagueName(c),'../competizioni/?tipo=league&q='+c.league):'Senza campionato');
+  if(c.seasonCovered)fact('Stagione 2026/2027',c.seasonDivision?link(leagueName(c),'../competizioni/?v=italia2627&archivio=2627&tipo=league&q='+encodeURIComponent(leagueName(c))):'Fuori dalle divisioni verificate');
+  fact('Campionato SoccerWiki',c.rawLeague?link(leagues[c.rawLeague].name,'../competizioni/?v=italia2627&archivio=sw&tipo=league&q='+c.rawLeague):'—');
+  if(c.soccerwikiId===null)fact('ID SoccerWiki','—');
   fact('Stadio',c.stadium||'Non indicato');
   fact('Capienza',c.capacity?fmt(c.capacity)+' posti':'Non indicata');
   const roster=node('div',null,'panel squad');
   const status=node('div');
   status.append(node('h2','Rosa'),node('span',size(c)));
   roster.append(status);
-  if(c.players||c.away)roster.append(link(c.players?'Vedi rosa →':'Vedi prestiti →','../rose/?club='+c.id,'primary'));
+  if(c.players||c.away||c.seasonDivision)roster.append(link(c.players||!c.away?'Vedi rosa →':'Vedi prestiti →','../rose/?v=italia2627&club='+c.id,'primary'));
   el('detail').replaceChildren(header,facts,roster);
   el('profile').hidden=false;
  }
@@ -90,7 +93,7 @@
    const label=id=>leagues[id].name+' · '+display(leagues[id].country);
    for(const id of [...relevant].sort((a,b)=>order.compare(label(a),label(b))||a-b))opts.push(new Option(label(id),id));
    league.replaceChildren(...opts);
-   if(value==='nessuno'||relevant.has(Number(value)))league.value=value;
+   if(value==='nessuno'||relevant.has(Number(value))||relevant.has(value))league.value=value;
   }
   leagueOptions(params.get('lega'));
   q.value=params.get('q')||'';
@@ -142,12 +145,20 @@
   const id=params.get('id');el('retry').hidden=true;
   el('status').textContent='Caricamento dei club…';
   try{
-   const res=await fetch('./data.php?v=rose3-crest2'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
+   const res=await fetch('./data.php?v=italia2627'+(id===null?'':'&id='+encodeURIComponent(id)),{signal:AbortSignal.timeout(20000)});
    if(res.status===400||res.status===404){el('status').replaceChildren('Club non trovato. ',link('Tutti i club','./'));return;}
    if(!res.ok)throw Error();
    const data=await res.json();
    if(!data.ok||!data.clubs?.length)throw Error();
-   leagues=data.leagues;
+   divisions=data.divisions||{};
+   leagues={...data.leagues,...divisions};
+   const byLeague=new Map(Object.values(divisions).filter(d=>d.level<4).map(d=>[String(d.leagueId),d.code]));
+   if(byLeague.has(params.get('lega')))params.set('lega',byLeague.get(params.get('lega')));
+   for(const c of data.clubs){
+    c.rawLeague=c.league;
+    if(c.seasonCovered)c.league=c.seasonDivision;
+    if(c.seasonName){c.alias=[c.name,c.alias].join(' ');c.name=c.seasonName;}
+   }
    if(id===null)directory(data.clubs);else profile(data.clubs[0]);
    el('status').hidden=true;
   }catch{

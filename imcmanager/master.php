@@ -34,3 +34,26 @@ function imcm_crest(int $id, ?string $source): ?string {
     }
     return $source;
 }
+
+// Internal club_id is used for navigation. A local club can have no external ID.
+function imcm_season(PDO $db): array {
+    $groups = $entries = $mapped = [];
+    $sql = "SELECT d.division_id,d.label,d.country_code,d.tier,d.group_code,d.league_id,
+                   d.source_url,d.team_count,e.club_id,e.display_name,c.soccerwiki_club_id
+            FROM imcm_season_divisions d
+            JOIN imcm_season_entries e ON e.division_id=d.division_id AND e.season=d.season
+            JOIN imcm_club_directory c ON c.club_id=e.club_id
+            WHERE d.season='2026/2027' ORDER BY d.country_code,d.tier,d.group_code,e.display_name";
+    foreach ($db->query($sql) as $r) {
+        $key=$r['division_id'];
+        $id=(int)$r['club_id'];
+        $league=(int)$r['league_id'];
+        $mapped[$league]=true;
+        $groups[$key]??=['code'=>$key,'name'=>$r['label'],'leagueId'=>$league,
+            'level'=>(int)$r['tier'],'group'=>$r['group_code'],'country'=>$r['country_code'],
+            'teams'=>(int)$r['team_count'],'source'=>$r['source_url']];
+        $entries[$id]=['division'=>$key,'name'=>$r['display_name'],
+            'soccerwikiId'=>$r['soccerwiki_club_id']===null?null:(int)$r['soccerwiki_club_id']];
+    }
+    return [$groups,$entries,$mapped];
+}

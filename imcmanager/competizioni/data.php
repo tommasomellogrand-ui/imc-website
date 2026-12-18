@@ -35,6 +35,18 @@ try {
             $rosters[$league][] = ['id'=>$id,'name'=>$names[$id]??$club['name']];
         }
     }
+    [$divisions,$entries]=imcm_season($pdo);
+    $withPlayers=[];
+    foreach ($pdo->query("SELECT c.club_id,c.squad_synced_at FROM imcm_club_directory c
+        JOIN (SELECT DISTINCT club_id FROM imcm_players WHERE status='ACTIVE') p ON p.club_id=c.soccerwiki_club_id
+        WHERE c.stagione_2026_2027 IS NOT NULL") as $c) {
+        $withPlayers[(int)$c['club_id']]=(bool)$c['squad_synced_at'];
+    }
+    foreach ($entries as $id=>$entry) {
+        $divisions[$entry['division']]['clubs'][]=['id'=>$id,'name'=>$entry['name'],
+            'soccerwikiId'=>$entry['soccerwikiId'],'hasRoster'=>isset($withPlayers[$id]),
+            'partial'=>isset($withPlayers[$id])&&!$withPlayers[$id]];
+    }
     // The catalog includes competitions outside the career selection.
     $rows = $pdo->query("SELECT soccerwiki_kind,soccerwiki_id,name,country_codes,country_code,
         type,scope,division_level,teams_count,founded_year,logo_url FROM imcm_competitions ORDER BY competition_id");
@@ -68,7 +80,7 @@ try {
     }
     $pdo->commit();
     if (!$items) throw new RuntimeException('Empty catalog');
-    respond(['ok'=>true,'items'=>$items]);
+    respond(['ok'=>true,'items'=>$items,'season'=>'2026/2027','divisions'=>array_values($divisions)]);
 } catch (Throwable $e) {
     error_log('IMC Manager competition directory unavailable at line '.$e->getLine());
     respond(['ok'=>false],503);

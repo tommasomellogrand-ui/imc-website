@@ -6,21 +6,26 @@
 <title>Competizioni · IMC Manager</title>
 <meta name="description" content="Cerca campionati, coppe e supercoppe di SoccerWiki per paese e ambito. Esplora le rose pubblicate su IMC Manager.">
 <link rel="stylesheet" href="../style.css?v=menu4">
-<link rel="stylesheet" href="./catalogo.css?v=3">
+<link rel="stylesheet" href="./catalogo.css?v=italia2627">
 <script defer src="../paesi.js?v=1"></script>
-<script defer src="./catalogo.js?v=rose3-logo3"></script>
+<script defer src="./catalogo.js?v=italia2627"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar">
 <a class="brand" href="/imcmanager/?v=menu4"><span class="mark">IMC</span><strong>IMC Manager</strong></a>
-<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=menu4">Club</a><a href="/imcmanager/player/?v=player3">Player</a><a href="/imcmanager/competizioni/?v=menu4" aria-current="page">Competizioni</a><a href="/imcmanager/rose/?v=menu4">Rose club</a></nav>
+<nav class="site-nav" aria-label="IMC Manager"><a href="/imcmanager/?v=menu4">Home</a><a href="/imcmanager/club/?v=italia2627">Club</a><a href="/imcmanager/player/?v=player3">Player</a><a href="/imcmanager/competizioni/?v=italia2627" aria-current="page">Competizioni</a><a href="/imcmanager/rose/?v=italia2627">Rose club</a></nav>
 </div></header>
 <main class="wrap">
-<div class="intro"><p class="eyebrow">CATALOGO SOCCERWIKI</p><h1>Competizioni</h1></div>
+<div class="intro"><p class="eyebrow">IMC MANAGER</p><h1>Competizioni</h1></div>
 <p id="status" role="status">Caricamento delle competizioni…</p>
 <button type="button" id="retry" hidden>Riprova</button>
 <noscript>Attiva JavaScript per consultare le competizioni.</noscript>
 <section id="catalog" hidden aria-label="Catalogo delle competizioni">
+ <label class="version">Archivio<select id="version">
+ <option value="imc">IMC · Stagione 2026/2027 e altre competizioni</option>
+ <option value="2627">Stagione 2026/2027 · Divisioni verificate</option>
+ <option value="sw">SoccerWiki · Importazione originale</option>
+ </select></label>
  <div id="types" role="group" aria-label="Tipo di competizione"></div>
  <div class="filters">
   <label>Cerca<input type="search" id="search" placeholder="Competizione, club, paese o ID" autocomplete="off"></label>

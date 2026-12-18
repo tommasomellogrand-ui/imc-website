@@ -24,12 +24,12 @@ try {
     $db = imcm_db();
     $db->beginTransaction();
     // Membership follows the current club. The sync timestamp describes coverage only.
-    $summary = "SELECT c.soccerwiki_club_id id,c.name,c.logo_url,c.squad_synced_at updated,
+    $summary = "SELECT c.club_id id,c.soccerwiki_club_id,c.name,c.logo_url,c.squad_synced_at updated,
                 c.country_code,c.stadium_name,c.stadium_capacity,l.soccerwiki_id lid,
                 l.name league,l.country_code league_country,
                 COALESCE(p.total,0) total,COALESCE(p.loans,0) loans,p.average,
                 COALESCE(p.distinct_ids,0) distinct_ids
-                FROM imcm_clubs c
+                FROM imcm_club_directory c
                 LEFT JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
                 LEFT JOIN (
                     SELECT club_id,COUNT(soccerwiki_player_id) total,COUNT(parent_club_id) loans,
@@ -37,9 +37,10 @@ try {
                     FROM imcm_players WHERE status='ACTIVE'"
                 .($one ? " AND club_id=?" : "")
                 ." GROUP BY club_id) p ON p.club_id=c.soccerwiki_club_id"
-                .($one ? " WHERE c.soccerwiki_club_id=?" : "");
+                .($one ? " WHERE c.club_id=?" : "");
     $stmt=$db->prepare($summary);
     $stmt->execute($one?[$id,$id]:[]);
+    [$divisions,$seasonEntries,$covered]=imcm_season($db);
     $clubs=[];
     $linked=0;
     $leagues=[];
@@ -49,13 +50,15 @@ try {
         if ($lid!==null) $leagues[$lid]=['name'=>$row['league'],'country'=>$row['league_country']];
         if ($row['distinct_ids']!=$row['total']) throw new RuntimeException('Roster mismatch');
         $linked+=(int)$row['total'];
-        $club=['id'=>$cid,'name'=>$names[$cid]??$row['name'],'official'=>$row['name'],
+        $club=['id'=>$cid,'soccerwikiId'=>$row['soccerwiki_club_id']===null?null:(int)$row['soccerwiki_club_id'],
+            'seasonDivision'=>$seasonEntries[$cid]['division']??null,'seasonName'=>$seasonEntries[$cid]['name']??null,
+            'seasonCovered'=>isset($covered[$lid])||isset($seasonEntries[$cid]),'name'=>$seasonEntries[$cid]['name']??$names[$cid]??$row['name'],'official'=>$row['name'],
             'leagueId'=>$lid,'country'=>$row['country_code'],
             'logo'=>imcm_crest($cid,$row['logo_url']),
             'updated'=>$row['updated']?substr($row['updated'],0,10):null,
             'total'=>(int)$row['total'],'loans'=>(int)$row['loans'],
             'average'=>$row['average']===null?null:(float)$row['average']];
-        if ($one) $club+=['league'=>$row['league'],'stadium'=>$row['stadium_name'],
+        if ($one) $club+=['league'=>($club['seasonCovered']?($divisions[$club['seasonDivision']]['name']??'Fuori dalle divisioni verificate'):$row['league']),'stadium'=>$row['stadium_name'],
             'capacity'=>$row['stadium_capacity']?(int)$row['stadium_capacity']:null];
         $clubs[$cid]=$club;
     }
@@ -66,7 +69,7 @@ try {
         if ((int)$counts['total']!==(int)$counts['ids'] || (int)$counts['linked']!==$linked)
             throw new RuntimeException('Membership mismatch');
         $db->commit();
-        respond(['ok'=>true,'clubs'=>array_values($clubs),'leagues'=>(object)$leagues,
+        respond(['ok'=>true,'clubs'=>array_values($clubs),'leagues'=>(object)$leagues,'divisions'=>(object)$divisions,
             'summary'=>['players'=>(int)$counts['total'],'linked'=>$linked,'unlinked'=>(int)$counts['total']-$linked,
                         'loans'=>(int)$counts['loans']]]);
     }

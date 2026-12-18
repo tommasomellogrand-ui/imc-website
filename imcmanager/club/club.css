@@ -73,3 +73,4 @@ button:disabled,#clear:disabled{opacity:.5;cursor:default}
  .facts{gap:1.2rem .8rem}.facts dd{font-size:.99rem}
  #pages button{font-size:.84rem;padding:.55rem .65rem}
 }
+.club-row .season{margin:0 0 .1rem;color:var(--green);font-size:.76rem;font-weight:650}

@@ -9,7 +9,7 @@
  }
  function link(name,id,cls){
   const a=node('a',name,cls);
-  a.href='?club='+id;
+  a.href='?v=italia2627&club='+id;
   return a;
  }
  const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -40,7 +40,14 @@
   }
   a.append(node('span','›','arrow'));return a;
  }
- function directory(clubs,leagues){
+ function directory(clubs,leagues,divisions={}){
+  const remap=new Map();
+  for(const d of Object.values(divisions)){
+   delete leagues[d.leagueId];
+   leagues[d.code]=d;
+   if(d.level<4)remap.set(String(d.leagueId),d.code);
+  }
+  for(const c of clubs)if(c.seasonCovered)c.leagueId=c.seasonDivision;
   const count=clubs.filter(c=>c.total).length;
   const total=clubs.reduce((sum,c)=>sum+c.total,0);
   const number=n=>n.toLocaleString('it-IT');
@@ -54,6 +61,7 @@
   const params=new URLSearchParams(location.search);
   const previous={ita:51,ita2:52,ger:39,ger2:40,fra:36,fra2:37,esp:89,esp2:90,eng:28,eng2:29};
   if(Object.hasOwn(previous,params.get('division')))params.set('division',previous[params.get('division')]);
+  if(remap.has(params.get('division')))params.set('division',remap.get(params.get('division')));
   for(const key of controls)el(key).value=params.get(key)||'';
   const sections=new Map();
   for(const c of clubs){
@@ -112,7 +120,8 @@
   }
   for(const key of controls)el(key).oninput=draw;
   el('more').onclick=more;
-  el('clear').onclick=()=>{for(const key of controls)el(key).value='';draw();};
+  el('clear').onclick=()=>{if(remap.has(params.get('division')))params.set('division',remap.get(params.get('division')));
+  for(const key of controls)el(key).value='';draw();};
   el('directory').hidden=false;draw();
  }
  function role(p){
@@ -151,7 +160,7 @@
   el('competition').textContent=[nation(c.country),c.league||'Senza campionato'].filter(Boolean).join(' · ');
   el('club-name').textContent=c.name;
   const details=node('a','Scheda club →','back');
-  details.href='../club/?id='+c.id;
+  details.href='../club/?v=italia2627&id='+c.id;
   el('venue').after(details);
   el('badge').append(picture(c.logo,c.name,'crest'));
   el('venue').textContent=[c.stadium,c.capacity?c.capacity.toLocaleString('it-IT')+' posti':null].filter(Boolean).join(' · ');
@@ -172,12 +181,12 @@
  }
  async function start(){
   const club=new URLSearchParams(location.search).get('club');
-  const res=await fetch('./data.php?v=rose3-crest2'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
+  const res=await fetch('./data.php?v=italia2627'+(club!==null?'&club='+encodeURIComponent(club):''),{signal:AbortSignal.timeout(15000)});
   if(res.status===404){el('status').replaceChildren('Club non presente. ',linkBack());return;}
   if(!res.ok)throw Error();
   const data=await res.json();
   if(!data.ok)throw Error();
-  if(club===null)directory(data.clubs,data.leagues);else profile(data);
+  if(club===null)directory(data.clubs,data.leagues,data.divisions);else profile(data);
   el('status').hidden=true;
  }
  function linkBack(){const a=node('a','Tutte le squadre');a.href='./';return a;}
