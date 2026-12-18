@@ -42,6 +42,7 @@
  }
  function directory(clubs,leagues,divisions={}){
   const remap=new Map();
+  if(divisions['FRA-2627-4C'])delete leagues[360];
   for(const d of Object.values(divisions)){
    delete leagues[d.leagueId];
    leagues[d.code]=d;

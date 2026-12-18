@@ -126,6 +126,8 @@
    parent.originalOnly=true;
    data.push({...parent,...d,originalOnly:false,rosters:d.clubs.filter(c=>c.hasRoster)});
   }
+  // The old French fourth group exists only in the SoccerWiki archive.
+  if(divisions.some(d=>d.code==='FRA-2627-4C')&&originals.has(360))originals.get(360).originalOnly=true;
   if(divisions.length){
    // Obsolete Italian divisions remain searchable in the original import.
    for(const id of [163,169])if(originals.has(id))originals.get(id).originalOnly=true;

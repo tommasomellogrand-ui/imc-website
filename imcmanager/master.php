@@ -55,5 +55,7 @@ function imcm_season(PDO $db): array {
         $entries[$id]=['division'=>$key,'name'=>$r['display_name'],
             'soccerwikiId'=>$r['soccerwiki_club_id']===null?null:(int)$r['soccerwiki_club_id']];
     }
+    // The former National 2 group D has no fourth-tier equivalent in 2026/27.
+    if (isset($groups['FRA-2627-4C'])) $mapped[360]=true;
     return [$groups,$entries,$mapped];
 }
