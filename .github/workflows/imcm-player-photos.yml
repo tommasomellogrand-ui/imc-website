@@ -56,7 +56,7 @@ jobs:
           ctx=ssl.create_default_context()
           ctx.check_hostname=False
           def connect():
-              ftp=FTP_TLS(context=ctx,timeout=25)
+              ftp=FTP_TLS(context=ctx,timeout=80)
               ftp.connect('ftp.italianmastersclub.it',21)
               ftp.auth()
               dns=[v.lower() for t,v in ftp.sock.getpeercert().get('subjectAltName',[]) if t=='DNS']
@@ -70,8 +70,8 @@ jobs:
           import sys
           part=int(sys.argv[1])
           assert 1<=part<=10
-          limit=5000
-          batch="next-5000-002"
+          limit=10000
+          batch="next-10000-003"
           start=time.monotonic()
           index='database/IMCM_PlayerPhotos.sqlite'
           def read(ftp,path):
@@ -134,37 +134,42 @@ jobs:
               checked_at TEXT, PRIMARY KEY(batch,seq), UNIQUE(batch,player_id))""")
           n=db.execute('SELECT count(*) FROM photo_checks WHERE batch=?',(batch,)).fetchone()[0]
           if n==0:
-              assert part==1 and len(done)==1100
+              assert part==1 and len(done)==5835
+              prior=done.union(r[0] for r in db.execute('SELECT player_id FROM photo_checks WHERE checked_at IS NOT NULL'))
+              assert len(prior)==6100
+              assert db.execute('SELECT count(*) FROM photo_checks WHERE result IS NULL').fetchone()==(0,)
               selected={}
               page=1
               def catalog(n):
                   return get(base+'player/data.php?status=ALL&pagina='+str(n)+'&photos='+key,True)
-              with ThreadPoolExecutor(max_workers=4) as readers:
+              with ThreadPoolExecutor(max_workers=6) as readers:
                   while len(selected)<limit:
-                      for data in readers.map(catalog,range(page,page+8)):
+                      for data in readers.map(catalog,range(page,page+12)):
                           if page==1: print('PHOTO_CENSUS',data['matches'],'in SQLite, indexed',len(done),flush=True)
                           assert data['page']==page and data['ok']
                           for p in data['players']:
                               i=p['id']
                               assert type(i)==int and i>0
-                              if i not in done: selected[i]=p
+                              if i not in prior: selected[i]=p
                               if len(selected)==limit: break
                           if len(selected)==limit: break
                           assert page<data['pages']
                           page+=1
-              assert len(selected)==5000 and not done.intersection(selected)
+              assert len(selected)==limit and not prior.intersection(selected)
               with db:
                   db.executemany('INSERT INTO photo_checks(batch,seq,player_id,status,source) VALUES(?,?,?,?,?)',[(batch,j,i,p['status'],p['image']) for j,(i,p) in enumerate(selected.items(),1)])
               read_before=old
               old=db.serialize()
               db=checkpoint(old,read_before)
           else:
-              assert n==5000
-          lo=500*(part-1)
+              assert n==limit
+          assert db.execute('SELECT count(distinct player_id) FROM photo_checks WHERE batch=?',(batch,)).fetchone()==(limit,)
+          assert db.execute('SELECT count(*) FROM photo_checks c JOIN photo_checks old ON old.player_id=c.player_id WHERE c.batch=? AND old.batch<>?',(batch,batch)).fetchone()==(0,)
+          lo=1000*(part-1)
           def block(conn):
-              return conn.execute('SELECT player_id,status,source,result FROM photo_checks WHERE batch=? AND seq>? AND seq<=? ORDER BY seq',(batch,lo,lo+500)).fetchall()
+              return conn.execute('SELECT player_id,status,source,result FROM photo_checks WHERE batch=? AND seq>? AND seq<=? ORDER BY seq',(batch,lo,lo+1000)).fetchall()
           rows=block(db)
-          assert len(rows)==500 and len({r[0] for r in rows})==500
+          assert len(rows)==1000 and len({r[0] for r in rows})==1000
           if all(r[3] for r in rows):
               assert all((i in done)==(outcome=='saved') for i,_,_,outcome in rows)
               print('ALREADY_VERIFIED',part,collections.Counter(r[3] for r in rows))
@@ -194,7 +199,7 @@ jobs:
               except Exception as e:
                   print('PHOTO_REVIEW',i,type(e).__name__,str(e)[:50],flush=True)
                   return 'unavailable'
-          with ThreadPoolExecutor(max_workers=8) as pool:
+          with ThreadPoolExecutor(max_workers=12) as pool:
               results=list(pool.map(convert,selected.items()))
           hashes=collections.Counter(r[0][4] for r in results if isinstance(r,tuple))
           issues={}
@@ -213,7 +218,7 @@ jobs:
                   else:
                       del issues[i]
                       files.append(r)
-          assert len(files)+len(issues)==500
+          assert len(files)+len(issues)==1000
           assert sum(reason=='unavailable' for reason in issues.values())<8, 'Temporary CDN failure'
           def pathof(row): return prefix+str(row[0][0])+'.webp'
           def upload(chunk):
@@ -283,7 +288,7 @@ jobs:
                   subprocess.run(['php','-l',str(script)],check=True,stdout=subprocess.DEVNULL)
                   (Path(work)/prefix).mkdir(parents=True)
                   script.write_text(source.replace('php://input','php://stdin'))
-                  env=dict(os.environ,REQUEST_METHOD='POST',HTTP_X_IMCM_PHOTO=auth,CONTENT_LENGTH=str(len(content)))
+                  env=dict(REQUEST_METHOD='POST',HTTP_X_IMCM_PHOTO=auth,CONTENT_LENGTH=str(len(content)))
                   assert subprocess.run(['php',str(script)],env=env,input=content,capture_output=True,check=True).stdout==digest(content).encode()
                   assert all((Path(work)/pathof(row)).read_bytes()==row[1] for row in batch_files)
               name='imcm-photos-'+secrets.token_hex(20)+'.php'
@@ -322,7 +327,7 @@ jobs:
                       print('PHOTO_RETRY',part,type(e).__name__,str(e)[:70],flush=True)
                       if workers==1: raise
                       time.sleep(4)
-          with ThreadPoolExecutor(max_workers=8) as pool:
+          with ThreadPoolExecutor(max_workers=16) as pool:
               list(pool.map(verify,files))
           sizes={r[0][0]:r[2] for r in files}
           with db:
@@ -334,62 +339,99 @@ jobs:
           assert block(check)==block(db) and all(r[3] for r in block(check))
           for record,b,_ in files:
               assert check.execute('SELECT source_url,local_path,webp_sha256,bytes FROM player_photos WHERE soccerwiki_player_id=?',(record[0],)).fetchone()==(selected[record[0]]['image'],record[2],digest(b),len(b))
-          print('PHOTO_CHECK',part,'checked',len(selected),'saved',len(files),'total',len(all_ids(check)),'source_bytes',sum(sizes.values()),'webp_bytes',sum(len(r[1]) for r in files),'issues',issues,'seconds',round(time.monotonic()-start,1),flush=True)
+          if any(v!='absent' for v in issues.values()):
+              print('PHOTO_REVIEW_IDS',[(i,v) for i,v in issues.items() if v!='absent'])
+          print('PHOTO_CHECK',part,'checked',len(selected),'saved',len(files),'total',len(all_ids(check)),'source_bytes',sum(sizes.values()),'webp_bytes',sum(len(r[1]) for r in files),'issues',dict(collections.Counter(issues.values())),'seconds',round(time.monotonic()-start,1),flush=True)
+          if os.environ.get('GITHUB_OUTPUT'):
+              with open(os.environ['GITHUB_OUTPUT'],'a') as report:
+                  print('counts='+str(len(files))+' saved / '+str(len(issues))+' skipped / '+str(len(all_ids(check)))+' in archive',file=report)
           if part==10:
-              assert check.execute('select count(distinct player_id) from photo_checks where batch=? and checked_at is not null',(batch,)).fetchone()==(5000,)
+              assert check.execute('select count(distinct player_id) from photo_checks where batch=? and checked_at is not null',(batch,)).fetchone()==(limit,)
               totals=check.execute("""SELECT count(*),sum(result='saved'),sum(source_bytes),sum(p.bytes),count(distinct p.webp_sha256)
                   FROM photo_checks c LEFT JOIN player_photos p ON p.soccerwiki_player_id=c.player_id WHERE c.batch=?""",(batch,)).fetchone()
-              assert totals[1]==totals[4]==len(all_ids(check))-1100
+              assert totals[1]==totals[4]==len(all_ids(check))-5835
+              complete=all_ids(check).union(r[0] for r in check.execute('SELECT player_id FROM photo_checks WHERE checked_at IS NOT NULL'))
+              assert len(complete)==16100
               print('PHOTO_FINAL',totals,'archive',check.execute('select count(*),sum(bytes) from player_photos').fetchone(),'statuses',check.execute('select status,result,count(*) from photo_checks where batch=? group by status,result',(batch,)).fetchall())
           PY
           python3 -m py_compile "$RUNNER_TEMP/portraits.py"
-      - name: Verify 500 of 5000 players
+      - name: Verify 1000 of 10000 players
+        id: part1
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 1
-      - name: Verify 1000 of 5000 players
+      - name: Checkpoint 1 - ${{ steps.part1.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 1"
+      - name: Verify 2000 of 10000 players
+        id: part2
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 2
-      - name: Verify 1500 of 5000 players
+      - name: Checkpoint 2 - ${{ steps.part2.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 2"
+      - name: Verify 3000 of 10000 players
+        id: part3
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 3
-      - name: Verify 2000 of 5000 players
+      - name: Checkpoint 3 - ${{ steps.part3.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 3"
+      - name: Verify 4000 of 10000 players
+        id: part4
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 4
-      - name: Verify 2500 of 5000 players
+      - name: Checkpoint 4 - ${{ steps.part4.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 4"
+      - name: Verify 5000 of 10000 players
+        id: part5
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 5
-      - name: Verify 3000 of 5000 players
+      - name: Checkpoint 5 - ${{ steps.part5.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 5"
+      - name: Verify 6000 of 10000 players
+        id: part6
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 6
-      - name: Verify 3500 of 5000 players
+      - name: Checkpoint 6 - ${{ steps.part6.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 6"
+      - name: Verify 7000 of 10000 players
+        id: part7
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 7
-      - name: Verify 4000 of 5000 players
+      - name: Checkpoint 7 - ${{ steps.part7.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 7"
+      - name: Verify 8000 of 10000 players
+        id: part8
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 8
-      - name: Verify 4500 of 5000 players
+      - name: Checkpoint 8 - ${{ steps.part8.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 8"
+      - name: Verify 9000 of 10000 players
+        id: part9
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 9
-      - name: Verify 5000 of 5000 players
+      - name: Checkpoint 9 - ${{ steps.part9.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 9"
+      - name: Verify 10000 of 10000 players
+        id: part10
         env:
           ARUBA_FTP_USERNAME: ${{ secrets.ARUBA_FTP_USERNAME }}
           ARUBA_FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
         run: python3 -u "$RUNNER_TEMP/portraits.py" 10
+      - name: Checkpoint 10 - ${{ steps.part10.outputs.counts }}
+        run: echo "Verified SQLite checkpoint 10"
