@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 function respond(array $body, int $status = 200): never {
     http_response_code($status);
-    header($status === 200 ? 'Cache-Control: public, max-age=120' : 'Cache-Control: no-store');
+    header($status === 200 ? 'Cache-Control: public, max-age=60' : 'Cache-Control: no-store');
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     exit;
 }
@@ -21,15 +21,22 @@ try {
         PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
     // Only link rosters that are published in the club directory.
     $names = array_flip(json_decode(file_get_contents(__DIR__.'/../rose/clubs.json'),true,512,JSON_THROW_ON_ERROR));
-    $rosters = [];
+    $rosters = $members = [];
     $pdo->beginTransaction();
-    $clubs = $pdo->query("SELECT c.soccerwiki_club_id, c.league_id FROM imcm_clubs c
-        WHERE c.squad_synced_at IS NOT NULL AND c.league_id IS NOT NULL
-        AND EXISTS (SELECT 1 FROM imcm_players p WHERE p.club_id=c.soccerwiki_club_id)
-        ORDER BY c.name");
+    $clubs = $pdo->query("SELECT c.soccerwiki_club_id, c.league_id, c.name,
+        (c.squad_synced_at IS NOT NULL AND EXISTS (
+            SELECT 1 FROM imcm_players p WHERE p.club_id=c.soccerwiki_club_id
+        )) AS has_roster
+        FROM imcm_clubs c
+        JOIN imcm_competitions l ON l.soccerwiki_kind='league' AND l.soccerwiki_id=c.league_id
+        ORDER BY c.name,c.soccerwiki_club_id");
     foreach ($clubs as $club) {
         $id = (int)$club['soccerwiki_club_id'];
-        if (isset($names[$id])) $rosters[(int)$club['league_id']][] = ['id'=>$id,'name'=>$names[$id]];
+        $league = (int)$club['league_id'];
+        $members[$league][] = ['id'=>$id,'name'=>$club['name'],'hasRoster'=>(bool)$club['has_roster']];
+        if ($club['has_roster'] && isset($names[$id])) {
+            $rosters[$league][] = ['id'=>$id,'name'=>$names[$id]];
+        }
     }
     // The catalog includes competitions outside the career selection.
     $rows = $pdo->query("SELECT soccerwiki_kind,soccerwiki_id,name,country_codes,country_code,
@@ -44,6 +51,7 @@ try {
             'type'=>$row['type'],'scope'=>$row['scope'],'level'=>(int)$row['division_level'] ?: null,
             'teams'=>(int)$row['teams_count'] ?: null,'year'=>(int)$row['founded_year'] ?: null,
             'logo'=>$row['logo_url'],
+            'clubs'=>$row['soccerwiki_kind']==='league' ? ($members[$id] ?? []) : [],
             'rosters'=>$row['soccerwiki_kind']==='league' ? ($rosters[$id] ?? []) : []
         ];
     }

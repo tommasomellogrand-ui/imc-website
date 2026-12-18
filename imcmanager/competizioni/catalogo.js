@@ -67,25 +67,50 @@
   }
   return box;
  }
+ function clubList(item,q){
+  const list=node('ul',null,'clubs');
+  const matches=c=>!!q&&!/^#?\d+$/.test(q)&&c.key.includes(q);
+  const clubs=item.clubs.slice().sort((a,b)=>Number(matches(b))-Number(matches(a))||collator.compare(a.name,b.name));
+  for(const club of clubs){
+   const row=node('li',null,matches(club)?'match':'');
+   const entry=node(club.published?'a':'div');
+   entry.append(node('span',club.name));
+   if(club.published){
+    entry.href='../rose/?club='+club.id;
+    entry.append(node('small','Vedi rosa →'));
+   }else{
+    entry.append(node('small',club.hasRoster?'Rosa importata':'Senza rosa'));
+   }
+   row.append(entry);
+   list.append(row);
+  }
+  return list;
+ }
  function card(item){
   const box=node('details'),head=node('summary'),title=node('span',null,'title');
   title.append(node('strong',item.name),node('small',[kinds[item.type],item.place||scopes[item.scope]].join(' · ')));
-  const extra=item.teams?item.teams+' squadre':item.year?'Dal '+item.year:'';
+  const coverage=item.clubs.length+(item.clubs.length===1?' club associato · ':' club associati · ')+(item.rosters.length===1?'1 rosa':item.rosters.length+' rose');
+  const extra=item.kind==='league'?coverage:item.year?'Dal '+item.year:'';
+  if(item.kind==='league')title.append(node('small',coverage,'mobile-count'));
   head.append(emblem(item),title,node('span',extra,'extra'));
   const detail=node('div',null,'detail');
   const facts=[scopes[item.scope]];
   if(item.level)facts.push('Livello '+item.level);
-  if(item.teams)facts.push(item.teams+' squadre');
+  if(item.teams)facts.push(item.teams+' squadre su SoccerWiki');
   if(item.year)facts.push('Fondazione '+item.year);
   detail.append(node('p',facts.join(' · ')));
-  if(item.rosters.length){
-   const links=node('div',null,'clubs');
-   detail.append(node('strong','Rose disponibili ('+item.rosters.length+')'),links);
-   for(const club of item.rosters){
-    const link=node('a',club.name);
-    link.href='../rose/?club='+club.id;
-    links.append(link);
+  if(item.clubs.length){
+   const q=fold(search.value);
+   const area=node('div');
+   detail.append(node('strong','Club associati ('+item.clubs.length+')'),area);
+   const populate=()=>{if(!area.firstElementChild)area.append(clubList(item,q));};
+   box.ontoggle=()=>{if(box.open)populate();};
+   if(q&&!/^#?\d+$/.test(q)&&!item.label.includes(q)&&item.clubs.some(c=>c.key.includes(q))){
+    populate();
+    box.open=true;
    }
+  }else if(item.kind==='league'){
+   detail.append(node('p','Nessun club associato al momento.'));
   }
   const source=node('a','SoccerWiki · ID '+item.id+' ↗','source');
   source.href='https://en.soccerwiki.org/'+(item.kind==='league'?'league.php?leagueid=':'cup.php?cupid=')+item.id;
@@ -125,7 +150,14 @@
   for(const item of data){
    item.countries.forEach(c=>codes.add(c));
    item.place=item.countries.map(display).join(', ');
-   item.key=fold([item.name,item.place,...item.countries].join(' '));
+   item.label=fold([item.name,item.place,...item.countries].join(' '));
+   const published=new Map(item.rosters.map(c=>[c.id,c.name]));
+   item.clubs??=item.rosters;
+   for(const c of item.clubs){
+    c.published=published.has(c.id);
+    c.key=fold([c.name,published.get(c.id)].join(' '));
+   }
+   item.key=[item.label,...item.clubs.map(c=>c.key)].join('\n');
   }
   // Lead with Italy, then cross-border tournaments and the other countries.
   const rank=x=>x.countries.includes('ITA')?0:x.countries.length?2:1;
@@ -157,7 +189,7 @@
   byId('retry').hidden=true;
   byId('status').textContent='Caricamento delle competizioni…';
   try{
-   const response=await fetch('./data.php');
+   const response=await fetch('./data.php?v=2');
    if(!response.ok)throw Error();
    const data=await response.json();
    if(!data.ok||!data.items?.length)throw Error();

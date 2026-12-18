@@ -28,10 +28,18 @@ summary:hover strong,details[open] summary strong,a{color:var(--green)}
 .empty{margin:1.5rem}
 .detail{margin:0 1.25rem .75rem 5.15rem;font-size:.92rem}
 .detail p{margin:0 0 .75rem;line-height:1.6}
-.clubs{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
-.clubs a,.source{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:.2em}
-.clubs a{border:1px solid var(--line);border-radius:.6rem;padding:.45rem .8rem;text-decoration:none}
-.clubs a:hover{background:var(--paper)}
+.mobile-count{display:none}
+.clubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem;margin:.7rem 0;padding:0;list-style:none}
+.clubs li{border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+.clubs .match{border-color:var(--green)}
+.clubs a,.clubs div{display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;min-height:48px;height:100%;gap:.6rem}
+.clubs span{overflow-wrap:anywhere;font-weight:600}
+.clubs small{flex:none;color:var(--muted);font-size:.78rem}
+.clubs a{background:#edf8f1;text-decoration:none}
+.clubs a:focus-visible{outline-offset:-3px}
+.clubs a small{color:var(--green);font-weight:700}
+.clubs a:hover small{text-decoration:underline}
+.source{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:.2em}
 #more{display:block;margin:1.2rem auto}
 @media(max-width:680px){
  .intro{padding:1.35rem 0 1.1rem}
@@ -43,6 +51,7 @@ summary:hover strong,details[open] summary strong,a{color:var(--green)}
  .filters label:first-child{grid-column:1/-1}
  summary{gap:.75rem;padding:.9rem}
  .extra{display:none}
+ .mobile-count{display:block;color:var(--green)}
  .emblem{width:2.35rem;height:2.35rem}
  .detail{margin-inline:.9rem}
  .title small{font-size:.8rem}
