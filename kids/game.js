@@ -105,12 +105,12 @@ function picker(){
  select(null)
  show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo avatar')+
  '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar,p.worlds[0])+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
- (!data.profiles.length?'<p>Crea un profilo per iniziare la prima avventura.</p>':'')+btn('add','+ Nuovo profilo',data.profiles.length?'plain':'gold')+btn('logout','Esci')+'</div>')
+ (!data.profiles.length?'<p>Apri l’area genitori per creare il primo profilo.</p>'+btn('parentEntry',icon('lock')+' Genitori','gold'):'')+btn('logout','Esci')+'</div>')
 }
 function add(){
- dialog(title('Nuovo profilo')+'<p>Scegli un nome di fantasia. Per le amicizie BuildLand assegna un nome di gioco separato, visibile agli altri genitori. Puoi nasconderlo in Genitori → Amici.</p><form data-form="add">'+input('Nome o soprannome','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+input('Data di nascita · facoltativa','birth_date','type="date" max="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())+'"')+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
+ dialog('<div class="kicker">Area genitori</div>'+title('Nuovo profilo')+'<p>Gli altri genitori vedranno solo il nome del profilo e l’avatar. Puoi usare un soprannome.</p><form data-form="add">'+input('Nome del profilo','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+input('Data di nascita · facoltativa','birth_date','type="date" max="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())+'"')+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
 }
-let familyAccess='',selectedChild=0,friendData=null,friendFilter='',parentTab='friends',lastCode=''
+let familyAccess='',selectedChild=0,friendData=null,friendFilter='',parentTab='friends'
 function gate(){
  clearBriefs()
  dialog(`<div class="parentGate"><span class="lockMark">${icon('lock')}</span>${title('Area genitori')}
@@ -119,7 +119,7 @@ function gate(){
  ${btn('close','Torna al gioco')}</div>`)
 }
 function familyPanel(content){
- const tabs=[['friends','Amici'],['games','Avventure'],['settings','Account']]
+ const tabs=data.profiles.length?[['friends','Amici'],['games','Avventure'],['settings','Account']]:[['settings','Account']]
  const profiles=data.profiles.map(p=>{
   const n=friendData?.pending?.[p.id]||0
   return btn('childPanel:'+p.id,toy(p.avatar,p.worlds[0])+'<span>'+enc(p.first)+(n?' · '+n+(+n===1?' richiesta':' richieste'):'')+'</span>','childButton','aria-pressed="'+(p.id===selectedChild)+'"')
@@ -134,7 +134,8 @@ function activeChild(){return data.profiles.find(p=>p.id===selectedChild)}
 async function dashboard(tab=parentTab){
  parentTab=tab
  const p=activeChild()
- if(!p||tab==='settings')return familyPanel(`<h3>La mia famiglia</h3><div class="familySettings">
+ if(!p)parentTab='settings'
+ if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
  ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
  ${p.worlds.map(k=>{const game=p.games[k];return `<section class="familyCard"><h3>${realms[k].name}</h3>
@@ -152,63 +153,48 @@ async function friendship(action,params={}){
  const out=await call('friends',{action,id:selectedChild,access:key,search:friendFilter,page:String(friendData?.page||0),...params})
  if(!out||!modal.open||document.hidden||key!==familyAccess)return
  friendData=out
- if(out.code)lastCode=out.code
- if(!out.invite||!lastCode.endsWith(out.invite.suffix))lastCode=''
- const messages={issue:'Codice creato. Copialo e invialo all’altro genitore.',send:'Richiesta inviata. Ora deve accettarla l’altro genitore.',accept:'Richiesta accettata. I due profili sono collegati.',reject:'Richiesta rifiutata.',remove:'Collegamento rimosso.',cancel:'Richiesta annullata.',revoke:'Codice revocato.',hide:'Profilo nascosto dall’elenco.',show:'Profilo visibile con il nome di gioco.'}
- renderFriends(messages[action]||'',action==='issue')
+ const messages={send:'Richiesta inviata. In attesa dell’altro genitore.',accept:'Amicizia confermata.',reject:'Richiesta rifiutata.',remove:'Amicizia rimossa.',cancel:'Richiesta annullata.',show:'Profilo visibile nell’elenco.'}
+ renderFriends(messages[action]||'')
 }
-function renderFriends(message='',showCode=false){
- const p=activeChild(),{self,links,directory,total,page,invite}=friendData
- const sections=[['received','Richieste ricevute'],['friends','Amici collegati'],['sent','Richieste inviate']]
+function renderFriends(message=''){
+ const p=activeChild(),{listed,links,directory,total,page}=friendData
+ const sections=[['received','Richieste ricevute'],['friends','Amici'],['sent','Richieste inviate']]
  const linkButton=(act,id,label,cls='secondary')=>btn('link:'+act+':'+id,label,cls)
- const person=name=>{
-  const k=Object.keys(realms)[parseInt(name.slice(-2),16)%Object.keys(realms).length]
-  return '<span class="friendPerson">'+badge(k)+'<span>'+enc(name.slice(0,-9))+'<code>'+enc(name.slice(-8))+'</code></span></span>'
- }
+ const person=child=>'<span class="friendPerson">'+toy(child.avatar)+'<span>'+enc(child.name)+'</span></span>'
  function group(kind,label){
   const list=links.filter(l=>l.kind===kind)
   if(!list.length)return ''
   return '<section class="familyCard"><h3>'+label+' ('+list.length+')</h3>'+list.map(l=>
-   '<div class="friendRow">'+person(l.name)+'<span class="decide">'+(kind==='received'?
+   '<div class="friendRow">'+person(l)+'<span class="decide">'+(kind==='received'?
     linkButton('accept',l.ref,'Accetta','primary')+linkButton('reject',l.ref,'Rifiuta'):
     kind==='sent'?linkButton('cancel',l.ref,'Annulla'):btn('unlink:'+l.ref,'Rimuovi','secondary'))+'</span></div>').join('')+'</section>'
  }
- const listing=directory.map((name,i)=>{
-  const link=links.find(l=>l.name===name)
+ const listing=directory.map((child,i)=>{
+  const link=links.find(l=>l.target===child.target)
   const status=link?'<span class="friendStatus">'+({friends:'Amici',sent:'In attesa',received:'Da accettare'})[link.kind]+'</span>':btn('request:'+i,'Invia richiesta','primary')
-  return '<div class="friendRow">'+person(name)+status+'</div>'
+  return '<div class="friendRow">'+person(child)+status+'</div>'
  }).join('')
  const pages=Math.ceil(total/20)
- const currentCode=lastCode?lastCode.match(/.{4}/g).join('-'):''
  familyPanel(`<div class="familyTitle"><h3>Amici di ${enc(p.first)}</h3>${btn('link:list','Aggiorna','secondary')}</div>
- <div class="myAlias"><div>Nome di gioco di ${enc(p.first)}<b>${enc(self.nickname)}</b></div>${btn('copy:alias','Copia','secondary')}</div>
- <p class="friendNote">Comunica questo nome all’altro genitore. ${+self.listed?'Solo i genitori con il PIN possono cercarlo.':'Hai nascosto il profilo dall’elenco.'}</p>
+ ${!listed?'<p class="friendNote">Questo profilo era stato nascosto. '+btn('link:show','Mostra nell’elenco','secondary')+'</p>':''}
  <div role="status" class="friendFeedback">${enc(message)}</div>
  ${group(...sections[0])}
- ${group(...sections[1])}
- ${group(...sections[2])}
  <section class="familyCard directory"><h3>Tutti i bambini <small>(${total})</small></h3>
- <p class="friendNote">Scegli un profilo di un’altra famiglia. L’amicizia inizia quando l’altro genitore accetta.</p>
- <form data-form="searchFriends"><input type="search" name="search" aria-label="Cerca per nome di gioco" maxlength="60" placeholder="Cerca il nome di gioco" value="${enc(friendFilter)}"><button type="submit" class="secondary">Cerca</button></form>
+ <p class="friendNote">Scegli un bambino e invia la richiesta. L’altro genitore può accettarla o rifiutarla.</p>
+ <form data-form="searchFriends"><input type="search" name="search" aria-label="Cerca per nome" maxlength="60" placeholder="Cerca per nome" value="${enc(friendFilter)}"><button type="submit" class="secondary">Cerca</button></form>
  ${friendFilter?btn('allFriends','Mostra tutti','secondary'):''}
- ${listing||'<p class="friendNote">'+(friendFilter?'Nessun risultato. Controlla il nome di gioco.':'Non ci sono ancora altri profili visibili.')+'</p>'}
+ ${listing||'<p class="friendNote">'+(friendFilter?'Nessun risultato. Controlla il nome.':'Non ci sono ancora profili di altre famiglie.')+'</p>'}
  ${pages>1?'<div class="row">'+(page?btn('page:'+(page-1),'Indietro','secondary'):'')+' '+(page+1)+' / '+pages+' '+(page<pages-1?btn('page:'+(page+1),'Avanti','secondary'):'')+'</div>':''}
  </section>
- <details class="familyCard" ${showCode?'open':''}><summary>Invito con codice privato</summary>
- <p>Puoi collegare anche un profilo nascosto. Il codice si usa una volta ed è valido per 24 ore.</p>
- ${invite?'<div class="myAlias"><b>'+(currentCode||'Codice attivo · …'+enc(invite.suffix))+'</b>'+(currentCode?btn('copy:code','Copia','secondary'):'')+'</div>'+btn('link:revoke','Revoca codice','secondary'):btn('link:issue','Crea codice','primary')}
- <form data-form="sendCode">${input('Hai ricevuto un codice?','code','required placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off"')}<button class="primary" type="submit">Invia richiesta</button></form></details>
- <details class="familyCard"><summary>Visibilità e privacy</summary>
- <p>Gli altri genitori vedono solo il nome di gioco. Le richieste scadono dopo 7 giorni. Puoi nascondere il profilo mantenendo le amicizie già confermate.</p>
- ${+self.listed?btn('link:hide','Nascondi dall’elenco','secondary'):btn('link:show','Mostra nell’elenco','primary')}</details>
+ ${group(...sections[1])}
+ ${group(...sections[2])}
  ${btn('close','Torna al gioco','secondary')}`)
- if(showCode)modal.querySelector('details').scrollIntoView({block:'center'})
 }
 const invitation='Mostra a un genitore quello che hai costruito. Passagli il dispositivo. Solo lui può raccontarti cosa farai domani!'
 const passButton=()=>btn('handoff',icon('lock')+' Passa al genitore','gold')
 let privateBriefs={},lesson=null,privacyTimer
 function clearBriefs(){
- familyAccess='';selectedChild=0;friendData=null;lastCode='';friendFilter='';privateBriefs={};clearTimeout(privacyTimer)
+ familyAccess='';selectedChild=0;friendData=null;friendFilter='';privateBriefs={};clearTimeout(privacyTimer)
 }
 modal.addEventListener('close',()=>{
  if(!modal.open){clearBriefs();modal.replaceChildren()}
@@ -385,21 +371,14 @@ document.addEventListener('click',async e=>{
  const [op,key,val]=b.dataset.go.split(':'),i=Number(key)
  switch(op){
  case 'parentTab':return dashboard(key)
- case 'childPanel':selectedChild=i;friendData=null;lastCode='';friendFilter='';return dashboard(parentTab==='settings'?'friends':parentTab)
+ case 'childPanel':selectedChild=i;friendData=null;friendFilter='';return dashboard(parentTab==='settings'?'friends':parentTab)
  case 'link':return friendship(key,{ref:val})
  case 'page':return friendship('list',{page:key})
  case 'allFriends':friendFilter='';return friendship('list',{page:'0'})
- case 'request':return friendship('send',{target:friendData.directory[i]})
+ case 'request':return friendship('send',{target:friendData.directory[i].target})
  case 'unlink':{
   const link=friendData.links.find(l=>l.ref===key)
   if(link&&confirm('Rimuovere '+link.name+' dagli amici di '+activeChild().first+'?'))return friendship('remove',{ref:key})
-  return
- }
- case 'copy':{
-  const value=key==='alias'?friendData.self.nickname:lastCode
-  const notice=modal.querySelector('.friendFeedback')
-  try{await navigator.clipboard.writeText(value);notice.textContent='Copiato. Puoi condividerlo con l’altro genitore.';b.textContent='Copiato'}
-  catch{notice.textContent='Seleziona il testo e copialo manualmente.';b.textContent='Copia a mano'}
   return
  }
  case 'reload':return location.reload()
@@ -423,7 +402,8 @@ document.addEventListener('click',async e=>{
  case 'pick':select(data.profiles.find(p=>p.id===i));return home()
  case 'menu':return home()
  case 'day':return startDay(i)
- case 'add':return add()
+ case 'parentEntry':return gate()
+ case 'add':return familyAccess?add():gate()
  case 'book':return book()
  case 'item':if(await call('item',{item:i}))book();return
  case 'edit':return editor(true)
@@ -464,7 +444,6 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return
  const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
  if(op==='searchFriends'){friendFilter=v.search.trim();return friendship('list',{page:'0'})}
- if(op==='sendCode')return friendship('send',{code:v.code})
  if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}
  if(op==='worlds'||op==='add'){
   v.worlds=new FormData(f).getAll('worlds')
