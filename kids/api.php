@@ -28,23 +28,46 @@ function checkRate($key,$max){
     query('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET n=n+1',[$id,$now+900]);
     if(query('SELECT n FROM limits WHERE id=?',[$id])->fetchColumn()>$max) fail('Troppi tentativi. Riprova tra 15 minuti.',429);
 }
-function week(){
-    static $week;
-    if(!$week)$week=json_decode(file_get_contents(__DIR__.'/store/week.json'),true,24,JSON_THROW_ON_ERROR);
-    return $week;
+const WORLDS=['ninja','space','reef','dino','magic'];
+function week($world){
+    static $weeks=[];
+    if(!in_array($world,WORLDS,true))fail('Mondo non disponibile.');
+    $file=$world==='ninja'?'week':$world;
+    if(!isset($weeks[$world]))$weeks[$world]=json_decode(file_get_contents(__DIR__.'/store/'.$file.'.json'),true,24,JSON_THROW_ON_ERROR);
+    return $weeks[$world];
 }
-function profile($row){
-    $state=json_decode($row['state'],true,16,JSON_THROW_ON_ERROR);
+function selection(){
+    global $input;
+    $ids=$input['worlds']??['ninja'];
+    if(!is_array($ids)||!count($ids)||count($ids)>count(WORLDS))fail('Scegli almeno un mondo.');
+    foreach($ids as $key)if(!in_array($key,WORLDS,true))fail('Mondo non valido.');
+    return array_values(array_unique($ids));
+}
+function emptyProgress(){
+    return ['day'=>0,'step'=>0,'last'=>'','dragon'=>'','inventory'=>[],'skills'=>[]];
+}
+function savedGames($row){
+    $s=json_decode($row['state'],true,16,JSON_THROW_ON_ERROR);
+    // Convert pre-hub profiles in memory. Persist on the next successful edit only.
+    if(!isset($s['games']))$s=['worlds'=>['ninja'],'games'=>['ninja'=>$s]];
+    return $s;
+}
+function progress($state,$world){
     $d=$state['day'];
     $locked=$d>0 && $d<7 && !$state['step'] && $state['last']>=date('Y-m-d');
     $catalog=[];
-    foreach(week()['chapters'] as $i=>$entry){
+    foreach(week($world)['chapters'] as $i=>$entry){
         if($i>$d || ($i===$d && $locked))break;
         $catalog[] = array_merge(array_slice($entry,0,4),[count($entry[4])]);
     }
-    return ['catalog'=>$catalog,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
-        'version'=>(int)$row['version'],'state'=>$state,'locked'=>$locked,
-        'trial'=>(bool)$row['trial']];
+    return ['catalog'=>$catalog,'state'=>$state,'locked'=>$locked];
+}
+function profile($row){
+    $saved=savedGames($row);
+    $games=[];
+    foreach($saved['worlds'] as $key)$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
+    return ['id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
+        'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
 }
 function result($parentView=false){
     global $pid;
@@ -53,11 +76,11 @@ function result($parentView=false){
     $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
     if($parentView){
         $out['briefs']=[];
-        foreach($profiles as $p){
-            $d=$p['state']['day'];
-            if(!$p['locked'])continue;
-            $id=$p['id'];
-            $brief=['day'=>$d,'title'=>week()['chapters'][$d][0],'lines'=>week()['parent'][$d]];
+        foreach($profiles as $p)foreach($p['games'] as $world=>$game){
+            $d=$game['state']['day'];
+            if(!$game['locked'])continue;
+            $id=$p['id'].'-'.$world;
+            $brief=['day'=>$d,'title'=>week($world)['chapters'][$d][0],'lines'=>week($world)['parent'][$d]];
             if($p['trial']){
                 $brief['ticket']=bin2hex(random_bytes(24));
                 $_SESSION['trialTicket'][$id]=[$d,$brief['ticket'],time()+300];
@@ -105,7 +128,10 @@ try{
           CREATE TABLE IF NOT EXISTS limits(id TEXT PRIMARY KEY, n INTEGER, expires INTEGER);
           PRAGMA user_version=1; COMMIT;');
     }
-    if($_SERVER['REQUEST_METHOD']==='GET')respond(['ready'=>count(week()['chapters'])===7,'week'=>1,'release'=>2]);
+    if($_SERVER['REQUEST_METHOD']==='GET'){
+        foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
+        respond(['ready'=>true,'worlds'=>count(WORLDS),'release'=>3]);
+    }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
     if(!is_array($input))fail('Richiesta non valida.');
@@ -151,7 +177,7 @@ try{
     if($op==='add'){
         if(query('SELECT count(*) FROM children WHERE parent=?',[$pid])->fetchColumn()>=10)fail('Puoi creare fino a 10 profili.');
         guard();
-        $s=['day'=>0,'step'=>0,'last'=>'','dragon'=>'','inventory'=>[],'skills'=>[]];
+        $s=['worlds'=>selection(),'games'=>[]];
         query('INSERT INTO children(parent,first,surname,avatar,state,trial) VALUES(?,?,?,?,?,?)',[$pid,label('first'),label('surname',false),avatar(),json_encode($s),!empty($input['trial'])?1:0]);
         result();
     }
@@ -164,19 +190,33 @@ try{
         query('UPDATE children SET trial=?,version=version+1 WHERE id=? AND parent=?',[empty($input['trial'])?0:1,$id,$pid]);result();
     }
     if(($input['version']??-1)!==$p['version'])fail('Profilo aggiornato su un altro dispositivo. Ricarica il gioco.',409);
-    $state=$p['state'];$a=$child['avatar'];
+    $saved=savedGames($child);
+    if($op==='worlds'){
+        guard();
+        $saved['worlds']=selection();
+        $q=query('UPDATE children SET state=?,version=version+1 WHERE parent=? AND id=? AND version=?',[json_encode($saved),$pid,$id,$p['version']]);
+        if(!$q->rowCount())fail('Ricarica il profilo e riprova.',409);
+        foreach(WORLDS as $world)unset($_SESSION['trialTicket'][$id.'-'.$world],$_SESSION['playingTrial'][$id.'-'.$world]);
+        result();
+    }
+    $world=field('world')?:'ninja';
+    if($op==='avatar')$world=$p['worlds'][0];
+    if(!isset($p['games'][$world]))fail('Questo mondo non è attivo sul profilo.',403);
+    $slot=$id.'-'.$world;
+    $game=$p['games'][$world];
+    $state=$game['state'];$a=$child['avatar'];
     $d=$state['day'];$step=$state['step'];
     if($op==='play'){
         $i=$input['day']??null;
         if(!is_int($i)||$i<0||$i>=$d+1||$i>=7)fail('Missione ancora segreta.',403);
-        if($i===$d && $p['locked']){
-            $grant=$_SESSION['trialTicket'][$id]??null;
+        if($i===$d && $game['locked']){
+            $grant=$_SESSION['trialTicket'][$slot]??null;
             if(!$p['trial']||!$grant||$grant[0]!==$d||$grant[2]<time()||!hash_equals($grant[1],field('ticket')))
                 fail('Chiedi al genitore di inserire il PIN.',403);
-            unset($_SESSION['trialTicket'][$id]);
-            $_SESSION['playingTrial'][$id]=$d;
+            unset($_SESSION['trialTicket'][$slot]);
+            $_SESSION['playingTrial'][$slot]=$d;
         }
-        respond(['lesson'=>week()['chapters'][$i]]);
+        respond(['lesson'=>week($world)['chapters'][$i]]);
     }
     if($op==='avatar')$a=avatar();
     elseif($op==='item'){
@@ -184,22 +224,23 @@ try{
         if(!is_int($i)||$i<0||$i>=$d)fail('Costruzione non valida.');
         $state['inventory'][$i]=($state['inventory'][$i]+1)%3;
     }elseif($op==='step'){
-        $testing=$p['trial'] && ($_SESSION['playingTrial'][$id]??null)===$d;
-        if($d>=7||($p['locked']&&!$testing)||$d!==($input['day']??null)||$step!==($input['step']??null))fail('Torna alla mappa e riprendi la missione.');
-        if(!empty(week()['chapters'][$d][4][$step]['naming']))$state['dragon']=label('dragon');
-        if(in_array(field('subject'),['Matematica','Italiano','Memoria'],true)){
-            $key=field('subject');
+        $testing=$p['trial'] && ($_SESSION['playingTrial'][$slot]??null)===$d;
+        if($d>=7||($game['locked']&&!$testing)||$d!==($input['day']??null)||$step!==($input['step']??null))fail('Torna alla mappa e riprendi la missione.');
+        if(!empty(week($world)['chapters'][$d][4][$step]['naming']))$state['dragon']=label('dragon');
+        $key=week($world)['chapters'][$d][4][$step]['subject']??'';
+        if(in_array($key,['Matematica','Italiano','Memoria'],true)){
             $stat=$state['skills'][$key]??[0,0,0];
             $stat[0]++;$stat[1]+=min(99,max(0,(int)($input['errors']??0)));$stat[2]+=empty($input['help'])?0:1;
             $state['skills'][$key]=$stat;
         }
         $state['step']++;
-        if($state['step']===count(week()['chapters'][$d][4])){
+        if($state['step']===count(week($world)['chapters'][$d][4])){
             $state['inventory'][]=0;
             $state['step']=0; $state['last']=date('Y-m-d'); $state['day']++;
         }
     }else fail('Azione non prevista.');
-    $q=query('UPDATE children SET avatar=?,state=?,version=version+1 WHERE parent=? AND id=? AND version=?',[$a,json_encode($state),$pid,$id,$p['version']]);
+    $saved['games'][$world]=$state;
+    $q=query('UPDATE children SET avatar=?,state=?,version=version+1 WHERE parent=? AND id=? AND version=?',[$a,json_encode($saved),$pid,$id,$p['version']]);
     if(!$q->rowCount())fail('Ricarica il profilo per allineare i progressi.',409);
     result();
 }catch(Throwable $e){fail('Archivio momentaneamente non disponibile. Riprova tra poco.',503);}

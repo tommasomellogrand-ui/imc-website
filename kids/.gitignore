@@ -2,3 +2,4 @@ store/*
 !store/.htaccess
 !store/probe.txt
 !store/week.json
+!store/tales.js

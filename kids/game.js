@@ -24,7 +24,7 @@ function soundIcon(){sound.innerHTML=icon(voice?'sound':'mute');sound.setAttribu
 soundIcon();sound.onclick=()=>{voice=!voice;soundIcon();if(voice)say(voiceLine||'Voce attiva.',true);else stop()}
 parents.innerHTML=icon('parent')+'<span>Genitori</span>'
 parents.onclick=()=>{if(!busy&&data)data.family?gate():auth('login')}
-$('#home').onclick=()=>{if(data&&!busy){if(modal.open)modal.close();home()}}
+$('#home').onclick=()=>{if(data&&!busy){if(modal.open)modal.close();hub()}}
 function show(html,cls=''){
  stop();voiceLine='';stage.className=cls;stage.innerHTML=html;scrollTo(0,0)
 }
@@ -38,7 +38,7 @@ async function call(op,body={}){
  if(busy)return false
  busy=true;document.body.setAttribute('aria-busy','true')
  try{
-  const r=await fetch('api.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Kids':'1'},body:JSON.stringify({op,token:data?.token,id:me?.id,version:me?.version,...body}),signal:AbortSignal.timeout?AbortSignal.timeout(18000):undefined})
+  const r=await fetch('api.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Kids':'1'},body:JSON.stringify({op,world:active,token:data?.token,id:me?.id,version:me?.version,...body}),signal:AbortSignal.timeout?AbortSignal.timeout(18000):undefined})
   const v=await r.json()
   if(!r.ok||v.error){
    if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
@@ -46,7 +46,7 @@ async function call(op,body={}){
   }
   if(op==='play')return v
   const {briefs,...publicData}=v
-  data=publicData;me=data.profiles.find(p=>p.id===me?.id);return briefs||true
+  data=publicData;select(data.profiles.find(p=>p.id===me?.id),active);return briefs||true
  }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
  finally{busy=false;document.body.removeAttribute('aria-busy')}
 }
@@ -57,26 +57,27 @@ function route(done=0){
 function home(){
  mode='menu'
  if(!data.family){
- show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} AVVENTURA 01 ${icon('star')}</div>
- <h1>Il segreto dei <strong>Sette Sigilli</strong></h1></div>
+ show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} 5 MONDI ${icon('star')}</div>
+ <h1>Scegli il tuo <strong>mondo</strong></h1></div>
  <div class="hero">${dragon}</div>
  <div class="launch">${btn('register',icon('play')+' Inizia','gold start')}${btn('login','Ho già un account','login')}</div></div>
- <div class="path">${route()}<div class="legend">7 giorni · 7 missioni</div></div>`,'landing');return
+ <div class="sample">${listing()}</div>`,'landing');return
  }
  if(!me)return picker()
+ if(!active)return portal()
  const d=me.state.day
- show(`<div class="panel map"><div class="strip">${btn('switch','Cambia profilo')}<b>${score(me)} XP</b></div>
- <div class="pair">${toy(me.avatar)}${dragon}</div>
- <div class="kicker">${enc(me.first)} · ${elements[me.avatar.element]}${me.trial?' · Prova':''}</div>
- ${title(d===7?'Custode del Drago':me.locked?'Missione di oggi compiuta!':me.catalog[d][0])}
+ show(`<div class="panel map"><div class="strip">${btn('hub','I miei mondi')}<b>${score(me)} XP</b></div>
+ <div class="pair">${toy(me.avatar,active)}${active==='ninja'?dragon:badge(active)}</div>
+ <div class="kicker">${enc(me.first)} · ${realms[active].name}${me.trial?' · Prova':''}</div>
+ ${title(d===7?realms[active].final:me.locked?'Missione di oggi compiuta!':me.catalog[d][0])}
  <p>${d===7?'Hai raccolto i sette sigilli!':('Giorno '+(d+1)+' di 7 · '+(me.locked?'Una sorpresa per domani':(me.state.step?'Prova '+(me.state.step+1)+' di '+me.catalog[d][4]:(d===6?'40–60 minuti':'20–30 minuti'))))}</p>
  ${route(d)}
  ${me.locked?'<p>'+invitation+'</p>'+passButton()+'<div>'+btn('day:'+(d-1),'Rigioca la missione')+'</div>':btn(d===7?'book':'day:'+d,icon('play')+(d===7?'I miei tesori':me.state.step?'Continua':'Gioca'),'gold')}
- <div class="row">${btn('edit','Il mio ninja')}${btn('book','I miei tesori')}</div></div>`)
+ <div class="row">${btn('edit','Il mio avatar')}${btn('book','I miei tesori')}</div></div>`)
 }
 function auth(op){
  const reg=op==='register'
- dialog(title(reg?'Crea un account':'Accedi')+`<p>${reg?'Un adulto crea l’account di famiglia. Poi potrai costruire il tuo ninja!':'Entra con l’email del genitore.'}</p>
+ dialog(title(reg?'Crea un account':'Accedi')+`<p>${reg?'Un adulto crea l’account di famiglia. Poi potrai scegliere i mondi e creare il tuo avatar!':'Entra con l’email del genitore.'}</p>
  <form data-form="${op}">${input('Email del genitore','email','required type="email" autocomplete="username" maxlength="254"')}${input('Password'+(reg?' · almeno 10 caratteri':''),'pass','required minlength="10" maxlength="72" type="password" autocomplete="'+(reg?'new':'current')+'-password"')}
  ${reg?pinField()+'<label class="check"><input type="checkbox" required name="adult"> Sono il genitore o tutore e autorizzo la creazione dei profili.</label>':''}
  ${action(reg?'Crea account':'Accedi')}</form>
@@ -84,13 +85,13 @@ function auth(op){
  <details><summary>Dati e accesso</summary><p>Versione di prova. Usa dati di fantasia per il test. L’email serve per accedere. Non vengono inviate email di recupero. Conserva password e PIN.</p><p>Account, avatar e progressi sono salvati sul server per riprendere il gioco. Nessuna foto. La lettura vocale usa la sintesi del dispositivo. Per eliminare i dati apri Genitori e scegli Elimina account.</p></details>`)
 }
 function picker(){
- me=null
- show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo ninja')+
- '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar)+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
+ select(null)
+ show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo avatar')+
+ '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar,p.worlds[0])+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
  (!data.profiles.length?'<p>Crea un profilo per iniziare la prima avventura.</p>':'')+btn('add','+ Nuovo profilo',data.profiles.length?'plain':'gold')+btn('logout','Esci')+'</div>')
 }
 function add(){
- dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
+ dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
 }
 function gate(){
  dialog(title('Area genitori')+'<form data-form="gate">'+pinField()+action('Entra')+'</form>'+btn('logout','Esci dall’account'))
@@ -116,29 +117,72 @@ document.addEventListener('visibilitychange',()=>{
  if(!busy&&me?.locked&&mode==='menu'&&!modal.open)call('open').then(ok=>{if(ok&&mode==='menu'&&!modal.open)home()})
 })
 function passToParent(){
- clearBriefs();dialog(title('Per il genitore')+'<p>Prendi il dispositivo e tieni lo schermo rivolto verso di te. Leggerai in silenzio il messaggio del Maestro.</p><form data-form="handoff">'+pinField()+action('Leggi il messaggio')+'</form>'+btn('close','Più tardi'))
+ clearBriefs();dialog(title('Per il genitore')+'<p>Prendi il dispositivo e tieni lo schermo rivolto verso di te. Leggerai in silenzio il messaggio per domani.</p><form data-form="handoff">'+pinField()+action('Leggi il messaggio')+'</form>'+btn('close','Più tardi'))
 }
-function reveal(id){
- const p=data.profiles.find(x=>x.id===id),b=privateBriefs[id]
+function reveal(id,k=active){
+ const p=viewAs(data.profiles.find(x=>x.id===id),k),b=privateBriefs[id+'-'+k]
  if(!p||!b){modal.close();home();return}
  const line=b.lines[0].replaceAll('{nome}',p.first).replaceAll('{drago}',p.state.dragon||'il drago')
  dialog(`<div data-private class="parentNote">
- <div class="kicker">Solo per te · Giorno ${b.day+1}</div>
+ <div class="kicker">${realms[k].name} · Giorno ${b.day+1}</div>
  ${title(enc(b.title))}
  <h3>Da raccontare a ${enc(p.first)}</h3>
  <blockquote>«${enc(line)}»</blockquote>
  <h3>Da tenere a portata di mano</h3>
  <p>${enc(b.lines[1])}</p>
  ${btn('close','Nascondi il messaggio','gold')}
- ${b.ticket?btn('testNext:'+id,'Avvia ora in modalità prova'):''}
+ ${b.ticket?btn('testNext:'+id+':'+k,'Avvia ora in modalità prova'):''}
  </div>`)
 }
-function dashboard(){
- dialog(title('Area genitori')+'<p data-private>Ogni sera trovi qui la sorpresa da raccontare. In modalità prova puoi avviare subito il giorno successivo dal messaggio.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)} · ${score(p)} XP</h3><div>${p.state.day}/7 missioni · ${p.trial?'Prova':'Calendario giornaliero'}</div>
- ${privateBriefs[p.id]?btn('reveal:'+p.id,'Cosa farà domani','gold'):''}
- ${Object.entries(p.state.skills).map(([k,v])=>'<p><b>'+k+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
- ${btn('kit:'+p.id,'Stampa il tuo ninja','gold')}${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}</section>`).join('')+btn('add','Nuovo profilo')+btn('logout','Esci')+btn('delete','Elimina account','danger'))
+let active='',costume='',draft=null
+const viewAs=(p,k)=>p&&k&&p.games[k]?{...p,...p.games[k]}:p
+const styleWorld=k=>{
+ document.body.dataset.world=k
+ if(k){
+ document.body.style.setProperty('--tint',realms[k].tint)
+ document.body.style.setProperty('--deep',realms[k].bg)
+ }
 }
+function select(p,k=''){
+ active=p?.games[k]?k:''
+ seals=realms[active]?.secret||''
+ me=viewAs(p,active)
+ styleWorld(active)
+}
+function hub(){
+ select(data.profiles.find(p=>p.id===me?.id))
+ profileDraft=null;draft=null
+ home()
+}
+function worldPicks(enabled=[]){
+ return '<div class="picks">'+Object.entries(realms).map(([k,v])=>`<label class="pick" style="${hue(k)}"><input type="checkbox" name="worlds" value="${k}" ${enabled.includes(k)?'checked':''}><span>${badge(k)}</span><div><b>${v.name}</b>${v.about}</div></label>`).join('')+'</div>'
+}
+function configure(p){
+ dialog(title('Scegli i mondi')+'<p>Per '+enc(p.first)+'. Puoi nascondere un mondo e riattivarlo più avanti. I progressi restano salvati.</p><form data-form="worlds" data-id="'+p.id+'">'+worldPicks(p.worlds)+pinField()+action('Salva mondi')+'</form>')
+}
+function portal(){
+ const cards=me.worlds.map(k=>{
+ const g=me.games[k],r=realms[k],s=g.state
+ return btn('world:'+k,`<div class="island">${toy(me.avatar,k)}${badge(k)}</div><div><b>${r.name}</b><span>${s.day===7?'Completato':g.locked?'Sorpresa per domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'}</span><div class="beads">${many(7,i=>'<i class="'+(i<s.day?'full':'')+'"></i>')}</div></div>`,'door','style="'+hue(k)+'"')
+ }).join('')
+ show(`<div class="panel portal"><div class="strip">${btn('switch','Cambia profilo')}<b>${me.worlds.reduce((n,k)=>n+score(me.games[k]),0)} XP</b></div>
+ <div class="kicker">Ciao ${enc(me.first)}!</div>${title('I miei mondi')}
+ <div class="doors">${cards}</div><div class="row">${btn('edit','Il mio avatar')}${btn('configure:'+me.id,icon('lock')+' Scegli mondi')}</div></div>`)
+}
+function listing(){
+ return Object.keys(realms).map(k=>btn('about:'+k,badge(k)+'<span>'+realms[k].name+'</span>','demoWorld','style="'+hue(k)+'"')).join('')
+}
+function dashboard(){
+ dialog(title('Area genitori')+'<p data-private>Ogni mondo ha un calendario indipendente. Le anticipazioni sono solo per te.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)}</h3>
+ ${btn('configure:'+p.id,'Scegli mondi','gold')}
+ ${p.worlds.map(k=>{const game=p.games[k];return `<div class="statusWorld"><h3>${realms[k].name}</h3>
+ <div>${game.state.day}/7 missioni · ${score(game)} XP</div>
+ ${privateBriefs[p.id+'-'+k]?btn('reveal:'+p.id+':'+k,'Cosa farà domani','gold'):''}
+ ${Object.entries(game.state.skills).map(([key,v])=>'<p><b>'+key+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
+ ${btn('kit:'+p.id+':'+k,'Stampa avatar','chip')}</div>`}).join('')}
+ ${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}</section>`).join('')+btn('add','Nuovo profilo')+btn('logout','Esci')+btn('delete','Elimina account','danger'))
+}
+
 async function startDay(i,ticket=''){
  if(!me)return dialog(title('Giorno '+(i+1))+art(i?'key':'gate')+'<p>'+(i?'Questa missione è ancora segreta.':'Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.')+'</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
  const s=me.state
@@ -158,14 +202,16 @@ const options={
  skin:['Pelle',skins],hair:['Capelli',['Senza','Ciuffo','Lunghi','Ricci','A punta','Chignon']],color:['Colore dei capelli',hairs],eyes:['Occhi',['Vivaci','Felici','Grandi','Occhiolino']],mouth:['Sorriso',['Dolce','Denti','Serio','Furbo']],glasses:['Occhiali',['No','Sì']],suit:['Divisa',suits],mask:['Maschera',['Viso libero','Sciarpa','Cappuccio']],element:['Elemento',elements]}
 let tab=0
 function editor(fresh){
- if(fresh){tab=0;newAvatar=me?{...me.avatar}:{skin:2,hair:1,color:1,eyes:0,mouth:0,glasses:0,suit:0,mask:0,element:0}}
- const keys=[['skin','eyes','mouth','glasses'],['hair','color'],['element','suit','mask']][tab]
- show(`<div class="panel editor">${title('Crea il tuo ninja')}<div class="atelier"><div class="figure">${toy(newAvatar)}<b>${enc(me?.first||profileDraft.first)}</b></div>
- <div class="controls"><div class="tabs">${['Viso','Capelli','Ninja'].map((v,i)=>btn('tab:'+i,v,tab===i?'sel':'')).join('')}</div>
- ${keys.map(k=>'<div class="group">'+options[k][0]+'<div>'+options[k][1].map((v,i)=>{
+ const available=me?.worlds||profileDraft.worlds
+ if(fresh){costume=active||available[0];tab=0;newAvatar=me?{...me.avatar}:{skin:2,hair:1,color:1,eyes:0,mouth:0,glasses:0,suit:0,mask:0,element:0}}
+ const keys=[['skin','eyes','mouth','glasses'],['hair','color'],costume==='ninja'?['element','suit','mask']:['element']][tab]
+ show(`<div class="panel editor">${title('Crea il tuo avatar')}<div class="atelier"><div class="figure">${toy(newAvatar,costume)}<b>${enc(me?.first||profileDraft.first)}</b></div>
+ <div class="controls"><div class="tabs">${['Viso','Capelli','Costumi'].map((v,i)=>btn('tab:'+i,v,tab===i?'sel':'')).join('')}</div>
+ ${tab===2?'<div class="group">Prova il costume di ogni mondo<div>'+available.map(k=>btn('dress:'+k,realms[k].name,k===costume?'sel':'')).join('')+'</div></div>':''}
+ ${keys.map(k=>'<div class="group">'+(k==='element'&&costume!=='ninja'?'Cristallo della cintura':options[k][0])+'<div>'+options[k][1].map((v,i)=>{
  let color=v.startsWith('#');return btn('opt:'+k+':'+i,color?(newAvatar[k]===i?icon('tick'):''):v,(newAvatar[k]===i?'sel ':'')+(color?'color':''),'aria-pressed="'+(newAvatar[k]===i)+'" '+(color?'style="background:'+v+'" aria-label="'+options[k][0]+' '+(i+1)+'"':''))
  }).join('')+'</div></div>').join('')}</div></div>
- ${btn(tab===2?'saveToy':'tab:'+(tab+1),tab===2?'Salva il ninja':'Continua','gold')}${btn('cancelToy','Annulla')}</div>`)
+ ${btn(tab===2?'saveToy':'tab:'+(tab+1),tab===2?'Salva avatar':'Continua','gold')}${btn('cancelToy','Annulla')}</div>`)
 }
 function book(){
  dialog(title('I miei tesori')+'<b>'+score(me)+' XP · '+me.state.day+'/7 sigilli</b>'+
@@ -218,12 +264,12 @@ async function advance(){
  step++
  if(step<lesson[4].length)return mission()
  mode='award'
- const ending=day===6?'Hai conquistato il titolo di Custode del Drago!':'Sigillo '+seals[day]+' conquistato!'
+ const ending=day===6?'Hai conquistato il titolo di '+realms[active].final+'!':'Sigillo '+seals[day]+' conquistato!'
  show(`<div class="panel reward"><div class="kicker">Giorno ${day+1} completato</div>${title(lesson[3])}
- <div class="pair">${toy(me.avatar)}<div class="seal">${seals[day]}</div></div>
- <h3>${day===6?'INSIEME':'Sigillo '+seals[day]} · ${replay?'Ripasso completato':'+'+awards[day]+' XP'}</h3>
+ <div class="pair">${toy(me.avatar,active)}<div class="seal">${seals[day]}</div></div>
+ <h3>${day===6?seals:'Sigillo '+seals[day]} · ${replay?'Ripasso completato':'+'+awards[day]+' XP'}</h3>
  <p>${lesson[1]} · ${lesson[2]}</p>
- <p>${day===6?'Il portale è aperto. Conserva le tue costruzioni!':(replay?'Puoi tornare alla mappa.':invitation)}</p>
+ <p>${day===6?'Hai finito questa avventura. Conserva le tue costruzioni!':(replay?'Puoi tornare alla mappa.':invitation)}</p>
  ${!replay&&day<6?passButton()+'<div>'+btn('menu','Torna alla mappa')+'</div>':btn('menu','Torna alla mappa','gold')}${btn('book','I miei tesori')}</div>`)
  say(ending+' '+lesson[3]+'. '+(replay?'':awards[day]+' punti esperienza. ' + (day<6?invitation:'')))
 }
@@ -234,17 +280,22 @@ document.addEventListener('click',async e=>{
  case 'reload':return location.reload()
  case 'close':return modal.close()
  case 'handoff':return passToParent()
- case 'reveal':return reveal(i)
+ case 'reveal':return reveal(i,val)
+ case 'about':return dialog(badge(key)+title(realms[key].name)+'<p>'+realms[key].about+'.</p><p>7 missioni con i mattoncini di casa, parole e numeri.</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
+ case 'hub':return hub()
+ case 'world':if(me?.games[key]){select(me,key);home();say(realms[key].name+'. '+(me.locked?invitation:me.state.day===7?'Avventura completata!':me.catalog[me.state.day][0]))}return
+ case 'dress':costume=key;return editor()
+ case 'configure':return configure(data.profiles.find(p=>p.id===i))
  case 'testNext':{
-  const b=privateBriefs[i]
+  const b=privateBriefs[i+'-'+val]
   if(!b?.ticket)return
-  me=data.profiles.find(p=>p.id===i)
+  select(data.profiles.find(p=>p.id===i),val)
   conceal();home();return startDay(b.day,b.ticket)
  }
  case 'register':case 'login':return auth(op)
  case 'logout':if(await call('logout')){modal.close();home()}return
  case 'switch':return picker()
- case 'pick':me=data.profiles.find(p=>p.id===i);return home()
+ case 'pick':select(data.profiles.find(p=>p.id===i));return home()
  case 'menu':return home()
  case 'day':return startDay(i)
  case 'add':return add()
@@ -257,8 +308,8 @@ document.addEventListener('click',async e=>{
  case 'saveToy':{
   const adding=!me
   if(await call(adding?'add':'avatar',{...profileDraft,avatar:newAvatar})){
-   if(adding)me=data.profiles.at(-1)
-   profileDraft=null;home();say('Ciao '+me.first+'. Il tuo ninja è pronto!')
+   if(adding)select(data.profiles.at(-1))
+   profileDraft=null;home();say('Ciao '+me.first+'. Il tuo avatar è pronto! Scegli un mondo.')
   }return}
  case 'trial':{
   const p=data.profiles.find(p=>p.id===i)
@@ -280,7 +331,7 @@ document.addEventListener('click',async e=>{
   if(formed===q.goal)return correct()
   renderPlay();return feedback(q.memory?chips[v][1]:v)
  }
- case 'kit':return kit(data.profiles.find(p=>p.id===i))
+ case 'kit':return kit(data.profiles.find(p=>p.id===i),val)
  case 'print':return window.print()
  }
 })
@@ -288,10 +339,19 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return
  const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
  if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}
- if(op==='add'){
+ if(op==='worlds'||op==='add'){
+  v.worlds=new FormData(f).getAll('worlds')
+  if(!v.worlds.length)return error('Scegli almeno un mondo.')
+  if(op==='worlds'){
+   const p=data.profiles.find(p=>p.id===+f.dataset.id)
+   if(await call('worlds',{...v,id:p.id,version:p.version})){
+    modal.close();select(data.profiles.find(x=>x.id===p.id));home()
+   }
+   return
+  }
   if(!v.first.trim())return error('Scegli un nome.')
   if(!await call('parent',{pin:v.pin}))return
-  profileDraft=v;me=null;modal.close();editor(true);return
+  profileDraft=v;select(null);modal.close();editor(true);return
  }
  if(op==='gate'||op==='handoff'){
   const briefs=await call('parent',{...v,view:'adults'})
@@ -301,36 +361,36 @@ document.addEventListener('submit',async e=>{
   return
  }
  if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){clearBriefs();modal.close();home();msg('Modalità aggiornata.')}return}
- if(await call(op,v)){modal.close();if(data.profiles.length===1)me=data.profiles[0];home();if(op==='register')add()}
+ if(await call(op,v)){modal.close();if(data.profiles.length===1)select(data.profiles[0]);home();if(op==='register')add()}
 })
 let instruction=''
 async function boot(){
- if(await call('open')){if(data.profiles.length===1)me=data.profiles[0];home()}
+ if(await call('open')){if(data.profiles.length===1)select(data.profiles[0]);home()}
  else show('<div class="panel">'+title('Connessione non disponibile')+btn('reload','Riprova','gold')+'</div>')
 }
 boot()
 
-function kit(p){
+function kit(p,k){
  const dims=[['Viso',10,7],['Busto',13,11],['Gamba',5,9]]
- dialog(title('Stampa il tuo ninja')+'<p>Misura le superfici della tua figura neutra. Regola larghezza e altezza in millimetri. I valori iniziali sono indicativi.</p><div class="measures">'+dims.map(([k,w,h],i)=>'<b>'+k+'</b>'+input('Larghezza','w'+i,'type="number" step="0.1" min="2" max="22" value="'+w+'"')+input('Altezza','h'+i,'type="number" min="2" max="22" step="0.1" value="'+h+'"')).join('')+'</div><p>Prova su carta normale. Imposta A4 e scala 100%, senza adattare al foglio. Controlla che la linea stampata misuri 5 cm.</p>'+btn('print','Stampa A4','gold')+btn('close','Chiudi'))
+ dialog(title('Stampa · '+realms[k].name)+'<p>Misura le superfici della tua figura neutra. Regola larghezza e altezza in millimetri. I valori iniziali sono indicativi.</p><div class="measures">'+dims.map(([k,w,h],i)=>'<b>'+k+'</b>'+input('Larghezza','w'+i,'type="number" step="0.1" min="2" max="22" value="'+w+'"')+input('Altezza','h'+i,'type="number" min="2" max="22" step="0.1" value="'+h+'"')).join('')+'</div><p>Prova su carta normale. Imposta A4 e scala 100%, senza adattare al foglio. Controlla che la linea stampata misuri 5 cm.</p>'+btn('print','Stampa A4','gold')+btn('close','Chiudi'))
  const paper=document.createElement('article');paper.id='printKit';document.body.append(paper)
  function draw(){
   let fields=[...modal.querySelectorAll('input')];modal.querySelector('[data-go=print]').disabled=fields.some(f=>!f.value||!f.checkValidity())
   const [fw,fh,bw,bh,lw,lh]=fields.map(f=>Math.min(22,Math.max(2,+f.value||2)))
-  const a=p.avatar,t=suits[a.suit],e=colors[a.element]
+  const a=outfit(p.avatar,k),t=suits[a.suit],e=colors[a.element]
   function sticker(w,h,view,art){return `<svg width="${w}mm" height="${h}mm" viewBox="${view}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${art}</svg>`}
   function face(mask){
     const body=toy({...a,mask}).split('<g stroke="#281835"')[1].split('</svg>')[0]
     return sticker(fw,fh,'32 31 76 69','<rect x="32" y="31" width="76" height="69" fill="'+skins[a.skin]+'"/><g stroke="#281835"'+body+'<rect x="33" y="32" width="74" height="67" rx="5" stroke="#382536" fill="none" stroke-width="1"/>')
   }
-  function torso(back){return sticker(bw,bh,'0 0 130 110',`<path fill="${t}" stroke="#241839" stroke-width="2" d="M17 1H113L129 109H1Z"/><path fill="#281839" opacity=".7" d="M23 1L65 52L107 1H90L65 28L40 1Z"/><path stroke="#ffd464" stroke-width="5" fill="none" d="M28 0L65 45M100 0L30 88"/><path fill="#241839" d="M6 80H124L127 101H3Z"/><path fill="${e}" stroke="#ffe884" stroke-width="4" d="M65 72l18 18-18 18-18-18Z"/>${back?'<circle cx="65" cy="45" r="31" fill="#231733"/><path fill="'+e+'" d="M65 19L72 37L91 45L72 52L65 71L58 52L39 45L58 37Z"/>':''}`)}
+  function torso(back){return sticker(bw,bh,'0 0 130 110',`<path fill="${t}" stroke="#241839" stroke-width="2" d="M17 1H113L129 109H1Z"/><path fill="#281839" opacity=".7" d="M23 1L65 52L107 1H90L65 28L40 1Z"/><path stroke="#ffd464" stroke-width="5" fill="none" d="M28 0L65 45M100 0L30 88"/><path fill="#241839" d="M6 80H124L127 101H3Z"/><path fill="${e}" stroke="#ffe884" stroke-width="4" d="M65 72l18 18-18 18-18-18Z"/>${!back&&k!=='ninja'?'<g transform="translate(37 6) scale(.47)" stroke="#281941" fill="none" stroke-width="4" stroke-linejoin="round">'+emblems[k]+'</g>':''}${back?'<circle cx="65" cy="45" r="31" fill="#231733"/><path fill="'+e+'" d="M65 19L72 37L91 45L72 52L65 71L58 52L39 45L58 37Z"/>':''}`)}
   const leg=sticker(lw,lh,'0 0 50 90',`<rect x="1" y="1" width="48" height="88" fill="${t}" stroke="#241839" stroke-width="2"/><path fill="#271c39" d="M0 54H50V90H0Z"/><path stroke="${e}" stroke-width="6" d="M0 63H50M0 74H50"/>`)
-  paper.innerHTML=`<div class="kitTop"><div><b>NINJA CLUB · I SETTE SIGILLI</b><h1>${enc(p.first)}</h1>Ninja del ${elements[a.element]}</div>${toy(a)}</div>
+  paper.innerHTML=`<div class="kitTop"><div><b>MONDO MIO · ${realms[k].name}</b><h1>${enc(p.first)}</h1>${k==='ninja'?'Ninja del '+elements[a.element]:'Il mio avatar'}</div>${toy(a,k)}</div>
   <h3>Adesivi per la tua figura</h3><div class="parts"><div>Viso</div><div>Maschera</div><div>Busto</div><div>Schiena</div><div>Gambe</div></div>
   ${many(3,()=>'<div class="parts">'+[face(0),face(a.mask||1),torso(false),torso(true),leg+leg].map(v=>'<div>'+v+'</div>').join('')+'</div>')}
   <div class="ruler"></div><b>50 mm</b><p>Per un adulto · Stampa su A4 al 100%, senza intestazioni. Misura la linea di 50 mm. Prova gli adesivi su carta comune e regola le misure se necessario.</p>
   <p>Ritaglia lungo i bordi. Scegli un volto, applica il busto e la schiena, poi una striscia su ogni gamba. Lascia liberi gli snodi. Usa carta adesiva rimovibile.</p>
-  <h3>I tuoi sette sigilli</h3><div class="badges">${[...seals].map(x=>'<b>'+x+'</b>').join('')}</div>`
+  <h3>I tuoi sette sigilli</h3><div class="badges">${[...realms[k].secret].map(x=>'<b>'+x+'</b>').join('')}</div>`
  }
  modal.querySelector('.measures').oninput=draw;draw()
  modal.addEventListener('close',()=>paper.remove(),{once:true})

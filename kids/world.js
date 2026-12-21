@@ -97,7 +97,7 @@ const hairs=['#281e30','#683929','#a9512b','#fbc244','#ed736a','#8e65cd']
 const suits=['#f4463f','#119eca','#29b784','#f9ab22','#9750ed','#e4eef7','#292649','#f34994']
 const haircuts=['','M34 59Q20 9 68 19Q118 7 110 63L99 45L72 51L82 39Q63 53 40 48Z','M21 88Q15 6 72 14Q131 10 119 98L104 89L100 46Q66 39 61 34Q45 57 34 56L33 89Z','M28 52Q10 43 23 30Q17 11 42 13Q49 0 64 10Q83 -3 91 12Q118 4 114 28Q132 42 111 53Q98 48 90 40Q74 55 60 41Q44 54 28 52','M28 58L21 23L37 29L36 8L57 20L78 3L85 18L108 8L102 25L121 23L111 59L96 42L88 49L69 38L37 48Z','M33 59C10 22 48 15 53 21C46 0 99 -5 89 21Q123 23 106 60L98 44L71 38L38 44Z']
 function toy(a,mode='ninja'){
- const {skin,hair,color,eyes,mouth,glasses}=a,gear=mode==='ninja'?a:{mask:0,suit:5,element:0}
+ const {skin,hair,color,eyes,mouth,glasses}=a,gear=outfit(a,mode)
  const s=skins[skin],t=suits[gear.suit],e=colors[gear.element],h=hairs[color]
  const arm=`<path fill="${t}" d="M47 103Q25 99 23 113L10 146L33 154L51 122Z"/><path fill="#302842" d="M12 136l24 8-3 10-24-9Z"/><path fill="${s}" d="M7 176C-9 145 38 139 33 170L24 167Q19 151 15 170Z"/>`
  const leg=`<rect x="36" y="156" width="32" height="52" rx="3" fill="${t}"/><path fill="#36294b" d="M36 190H68V215H34V204L36 199Z"/><path stroke="#ffffff" opacity=".45" d="M41 204H61"/>`
@@ -121,7 +121,7 @@ function toy(a,mode='ninja'){
  ${glasses?'<g fill="none"><circle cx="53" cy="64" r="12"/><circle cx="87" cy="64" r="12"/><path d="M65 64h10M41 63H33M99 63h7"/></g>':''}
  <path d="M28 ${gear.mask?77:96}Q70 ${gear.mask?71:101} 112 ${gear.mask?77:96}L107 103Q70 118 33 103Z" fill="${t}"/>
  <path d="M38 99L69 104L99 96" stroke="#fff" opacity=".4" fill="none"/>
- </g>`,'toy')
+ ${extras[mode]||''}</g>`,'toy')
 }
 const monuments={
 gate:'<path fill="#db435a" d="M24 89V21H36V89ZM84 89V21H96V89Z"/><path fill="#fdaa3f" d="M11 41H109V49H11Z"/><path fill="#444177" d="M5 10Q60 28 115 10L104 29Q60 39 16 29Z"/>',
@@ -133,6 +133,7 @@ star:'<path fill="#ffc437" d="M60 4L78 32L110 40L87 62L90 95L60 79L30 95L33 62L1
 key:'<path fill="#fbc938" fill-rule="evenodd" d="M50 60a28 28 0 1 1 15-16H112V70H99V58H87V67H75V59ZM25 50a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z"/>',
 shapes:'<path fill="#45ced7" d="M1 40h36v36H1Z"/><path fill="#ffab61" d="M47 25h28v51H47Z"/><path fill="#f77073" d="M81 76l18-40 19 40Z"/>'}
 function art(k){
+ if(emblems[k])return badge(k)
  if(!k)return ''
  if(k==='dragon')return dragon
  if(monuments[k])return svg('0 0 120 102','<g stroke="#352452" stroke-width="4" stroke-linejoin="round">'+monuments[k]+'</g>','art')
