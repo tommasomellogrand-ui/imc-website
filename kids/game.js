@@ -5,7 +5,7 @@ const btn=(id,label,cls='plain',extra='')=>`<button type="button" class="${cls}"
 const title=s=>'<h2>'+s+'</h2>'
 const action=(text,extra='')=>'<button class="gold" type="submit" '+extra+'>'+text+'</button>'
 const input=(label,key,opt='')=>`<label>${label}<input name="${key}" ${opt}></label>`
-const pinField=()=>input('PIN genitore','pin','required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"')
+const pinField=()=>input('PIN genitore','pin','required type="password" autocapitalize="off" spellcheck="false" autocomplete="off"')
 const nameRules='maxlength="32" autocomplete="off"'
 let data,me,voice=true,busy=false,msgTimer,voiceLine='',day,step,replay,errors,help,mode='menu',newAvatar,profileDraft,dragonName='',started=false
 function msg(t){const n=$('#notice');n.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>n.textContent='',4500)}
@@ -45,13 +45,13 @@ async function call(op,body={}){
   const r=await fetch('/kids/api.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Kids':'1'},body:JSON.stringify({op,world:active,token:data?.token,id:me?.id,version:me?.version,...body}),signal:AbortSignal.timeout?AbortSignal.timeout(18000):undefined})
   const v=await r.json()
   if(!r.ok||v.error){
-   if(op==='friends'&&r.status===403){gate();error(v.error);return false}
+   if((op==='friends'||op==='kit')&&r.status===403){gate();error(v.error);return false}
    if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
    throw Error(v.error||'Riprova tra poco.')
   }
-  if(op==='play'||op==='friends'||op==='enter'||(op==='timed'&&body.action==='brief'))return v
-  const {briefs,access,...publicData}=v
-  data=publicData;select(data.profiles.find(p=>p.id===me?.id),active);return access?{briefs,access}:briefs||true
+  if(op==='prepareChild'||op==='reminder'||op==='play'||op==='friends'||op==='enter'||(op==='timed'&&body.action==='brief'))return v
+  const {briefs,access,adultName:owner,...publicData}=v
+  data=publicData;select(data.profiles.find(p=>p.id===me?.id),active);return access?{briefs,access,owner}:briefs||true
  }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
  finally{busy=false;document.body.removeAttribute('aria-busy')}
 }
@@ -93,24 +93,84 @@ function home(){
  ${me.locked?'<p>'+invitation+'</p>'+passButton()+'<div>'+btn('day:'+(d-1),'Rigioca la missione')+'</div>':btn(d===7?'book':'day:'+d,icon('play')+(d===7?'I miei tesori':me.state.step?'Continua':'Gioca'),'gold')}
  <div class="row">${btn('edit','Il mio avatar')}${btn('book','I miei tesori')}</div></div>`)
 }
+let adultName='',reminderKey='',revealTimer
+const figureTypes={minifigure:'Un omino LEGO',doll:'Una mini-doll LEGO',duploFigure:'Un personaggio LEGO DUPLO'}
+function kitForm(edit=false){
+ const options=edit?data.kit||[]:[]
+ const checks=entries=>'<div class="binChecks">'+entries.map(([key,label])=>`<label><input type="checkbox" name="kit" value="${enc(key)}" ${options.includes(key)?'checked':''}>${enc(label)}</label>`).join('')+'</div>'
+ const boxes=[
+  ['Mattoncini',[['classic','Classici'],['duplo','DUPLO'],['technic','Technic']]],
+  ['Pezzi e materiali',[['base','Basi'],['long','Pezzi lunghi'],['wheels','Ruote'],['hinges','Snodi e cerniere'],['paper','Carta e matita']]],
+  ['Personaggi',[['minifigure','Omini'],['doll','Mini-doll'],['duploFigure','Figure DUPLO'],['animals','Animali']]]
+ ]
+ return `<details class="brickBox" ${edit?'open':''}><summary>Quali LEGO avete a casa?</summary>
+  <p>Vale per tutti i bambini. Puoi completare la lista anche più tardi in Genitori → Account.</p>
+  ${boxes.map(([label,entries])=>'<b>'+label+'</b>'+checks(entries)).join('')}
+  <label>Quanti personaggi LEGO avete?
+  <select name="quantity"><option value="">Da verificare</option>${[0,1,2,3,4,5].map(i=>'<option value="qty'+i+'" '+(options.includes('qty'+i)?'selected':'')+'>'+(i===5?'5 o più':i)+'</option>').join('')}</select></label>
+  <b>Set e personaggi dei mondi</b><p>Apri un mondo e spunta solo le figure che possedete davvero.</p>
+  ${Object.keys(doors).map(k=>`<details><summary>${doors[k].name}</summary>${checks([[k,'Abbiamo un set'],...(data.figures?.[k]||[]).map(name=>[name,name])])}</details>`).join('')}
+ </details>`
+}
+function readKit(f){
+ const fd=new FormData(f),kit=fd.getAll('kit'),qty=fd.get('quantity')
+ if(qty)kit.push(qty)
+ return kit
+}
+function adultFields(edit=false){
+ return input('Nome del genitore · facoltativo','first',nameRules+' autocomplete="given-name" value="'+enc(edit?adultName:'')+'"')+kitForm(edit)
+}
 function auth(op){
  const reg=op==='register'
- dialog(title(reg?'Crea un account':'Accedi')+`<p>${reg?'Un adulto crea l’account di famiglia. Poi potrai scegliere i mondi e creare il tuo avatar!':'Entra con l’email del genitore.'}</p>
- <form data-form="${op}">${input('Email del genitore','email','required type="email" autocomplete="username" maxlength="254"')}${input('Password'+(reg?' · almeno 10 caratteri':''),'pass','required minlength="10" maxlength="72" type="password" autocomplete="'+(reg?'new':'current')+'-password"')}
- ${reg?pinField()+'<label class="check"><input type="checkbox" required name="adult"> Sono il genitore o tutore e autorizzo la creazione dei profili.</label>':''}
+ dialog(title(reg?'Crea un account':'Accedi')+`<p>${reg?'Un solo account genitore per tutti i bambini. Ogni profilo avrà il suo passaporto.':'Entra con l’email del genitore.'}</p>
+ <form data-form="${op}">${input('Email del genitore','email','required type="email" autocomplete="username" maxlength="254"')}${input('Password','pass','required type="password" autocomplete="'+(reg?'new':'current')+'-password"')}
+ ${reg?pinField()+'<p class="formHint">Il PIN apre l’area genitori. Puoi usare anche lettere e simboli. Scegli due segreti lunghi e diversi.</p>'+adultFields()+'<label class="check"><input type="checkbox" required name="adult"> Sono il genitore o tutore e autorizzo la creazione dei profili.</label><p class="formHint">Riceverai per email un link monouso per vedere password e PIN entro 15 minuti in questo browser.</p>':''}
  ${action(reg?'Crea account':'Accedi')}</form>
  ${btn(reg?'login':'register',reg?'Ho già un account':'Crea un account')}
- <details><summary>Dati e accesso</summary><p>Versione di prova. Usa dati di fantasia per il test. L’email serve per accedere. Non vengono inviate email di recupero. Conserva password e PIN.</p><p>Account, avatar e progressi sono salvati sul server per riprendere il gioco. Nessuna foto. La lettura vocale usa la sintesi del dispositivo. Per eliminare i dati apri Genitori, poi Account ed Elimina account.</p></details>`)
+ <details><summary>Dati e accesso</summary><p>Conserva password e PIN. Il promemoria funziona solo durante la prima sessione. Account, dotazione di famiglia e progressi sono salvati sul server. Gli amici vedono solo il nome del profilo e l’avatar. Per eliminare i dati apri Genitori → Account.</p></details>`)
 }
 function picker(){
  lobbyPage='passport'
  select(null)
- show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo avatar')+
- '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar)+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
- (!data.profiles.length?'<p>Apri l’area genitori per creare il primo profilo.</p>'+btn('parentEntry',icon('lock')+' Genitori','gold'):'')+btn('logout','Esci')+'</div>')
+ show(`<div class="panel chooseFamily">${title(data.profiles.length?'Chi gioca?':'Crea il primo profilo')}
+ <div class="profiles">${data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar)+'<b>'+enc(p.first)+'</b><small>Livello '+p.passport.level+'</small>','choice')).join('')}</div>
+ ${data.profiles.length<10?btn('newChild',icon('lock')+' Aggiungi un bambino','gold'):''}
+ <p>Ogni bambino ha il suo avatar, i suoi amici e i suoi progressi.</p>${btn('logout','Esci dall’account')}</div>`,'profileStage')
 }
+function newProfileReady(){
+ leaveDoors()
+ if(data.profiles.length>1)return picker()
+ const name=enc(me.first)
+ home()
+ dialog(title('Il passaporto è pronto!')+'<p>Puoi creare un altro profilo con lo stesso account.</p><div class="profileNext">'+btn('close','Gioca con '+name,'gold')+btn('newChild',icon('lock')+' Aggiungi un altro bambino','addSibling')+'</div>')
+}
+function reminderPrompt(key){
+ if(!data.family)return dialog(title('Promemoria di registrazione')+'<p>Apri il link nello stesso browser usato per registrarti, entro 15 minuti e prima di uscire dall’account.</p>')
+ reminderKey=key
+ dialog('<section data-private>'+title('Promemoria del genitore')+'<p>Assicurati che solo tu possa leggere lo schermo. Puoi aprire il promemoria una volta sola.</p>'+btn('showSecrets','Mostra password e PIN','gold')+'</section>')
+}
+async function showSecrets(){
+ if(!reminderKey)return
+ const token=reminderKey
+ const out=await call('reminder',{key:token})
+ if(!out||!modal.open||document.hidden||reminderKey!==token)return
+ reminderKey=''
+ dialog('<section data-private class="reminderBox">'+title('Solo per il genitore')+
+  '<p>La schermata si chiuderà tra 45 secondi.</p><b>Password</b><pre>'+enc(out.values[0])+'</pre><b>PIN genitore</b><pre>'+enc(out.values[1])+'</pre>'+btn('close','Nascondi subito','gold')+'</section>')
+ revealTimer=setTimeout(()=>{if(modal.querySelector('.reminderBox'))conceal()},45000)
+}
+function reminderLink(){
+ const m=location.hash.match(/^#promemoria=([a-f0-9]{64})$/)
+ if(!m)return ''
+ history.replaceState(history.state,'',location.pathname+location.search)
+ return m[1]
+}
+window.addEventListener('hashchange',()=>{const key=reminderLink();if(key&&data)reminderPrompt(key)})
+
 function add(){
- dialog('<div class="kicker">Area genitori</div>'+title('Nuovo profilo')+'<p>Gli altri genitori vedranno solo il nome del profilo e l’avatar. Puoi usare un soprannome.</p><form data-form="add">'+input('Nome del profilo','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+input('Data di nascita · facoltativa','birth_date','type="date" max="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())+'"')+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il tuo avatar')+'</form>')
+ const delivery=data.welcomeSent===undefined?'':data.welcomeSent?'Controlla la posta. Apri il promemoria in questo browser entro 15 minuti.':'Invio email non riuscito. L’account è attivo. Conserva la password e il PIN.'
+ delete data.welcomeSent
+ dialog((delivery?'<p class="mailStatus">'+delivery+'</p>':'')+'<div class="kicker">Area genitori</div>'+title('Nuovo profilo')+'<p>Gli altri genitori vedranno solo il nome del profilo e l’avatar. Puoi usare un soprannome.</p><form data-form="add">'+input('Nome del profilo','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+input('Data di nascita · facoltativa','birth_date','type="date" max="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())+'"')+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il tuo avatar')+'</form>')
 }
 let familyAccess='',selectedChild=0,friendData=null,friendFilter='',parentTab='friends'
 function gate(){
@@ -138,7 +198,9 @@ async function dashboard(tab=parentTab){
  const p=activeChild()
  if(!p)parentTab='settings'
  if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
- ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
+ ${data.profiles.length<10?btn('add','+ Aggiungi un bambino','primary'):''}</div>
+ <form data-form="kit" class="kitEdit">${adultFields(true)}<button class="primary" type="submit">Salva dati di famiglia</button></form>
+ <div class="familySettings">${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
  ${p.worlds.map(k=>'<section class="familyCard"><h3>'+doors[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+(k==='ninjago'?stormReport(p.id):'')+'</section>').join('')}
  ${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}`)
@@ -198,11 +260,11 @@ const invitation='Mostra a un genitore quello che hai costruito. Passagli il dis
 const passButton=()=>btn('handoff',icon('lock')+' Passa al genitore','gold')
 let privateBriefs={},lesson=null,privacyTimer
 function clearBriefs(){
- familyAccess='';selectedChild=0;friendData=null;friendFilter='';privateBriefs={};clearTimeout(privacyTimer)
+ adultName='';familyAccess='';selectedChild=0;friendData=null;friendFilter='';privateBriefs={};clearTimeout(privacyTimer)
 }
 modal.addEventListener('close',()=>{
  if(!modal.open&&modal.querySelector('.stepReview')){stop();voiceLine=''}
- if(!modal.open){clearBriefs();modal.replaceChildren()}
+ if(!modal.open){clearTimeout(revealTimer);reminderKey='';clearBriefs();modal.replaceChildren()}
 })
 function conceal(){
  if(modal.open&&modal.querySelector('[data-private]')){
@@ -345,10 +407,94 @@ function stormReport(id){
  ${Object.entries(last.stats).map(([name,s])=>`<p><b>${enc(name)}</b> · ${timedClockValue(s.seconds)}<br>${name==='Disegno'?'Progetto completato':s.first+'/'+s.total+' al primo tentativo · Errori '+s.errors+' · Indizi '+s.hints}</p>`).join('')}
  <small>I tempi includono la lettura, escludono le pause e si fermano allo zero.</small></details>`
 }
+function chooseFigure(k,wanted=''){
+ const kit=data.kit||[],all=data.figures||{}
+ const names=[...(all[k]||[]),...Object.values(all).flat(),...Object.keys(figureTypes)]
+ return (wanted&&kit.includes(wanted)?wanted:names.find(name=>kit.includes(name)))||''
+}
+function figureName(key){return figureTypes[key]||key}
+function figureInfo(k,wanted,run){
+ const chosen=run?.figure||chooseFigure(k,wanted)
+ const caption=wanted&&chosen&&chosen!==wanted?'Alternativa LEGO':'Personaggio LEGO'
+ const note=!run&&!chosen?'Indicate il personaggio LEGO che avete in mano prima di iniziare.':
+  chosen&&wanted&&chosen!==wanted?'Al posto di '+enc(wanted)+' usate '+enc(figureName(chosen))+'. Il compito resta lo stesso.':''
+ return `<div class="fpFigure"><span>${caption}</span><b>${enc(figureName(chosen)||wanted||'Da scegliere')}</b></div>${note?'<p class="figureNote">'+note+'</p>':''}`
+}
+function physicalForm(k,wanted=''){
+ const selected=chooseFigure(k,wanted)
+ const options=list=>list.map(key=>'<option value="'+enc(key)+'" '+(key===selected?'selected':'')+'>'+enc(figureName(key))+'</option>').join('')
+ const groups=Object.entries(data.figures||{}).map(([id,list])=>'<optgroup label="'+doors[id].name+'">'+options(list)+'</optgroup>').join('')
+ return `<fieldset class="physicalForm"><legend>Il vostro personaggio LEGO</legend>
+ <label>Scegliete la figura che avete davanti
+ <select name="figure" required><option value="">Scegli un personaggio</option>${options(Object.keys(figureTypes))}${groups}</select></label>
+ <label class="check"><input type="checkbox" required name="physical" value="yes"> Abbiamo qui il personaggio LEGO e i pezzi per costruire.</label></fieldset>`
+}
+function materials(k,n){
+ const has=key=>data.kit?.includes(key)
+ const part=({
+  ninjago:['paper','long','base','hinges','long','base','long','base','hinges','long'],
+  'star-wars':['base','base','long','hinges','base','hinges','long','long','hinges','base'],
+  'harry-potter':['base','long','base','hinges','base','long','base','paper','wheels','base'],
+  friends:['base','hinges','paper','base','wheels','base','hinges','long','hinges','base'],
+  city:['base','long','base','wheels','long','long','wheels','wheels','hinges','base']
+ })[k][n-1]
+ const advice={
+  wheels:['Ruote','Senza ruote fate scorrere il mezzo su una base piatta.'],
+  base:['Basi','Senza base lavorate sul tavolo e unite i pezzi dal basso.'],
+  hinges:['Snodi o cerniere','Senza snodi create una parte staccabile e spostatela a mano.'],
+  long:['Pezzi lunghi','Se mancano pezzi lunghi unite i corti con un secondo strato sfalsato.'],
+  paper:['Carta e matita',k==='ninjago'?'Procuratevi anche un foglio e una matita per disegnare.':'Usate pezzi colorati se non avete carta.']
+ }[part]
+ const base=has('classic')?'Usate i mattoncini classici.':has('duplo')?'Usate i DUPLO e adattate le misure alla figura.':has('technic')?'Scegliete travi e connettori per la struttura.':'Verificate di avere mattoncini adatti alla costruzione.'
+ return '<p class="materialNote"><b>Prima di iniziare</b> '+base+' '+(has(part)?advice[0]+' in lista.':advice[1])+'</p>'
+}
+function freePlay(k){
+ return '<p>Costruite insieme a un adulto, senza timer né punti. Il personaggio LEGO deve partecipare al gioco.</p>'+figureInfo(k,'',null)+
+  '<form data-form="freePlay">'+physicalForm(k)+action('Iniziamo insieme')+'</form>'
+}
+const lifeBuilds=[
+ ['Una casa per quattro','Quattro amici vanno a vivere insieme. Riuscite a sistemarli tutti sotto lo stesso tetto?',[
+ 'Mettete i quattro personaggi sul tavolo. Disegnate la pianta della casa con una fila di mattoncini e lasciate un varco per la porta.',
+ 'Costruite quattro letti lunghi almeno quanto i personaggi. Sistemate anche un tavolo al centro.',
+ 'Alzate i muri e provate a far passare ciascun personaggio dalla porta al suo letto. Contate quanti pezzi avete usato per il muro più lungo.',
+ 'Arriva un ospite! Preparate un quinto posto senza allargare la casa. Se avete quattro personaggi, uno interpreta anche l’ospite.']],
+ ['Il ponte del quartiere','Due amici abitano su una riva e due sull’altra. Costruite un ponte per farli incontrare.',[
+ 'Segnate le due rive sul tavolo con due file di mattoncini. Mettete due personaggi su ogni riva.',
+ 'Create due piloni alti lo stesso numero di mattoncini. Costruite la strada unendo i pezzi con giunti sfalsati.',
+ 'Fate attraversare il ponte ai personaggi uno alla volta. Quanti riescono a stare sul ponte insieme?',
+ 'Due amici partono dai lati opposti. Aggiungete uno spazio per incrociarsi senza scendere dal ponte.']],
+ ['Il mercato del sabato','Due venditori aprono il mercato e due clienti fanno la spesa.',[
+ 'Scegliete chi vende e chi compra. Costruite due banchi con un passaggio per i clienti.',
+ 'Preparate tre prodotti per banco usando mattoncini di colori o forme diverse.',
+ 'Ogni cliente prende due prodotti. Contate quelli rimasti su ciascun banco e poi tutti insieme.',
+ 'Comincia a piovere! Costruite una copertura per i due banchi lasciando il passaggio libero.']]
+]
+function lifePage(i=0,step=-1){
+ const [name,story,steps]=lifeBuilds[i]
+ const qty=(data.kit||[]).find(x=>x.startsWith('qty'))
+ const cast=Object.values(data.figures||{}).flat().filter(x=>data.kit?.includes(x)).slice(0,4)
+ const intro=`<div class="lifeOptions">${lifeBuilds.map(([n],j)=>btn('life:'+j,n,'lifePick','aria-pressed="'+(i===j)+'"')).join('')}</div>
+ <h2>${name}</h2><p>${story}</p>
+ <p class="materialNote"><b>Servono un adulto, 4 personaggi LEGO e mattoncini di base.</b> Nessun set a tema. Il quinto personaggio è facoltativo.</p>
+ ${cast.length?'<p class="lifeCast">Dalla vostra lista potete usare '+cast.map(enc).join(', ')+(cast.length<4?' e '+(4-cast.length)+(cast.length===3?' altro personaggio LEGO':' altri personaggi LEGO'):'')+'.</p>':''}
+ ${qty&&Number(qty.slice(3))<4?'<p>La lista di casa indica meno di quattro personaggi. Raccoglietene quattro prima di iniziare.</p>':''}
+ <form data-form="life" data-build="${i}"><label class="check"><input name="ready" type="checkbox" required> Siamo insieme a un adulto e abbiamo qui quattro personaggi LEGO e i mattoncini.</label>${action('Iniziamo insieme')}</form>`
+ const finish=step===steps.length
+ const task=`<h2>${name}</h2><div class="lifeStep">${finish?'Costruzione completata!':'Tappa '+(step+1)+' di '+steps.length}</div>
+ <p>${finish?'Raccontatevi quale modifica ha funzionato meglio e perché.':steps[step]}</p>
+ ${finish?btn('life:'+i,'Altre costruzioni','gold'):btn('life:'+i+':'+(step+1),step===3?'Abbiamo finito':'Avanti','gold')}
+ <div>${btn('life:'+i+(step>0?':'+(step-1):''),'‹ Indietro','plain')}</div>`
+ show(`<div class="doorFrame lifeFrame"><div class="doorBar">${btn('hub','‹ Gioca','glass')}<span>${enc(me.first)}</span></div>
+ <div class="doorHero"><div class="doorAvatar">${toy(me.avatar)}</div><div><h1>LEGO Life</h1><p>La vita di tutti i giorni</p></div></div>
+ <section class="modeIntro">${step<0?intro:task}</section></div>`,'doorStage')
+ document.body.style.setProperty('--tint','#1dbca0')
+ document.body.style.setProperty('--deep','#006681')
+}
+
 function stormPrepare(){
  const ctx=timedSession
  dialog(title('Giochiamo in due')+`<p>Tenete a portata di mano il PIN del genitore. Servirà per l’imprevisto e per confermare la missione.</p>
- <form data-form="fpStart"><fieldset class="stormBands"><legend>Scegliete il livello delle prove</legend>
+ <form data-form="fpStart">${physicalForm(ctx.k,ctx.plans[0][5])}<fieldset class="stormBands"><legend>Scegliete il livello delle prove</legend>
  ${stormBands.map((label,i)=>`<label class="check"><input type="radio" name="band" value="${i}" ${i===ctx.suggested?'checked':''}>${label}</label>`).join('')}</fieldset>
  <label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>${action('Avvia i 30 minuti')}</form>`)
 }
@@ -428,9 +574,9 @@ function stormRead(explicit=false){
 function stormPage(info,path){
  const {run,card:c,done,plans}=info,k='ninjago'
  const intro=`<div class="fpTitle"><span>Missione 1 di 10</span><span>${icon('clock')} 30 min</span></div>
- <h2>${enc(plans[0][0])}</h2><div class="fpFigure"><span>Minifigure di partenza</span><b>${enc(plans[0][5])}</b></div>
+ <h2>${enc(plans[0][0])}</h2>${figureInfo(k,plans[0][5],run)}${materials(k,1)}
  <p>Un temporale minaccia la valle. Disegna un rifugio, costruiscilo in cima al monte e metti in salvo il cristallo.</p>
- <aside><b>Preparate insieme</b> La figura o un segnaposto, mattoncini adatti all’età, carta, matita e un oggetto per il cristallo.</aside>
+ <aside><b>Preparate insieme</b> Un personaggio LEGO, mattoncini adatti all’età, carta, matita e un oggetto per il cristallo.</aside>
  ${btn('fp:prepare',icon('play')+(done?' Rigioca insieme':' Iniziamo insieme'),'gold')}
  <p class="stormNote">Al minuto 20 arriva un imprevisto. Tenete qualche pezzo da parte!</p>`
  const tools=run?`<div class="fpTicker">
@@ -444,7 +590,7 @@ function stormPage(info,path){
  show(`<div class="doorFrame fpWrap stormWrap">
  <div class="doorBar">${btn('door:'+k,'‹ Modalità','glass')}<span>${enc(me.first)}</span></div>
  <div class="fpHeading">${toy(me.avatar,k)}<div><div>Ninjago · Missioni a tempo</div><h1 tabindex="-1">${run?enc(plans[0][0]):'Missione 01'}</h1></div>${badge(k)}</div>
- <div class="fpSheet">${tools}${run&&done?btn('fp:stopReplay','Lascia la ripetizione'):''}${path}</div></div>`,'doorStage')
+ <div class="fpSheet">${run?figureInfo(k,plans[0][5],run):''}${tools}${run&&done?btn('fp:stopReplay','Lascia la ripetizione'):''}${path}</div></div>`,'doorStage')
  timedSession={...info,k,n:1,received:Date.now(),isStorm:true}
  stage.querySelector('h1').focus({preventScroll:true})
  if(run){
@@ -516,7 +662,7 @@ function timedPage(k,info,choose=0){
   <div id="timedControl">${btn('fp:'+(run.paused?'resume':'pause'),run.paused?'Riprendi':'Pausa','fpPause')}</div>
   <progress id="timedProgress" value="${info.duration-run.left}" max="${info.duration}" aria-label="Tempo trascorso"></progress></div>
   <p id="timedTip">${run.paused?'Il tempo è fermo. Riprendete insieme quando volete.':'Il tempo scorre anche a schermo spento. Usate Pausa per fermarlo.'}</p>`:
-  `<div class="fpIntro"><p>Insieme a un adulto, preparate la figura e i pezzi che avete. Se manca la figura, usate un segnaposto.</p>
+  `<div class="fpIntro">${materials(k,n)}
    ${btn('fp:prepare',icon('play')+(isReplay?'Rigioca insieme':'Iniziamo insieme'),'gold')}</div>`
  const steps=phaseLabels.map((t,i)=>`<section class="fpStep"><div class="fpLine">
   <span class="fpIndex">${i+1}</span><b>${t}</b><small>${phaseMinutes[i]} min</small>
@@ -535,7 +681,7 @@ function timedPage(k,info,choose=0){
    ${run?'':path}
    <div class="fpTitle"><span>${chosen}</span><span>${icon('clock')} 30 min</span></div>
    <h2>${enc(mission[0])}</h2>
-   <div class="fpFigure"><span>${k==='friends'?'Mini-doll':'Minifigure'} di partenza</span><b>${enc(mission[5])}</b></div>
+   ${figureInfo(k,mission[5],run)}
    ${tools}
    <div id="timedTwist" aria-live="polite">${icon('lock')} <span>Al minuto 20 arriva un imprevisto. Tenete qualche pezzo da parte!</span></div>
    <div class="fpSteps">${steps}</div>
@@ -559,8 +705,8 @@ async function timedAction(task,val,extra={}){
  if(task==='read')return say(phaseLabels[val]+'. '+(val===2&&ctx.twist?'Imprevisto! '+ctx.twist+' ':'')+plans[n-1][val+1],true)
  if(task==='prepare'){
   if(ctx.isStorm)return stormPrepare()
-  dialog(title('Giochiamo in due')+'<p>Preparate la figura di '+enc(plans[n-1][5])+' o un pezzo che la rappresenti. Tu e un adulto avete 30 minuti. L’adulto ti aiuta in ogni fase e alla fine conferma la missione con il PIN del genitore.</p><p>Scegliete pezzi adatti all’età e lasciate spazio per la costruzione.</p>'+
-   '<form data-form="fpStart"><label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>'+action('Avvia i 30 minuti')+'</form>')
+  dialog(title('Giochiamo in due')+'<p>Preparate il vostro personaggio LEGO. Tu e un adulto avete 30 minuti. L’adulto ti aiuta in ogni fase e alla fine conferma la missione con il PIN del genitore.</p><p>Scegliete pezzi adatti all’età e lasciate spazio per la costruzione.</p>'+
+   '<form data-form="fpStart">'+physicalForm(k,plans[n-1][5])+'<label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>'+action('Avvia i 30 minuti')+'</form>')
   return
  }
  if(task==='confirm'){
@@ -649,7 +795,7 @@ async function enterDoor(k,section='',push=true){
    btn('door:'+k+':'+m,modeSymbol(symbol)+'<span><b>'+label+'</b><small>'+desc+'</small></span>'+icon('play'),'modeTile')).join('')}</div>`
  }else{
   const intro=section==='gioco-libero'?
-   '<p>Scegli '+r.figure+' e i mattoncini che hai a casa. Costruisci insieme a un adulto quello che vuoi, senza timer né punti.</p>':
+   freePlay(k):
    section==='storia'?'<p>La prima storia di questo mondo è in preparazione.</p>':
    '<p>Un genitore può già collegare gli amici con il PIN. Le partite insieme saranno disponibili più avanti.</p>'+btn('manageFriends',icon('lock')+' Gestisci amici','gold')
   body='<section class="modeIntro">'+modeSymbol(s[2])+intro+'</section>'
@@ -730,6 +876,7 @@ function portal(){
 function gameLibrary(){
  const activeTiles=worldTiles(true),available=worldTiles(false)
  return `<div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
+ ${btn('life:0',icon('blocks')+'<span><b>LEGO Life</b><small>Casa, ponte e mercato · 4 personaggi</small></span>'+icon('play'),'lifeEntry')}
  <div class="allWorlds">${activeTiles||available}</div>
  ${activeTiles&&available?'<details class="earlier"><summary>Altri mondi da attivare</summary><div class="allWorlds">'+available+'</div></details>':''}`
 }
@@ -931,6 +1078,9 @@ document.addEventListener('click',async e=>{
   select(data.profiles.find(p=>p.id===i),val)
   conceal();leaveDoors();home();return startDay(b.day,b.ticket)
  }
+ case 'newChild':return add()
+ case 'showSecrets':return showSecrets()
+ case 'life':if(me)return lifePage(i,val===undefined?-1:Number(val));return
  case 'register':case 'login':return auth(op)
  case 'logout':if(await call('logout')){leaveDoors();profileDraft=null;modal.close();home()}return
  case 'switch':leaveDoors();return picker()
@@ -969,7 +1119,7 @@ document.addEventListener('click',async e=>{
   const adding=!me
   if(await call(adding?'add':'avatar',{...profileDraft,avatar:newAvatar})){
    lobbyPage='passport'
-   if(adding)select(data.profiles.at(-1))
+   if(adding){select(data.profiles.at(-1));profileDraft=null;return newProfileReady()}
    profileDraft=null;if(doorPath())return openAddress();home();say('Ciao '+me.first+'. Il tuo avatar è pronto! Scegli un mondo.')
   }return}
  case 'trial':{
@@ -999,9 +1149,23 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return
  const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
+ if(op==='register')v.kit=readKit(f)
+ if(op==='kit'){
+  if(!familyAccess)return gate()
+  if(await call('kit',{first:v.first,kit:readKit(f),access:familyAccess})){
+   adultName=v.first;await dashboard('settings');msg('Dati di famiglia salvati.')
+  }
+  return
+ }
+ if(op==='life')return lifePage(Number(f.dataset.build),0)
+ if(op==='freePlay'){
+  if(v.physical!=='yes'||!v.figure)return
+  f.parentElement.innerHTML='<h2>Gioco libero</h2><p>Personaggio LEGO scelto</p><h3>'+enc(figureName(v.figure))+'</h3><p>Costruite insieme a un adulto un luogo da esplorare con il vostro personaggio. Avete tutto il tempo che volete.</p>'
+  return
+ }
  if(op==='stormBuild')return timedAction('lesson',0,{page:timedSession.card.page,checks:f.querySelectorAll('input:checked').length})
  if(op==='stormPin')return stormBrief(v.pin)
- if(op==='fpStart')return timedAction('start',0,{together:true,...(v.band?{band:Number(v.band)}:{})})
+ if(op==='fpStart')return timedAction('start',0,{together:true,physical:v.physical==='yes',figure:v.figure,...(v.band?{band:Number(v.band)}:{})})
  if(op==='fpFinish')return timedAction('finish',0,{pin:v.pin})
  if(op==='searchFriends'){friendFilter=v.search.trim();return friendship('list',{page:'0'})}
  if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}
@@ -1018,15 +1182,17 @@ document.addEventListener('submit',async e=>{
    return
   }
   if(!v.first.trim())return error('Scegli un nome.')
-  if(!await call('parent',{pin:v.pin}))return
-  lobbyPage='passport';profileDraft=v;select(null);modal.close();editor(true);return
+  const pending=await call('prepareChild',v)
+  if(!pending||!modal.open||!f.isConnected)return
+  lobbyPage='passport';profileDraft={first:v.first,draft:pending.draft}
+  select(null);modal.close();editor(true);return
  }
  if(op==='gate'||op==='handoff'){
   const briefs=await call('parent',{...v,view:'adults',scope:op==='gate'?'family':'story'})
   if(!briefs||!modal.open||!f.isConnected||document.hidden)return
   clearBriefs();privacyTimer=setTimeout(conceal,240000)
   if(op==='handoff'){privateBriefs=briefs;reveal(me.id);return}
-  familyAccess=briefs.access;privateBriefs=briefs.briefs||{}
+  adultName=briefs.owner||'';familyAccess=briefs.access;privateBriefs=briefs.briefs||{}
   selectedChild=me?.id||data.profiles[0]?.id||0
   await dashboard('friends')
   return
@@ -1036,7 +1202,8 @@ document.addEventListener('submit',async e=>{
 })
 let instruction=''
 async function boot(){
- if(await call('open')){if(data.profiles.length===1)select(data.profiles[0]);openAddress()}
+ const key=reminderLink()
+ if(await call('open')){if(data.profiles.length===1)select(data.profiles[0]);openAddress();if(key)reminderPrompt(key)}
  else show('<div class="panel">'+title('Connessione non disponibile')+btn('reload','Riprova','gold')+'</div>')
 }
 boot()

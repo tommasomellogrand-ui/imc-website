@@ -997,3 +997,53 @@ dialog:has(.stepReview){width:min(470px,94vw);padding:51px 19px 15px;color:#102e
  .stepTools{gap:5px}
  .stepBrowse button{padding:7px 2px;font-size:clamp(13px,3.5vw,15px)}
 }
+
+@media screen{
+body[data-screen=profileStage]{background:radial-gradient(circle at 50% 5%,#1db7f4,#0662ce 62%,#062877)}
+body[data-screen=profileStage] #sky{display:none}
+.panel.chooseFamily{border:3px solid #082458;border-radius:26px;box-shadow:0 6px #041e4c,0 12px 24px #06327244;color:#0a305f;padding:22px 14px}
+.chooseFamily .profiles{margin:8px 0 16px;align-items:stretch}
+.chooseFamily .profiles .choice{width:min(44%,155px);background:linear-gradient(#d5f3ff,#98dcff);border:2px solid #07488f;color:#073571;gap:4px;padding:12px 6px;font-size:21px;box-shadow:0 4px #063671}
+.chooseFamily .choice .toy{height:clamp(110px,22vh,189px)}
+.chooseFamily .choice small{font:700 14px Round,system-ui}
+.chooseFamily p,.formHint,.brickBox p,.mailStatus,.figureNote{font-size:15px;line-height:1.35}
+.mailStatus,.materialNote,.figureNote{padding:10px 12px;border-radius:14px;background:#e6f4ff;color:#143967;line-height:1.4;font-size:15px}
+.profileNext{display:grid;gap:17px}
+.addSibling{background:#e3f2ff;color:#0a447f;border-radius:16px;min-height:50px}
+.profileNext button,.chooseFamily .gold,.modeIntro .gold{font-size:clamp(16px,4.7vw,21px);white-space:normal;overflow-wrap:anywhere;max-width:100%;padding:12px 15px}
+.kitEdit,.brickBox,.physicalForm{color:#0a305f;font-size:16px}
+.kitEdit{margin:18px auto;padding:10px 12px 16px;border:1px solid #bfdcf7;border-radius:15px;background:white}
+.kitEdit>.primary{width:100%;min-height:46px}
+.brickBox,.physicalForm{background:#f2f8ff;padding:10px;border:2px solid #b5d6ef;border-radius:15px;margin:12px auto;min-width:0}
+.brickBox summary{color:#074285;cursor:pointer;font:18px/1.2 var(--display);padding:8px 0}
+.brickBox details{margin:0;border-top:1px solid #b5d6ef;padding:4px 0}
+.brickBox b,.physicalForm legend{font:18px/1.2 var(--display)}
+.binChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 14px}
+.binChecks label{display:flex;align-items:center;gap:6px;border:1px solid #c9e2f5;border-radius:10px;background:white;margin:0;padding:7px;min-height:44px;font-size:14px;cursor:pointer;line-height:1.18}
+.binChecks input{width:20px;height:20px;min-height:0;margin:0;flex-shrink:0;accent-color:#015bbb}
+.binChecks label:has(input:checked){background:#daf1ff;border-color:#0165ce}
+.brickBox select,.physicalForm select{display:block;width:100%;margin-top:5px;min-height:44px;padding:5px;font:700 16px Round,system-ui;border-radius:9px;color:#0a305f;background:white;border:2px solid #a9cbea}
+.parentGate input[name=pin]{letter-spacing:.08em;max-width:100%;padding:8px 10px}
+.reminderBox pre{background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;font-size:18px;user-select:all}
+.lifeEntry{width:100%;display:flex;align-items:center;background:linear-gradient(110deg,#b6ffdf,#e8fff3);border:3px solid #082458;border-radius:19px;color:#063868;text-align:left;gap:15px;margin:0 0 20px;box-shadow:0 5px #062963;padding:12px 18px}
+.lifeEntry span{flex:1}
+.lifeEntry .icon:first-child{width:2.1em;background:#027969;padding:7px;color:white;border-radius:10px}
+.lifeEntry b,.lifeOptions,.lifeStep{font:clamp(20px,2.4vw,27px)/1.12 var(--display)}
+.lifeEntry small{display:block;font-size:15px;margin-top:3px}
+.lifeOptions{display:grid;gap:6px;margin-bottom:16px}
+.lifePick{background:#e4f2ff;border-radius:12px;color:#194874;padding:8px;font-size:18px}
+.lifePick[aria-pressed=true],.lifeStep{background:#077669;color:white;border-radius:12px;padding:9px}
+.modeIntro .materialNote,.modeIntro .fpFigure{margin-block:14px}
+.lifeFrame .modeIntro p{line-height:1.45}
+.lifeFrame .modeIntro .plain{margin-top:20px}
+@media(max-width:460px){
+ .lifeEntry{padding:10px;gap:10px}
+ .lifeEntry small{font-size:13px}
+ .modeIntro{padding:16px}
+ .binChecks label{font-size:13px;padding:5px}
+ .physicalForm label{font-size:15px}
+}
+@media(max-width:369px){
+ .binChecks{grid-template-columns:1fr}
+}
+}

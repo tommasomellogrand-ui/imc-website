@@ -96,7 +96,7 @@ function syncHistory($childId,$saved,$changed=null){
 }
 function initBuildLand(){
     global $db;
-    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=4)return;
+    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=5)return;
     $db->exec('BEGIN IMMEDIATE');
     try{
         if((int)$db->query('PRAGMA user_version')->fetchColumn()===0){
@@ -241,6 +241,10 @@ SQL
         if((int)$db->query('PRAGMA user_version')->fetchColumn()===3){
             foreach(DOORS as $key=>$name)query('INSERT INTO worlds(id,name) VALUES(?,?)',[$key,$name]);
             $db->exec('PRAGMA user_version=4');
+        }
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()===4){
+            $db->exec("ALTER TABLE parents ADD COLUMN kit TEXT NOT NULL DEFAULT '[]'");
+            $db->exec('PRAGMA user_version=5');
         }
         $db->exec('COMMIT');
     }catch(Throwable $e){
@@ -502,7 +506,7 @@ function timedView($saved,$world,$child){
     $run=$slot['run']??null;
     $result=['done'=>$slot['done'],'duration'=>TIMED_SECONDS,
         'plans'=>array_slice(timedPlans()[$world],0,min(TIMED_LEVELS,$slot['done']+1))];
-    if($run)$result['run']=['number'=>$run['number'],'paused'=>$run['since']===null,'left'=>timedLeft($run)];
+    if($run)$result['run']=['figure'=>$run['figure']??null,'number'=>$run['number'],'paused'=>$run['since']===null,'left'=>timedLeft($run)];
     // Send the change of plan only when the build phase ends.
     if($world==='ninjago'){
         $result['suggested']=stormBand($child);
@@ -526,7 +530,7 @@ function timedUpdate($child,$saved,$world){
     if($action==='start'){
         if($run)fail('C’è già una missione in corso.');
         if(($input['together']??null)!==true)fail('Iniziate insieme a un adulto.');
-        $slot['run']=['number'=>$n,'since'=>time(),'left'=>TIMED_SECONDS];
+        $slot['run']=['number'=>$n,'figure'=>selectedFigure(),'since'=>time(),'left'=>TIMED_SECONDS];
         if($storm){
             $band=$input['band']??stormBand($child);
             if(!in_array($band,[0,1,2],true))fail('Scegli una fascia di età.');
@@ -538,7 +542,7 @@ function timedUpdate($child,$saved,$world){
         if($storm&&$action==='restart'){
             if(($input['confirmed']??null)!==true)fail('Confermate di voler ricominciare.');
             $band=$run['storm']['band']??stormBand($child);
-            $slot['run']=['number'=>1,'since'=>time(),'left'=>TIMED_SECONDS,'storm'=>stormInit($band)];
+            $slot['run']=['number'=>1,'figure'=>$run['figure']??null,'since'=>time(),'left'=>TIMED_SECONDS,'storm'=>stormInit($band)];
             if(($_SESSION['storm'][0]??null)===(int)$child['id'])unset($_SESSION['storm']);
         }elseif($action==='pause'&&$run['since']!==null){
             if($storm&&isset($run['storm'])&&is_array($input['marked']??null)){
@@ -610,12 +614,19 @@ function result($parentView=false,$timedPlay=null){
         $profiles[]=profile($row)+['friends'=>confirmedFriends($row['id'])];
     }
     $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
+    $out['figures']=figureList();
+    $out['kit']=$pid?json_decode(query('SELECT kit FROM parents WHERE id=?',[$pid])->fetchColumn(),true,8,JSON_THROW_ON_ERROR):[];
+    if(isset($_SESSION['welcomeSent'])){
+        $out['welcomeSent']=$_SESSION['welcomeSent'];
+        unset($_SESSION['welcomeSent']);
+    }
     if($timedPlay!==null)$out['timedPlay']=$timedPlay;
     if($parentView){
         if(field('scope')==='family'){
             $key=bin2hex(random_bytes(24));
             $_SESSION['friend_access']=['key'=>$key,'until'=>time()+240];
             $out['access']=$key;
+            $out['adultName']=query('SELECT first FROM parents WHERE id=?',[$pid])->fetchColumn()?:'';
         }
         $out['briefs']=[];
         foreach(query('SELECT id,state FROM children WHERE parent=?',[$pid]) as $r){
@@ -636,16 +647,76 @@ function result($parentView=false,$timedPlay=null){
     }
     respond($out);
 }
-function family($id){
+// Password and PIN share the same verification rules, including existing accounts.
+function protectSecret($value){
+    if(defined('PASSWORD_ARGON2ID'))return password_hash($value,PASSWORD_ARGON2ID,['memory_cost'=>19456,'time_cost'=>2,'threads'=>1]);
+    // bcrypt has a 72 byte input limit.
+    return 'bl1:'.password_hash(base64_encode(hash('sha384',$value,true)),PASSWORD_BCRYPT);
+}
+function matchesSecret($value,$hash){
+    if($value==='')return false;
+    if(str_starts_with($hash,'bl1:'))return password_verify(base64_encode(hash('sha384',$value,true)),substr($hash,4));
+    if(str_starts_with($hash,'$2')&&(strlen($value)>72||str_contains($value,"\0")))return false;
+    return password_verify($value,$hash);
+}
+function sendReminder($email){
+    // Only the email holds the key. Only the registering session holds the sealed data.
+    try{
+        if(!function_exists('mail')||!function_exists('openssl_encrypt'))return false;
+        $key=random_bytes(32);
+        $nonce=random_bytes(12);
+        $sealed=openssl_encrypt(json_encode([field('pass'),field('pin')],JSON_THROW_ON_ERROR),'aes-256-gcm',$key,OPENSSL_RAW_DATA,$nonce,$tag);
+        if($sealed===false)return false;
+        $link='https://www.italianmastersclub.it/kids/buildland/#promemoria='.bin2hex($key);
+        $body="Benvenuto in BuildLand!\n\nPer vedere una sola volta la password e il PIN genitore, apri questo link entro 15 minuti nello stesso browser usato per registrarti, senza uscire dall’account.\n\n".$link."\n\nSe il link si apre in un altro browser, copialo in quello usato per la registrazione. Non inoltrarlo.\n\nCon questo account puoi creare un profilo per ogni bambino. Scegli Cambia profilo e poi Aggiungi un bambino.\n\nSe non hai richiesto la registrazione, ignora questa email.";
+        $headers=['From'=>'BuildLand <postmaster@italianmastersclub.it>','Content-Type'=>'text/plain; charset=UTF-8'];
+        if(!@mail($email,'BuildLand - Promemoria di registrazione',$body,$headers))return false;
+        $_SESSION['reminder']=['until'=>time()+900,'box'=>$sealed,'nonce'=>$nonce,'tag'=>$tag];
+        return true;
+    }catch(Throwable $e){return false;}
+}
+function revealReminder(){
+    $r=$_SESSION['reminder']??null;
+    $key=field('key');
+    if(!$r||$r['until']<=time()||!preg_match('/^[a-f0-9]{64}$/D',$key))fail('Promemoria scaduto, già usato o aperto in un altro browser.');
+    $plain=openssl_decrypt($r['box'],'aes-256-gcm',hex2bin($key),OPENSSL_RAW_DATA,$r['nonce'],$r['tag']);
+    if($plain===false)fail('Apri il link ricevuto al momento della registrazione.');
+    unset($_SESSION['reminder']);
+    session_write_close();
+    respond(['values'=>json_decode($plain,true,4,JSON_THROW_ON_ERROR)]);
+}
+function figureList(){
+    $all=[];
+    foreach(timedPlans() as $key=>$plans)$all[$key]=array_values(array_unique(array_column($plans,5)));
+    return $all;
+}
+const KIT_TYPES=['classic','duplo','technic','base','long','wheels','hinges','minifigure','doll','duploFigure','animals','paper','qty0','qty1','qty2','qty3','qty4','qty5'];
+function familyKit(){
+    global $input;
+    $kit=$input['kit']??[];
+    $allowed=array_merge(KIT_TYPES,array_keys(DOORS),...array_values(figureList()));
+    if(!is_array($kit)||count($kit)>count($allowed))fail('Controlla i pezzi selezionati.');
+    foreach($kit as $item)if(!in_array($item,$allowed,true))fail('Controlla i pezzi selezionati.');
+    return json_encode(array_values(array_unique($kit)),JSON_THROW_ON_ERROR);
+}
+function selectedFigure(){
+    global $input;
+    $figure=field('figure');
+    $allowed=array_merge(['minifigure','doll','duploFigure'],...array_values(figureList()));
+    if(($input['physical']??false)!==true||!in_array($figure,$allowed,true))fail('Preparate e confermate un personaggio LEGO fisico.');
+    return $figure;
+}
+function family($id,$welcome=null){
     global $pid;
     session_regenerate_id(true);
     $_SESSION=['csrf'=>bin2hex(random_bytes(24)),'id'=>$id];$pid=$id;
+    if($welcome!==null)$_SESSION['welcomeSent']=sendReminder($welcome);
     result();
 }
 function guard(){
     global $pid,$parent;
     checkRate('pin'.$pid,12);
-    if(!password_verify(field('pin'),$parent['pin']))fail('PIN non corretto.',403);
+    if(!matchesSecret(field('pin'),$parent['pin']))fail('PIN non corretto.',403);
     query("DELETE FROM limits WHERE id=?",[hash("sha256","kids:pin".$pid.":".floor(time()/900))]);
 }
 function friendRequest($id){
@@ -757,10 +828,10 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>13,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'worlds'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>14,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'worlds'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
-    $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
+    $input=json_decode(file_get_contents('php://input',false,null,0,131073),true,12);
     if(!is_array($input))fail('Richiesta non valida.');
     ini_set('session.use_strict_mode','1');
     ini_set('session.use_only_cookies','1');
@@ -772,37 +843,57 @@ try{
     $parent=$pid?query('SELECT * FROM parents WHERE id=?',[$pid])->fetch():null;
     if(!$parent)$pid=0;
     $op=field('op');
+    if(($_SESSION['reminder']['until']??0)<=time())unset($_SESSION['reminder']);
     if($op==='open')result();
     if(!hash_equals($_SESSION['csrf'],field('token')))fail('Sessione scaduta. Ricarica il gioco e accedi di nuovo.',401);
     if($op==='login'||$op==='register'){
         $email=strtolower(trim(field('email')));
         $pass=field('pass');
         if(!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254)fail('Controlla l’indirizzo email.');
-        if(strlen($pass)<10||strlen($pass)>72)fail('Usa una password da 10 a 72 byte.');
+        if($pass==='')fail('Scegli una password.');
         checkRate('auth'.($_SERVER['REMOTE_ADDR']??''),40);
         if($op==='register'){
-            if(!preg_match('/^[0-9]{4}$/D',field('pin'))||empty($input['adult']))fail('Conferma di essere un adulto e scegli un PIN di 4 cifre.');
+            if(field('pin')===''||empty($input['adult']))fail('Conferma di essere un adulto e scegli un PIN.');
             checkRate('new'.($_SERVER['REMOTE_ADDR']??''),10);
-            $q=query('INSERT OR IGNORE INTO parents(email,pass,pin,created,first,surname) VALUES(?,?,?,?,?,?)',[$email,password_hash($pass,PASSWORD_DEFAULT),password_hash(field('pin'),PASSWORD_DEFAULT),time(),label('first',false)?:null,label('surname',false)?:null]);
+            $q=query('INSERT OR IGNORE INTO parents(email,pass,pin,created,first,surname,kit) VALUES(?,?,?,?,?,?,?)',[$email,protectSecret($pass),protectSecret(field('pin')),time(),label('first',false)?:null,label('surname',false)?:null,familyKit()]);
             if(!$q->rowCount())fail('Registrazione non disponibile. Se hai già un account, accedi.');
-            family((int)$db->lastInsertId());
+            family((int)$db->lastInsertId(),$email);
         }
         checkRate('login'.$email,18);
         $p=query('SELECT * FROM parents WHERE email=?',[$email])->fetch();
-        if(!$p||!password_verify($pass,$p['pass']))fail('Email o password non corrette.',403);
+        if(!$p||!matchesSecret($pass,$p['pass']))fail('Email o password non corrette.',403);
         family((int)$p['id']);
     }
     if(!$pid)fail('Accedi di nuovo per continuare.',401);
     if($op==='logout')family(0);
+    if($op==='reminder')revealReminder();
+    if($op==='kit'){
+        $grant=$_SESSION['friend_access']??null;
+        if(!$grant||$grant['until']<=time()||!hash_equals($grant['key'],field('access')))fail('Riapri l’area genitori con il PIN.',403);
+        query('UPDATE parents SET first=?,kit=? WHERE id=?',[label('first',false)?:null,familyKit(),$pid]);
+        result();
+    }
     if($op==='parent'){guard();result(field('view')==='adults');}
     if($op==='delete'){
         guard();
-        if(!password_verify(field('pass'),$parent['pass']))fail('Controlla la password.');
+        if(!matchesSecret(field('pass'),$parent['pass']))fail('Controlla la password.');
         query('DELETE FROM parents WHERE id=?',[$pid]);
         family(0);
     }
-    if($op==='add'){
+    if($op==='prepareChild'){
         guard();
+        $draft=['worlds'=>selection(),'first'=>label('first'),'surname'=>label('surname',false),'birth_date'=>birthDate()??'','trial'=>!empty($input['trial'])];
+        $id=bin2hex(random_bytes(24));
+        $_SESSION['new_child']=['id'=>$id,'draft'=>$draft,'until'=>time()+1800];
+        respond(['draft'=>$id]);
+    }
+    if($op==='add'){
+        if(field('draft')!==''){
+            $pending=$_SESSION['new_child']??null;
+            if(!$pending||$pending['until']<=time()||!hash_equals($pending['id'],field('draft')))
+                fail('Il tempo per creare il profilo è scaduto. Premi Annulla e riapri la creazione del profilo.');
+            $input=$pending['draft']+['avatar'=>$input['avatar']??null];
+        }else guard();
         $s=['worlds'=>selection(),'games'=>[]];
         $values=[$pid,label('first'),label('surname',false),avatar(),json_encode($s),!empty($input['trial'])?1:0,birthDate(),$pid];
         $db->beginTransaction();
@@ -814,6 +905,7 @@ try{
         }
         syncHistory((int)$db->lastInsertId(),$s);
         $db->commit();
+        unset($_SESSION['new_child']);
         result();
     }
     $id=(int)($input['id']??0);
