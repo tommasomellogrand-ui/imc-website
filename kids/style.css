@@ -593,3 +593,98 @@ body[data-screen=doorStage] #sky{display:none}
  .modeMark{height:41px;width:41px;border-radius:12px}
  .doorHero h1{font-size:32px}
 }
+
+/* Personal passport editor */
+@media screen{
+body[data-screen=avatarStudio] #sky{display:none}
+body[data-screen=avatarStudio]{background:radial-gradient(ellipse at 38% 0,#17b4ed,#076ed5 52%,#072c78)}
+#stage.avatarStudio{align-content:center;padding:0 0 24px}
+.studio{display:grid;grid-template-columns:34% 66%;width:min(100%,1040px);background:#fff;border:4px solid #082f68;border-radius:30px;overflow:hidden;color:#0c3365;box-shadow:0 7px #042453,0 18px 35px #052d6655}
+.studioPreview{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;gap:12px;background:radial-gradient(circle,#fff6 18%,transparent 20%) 0 0/24px 24px,linear-gradient(152deg,#beeaff,#64c6fa);min-width:0}
+.studioPreview h2{margin:0;font:clamp(28px,3vw,39px)/1 var(--display);text-shadow:0 3px #fff9}
+.studioPreview b{font:24px/1.1 var(--display);padding:6px 21px;border-radius:24px;background:#063f8c;color:white;max-width:100%;overflow-wrap:anywhere}
+.studioPreview p{font-size:16px;margin:0;max-width:270px}
+.studioModel{position:relative;width:100%;max-width:275px;isolation:isolate}
+.studioModel .toy{height:clamp(245px,41svh,364px);filter:drop-shadow(0 5px 0 #154a8324)}
+.studioModel:before{content:'';position:absolute;z-index:-1;bottom:0;left:8%;width:84%;height:13%;background:#ffe268;border:3px solid #624219;border-radius:50%;box-shadow:inset 0 3px #fffaad,0 6px #ee9a12,0 9px #8b5919,0 15px 10px #07356940}
+.studioControls{display:flex;flex-direction:column;padding:22px;gap:16px;min-width:0}
+.studioTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#e5f1ff;padding:5px;border-radius:17px}
+.category{font:clamp(16px,1.65vw,20px)/1 var(--display);padding:5px 0;border-radius:13px;color:#2c5384}
+.category[aria-pressed=true]{color:white;background:#0963ca;box-shadow:0 3px #003d90}
+.studioOptions{min-height:320px;flex:1}
+.avatarSet{border:0;min-width:0;margin:0 0 14px;padding:0}
+.avatarSet:last-child{margin:0}
+.avatarSet legend{display:flex;align-items:center;justify-content:space-between;font:20px var(--display);padding:0;margin:0 0 7px;width:100%}
+.avatarSet legend span{color:#386299;font:700 15px Round,system-ui}
+.avatarSet>div{display:grid;gap:7px;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.avatarChoice{background:#f2f7ff;border:2px solid #d5e5f7;min-width:0;border-radius:14px;padding:4px;line-height:1;font-size:16px}
+.avatarChoice[aria-pressed=true]{border-color:#0863ca;background:#deeeff;box-shadow:0 0 0 1px #0863ca;color:#003d93}
+.avatarChoice:focus-visible,.category:focus-visible{outline:3px solid #e36606;outline-offset:1px}
+.samples .toy{height:56px;display:block;width:100%}
+.samples.head>div[style="--count:12"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.samples.eyes .toy,.samples.mouth .toy{height:44px}
+.swatches>div{display:flex;gap:5px;flex-wrap:wrap}
+.swatches .avatarChoice{height:46px;width:46px;padding:3px;border-radius:50%;background:white;border:2px solid transparent}
+.swatches .avatarChoice[aria-pressed=true]{border-color:#0659b6}
+.swatches .avatarChoice span{display:grid;place-items:center;width:100%;height:100%;border-radius:100%;box-shadow:inset 0 -3px #001c4426,inset 0 1px 5px #31233936}
+.swatches .icon{background:#06244ab0;color:white;border-radius:50%;padding:2px;width:23px;height:23px}
+.studioActions{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #ddeafa;padding-top:13px;gap:10px}
+.saveAvatar{background:linear-gradient(#ffe768,#ffbe21);border:2px solid #073161;color:#092e62;font:21px var(--display);padding:11px 22px;box-shadow:inset 0 3px #fff6a6,0 4px #d9770b,0 6px #093465;border-radius:16px}
+.saveAvatar .icon{width:1em}
+.backAvatar{font-size:17px;color:#315d94}
+@media(min-width:761px) and (max-width:980px){
+ .studioControls{padding:15px}
+ .studioPreview{padding:14px}
+ .swatches .avatarChoice{width:40px;height:40px;min-height:40px}
+ .swatches>div{gap:3px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:619px){
+ .studio{display:block;border-radius:23px;border-width:3px}
+ .studioPreview{display:grid;grid-template-columns:44% 56%;grid-template-rows:auto auto 1fr;gap:5px 0;text-align:left;justify-items:start;padding:13px 10px 15px 0}
+ .studioPreview h2{font-size:clamp(22px,6.6vw,32px);align-self:end;margin-top:8px}
+ .studioPreview p{font-size:clamp(13px,3.55vw,16px);align-self:start;line-height:1.28}
+ .studioPreview b{font-size:clamp(16px,4.2vw,20px);padding:5px 12px}
+ .studioModel{grid-area:1/1/4/2;justify-self:center;max-width:180px}
+ .studioModel .toy{height:clamp(150px,22svh,224px)}
+ .studioModel:before{left:15%;width:70%;border-width:2px}
+ .studioControls{padding:11px 10px 16px;gap:12px}
+ .studioTabs{gap:1px;border-radius:13px;padding:3px}
+ .category{font-size:clamp(13px,3.9vw,18px);min-height:42px}
+ .studioOptions{min-height:245px}
+ .avatarSet{margin-bottom:11px}
+ .avatarSet legend{font-size:18px;margin-bottom:5px}
+ .avatarSet legend span{font-size:14px}
+ .avatarSet>div{gap:4px}
+ .swatches>div{gap:3px}
+ .swatches>div[style="--count:10"]{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:3px}
+ .swatches .avatarChoice{width:43px;height:43px;min-height:43px}
+ .avatarChoice{border-radius:10px;font-size:14px;padding:2px}
+ .samples .toy{height:42px}
+ .samples.eyes .toy,.samples.mouth .toy{height:38px}
+ .studioActions{padding-top:10px}
+ .saveAvatar{font-size:19px;padding:9px 16px}
+ .backAvatar{font-size:16px}
+}
+@media(max-width:365px){
+ .studioControls{padding-inline:6px}
+ .swatches .avatarChoice{width:39px;height:39px;min-height:39px}
+ .studioPreview p{font-size:12px}
+ .avatarChoice{font-size:13px}
+}
+@media(min-width:620px) and (max-height:590px) and (orientation:landscape){
+ .studioControls{padding:10px;gap:8px}
+ .studioTabs{padding:2px}
+ .category{font-size:15px}
+ .studioPreview{padding:6px;gap:6px}
+ .studioModel .toy{height:152px}
+ .studioPreview p{font-size:13px}
+ .studioPreview b{font-size:16px}
+ .studioPreview h2{font-size:22px}
+ .studioOptions{min-height:220px}
+ .avatarSet{margin-bottom:5px}
+ .avatarSet legend{font-size:16px}
+ .samples .toy{height:35px}
+ .studioActions{padding-top:6px}
+ .saveAvatar{font-size:17px;padding:6px 14px}
+}
+}

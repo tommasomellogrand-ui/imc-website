@@ -93,35 +93,135 @@ ${grad('wing','48f4c2 00a09b 155788')}
 
 // Separate the child's features from removable adventure gear.
 const skins=['#ffdc62','#ffe1c1','#f7bc84','#cc8658','#955331','#633623']
-const hairs=['#281e30','#683929','#a9512b','#fbc244','#ed736a','#8e65cd']
+const hairs=['#281e30','#683929','#a9512b','#fbc244','#ed736a','#8e65cd','#ffe099','#a57650','#d63a25','#3272ce']
 const suits=['#f4463f','#119eca','#29b784','#f9ab22','#9750ed','#e4eef7','#292649','#f34994']
-const haircuts=['','M34 59Q20 9 68 19Q118 7 110 63L99 45L72 51L82 39Q63 53 40 48Z','M21 88Q15 6 72 14Q131 10 119 98L104 89L100 46Q66 39 61 34Q45 57 34 56L33 89Z','M28 52Q10 43 23 30Q17 11 42 13Q49 0 64 10Q83 -3 91 12Q118 4 114 28Q132 42 111 53Q98 48 90 40Q74 55 60 41Q44 54 28 52','M28 58L21 23L37 29L36 8L57 20L78 3L85 18L108 8L102 25L121 23L111 59L96 42L88 49L69 38L37 48Z','M33 59C10 22 48 15 53 21C46 0 99 -5 89 21Q123 23 106 60L98 44L71 38L38 44Z']
-function toy(a,mode='ninja'){
- const {skin,hair,color,eyes,mouth,glasses}=a,gear=outfit(a,mode)
- const s=skins[skin],t=suits[gear.suit],e=colors[gear.element],h=hairs[color]
- const arm=`<path fill="${t}" d="M47 103Q25 99 23 113L10 146L33 154L51 122Z"/><path fill="#302842" d="M12 136l24 8-3 10-24-9Z"/><path fill="${s}" d="M7 176C-9 145 38 139 33 170L24 167Q19 151 15 170Z"/>`
- const leg=`<rect x="36" y="156" width="32" height="52" rx="3" fill="${t}"/><path fill="#36294b" d="M36 190H68V215H34V204L36 199Z"/><path stroke="#ffffff" opacity=".45" d="M41 204H61"/>`
- return svg('0 -2 140 229',`<ellipse cx="70" cy="216" rx="55" ry="7" fill="#260d4a" opacity=".24"/>
- <g stroke="#281835" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
- ${arm+leg}<g transform="translate(140) scale(-1 1)">${arm+leg}</g>
- <path fill="${t}" d="M44 100H96L108 161H32Z"/><path fill="#211840" opacity=".45" d="M40 104l30 36 31-31-5-8-26 22-18-22"/>
+const irises=['#673722','#372434','#2998d9','#2b916d','#b47926','#8094ac']
+const fabrics=['#ef4654','#1976db','#1fb498','#fed143','#9463df','#fff9ec','#243560','#ff77ac','#f58837','#5cbaec']
+const baseAvatar={skin:2,hair:1,color:1,eyes:0,mouth:0,glasses:0,iris:0,freckles:0,hat:0,hatColor:0,shirt:1,print:0,bottom:0,pants:6,suit:0,mask:0,element:0}
+const hairFront=[
+ '',
+ 'M28 52Q18 19 47 17Q69 1 101 15L111 11L108 23Q124 34 110 58L100 44Q84 47 69 36Q52 53 36 44L33 58Z',
+ 'M24 89Q7 7 70 12Q131 7 116 94L104 83L99 45Q79 43 65 31Q56 42 39 48L35 83Z',
+ 'M28 58Q9 51 20 36Q14 20 32 19Q37 3 55 10Q70-1 84 9Q104 4 109 22Q129 23 119 39Q130 53 110 59L104 47Q93 54 83 42Q70 53 59 42Q46 54 34 46Z',
+ 'M29 58L18 24L39 30L36 8L57 20L78 3L85 18L108 8L102 25L121 23L111 59L98 43L84 47L70 36L44 47L36 44Z',
+ 'M27 58Q13 18 53 19Q71 9 92 19Q124 22 111 59L103 47Q77 48 61 34Q48 48 37 44Z',
+ 'M24 97Q12 56 24 32Q39 3 76 12Q128 14 116 95L103 99L102 46H82L78 38L76 46H39V95Z',
+ 'M27 61Q13 13 61 14Q117 4 115 56L103 45Q76 40 61 27Q53 43 35 47L32 62Z',
+ 'M27 60Q9 18 64 12Q122 9 114 60L103 43Q84 45 70 29Q54 45 37 44Z',
+ 'M22 78Q12 61 21 45Q11 19 44 14Q75 1 101 15Q124 18 119 42Q132 59 116 80L104 68L99 45Q80 48 62 32Q53 43 38 47L35 73Z',
+ 'M26 56Q16 14 64 14Q115 8 113 55L102 44Q82 42 70 30Q54 43 38 44Z',
+ 'M29 49Q19 27 38 19Q68 6 99 19Q117 24 110 53L101 41L95 44L86 39L78 43L70 37L61 43L53 38L43 44L37 40Z'
+]
+function backHair(hair,h){
+ const pair=part=>part+'<g transform="translate(140 0) scale(-1 1)">'+part+'</g>'
+ const tails={
+  2:'<path d="M25 42H115L126 127Q70 148 15 127Z"/>',
+  5:'<ellipse cx="70" cy="17" rx="26" ry="16"/>',
+  7:'<path d="M81 22Q128-4 129 51L135 105Q112 102 105 85Q111 31 79 42Z"/><circle cx="100" cy="28" r="13" fill="#ff6689"/>',
+  8:pair('<path d="M44 37Q8 15 11 67L2 89Q18 100 29 76L36 53Z"/><circle cx="28" cy="41" r="10" fill="#ffc346"/>'),
+  9:pair('<path d="M47 25Q8 25 15 64Q1 77 13 91Q-1 119 19 129Q38 143 54 121L53 37Z"/>'),
+  10:pair('<circle cx="30" cy="24" r="22"/>')
+ }
+ return '<g fill="'+h+'">'+(tails[hair]||'')+'</g>'
+}
+const mouthPaths=[
+ '<path d="M58 81Q70 93 82 81" fill="none"/>',
+ '<path d="M56 80H84Q70 101 56 80Z" fill="#fff"/>',
+ '<path d="M63 84H77" fill="none"/>',
+ '<path d="M60 84Q70 89 80 79" fill="none"/>',
+ '<path fill="#631f38" d="M55 79Q70 82 85 79Q83 94 70 94Q57 94 55 79Z"/><path d="M61 89Q70 83 79 89Q70 96 61 89" fill="#ff8090" stroke="none"/>',
+ '<ellipse cx="70" cy="85" rx="5.4" ry="6.8" fill="#763348"/>'
+]
+function faceFeatures(a,eyesOnly=false){
+ const eyes=[53,87].map((x,i)=>{
+  const closed=a.eyes===1||a.eyes===3&&i
+  const iris=irises[a.iris]
+  const eye=closed?'<path d="M-6 1Q0-8 6 1" fill="none" stroke-width="3.6"/>':
+   `<g transform="scale(${a.eyes===2?1.18:1})"><ellipse rx="7.5" ry="8" fill="white" stroke-width="1.8"/><circle r="6.2" fill="${iris}" stroke="none"/><circle r="3.2" fill="#201831" stroke="none"/><circle cx="-2" cy="-2.6" r="2" fill="#fff" stroke="none"/></g>`
+  return `<g transform="translate(${x} 63)">
+   <path d="M-6 -11Q0 -14 6 -11" stroke-width="2.1" fill="none"/>
+   ${eye}${a.eyes===4?'<path d="M-6 -5l-3-3M0-8v-4M6-5l3-3" stroke-width="2.2"/>':''}
+   <ellipse cx="${i?5:-5}" cy="12" rx="8" ry="3.7" fill="#fc6460" opacity=".4" stroke="none"/>
+   ${a.freckles?'<g fill="#803a1c" stroke="none"><circle cx="-6" cy="12" r="1.35"/><circle cy="10" r="1.5"/><circle cx="6" cy="13" r="1.45"/><circle cx="-1" cy="15" r="1.1"/></g>':''}
+   </g>`
+ }).join('')
+ if(eyesOnly)return eyes
+ const frames=['','<circle cx="53" cy="63" r="12"/><circle cx="87" cy="63" r="12"/>',
+ '<rect x="40" y="52" width="25" height="22" rx="6"/><rect x="75" y="52" width="25" height="22" rx="6"/>']
+ return eyes+'<g stroke-width="2.9">'+mouthPaths[a.mouth]+'</g>'+(a.glasses?`<g fill="none" stroke-width="2.7">${frames[a.glasses]}<path d="M65 62q5-4 10 0M40 60l-9-2M100 60l9-2"/></g>`:'')
+}
+function headwear(a){
+ const c=fabrics[a.hatColor]
+ const shape=[
+  '',
+  '<path d="M23 39Q25 6 70 6Q116 6 118 39Z"/><circle cx="70" cy="6" r="4"/><path d="M67 8Q46 11 43 35M76 8Q95 15 96 35" fill="none" stroke="#fff" opacity=".42"/><path d="M22 37Q70 30 117 37L135 46Q117 51 87 45Q52 40 22 44Z"/><path d="M66 14l4 4 6 1-4 5 1 5-7-2-5 2 1-6-4-4 6-1Z" fill="white" stroke="none"/>',
+  '<circle cx="70" cy="11" r="12"/><path d="M21 39Q20 9 70 10Q121 9 119 39Z"/><rect x="16" y="31" width="108" height="16" rx="7"/><path d="M28 36v6m12-6v6m12-6v6m12-6v6m12-6v6m12-6v6m12-6v6m12-6v6" stroke="white" opacity=".5"/>',
+  '<path d="M22 40Q26 9 69 9Q113 9 117 42L111 46Q102 17 70 17Q35 17 28 45Z"/><path d="M100 20Q69-2 80 29L100 24Q128 43 120 8Z"/><circle cx="99" cy="21" r="7"/>',
+  '<path d="M27 32L32 9H106L115 32"/><path d="M28 25H112V37H28Z" fill="#fff"/><path d="M29 31H111L134 41Q70 49 6 41Z"/>'
+ ][a.hat]
+ return '<g fill="'+c+'">'+shape+'</g>'
+}
+function toyHead(a,personal){
+ const h=hairs[a.color],s=skins[a.skin]
+ return `<rect x="54" y="13" width="32" height="20" rx="5" fill="${s}"/>
+ <rect x="31" y="27" width="78" height="74" rx="16" fill="${s}"/>
+ <path fill="#532144" stroke="none" opacity=".15" d="M33 67Q40 96 79 94Q105 92 107 71V85Q107 100 90 100H50Q33 100 33 85Z"/>
+ <path fill="none" stroke="#fff" opacity=".4" d="M37 53V43Q37 34 47 34"/>
+ ${faceFeatures(a)}
+ ${a.hair?`<path d="${hairFront[a.hair]}" fill="${h}"/><path stroke="white" stroke-width="4" opacity=".24" fill="none" d="M40 29Q48 22 60 22"/>`:''}
+ ${personal?headwear(a):''}`
+}
+const shirtDesigns=[
+ '',
+ '<path fill="#ffdf46" stroke-width="2" d="M70 116l5 10 12 2-9 9 2 12-10-6-10 6 2-12-9-9 12-2Z"/>',
+ '<path fill="#ff5c83" stroke-width="2" d="M70 148L54 132C45 119 62 112 70 124C78 112 95 119 86 132Z"/>',
+ '<path d="M43 121H97M40 133H100M38 145H102" stroke="white" opacity=".88" stroke-width="6"/>',
+ '<path fill="#ffda38" stroke-width="2" d="M70 116H83L73 130H83L59 151L65 136H56Z"/>',
+ '<rect x="51" y="126" width="38" height="16" rx="2" fill="#fa4648" stroke-width="2"/><path d="M56 126v-5h9v5M75 126v-5h9v5" fill="#fa4648" stroke-width="2"/>'
+]
+function toyBody(a,mode){
+ const personal=!mode,skin=skins[a.skin],gear=personal?a:outfit(a,mode)
+ const t=personal?fabrics[a.shirt]:suits[gear.suit],e=colors[gear.element]
+ const lower=personal?fabrics[a.pants]:t
+ const arm=`<path fill="${personal?skin:t}" d="M47 103Q25 99 23 113L10 146L33 154L51 122Z"/>
+ ${personal?`<path fill="${t}" d="M47 103Q26 97 21 114L15 128L38 137L51 115Z"/><path d="M19 124L39 132" stroke="white" opacity=".48"/>`:'<path fill="#302842" d="M12 136l24 8-3 10-24-9Z"/>'}
+ <path fill="${skin}" d="M7 176C-9 145 38 139 33 170L24 167Q19 151 15 170Z"/>`
+ const leg=`<rect x="36" y="156" width="32" height="52" rx="3" fill="${personal&&a.bottom?skin:lower}"/>
+ ${personal&&a.bottom===1?'<rect x="34" y="155" width="35" height="28" rx="2" fill="'+lower+'"/>':''}
+ <path fill="${personal?'#fff9ec':'#36294b'}" d="M36 193H68V215H33V204L36 201Z"/>
+ <path stroke="${personal?t:'#fff'}" stroke-width="3" d="M41 200H56M37 209H65"/>`
+ const daily=`<path d="M53 102Q70 124 87 102" fill="${skin}"/><path d="M48 103Q70 132 92 103" fill="none" stroke-width="3" stroke="#fff" opacity=".66"/>
+ ${shirtDesigns[a.print]}
+ <path d="M35 154H104" stroke="white" opacity=".38"/>
+ ${a.bottom===2?'<path d="M37 160H103L115 188H25Z" fill="'+lower+'"/><path d="M54 165L48 183M86 165L92 183" stroke="white" opacity=".48"/>':''}`
+ const wrap=`<path fill="#211840" opacity=".45" d="M40 104l30 36 31-31-5-8-26 22-18-22"/>
  <path stroke="#ffe483" fill="none" d="M91 102L58 141M52 105L70 125"/>
  <rect fill="#292443" x="31" y="147" width="78" height="16" rx="3"/>
- <path fill="${e}" stroke="#ffe185" d="M70 143l11 11-11 11-11-11Z"/>
- <path fill="${t}" d="M45 95l-26 6-14-23 23 5 11-7z"/>
- <rect x="54" y="13" width="32" height="20" rx="5" fill="${s}"/>
- <rect x="31" y="27" width="78" height="74" rx="16" fill="${s}"/>
- <path fill="#532144" stroke="none" opacity=".17" d="M33 67Q40 96 79 90Q105 90 107 71V85Q107 100 90 100H50Q33 100 33 85Z"/>
- <path fill="none" stroke="#fff" opacity=".4" d="M37 53V43Q37 34 47 34"/>
- ${[54,86].map((x,i)=>`<g transform="translate(${x} 65)">
- ${eyes===1||eyes===3&&i?'<path d="M-5 1Q0-7 5 1" fill="none"/>':`<ellipse rx="3.5" ry="${eyes===2?6:4.7}" fill="#241628"/><circle cx="1" cy="-2" r="1.7" fill="white" stroke="none"/>`}
- <ellipse rx="6" ry="3" cy="10" fill="#e44d57" opacity=".43" stroke="none"/></g>`).join('')}
- <path fill="${mouth===1?'#fff':'none'}" d="${['M59 81Q70 92 81 81','M58 80H82Q70 99 58 80','M63 84h14','M62 84Q70 88 77 80'][mouth]}"/>
- ${gear.mask===2?`<path fill="${t}" d="M27 81Q10 14 69 14Q130 12 113 81L104 79L102 54Q70 47 38 54L36 80Z"/><path stroke="#ffdc76" d="M31 39Q64 31 107 39"/>`:`<path d="${haircuts[hair]}" fill="${h}"/>`}
- ${glasses?'<g fill="none"><circle cx="53" cy="64" r="12"/><circle cx="87" cy="64" r="12"/><path d="M65 64h10M41 63H33M99 63h7"/></g>':''}
- <path d="M28 ${gear.mask?77:96}Q70 ${gear.mask?71:101} 112 ${gear.mask?77:96}L107 103Q70 118 33 103Z" fill="${t}"/>
- <path d="M38 99L69 104L99 96" stroke="#fff" opacity=".4" fill="none"/>
- ${extras[mode]||''}</g>`,'toy')
+ <path fill="${e}" stroke="#ffe185" d="M70 143l11 11-11 11-11-11Z"/>`
+ const uniforms={
+  city:'<path fill="#ffb629" d="M45 101H57V147H39ZM95 101H83V147H101Z"/><path d="M39 130H101" stroke="#f8ffff" stroke-width="7"/>',
+  friends:'<path fill="#915cd8" d="M45 101H54V120H86V101H95L103 160H37Z"/><path d="M48 108h2M90 108h2" stroke="#ffee99" stroke-width="6"/>',
+  'harry-potter':'<path d="M50 101H90L70 150Z" fill="#fff"/><path d="M37 150H103" stroke="#f3c051"/>'
+ }
+ return `${arm+leg}<g transform="translate(140 0) scale(-1 1)">${arm+leg}</g>
+ <path fill="${t}" d="M44 100H96L108 161H32Z"/><path fill="#25153d" opacity=".1" stroke="none" d="M91 103L103 158H34L36 150H94Z"/>
+ ${personal?daily:uniforms[mode]||wrap}`
+}
+function toy(avatar,mode='',crop=''){
+ const a={...baseAvatar,...avatar}
+ const boxes={head:'-1 -5 142 114',eyes:'32 47 76 32',mouth:'46 73 48 25',shirt:'29 98 82 65'}
+ let art=''
+ if(!crop)art+='<ellipse cx="70" cy="216" rx="55" ry="7" fill="#143a6d" opacity=".19"/>'
+ if(!crop||crop==='head')art+=backHair(a.hair,hairs[a.color])
+ if(!crop||crop==='shirt')art+=toyBody(a,mode)
+ if(crop==='mouth')art+='<g stroke-width="2.9">'+mouthPaths[a.mouth]+'</g>'
+ else if(crop==='eyes')art+=faceFeatures(a,true)
+ else if(crop!=='shirt')art+=toyHead(a,!mode)
+ if(!crop&&mode){
+  if(mode==='ninja'||mode==='ninjago')art+='<path d="M37 97l-24-5 8 12-10 9 30-7M29 96Q70 107 111 96L104 108Q70 121 36 108Z" fill="'+suits[outfit(a,mode).suit]+'"/>'
+  art+=extras[mode]||''
+ }
+ return svg(boxes[crop]||'-2 -5 144 232','<g stroke="#281835" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">'+art+'</g>','toy '+(mode?'uniform':'personal'))
 }
 const monuments={
 gate:'<path fill="#db435a" d="M24 89V21H36V89ZM84 89V21H96V89Z"/><path fill="#fdaa3f" d="M11 41H109V49H11Z"/><path fill="#444177" d="M5 10Q60 28 115 10L104 29Q60 39 16 29Z"/>',

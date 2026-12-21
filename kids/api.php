@@ -387,22 +387,31 @@ function friendRequest($id){
     }
     respond(['listed'=>$listed,'directory'=>$directory,'total'=>$total,'page'=>$page,'pending'=>$pending,'links'=>$rows]);
 }
+// Fields present on the original avatars, including the Ninja Club equipment.
+const AVATAR_CORE=['skin'=>6,'hair'=>12,'color'=>10,'eyes'=>5,'mouth'=>6,'glasses'=>3,'suit'=>8,'element'=>6,'mask'=>3];
+// Additional personal features are optional for profiles saved before this release.
+const AVATAR_PERSONAL=['iris'=>6,'freckles'=>2,'hat'=>5,'hatColor'=>10,'shirt'=>10,'print'=>6,'bottom'=>3,'pants'=>10];
+const AVATAR_DEFAULTS=['iris'=>0,'freckles'=>0,'hat'=>0,'hatColor'=>0,'shirt'=>1,'print'=>0,'bottom'=>0,'pants'=>6];
 function friendDisplay($record){
     $avatar=json_decode($record['avatar'],true);
     $record['avatar']=[];
-    foreach(['skin','hair','color','eyes','mouth','glasses','suit','element','mask'] as $part)
+    foreach(['skin','hair','color','eyes','mouth','glasses'] as $part)
         $record['avatar'][$part]=(int)($avatar[$part]??0);
+    foreach(AVATAR_DEFAULTS as $part=>$default)
+        $record['avatar'][$part]=(int)($avatar[$part]??$default);
     return $record;
 }
-function avatar(){
+function avatar($previous=[]){
     global $input;
+    $in=$input['avatar']??null;
+    if(!is_array($in))fail('Scegli il tuo avatar.');
     $out=[];
-    foreach(['skin'=>6,'hair'=>6,'color'=>6,'eyes'=>4,'mouth'=>4,'glasses'=>2,'suit'=>8,'element'=>6,'mask'=>3] as $k=>$max){
-        $n=$input['avatar'][$k]??null;
-        if(!is_int($n)||$n<0||$n>=$max)fail('Scegli tutti i dettagli del personaggio.');
+    foreach(AVATAR_CORE+AVATAR_PERSONAL as $k=>$max){
+        $n=array_key_exists($k,$in)?$in[$k]:(isset(AVATAR_DEFAULTS[$k])?($previous[$k]??AVATAR_DEFAULTS[$k]):null);
+        if(!is_int($n)||$n<0||$n>=$max)fail('Controlla le scelte del tuo avatar.');
         $out[$k]=$n;
     }
-    return json_encode($out);
+    return json_encode($out,JSON_THROW_ON_ERROR);
 }
 try{
     $local=PHP_SAPI==='cli-server';
@@ -417,7 +426,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>7,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>8,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -496,7 +505,7 @@ try{
     }
     $world=field('world')?:'ninja';
     if($op==='avatar'){
-        saveProfile($id,$p['version'],avatar(),$saved,false);
+        saveProfile($id,$p['version'],avatar($p['avatar']),$saved,false);
         result();
     }
     if($op==='enter'){
