@@ -371,16 +371,6 @@ body[data-screen=lobbyStage] .screen{max-width:1400px}
 .passportTop>span{display:flex;align-items:center;gap:9px;font:clamp(17px,2vw,24px) var(--display);text-transform:uppercase;letter-spacing:.04em}
 .passportTop .icon{width:1em;height:1em}
 .changeUser{color:white;font-size:16px;border-radius:22px;padding:6px 13px;background:#ffffff1a}
-.passportPaper{display:flex;gap:clamp(12px,2vw,35px);align-items:center;background:repeating-linear-gradient(-40deg,#fbf3d9 0 1px,transparent 1px 9px),#fffbed;padding:16px 3%;border-radius:16px;outline:2px dashed #e3c88a;outline-offset:-7px}
-.photo{position:relative;background:#b9e8ff;border-radius:10px;padding:5px 10px 24px;width:118px;flex-shrink:0;box-shadow:0 0 0 3px white,0 2px 9px #173a643d;transform:rotate(-3deg)}
-.photo .toy{height:102px}
-.photo span{position:absolute;bottom:0;left:0;right:0;font-size:13px;line-height:24px;background:white;border-radius:0 0 8px 8px}
-.passportName{flex:1;min-width:0;overflow-wrap:anywhere}
-.passportName h2{margin:4px 0 10px;font-size:clamp(28px,4vw,54px);line-height:1;text-align:left;color:#092959}
-.passportName small{color:#225da0}
-.passportName code{font:700 clamp(12px,1.3vw,16px) monospace;color:#406184}
-.totals{display:flex;justify-content:space-around;gap:12px;text-align:center;width:40%;font-size:16px}
-.totals b{display:block;font:clamp(30px,3.3vw,48px) var(--display);color:#094fa0}
 .worldHead{margin:32px 0 17px}
 .worldHead h2{margin:0;color:white;font-size:clamp(28px,3.6vw,42px);text-shadow:0 3px #053473}
 .allWorlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
@@ -402,11 +392,8 @@ body[data-screen=lobbyStage] .screen{max-width:1400px}
  .worldTile{flex-direction:row;text-align:left}
  .costume{width:37%;padding:6px 0}
  .worldText{align-items:start;padding:12px}
- .totals{gap:6px;font-size:14px}
  .worldText b{font-size:21px}
  .worldLink{font-size:14px}
- .passportPaper{flex-wrap:wrap}
- .passportName code{font-size:12px}
 }
 @media(max-width:740px){
  .allWorlds{grid-template-columns:100%}
@@ -414,13 +401,6 @@ body[data-screen=lobbyStage] .screen{max-width:1400px}
  .passportTop{padding:4px}
  .passportTop>span{font-size:clamp(13px,3.8vw,18px);letter-spacing:0;gap:5px}
  .changeUser{font-size:14px;padding:4px 8px}
- .passportPaper{padding:17px 14px 12px;gap:12px}
- .photo{width:94px;padding:4px 5px 22px}
- .photo .toy{height:80px}
- .photo span{font-size:11px}
- .passportName small{font-size:13px}
- .passportName code{display:block;font-size:11px;word-break:break-all}
- .totals{width:100%;border-top:1px dashed #d1b680;padding-top:6px}
  .worldHead{margin:22px 0 10px}
  .worldText{padding:10px;gap:3px}
  .worldTile{border-radius:18px}
@@ -888,4 +868,102 @@ body[data-screen=avatarStudio]{background:radial-gradient(ellipse at 38% 0,#17b4
  .stormWrap .stormChoice{font-size:21px}
  .stormWrap .stormChoices{gap:9px}
  .stormWrap .fpTitle{font-size:15px}
+}
+
+/* Passaporto e catalogo dei mondi */
+@media screen{
+#stage.lobbyStage{grid-template-columns:minmax(0,1fr);padding-top:2px}
+.passportView{max-width:1070px}
+.passportNav{display:grid;grid-template-columns:1fr 1fr;width:min(100%,520px);border:3px solid #082458;border-radius:22px;gap:4px;padding:4px;background:#063576;box-shadow:0 4px #041e4c;margin:0 auto 22px}
+.passportNav:before{display:none}
+.passportTab{padding:9px 5px 10px;color:#e4f6ff;font:clamp(19px,2.4vw,25px)/1 var(--display);border-radius:16px}
+.passportTab[aria-current]{background:linear-gradient(#ffe97a,#ffc431);box-shadow:0 2px #c46c07,inset 0 2px #fff3ae;color:#08316a}
+.passportTab .icon{width:1em;height:1em}
+.passportTop .changeUser{font-size:clamp(13px,1.7vw,17px)}
+.travelBook{
+ display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);border-radius:17px;overflow:hidden;
+ background:repeating-linear-gradient(-40deg,#fbf3d9 0 1px,transparent 1px 9px),#fffbed;
+ outline:2px dashed #e2c482;outline-offset:-8px
+}
+.travelID,.travelPages{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 22px;min-width:0}
+.travelID{gap:13px;border-right:2px dashed #d9bf85;background:linear-gradient(90deg,transparent 94%,#ac78311a)}
+.travelPages{gap:22px;justify-content:flex-start;padding:28px 30px;background:linear-gradient(90deg,#ac783115,transparent 6%)}
+.travelPages section{width:100%;min-width:0}
+.editPortrait{flex-direction:column;gap:0;padding:0}
+.portrait{position:relative;display:grid;place-items:center;width:clamp(176px,21vw,237px);aspect-ratio:1;border-radius:100%;border:5px solid white;box-shadow:0 0 0 3px #0855a0,0 6px 0 #c9ab6650;background:radial-gradient(circle,#fff7 15%,transparent 17%) 0 0/19px 19px,linear-gradient(155deg,#b8f1ff,#65c8ff 64%,#1687df)}
+.portrait:before,.portrait:after{content:'✦';position:absolute;top:24%;left:10%;color:#fffadd;font-size:1.55em;text-shadow:0 2px #12a2d6}
+.portrait:after{top:43%;left:84%;font-size:1.18em}
+.portrait .toy{height:94%;width:100%;position:absolute;top:-2%;filter:drop-shadow(0 3px 0 #0762b244)}
+.editLabel{position:relative;margin-top:-22px;color:white;background:#075aba;font:17px/1.1 var(--display);padding:9px 16px;border:3px solid #fff;border-radius:22px;box-shadow:0 3px #073a85}
+.idName{display:flex;align-items:center;justify-content:center;gap:8px 14px;max-width:100%;flex-wrap:wrap}
+.idName h1{font:clamp(31px,3.8vw,47px)/1.07 var(--display);color:#082957;overflow-wrap:anywhere;min-width:0;margin:0}
+.idName b{display:inline-flex;align-items:center;white-space:nowrap;gap:4px;background:#ffdd50;border-radius:24px;padding:6px 10px;box-shadow:0 2px #e39721;font:17px/1 var(--display)}
+.idName .icon{width:1em}
+.travelID code{font:700 clamp(12px,1.5vw,16px)/1.3 monospace;color:#466387;overflow-wrap:anywhere;max-width:100%}
+.passAward{display:flex;align-items:center;gap:6px;border-radius:12px;background:#ffe375;color:#143861;padding:8px;font-size:15px}
+.passportTotals{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px dashed #e1c98d;padding-top:12px;font-size:clamp(13px,1.6vw,18px)}
+.passportTotals div+div{border-left:1px solid #e6d3a6}
+.passportTotals b{color:#0958a4;display:block;font:clamp(32px,3.4vw,46px)/1.15 var(--display)}
+.passportHeading,.passportHeading h3,.friendGate{display:flex;align-items:center}
+.passportHeading{justify-content:space-between;margin-bottom:12px;gap:6px}
+.passportHeading h3{margin:0;font:clamp(23px,2.5vw,32px)/1.12 var(--display);gap:8px}
+.passportHeading h3 .icon{width:1.05em;color:#075aba}
+.passportHeading h3 span{font:17px/1.45 var(--display);min-width:25px;border-radius:20px;padding:0 5px;color:#074989;background:#d3ecff}
+.passportFriends{border-top:2px dashed #e1c98d;padding-top:14px}
+.friendGate{font-size:15px;gap:4px;border-radius:20px;background:#e4f3ff;color:#0751a3;padding:6px 12px}
+.friendGate .icon{width:1em}
+.stampAlbum,.friendAlbum{display:grid;list-style:none;padding:0;margin:0;gap:14px 6px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stampAlbum li,.friendAlbum li{display:flex;align-items:center;flex-direction:column;gap:5px;min-width:0}
+.passportStamp,.friendAlbum li div{display:grid;place-items:center;width:min(92%,85px);aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--deep),0 4px #ba965452;background:linear-gradient(140deg,var(--tint),var(--deep))}
+.passportStamp .emblem{width:81%;height:auto;transform:rotate(-8deg)}
+.stampAlbum li:nth-child(even) .emblem{transform:rotate(9deg)}
+.stampAlbum b,.friendAlbum b{font:clamp(13px,1.46vw,18px)/1.12 var(--display);max-width:100%;overflow-wrap:anywhere;margin-top:3px}
+.stampAlbum li span{font-size:14px;color:#36587d;margin-top:auto}
+.stampAlbum li small{font-size:12px;color:#086840}
+.friendAlbum li div{--deep:#2073b8;--tint:#ccf0ff;background:linear-gradient(155deg,#ccf0ff,#79c5ff);position:relative}
+.friendAlbum .toy{position:absolute;height:97%;width:96%;top:0}
+.friendsNote{font-size:16px;line-height:1.4;margin:0;color:#315982;text-align:left}
+.gamesView .worldHead{margin:0 0 14px}
+@media(min-width:741px) and (max-width:920px){
+ .travelPages{padding:24px 18px}
+ .travelID{padding:24px 13px}
+}
+@media(max-width:740px){
+ .passportNav{margin-bottom:16px;border-radius:19px;padding:3px}
+ .passportTab{padding:5px 3px;min-height:40px}
+ .passportTop{padding:3px 5px}
+ .passportTop>span{font-size:clamp(12px,3.65vw,19px)}
+ .passportTop .changeUser{font-size:clamp(11px,3.5vw,15px)}
+ .travelBook{display:block;border-radius:14px;outline-offset:-6px}
+ .travelID{border:0;background:none;gap:8px;padding:18px 14px 0}
+ .portrait{width:clamp(126px,35vw,176px);border-width:3px}
+ .portrait:before{font-size:1.08em}
+ .portrait:after{font-size:.9em}
+ .editLabel{font-size:14px;margin-top:-14px;padding:6px 13px;border-width:2px}
+ .idName{gap:6px 10px;margin-top:3px}
+ .idName h1{font-size:clamp(28px,8.5vw,40px)}
+ .idName b{padding:5px 8px;font-size:14px}
+ .passportTotals{padding-top:6px;font-size:clamp(13px,3.6vw,17px)}
+ .passportTotals b{font-size:clamp(27px,7vw,35px)}
+ .travelPages{background:none;gap:12px;padding:10px 15px 20px}
+ .passportWorlds{border-top:2px dashed #e1c98d;padding-top:9px}
+ .passportHeading{margin-bottom:9px}
+ .passportHeading h3{font-size:clamp(19px,5.4vw,25px);gap:5px}
+ .passportHeading h3 span{font-size:14px;min-width:21px}
+ .passportFriends{padding-top:5px}
+ .passportFriends .passportHeading{margin-bottom:4px}
+ .friendGate{font-size:13px;padding:0 8px;background:transparent}
+ .stampAlbum,.friendAlbum{gap:10px 4px}
+ .passportStamp,.friendAlbum li div{border-width:2px;box-shadow:0 0 0 1.5px var(--deep),0 3px #ba965452}
+ .stampAlbum li,.friendAlbum li{gap:2px}
+ .stampAlbum b,.friendAlbum b{font-size:clamp(11px,3.05vw,16px)}
+ .stampAlbum li span,.stampAlbum li small{font-size:12px}
+ .friendsNote{font-size:14px}
+}
+@media(max-width:365px){
+ .passportTop .changeUser{padding:2px 6px}
+ .travelPages{padding-inline:12px}
+ .stampAlbum,.friendAlbum{gap:10px 3px}
+ .stampAlbum b{font-size:10.8px}
+}
 }

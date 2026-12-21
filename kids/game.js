@@ -103,6 +103,7 @@ function auth(op){
  <details><summary>Dati e accesso</summary><p>Versione di prova. Usa dati di fantasia per il test. L’email serve per accedere. Non vengono inviate email di recupero. Conserva password e PIN.</p><p>Account, avatar e progressi sono salvati sul server per riprendere il gioco. Nessuna foto. La lettura vocale usa la sintesi del dispositivo. Per eliminare i dati apri Genitori, poi Account ed Elimina account.</p></details>`)
 }
 function picker(){
+ lobbyPage='passport'
  select(null)
  show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo avatar')+
  '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar)+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
@@ -154,6 +155,12 @@ async function friendship(action,params={}){
  const out=await call('friends',{action,id:selectedChild,access:key,search:friendFilter,page:String(friendData?.page||0),...params})
  if(!out||!modal.open||document.hidden||key!==familyAccess)return
  friendData=out
+ const child=activeChild()
+ child.friends=out.links.filter(l=>l.kind==='friends').map(({name,avatar})=>({name,avatar}))
+ if(me?.id===child.id&&stage.querySelector('.passportFriends')){
+  me.friends=child.friends
+  stage.querySelector('.passportFriends').innerHTML=passportFriends()
+ }
  const messages={send:'Richiesta inviata. In attesa dell’altro genitore.',accept:'Amicizia confermata.',reject:'Richiesta rifiutata.',remove:'Amicizia rimossa.',cancel:'Richiesta annullata.',show:'Profilo visibile nell’elenco.'}
  renderFriends(messages[action]||'')
 }
@@ -210,6 +217,12 @@ window.addEventListener('pagehide',conceal)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){conceal();return}
  if(mode==='timed'&&timedSession?.run)timedClock()
+ if(!busy&&me&&stage.querySelector('.passportFriends')&&!modal.open){
+  call('open').then(ok=>{
+   const friends=stage.querySelector('.passportFriends')
+   if(ok&&me&&friends)friends.innerHTML=passportFriends()
+  })
+ }
  if(!busy&&me?.locked&&mode==='menu'&&!modal.open)call('open').then(ok=>{if(ok&&mode==='menu'&&!modal.open)home()})
 })
 function passToParent(){
@@ -245,7 +258,8 @@ function select(p,k=''){
  me=viewAs(p,active)
  styleWorld(active)
 }
-function hub(){
+function hub(page='passport'){
+ lobbyPage=page
  leaveDoors()
  select(data.profiles.find(p=>p.id===me?.id))
  profileDraft=null;draft=null
@@ -525,8 +539,8 @@ async function timedAction(task,val,extra={}){
  timedPage(k,result)
 }
 
-function worldTiles(){
- return Object.keys(doors).map(k=>{
+function worldTiles(enabled){
+ return Object.keys(doors).filter(k=>me.worlds.includes(k)===enabled).map(k=>{
   const r=doors[k],allowed=me.worlds.includes(k)
   return btn('door:'+k,`<span class="costume">${toy(me.avatar)}${badge(k)}</span>
    <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
@@ -544,8 +558,9 @@ function openAddress(){
  if(route&&me&&data.family)return enterDoor(route[1],route[2]||'',false)
  home()
 }
-window.addEventListener('popstate',()=>{
+window.addEventListener('popstate',e=>{
  if(!data||busy)return
+ lobbyPage=e.state?.lobby==='games'?'games':'passport'
  if(modal.open)modal.close()
  if(me)select(data.profiles.find(p=>p.id===me.id))
  profileDraft=null
@@ -565,6 +580,7 @@ async function enterDoor(k,section='',push=true){
   return
  }
  if(push&&location.pathname!==doorURL(k,section))history.pushState(null,'',doorURL(k,section))
+ lobbyPage='games'
  mode='door'
  const r=doors[k],s=sections[section]
  styleWorld(k)
@@ -600,29 +616,76 @@ function configure(p,k='',section=''){
  const preselected=k?[...p.worlds,k]:p.worlds
  dialog(title(k?'Attiva '+doors[k].name:'Scegli i mondi')+'<p>Per '+enc(p.first)+'. Puoi nascondere un mondo e riattivarlo più avanti. I progressi restano salvati.</p><form data-form="worlds" data-id="'+p.id+'" data-door="'+k+'" data-section="'+section+'">'+worldPicks(preselected)+pinField()+action(k?'Conferma e apri':'Salva mondi')+'</form>')
 }
-function portal(){
+let lobbyPage='passport'
+function switchPage(page){
+ if(page===lobbyPage)return
+ lobbyPage=page
+ history.pushState({lobby:page},'',location.href)
+ portal()
+ stage.querySelector('.passportNav [aria-current]')?.focus({preventScroll:true})
+}
+function passportTabs(){
+ return '<nav class="passportNav" aria-label="BuildLand">'+
+  [['passport','Passaporto','pages'],['games','Gioca','play']].map(([key,title,mark])=>
+   btn('lobby:'+key,icon(mark)+title,'passportTab',lobbyPage===key?'aria-current="page"':'')).join('')+'</nav>'
+}
+function passportWorld(k){
+ const r=realms[k],game=me.games[k]
+ const count=doors[k]?timedCount(me,k):game.state.day,limit=doors[k]?10:7
+ const name=r.name.replace(/^LEGO /,'')
+ const playing=me.timed?.[k]?.inProgress
+ return `<li style="${hue(k)}"><div class="passportStamp">${badge(k)}</div>
+  <b>${name}</b><span aria-label="${count} missioni su ${limit}">${count}/${limit}</span>
+  ${playing?'<small>In corso</small>':''}</li>`
+}
+function passportFriends(){
+ const friends=me.friends||[]
+ return `<div class="passportHeading"><h3>${icon('team')} I miei amici <span>${friends.length}</span></h3>
+ ${btn('manageFriends',icon('lock')+' Gestisci','friendGate','aria-label="Gestisci amici con un genitore"')}</div>
+ ${friends.length?'<ul class="friendAlbum">'+friends.map(f=>'<li><div>'+toy(f.avatar)+'</div><b>'+enc(f.name)+'</b></li>').join('')+'</ul>':
+ '<p class="friendsNote">Chiedi a un genitore di aggiungere un amico. Quando accetta, lo vedrai qui!</p>'}`
+}
+function passportBook(){
  const pp=me.passport
- const cards=originalWorlds.map(k=>{
+ return `<section class="passport" aria-label="Passaporto BuildLand">
+  <div class="passportTop"><span>${icon('star')} Passaporto BuildLand</span>${btn('switch','Cambia profilo','changeUser')}</div>
+  <div class="travelBook">
+   <div class="travelID">
+    ${btn('edit','<span class="portrait">'+toy(me.avatar)+'</span><span class="editLabel">Modifica avatar</span>','editPortrait')}
+    <div class="idName"><h1>${enc(me.first)}</h1><b>${icon('star')} Livello ${pp.level}</b></div>
+    <code>BL · ${enc(pp.code.toUpperCase())}</code>
+    <div class="passportTotals">${[[pp.xp,'Punti XP'],[pp.completed,'Missioni'],[pp.medals,'Medaglie']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('')}</div>
+    ${pp.storm?'<div class="passAward">'+icon('star')+' Costruttore della montagna · Cristallo della valle</div>':''}
+   </div>
+   <div class="travelPages">
+    <section class="passportWorlds">
+     <div class="passportHeading"><h3>${icon('blocks')} I miei mondi <span>${me.worlds.length}</span></h3></div>
+     <ul class="stampAlbum">${me.worlds.map(passportWorld).join('')}</ul>
+    </section>
+    <section class="passportFriends">${passportFriends()}</section>
+   </div>
+  </div></section>`
+}
+function portal(){
+ document.title=(lobbyPage==='games'?'Gioca':'Passaporto')+' · BuildLand'
+ if(!doorPath())history.replaceState({lobby:lobbyPage},'',location.href)
+ const panel=lobbyPage==='games'?gameLibrary():passportBook()
+ show('<div class="lobby '+lobbyPage+'View">'+passportTabs()+panel+'</div>','lobbyStage')
+}
+function gameLibrary(){
+ const card=k=>{
   const g=me.games[k],r=realms[k],s=g?.state
   const label=!g?'Attiva con un genitore':s.day===7?'Completato':g.locked?'Torna domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'
   return btn(g?'world:'+k:'configure:'+me.id,`<span class="costume">${toy(me.avatar)}${badge(k)}</span>
     <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
     <span class="tracks" ${g?'aria-label="'+s.day+' missioni completate su 7"':'aria-hidden="true"'}>${g?many(7,i=>'<i class="'+(i<s.day?'done':'')+'"></i>'):''}</span>
     <span class="worldLink">${icon(!g?'lock':s.day===7?'tick':'play')}${label}</span></span>`,'worldTile'+(g?'':' inactive'),'style="'+hue(k)+'"')
- }).join('')
- show(`<div class="lobby">
- <section class="passport" aria-label="Passaporto BuildLand">
- <div class="passportTop"><span>${icon('star')} Passaporto BuildLand</span>${btn('switch','Cambia profilo','changeUser')}</div>
- <div class="passportPaper">
- ${btn('edit',toy(me.avatar)+'<span>Modifica avatar</span>','photo')}
- <div class="passportName"><small>Livello ${pp.level}</small><h2>${enc(me.first)}</h2><code>BL · ${enc(pp.code.toUpperCase())}</code></div>
- <div class="totals">${[[pp.xp,'Punti XP'],[pp.completed,'Missioni'],[pp.medals,'Medaglie']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('')}</div>
- </div>
- ${pp.storm?'<div class="passportTop">'+icon('star')+' Costruttore della montagna · Cristallo della valle</div>':''}</section>
- <div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
- <div class="allWorlds">${worldTiles()}</div>
- <details class="earlier"><summary>Altre avventure BuildLand</summary><div class="allWorlds">${cards}</div></details>
- </div>`,'lobbyStage')
+ }
+ const activeExtras=originalWorlds.filter(k=>me.games[k])
+ const more=originalWorlds.filter(k=>!me.games[k])
+ return `<div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
+ <div class="allWorlds">${worldTiles(true)}${activeExtras.map(card).join('')}</div>
+ ${more.length||Object.keys(doors).some(k=>!me.worlds.includes(k))?'<details class="earlier"><summary>Altri mondi da attivare</summary><div class="allWorlds">'+worldTiles(false)+more.map(card).join('')+'</div></details>':''}`
 }
 async function startDay(i,ticket=''){
  if(!me)return dialog(title('Giorno '+(i+1))+art(i?'key':'gate')+'<p>'+(i?'Questa missione è ancora segreta.':'Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.')+'</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
@@ -809,7 +872,8 @@ document.addEventListener('click',async e=>{
  case 'handoff':return passToParent()
  case 'reveal':return reveal(i,val)
  case 'learn':return guide()
- case 'hub':return hub()
+ case 'hub':return hub('games')
+ case 'lobby':return switchPage(key)
  case 'storm':return stormAction(key,val)
  case 'fp':return timedAction(key,Number(val))
  case 'door':return enterDoor(key,val)
@@ -825,7 +889,7 @@ document.addEventListener('click',async e=>{
  case 'register':case 'login':return auth(op)
  case 'logout':if(await call('logout')){leaveDoors();profileDraft=null;modal.close();home()}return
  case 'switch':leaveDoors();return picker()
- case 'pick':select(data.profiles.find(p=>p.id===i));return openAddress()
+ case 'pick':lobbyPage='passport';select(data.profiles.find(p=>p.id===i));return openAddress()
  case 'menu':return home()
  case 'day':return startDay(i)
  case 'parentEntry':return gate()
@@ -859,6 +923,7 @@ document.addEventListener('click',async e=>{
  case 'saveToy':{
   const adding=!me
   if(await call(adding?'add':'avatar',{...profileDraft,avatar:newAvatar})){
+   lobbyPage='passport'
    if(adding)select(data.profiles.at(-1))
    profileDraft=null;if(doorPath())return openAddress();home();say('Ciao '+me.first+'. Il tuo avatar è pronto! Scegli un mondo.')
   }return}
@@ -909,7 +974,7 @@ document.addEventListener('submit',async e=>{
   }
   if(!v.first.trim())return error('Scegli un nome.')
   if(!await call('parent',{pin:v.pin}))return
-  profileDraft=v;select(null);modal.close();editor(true);return
+  lobbyPage='passport';profileDraft=v;select(null);modal.close();editor(true);return
  }
  if(op==='gate'||op==='handoff'){
   const briefs=await call('parent',{...v,view:'adults',scope:op==='gate'?'family':'story'})
@@ -922,7 +987,7 @@ document.addEventListener('submit',async e=>{
   return
  }
  if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){clearBriefs();modal.close();openAddress();msg('Modalità aggiornata.')}return}
- if(await call(op,v)){modal.close();if(data.profiles.length===1)select(data.profiles[0]);openAddress();if(op==='register')add()}
+ if(await call(op,v)){lobbyPage='passport';modal.close();if(data.profiles.length===1)select(data.profiles[0]);openAddress();if(op==='register')add()}
 })
 let instruction=''
 async function boot(){

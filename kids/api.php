@@ -570,10 +570,19 @@ function profile($row){
     return ['timed'=>$timed,'passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
         'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
 }
+function confirmedFriends($id){
+    $rows=query('SELECT c.first AS name,c.avatar FROM friendships f
+        JOIN children c ON c.id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END
+        WHERE (f.sender=? OR f.recipient=?) AND f.accepted_at IS NOT NULL
+        ORDER BY f.created_at DESC',[$id,$id,$id])->fetchAll();
+    return array_map('friendDisplay',$rows);
+}
 function result($parentView=false,$timedPlay=null){
     global $pid;
     $profiles=[];
-    if($pid)foreach(query('SELECT * FROM children WHERE parent=? ORDER BY id',[$pid]) as $row)$profiles[]=profile($row);
+    if($pid)foreach(query('SELECT * FROM children WHERE parent=? ORDER BY id',[$pid]) as $row){
+        $profiles[]=profile($row)+['friends'=>confirmedFriends($row['id'])];
+    }
     $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
     if($timedPlay!==null)$out['timedPlay']=$timedPlay;
     if($parentView){
@@ -722,7 +731,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>10,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>11,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
