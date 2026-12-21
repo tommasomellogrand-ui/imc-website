@@ -517,7 +517,7 @@ function friendRequest($id){
 // Fields present on the original avatars, including the Ninja Club equipment.
 const AVATAR_CORE=['skin'=>6,'hair'=>12,'color'=>10,'eyes'=>5,'mouth'=>6,'glasses'=>3,'suit'=>8,'element'=>6,'mask'=>3];
 // Additional personal features are optional for profiles saved before this release.
-const AVATAR_PERSONAL=['iris'=>6,'freckles'=>2,'hat'=>5,'hatColor'=>10,'shirt'=>10,'print'=>6,'bottom'=>3,'pants'=>10];
+const AVATAR_PERSONAL=['iris'=>6,'freckles'=>2,'hat'=>5,'hatColor'=>10,'shirt'=>10,'print'=>12,'bottom'=>3,'pants'=>10];
 const AVATAR_DEFAULTS=['iris'=>0,'freckles'=>0,'hat'=>0,'hatColor'=>0,'shirt'=>1,'print'=>0,'bottom'=>0,'pants'=>6];
 function friendDisplay($record){
     $avatar=json_decode($record['avatar'],true);
@@ -553,7 +553,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>8,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>9,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);

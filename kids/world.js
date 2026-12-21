@@ -177,8 +177,28 @@ const shirtDesigns=[
  '<path fill="#ff5c83" stroke-width="2" d="M70 148L54 132C45 119 62 112 70 124C78 112 95 119 86 132Z"/>',
  '<path d="M43 121H97M40 133H100M38 145H102" stroke="white" opacity=".88" stroke-width="6"/>',
  '<path fill="#ffda38" stroke-width="2" d="M70 116H83L73 130H83L59 151L65 136H56Z"/>',
- '<rect x="51" y="126" width="38" height="16" rx="2" fill="#fa4648" stroke-width="2"/><path d="M56 126v-5h9v5M75 126v-5h9v5" fill="#fa4648" stroke-width="2"/>'
+ '<rect x="51" y="126" width="38" height="16" rx="2" fill="#fa4648" stroke-width="2"/><path d="M56 126v-5h9v5M75 126v-5h9v5" fill="#fa4648" stroke-width="2"/>',
+ // Pallone da calcio
+ '<g stroke-width="2"><circle cx="70" cy="133" r="18" fill="#fff"/><path d="M70 126l7 5-3 8h-8l-3-8Zm-6-10 6 4 6-4-6-1Zm-12 15 6-3 1-7-5 5Zm36 0-6-3-1-7 5 5Zm-30 15 1-6 6 4v6Zm24 0-1-6-6 4v6Z" fill="#24213b"/><path d="M70 119v7m-13 2 7 3m19-3-7 3m-10 7-4 5m12-5 4 5" fill="none"/></g>',
+ // Pallone da basket
+ '<g stroke-width="2.1" transform="rotate(-26 70 133)"><circle cx="70" cy="133" r="18" fill="#ff892f"/><path d="M52 133h36m-18-18v36m-13-30q14 12 0 24m26-24q-14 12 0 24" fill="none"/></g>',
+ // Unicorno
+ '<g stroke-width="1.8"><path fill="#f369b6" d="M68 123Q84 112 89 129L85 128Q94 137 88 146L84 141 82 150H69Z"/><path fill="#bd80ff" d="M76 124Q85 127 85 143L81 138 79 149H71Z"/><path fill="#ffe152" d="M65 129L54 114 71 123Z"/><path fill="white" d="M77 149H57Q68 145 68 139L60 141Q49 142 51 133L64 122 73 121 77 115Q81 120 78 125Q84 134 77 149Z"/><path d="M53 132Q59 132 61 140" stroke="#fd86ab" fill="none" stroke-width="3"/><circle fill="#281835" cx="68" cy="130" r="2"/><path d="M64 124Q73 112 77 125Z" fill="#6fe5f5"/></g>',
+ // Arcobaleno
+ '<path d="M53 140a17 17 0 0 1 34 0" fill="none" stroke-width="13"/><path d="M50 140a20 20 0 0 1 40 0" stroke="#ff5981" stroke-width="4" fill="none"/><path d="M54 140a16 16 0 0 1 32 0" stroke="#ffdd42" stroke-width="4" fill="none"/><path d="M57 140a13 13 0 0 1 26 0" stroke="#4fe7ef" stroke-width="3" fill="none"/><path fill="white" stroke-width="1.8" d="M47 147Q40 142 47 139Q50 132 56 139Q65 142 58 147ZM82 147Q75 142 83 139Q87 132 93 139Q100 142 93 147Z"/>',
+ // Farfalla
+ '<g stroke-width="2"><path d="M70 132Q45 107 49 127Q49 134 57 135Q47 141 55 147Q63 153 70 138Q77 153 85 147Q93 141 83 135Q91 134 91 127Q95 107 70 132Z" fill="#f883dd"/><path d="M64 119L70 130L76 119" fill="none"/><rect x="68" y="128" width="4" height="15" rx="2" fill="#ffda3a"/><path d="M56 126l4 2m24-2-4 2m-21 14h1m20 0h1" stroke="#fff" stroke-width="5"/></g>',
+ // Fiore
+ '<g stroke-width="2"><path d="M63 124C63 111 77 111 77 124C90 117 96 134 82 136C94 148 76 156 70 143C64 156 46 148 58 136C44 134 50 117 63 124Z" fill="#fff2f8"/><circle cx="70" cy="133" r="7" fill="#ffd52e"/></g>'
 ]
+function everydayBottom(type,color){
+ const shapes=[
+  '<path d="M35 158H105V195H73L70 171 67 195H35Z"/><path d="M38 189h26m12 0h26" stroke="#fff" opacity=".45"/>',
+  '<path d="M34 158H106L109 182H74L70 170 66 182H31Z"/><path d="M39 162l-2 16m64-16 2 16M33 178h32m10 0h32" stroke="#fff" opacity=".74" stroke-width="2.4"/>',
+  '<path d="M37 158H103L118 187Q70 192 22 187Z"/><path d="M54 164L48 183M86 164L92 183" stroke="white" opacity=".55"/>'
+ ]
+ return '<g fill="'+color+'">'+shapes[type]+'</g>'
+}
 function toyBody(a,mode){
  const personal=!mode,skin=skins[a.skin],gear=personal?a:outfit(a,mode)
  const t=personal?fabrics[a.shirt]:suits[gear.suit],e=colors[gear.element]
@@ -186,14 +206,13 @@ function toyBody(a,mode){
  const arm=`<path fill="${personal?skin:t}" d="M47 103Q25 99 23 113L10 146L33 154L51 122Z"/>
  ${personal?`<path fill="${t}" d="M47 103Q26 97 21 114L15 128L38 137L51 115Z"/><path d="M19 124L39 132" stroke="white" opacity=".48"/>`:'<path fill="#302842" d="M12 136l24 8-3 10-24-9Z"/>'}
  <path fill="${skin}" d="M7 176C-9 145 38 139 33 170L24 167Q19 151 15 170Z"/>`
- const leg=`<rect x="36" y="156" width="32" height="52" rx="3" fill="${personal&&a.bottom?skin:lower}"/>
- ${personal&&a.bottom===1?'<rect x="34" y="155" width="35" height="28" rx="2" fill="'+lower+'"/>':''}
+ const leg=`<rect x="36" y="156" width="32" height="52" rx="3" fill="${personal?skin:lower}"/>
  <path fill="${personal?'#fff9ec':'#36294b'}" d="M36 193H68V215H33V204L36 201Z"/>
  <path stroke="${personal?t:'#fff'}" stroke-width="3" d="M41 200H56M37 209H65"/>`
  const daily=`<path d="M53 102Q70 124 87 102" fill="${skin}"/><path d="M48 103Q70 132 92 103" fill="none" stroke-width="3" stroke="#fff" opacity=".66"/>
  ${shirtDesigns[a.print]}
  <path d="M35 154H104" stroke="white" opacity=".38"/>
- ${a.bottom===2?'<path d="M37 160H103L115 188H25Z" fill="'+lower+'"/><path d="M54 165L48 183M86 165L92 183" stroke="white" opacity=".48"/>':''}`
+ ${everydayBottom(a.bottom,lower)}`
  const wrap=`<path fill="#211840" opacity=".45" d="M40 104l30 36 31-31-5-8-26 22-18-22"/>
  <path stroke="#ffe483" fill="none" d="M91 102L58 141M52 105L70 125"/>
  <rect fill="#292443" x="31" y="147" width="78" height="16" rx="3"/>
@@ -209,7 +228,7 @@ function toyBody(a,mode){
 }
 function toy(avatar,mode='',crop=''){
  const a={...baseAvatar,...avatar}
- const boxes={head:'-1 -5 142 114',eyes:'32 47 76 32',mouth:'46 73 48 25',shirt:'29 98 82 65'}
+ const boxes={head:'-1 -5 142 114',eyes:'32 47 76 32',mouth:'46 73 48 25',shirt:'36 102 68 58'}
  let art=''
  if(!crop)art+='<ellipse cx="70" cy="216" rx="55" ry="7" fill="#143a6d" opacity=".19"/>'
  if(!crop||crop==='head')art+=backHair(a.hair,hairs[a.color])

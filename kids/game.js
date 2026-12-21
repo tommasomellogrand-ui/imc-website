@@ -537,15 +537,42 @@ const appearance={
  hat:['Cosa metti in testa?',['Niente','Cappellino','Berretto','Fiocco','Cappello'],null,'head'],
  hatColor:['Colore dell’accessorio',fabricLabels,fabrics],
  shirt:['Colore della maglietta',fabricLabels,fabrics],
- print:['Disegno sulla maglietta',['Tinta unita','Stella','Cuore','Righe','Fulmine','Mattoncino'],null,'shirt'],
+ print:['Disegno sulla maglietta',['Tinta unita','Stella','Cuore','Righe','Fulmine','Mattoncino','Calcio','Basket','Unicorno','Arcobaleno','Farfalla','Fiore'],null,'shirt'],
  bottom:['Cosa indossi?',['Pantaloni','Pantaloncini','Gonna']],
  pants:['Colore',fabricLabels,fabrics]
 }
 const editorTabs=[
  ['Viso','skin','mouth','freckles'],['Occhi','eyes','iris','glasses'],
- ['Capelli','hair','color'],['Cappelli','hat','hatColor'],['Vestiti','shirt','print','bottom','pants']
+ ['Capelli','hair','color'],['Cappelli','hat','hatColor'],['Vestiti']
 ]
 let tab=0
+let clothesPart=0
+function wardrobe(){
+ const toggle=['Maglietta','Pantaloni e gonna'].map((name,i)=>
+  btn('clothes:'+i,name,'pieceTab','aria-pressed="'+(clothesPart===i)+'"')).join('')
+ const garments=appearance.bottom[1].map((name,i)=>`
+  <label class="garment"><input type="radio" name="bottom" value="${i}" ${newAvatar.bottom===i?'checked':''}>
+   <span>${svg('16 151 108 49','<g stroke="#281835" stroke-width="3" stroke-linejoin="round">'+everydayBottom(i,'currentColor')+'</g>','garmentArt')}
+   <b>${name}</b>${icon('tick')}</span></label>`).join('')
+ const lower=`<fieldset class="garments" style="--cloth:${fabrics[newAvatar.pants]}">
+  <legend>Scegli il capo</legend><div>${garments}</div></fieldset>`+avatarOptions('pants')
+ return '<div class="pieceTabs" role="group" aria-label="Vestiti">'+toggle+'</div>'+
+  (clothesPart?lower:avatarOptions('print')+avatarOptions('shirt'))
+}
+function updateGarment(){
+ stage.querySelector('.studioModel').innerHTML=toy(newAvatar)
+ const choices=stage.querySelector('.garments')
+ choices.style.setProperty('--cloth',fabrics[newAvatar.pants])
+ stage.querySelector('.studioOptions .swatches legend').innerHTML=garmentColorLabel()
+}
+function garmentColorLabel(){
+ return ['Colore dei pantaloni','Colore dei pantaloncini','Colore della gonna'][newAvatar.bottom]+' <span>'+fabricLabels[newAvatar.pants]+'</span>'
+}
+stage.addEventListener('change',e=>{
+ if(!e.target.matches('.garments input[name="bottom"]'))return
+ newAvatar.bottom=Number(e.target.value)
+ updateGarment()
+})
 function avatarOptions(key){
  if(key==='hatColor'&&!newAvatar.hat)return ''
  const [title,labels,swatches,crop]=appearance[key]
@@ -558,12 +585,12 @@ function avatarOptions(key){
   return btn('opt:'+key+':'+i,inner,'avatarChoice','aria-pressed="'+selected+'" title="'+enc(label)+'" aria-label="'+enc(label)+'"')
  }).join('')
  return `<fieldset class="avatarSet ${swatches?'swatches':crop?'samples '+crop:'labels'}">
- <legend>${title} ${swatches||crop?'<span>'+enc(labels[chosen])+'</span>':''}</legend>
+ <legend>${key==='pants'?garmentColorLabel():title+(swatches||crop?' <span>'+enc(labels[chosen])+'</span>':'')}</legend>
  <div style="--count:${labels.length}">${choices}</div></fieldset>`
 }
 function editor(fresh){
  if(fresh){
-  tab=0
+  tab=0;clothesPart=0
   newAvatar={...baseAvatar,...(me?.avatar||{})}
  }
  const first=enc(me?.first||profileDraft.first)
@@ -573,13 +600,17 @@ function editor(fresh){
   <p>Questo è il tuo look sul passaporto. In ogni mondo indosserai la sua divisa.</p></div>
   <div class="studioControls"><div class="studioTabs" role="group" aria-label="Personalizza il tuo avatar">
   ${editorTabs.map(([name],i)=>btn('tab:'+i,name,'category','aria-pressed="'+(i===tab)+'"')).join('')}</div>
-  <div class="studioOptions">${editorTabs[tab].slice(1).map(avatarOptions).join('')}</div>
+  <div class="studioOptions${tab===4?' wardrobe':''}">${tab===4?wardrobe():editorTabs[tab].slice(1).map(avatarOptions).join('')}</div>
   <div class="studioActions">${btn('cancelToy','Annulla','backAvatar')}${btn('saveToy',icon('tick')+' Salva avatar','saveAvatar')}</div>
   </div></div>`
  if(fresh)show(panel,'avatarStudio')
  else{
   const focus=document.activeElement?.dataset.go
   stage.innerHTML=panel
+  if(tab===4){
+   const studio=stage.querySelector('.studio')
+   if(studio.getBoundingClientRect().bottom>innerHeight)studio.scrollIntoView({block:'end'})
+  }
   if(focus)stage.querySelector('[data-go="'+focus+'"]')?.focus({preventScroll:true})
  }
 }
@@ -687,8 +718,23 @@ document.addEventListener('click',async e=>{
  case 'item':if(await call('item',{item:i}))book();return
  case 'edit':return editor(true)
  case 'cancelToy':profileDraft=null;return home()
+ case 'clothes':
+  clothesPart=i
+  return editor()
  case 'opt':
   newAvatar[key]=+val
+  if(tab===4){
+   const set=b.closest('fieldset')
+   for(const option of set.querySelectorAll('button')){
+    option.setAttribute('aria-pressed',String(option===b))
+    if(key!=='print')option.querySelector('span').innerHTML=option===b?icon('tick'):''
+   }
+   if(key==='pants')return updateGarment()
+   stage.querySelector('.studioModel').innerHTML=toy(newAvatar)
+   set.querySelector('legend span').textContent=appearance[key][1][+val]
+   if(key==='shirt')stage.querySelector('.wardrobe .shirt').outerHTML=avatarOptions('print')
+   return
+  }
   return editor()
  case 'tab':
   tab=i;editor()
