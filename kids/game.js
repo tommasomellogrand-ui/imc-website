@@ -26,7 +26,7 @@ parents.innerHTML=icon('parent')+'<span>Genitori</span>'
 parents.onclick=()=>{if(!busy&&data)data.family?gate():auth('login')}
 $('#home').onclick=()=>{if(data&&!busy){if(modal.open)modal.close();hub()}}
 function show(html,cls=''){
- stop();voiceLine='';stage.className=cls;stage.innerHTML=html;scrollTo(0,0)
+ stop();voiceLine='';document.body.dataset.screen=cls;stage.className=cls;stage.innerHTML=html;scrollTo(0,0)
 }
 function dialog(html){
  stop();modal.innerHTML=btn('close',icon('close'),'close','aria-label="Chiudi"')+html+'<p class="error" role="alert"></p>'
@@ -54,15 +54,28 @@ const score=p=>awards.slice(0,p.state.day).reduce((a,b)=>a+b,0)
 function route(done=0){
  return '<nav aria-label="Le sette missioni">'+many(7,i=>btn('day:'+i,(i<done?seals[i]:i+1)+(i<done?'<small>'+icon('tick')+'</small>':i>done||i===done&&me?.locked?'<small>'+icon('lock')+'</small>':''),'day '+(i<done?'won':i===done?'here':''),'aria-label="Giorno '+(i+1)+(me?.catalog[i]?' · '+me.catalog[i][0]:' · Missione segreta')+'"'))+'</nav>'
 }
+function welcome(){
+ show(`<div class="welcomeScene">
+ <div class="welcomeTools">${btn('learn',icon('help')+' Come si gioca','glass learn')}</div>
+ <div class="welcomeLogo"><div>${icon('star')} Benvenuti a ${icon('star')}</div>
+ <h1>Build<strong>Land</strong></h1></div>
+ <div class="travelLine">Scegli un mondo.<br>Costruiscilo con i tuoi mattoncini!</div>
+ <img class="welcomeArt" fetchpriority="high" src="/kids/welcome.webp" alt="Sette piccoli esploratori con un mattoncino rosso, tra un castello e un dinosauro.">
+ <div class="welcomeBase">
+ <div class="welcomeButtons">${btn('login',icon('play')+' Ho già un account','brickBtn enter')}${btn('register',icon('parent')+' Registrati','brickBtn signUp')}</div>
+ <p>Un’avventura al giorno, insieme ai genitori.</p>
+ </div></div>`,'welcome')
+}
+function guide(){
+ dialog(title('Impariamo giocando')+`<div class="guide">
+ <section><b>1. Scegliete un mondo</b>Un genitore crea l’account e sceglie le avventure. Insieme inventate un avatar e ottenete il passaporto BuildLand.</section>
+ <section><b>2. Costruite insieme</b>Usate i mattoncini che avete a casa. Un adulto legge ogni passaggio e aiuta il bambino a contare, comporre parole e ricordare sequenze.</section>
+ <section><b>3. Scoprite la sorpresa</b>Al termine della missione, passate lo schermo al genitore. Solo lui può usare il PIN per leggere e raccontare cosa succederà domani.</section>
+ </div>${btn('register','Registrati','gold')}<div>${btn('login','Ho già un account')}</div>`)
+}
 function home(){
  mode='menu'
- if(!data.family){
- show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} BENVENUTI A ${icon('star')}</div>
- <h1 aria-label="BuildLand">Build<strong>Land</strong></h1></div>
- <div class="hero">${dragon}</div>
- <div class="launch">${btn('register',icon('play')+' Inizia','gold start')}${btn('login','Ho già un account','login')}</div></div>
- <div class="sample" role="group" aria-label="I cinque mondi di BuildLand">${listing()}</div>`,'landing');return
- }
+ if(!data.family)return welcome()
  if(!me)return picker()
  if(!active)return portal()
  const d=me.state.day
@@ -91,7 +104,7 @@ function picker(){
  (!data.profiles.length?'<p>Crea un profilo per iniziare la prima avventura.</p>':'')+btn('add','+ Nuovo profilo',data.profiles.length?'plain':'gold')+btn('logout','Esci')+'</div>')
 }
 function add(){
- dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
+ dialog(title('Nuovo profilo')+'<p>Scegli un nome di fantasia. La data di nascita resta privata.</p><form data-form="add">'+input('Nome o soprannome','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+input('Data di nascita · facoltativa','birth_date','type="date" max="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(new Date())+'"')+'<h3>Scegli uno o più mondi</h3>'+worldPicks()+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
 }
 function gate(){
  dialog(title('Area genitori')+'<form data-form="gate">'+pinField()+action('Entra')+'</form>'+btn('logout','Esci dall’account'))
@@ -161,16 +174,26 @@ function configure(p){
  dialog(title('Scegli i mondi')+'<p>Per '+enc(p.first)+'. Puoi nascondere un mondo e riattivarlo più avanti. I progressi restano salvati.</p><form data-form="worlds" data-id="'+p.id+'">'+worldPicks(p.worlds)+pinField()+action('Salva mondi')+'</form>')
 }
 function portal(){
- const cards=me.worlds.map(k=>{
- const g=me.games[k],r=realms[k],s=g.state
- return btn('world:'+k,`<div class="island">${toy(me.avatar,k)}${badge(k)}</div><div><b>${r.name}</b><span>${s.day===7?'Completato':g.locked?'Sorpresa per domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'}</span><div class="beads">${many(7,i=>'<i class="'+(i<s.day?'full':'')+'"></i>')}</div></div>`,'door','style="'+hue(k)+'"')
+ const pp=me.passport
+ const cards=Object.keys(realms).map(k=>{
+  const g=me.games[k],r=realms[k],s=g?.state
+  const label=!g?'Attiva con un genitore':s.day===7?'Completato':g.locked?'Torna domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'
+  return btn(g?'world:'+k:'configure:'+me.id,`<span class="costume">${toy(me.avatar,k)}${badge(k)}</span>
+    <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
+    <span class="tracks" ${g?'aria-label="'+s.day+' missioni completate su 7"':'aria-hidden="true"'}>${g?many(7,i=>'<i class="'+(i<s.day?'done':'')+'"></i>'):''}</span>
+    <span class="worldLink">${icon(!g?'lock':s.day===7?'tick':'play')}${label}</span></span>`,'worldTile'+(g?'':' inactive'),'style="'+hue(k)+'"')
  }).join('')
- show(`<div class="panel portal"><div class="strip">${btn('switch','Cambia profilo')}<b>${me.worlds.reduce((n,k)=>n+score(me.games[k]),0)} XP</b></div>
- <div class="kicker">Ciao ${enc(me.first)}!</div>${title('I miei mondi')}
- <div class="doors">${cards}</div><div class="row">${btn('edit','Il mio avatar')}${btn('configure:'+me.id,icon('lock')+' Scegli mondi')}</div></div>`)
-}
-function listing(){
- return Object.keys(realms).map(k=>btn('about:'+k,badge(k)+'<span>'+realms[k].name+'</span>','demoWorld','style="'+hue(k)+'"')).join('')
+ show(`<div class="lobby">
+ <section class="passport" aria-label="Passaporto BuildLand">
+ <div class="passportTop"><span>${icon('star')} Passaporto BuildLand</span>${btn('switch','Cambia profilo','changeUser')}</div>
+ <div class="passportPaper">
+ ${btn('edit',toy(me.avatar,me.worlds[0])+'<span>Modifica avatar</span>','photo')}
+ <div class="passportName"><small>Esploratore · Livello ${pp.level}</small><h2>${enc(me.first)}</h2><code>BL · ${enc(pp.code.toUpperCase())}</code></div>
+ <div class="totals">${[[pp.xp,'Punti XP'],[pp.completed,'Missioni'],[pp.medals,'Medaglie']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('')}</div>
+ </div></section>
+ <div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
+ <div class="allWorlds">${cards}</div>
+ </div>`,'lobbyStage')
 }
 function dashboard(){
  dialog(title('Area genitori')+'<p data-private>Ogni mondo ha un calendario indipendente. Le anticipazioni sono solo per te.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)}</h3>
@@ -281,7 +304,7 @@ document.addEventListener('click',async e=>{
  case 'close':return modal.close()
  case 'handoff':return passToParent()
  case 'reveal':return reveal(i,val)
- case 'about':return dialog(badge(key)+title(realms[key].name)+'<p>'+realms[key].about+'.</p><p>7 missioni con i mattoncini di casa, parole e numeri.</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
+ case 'learn':return guide()
  case 'hub':return hub()
  case 'world':if(me?.games[key]){select(me,key);home();say(realms[key].name+'. '+(me.locked?invitation:me.state.day===7?'Avventura completata!':me.catalog[me.state.day][0]))}return
  case 'dress':costume=key;return editor()
@@ -293,7 +316,7 @@ document.addEventListener('click',async e=>{
   conceal();home();return startDay(b.day,b.ticket)
  }
  case 'register':case 'login':return auth(op)
- case 'logout':if(await call('logout')){modal.close();home()}return
+ case 'logout':if(await call('logout')){profileDraft=null;modal.close();home()}return
  case 'switch':return picker()
  case 'pick':select(data.profiles.find(p=>p.id===i));return home()
  case 'menu':return home()

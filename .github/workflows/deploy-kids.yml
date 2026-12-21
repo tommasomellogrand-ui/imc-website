@@ -30,7 +30,7 @@ jobs:
             node store/tales.js
             python3 -c "import json; w=json.load(open('store/week.json')); assert len(w['chapters'])==len(w['parent'])==7"
             for file in game.js world.js missions.js; do node --check "$file"; done
-            for file in api.php game.js missions.js world.js style.css ninja.ttf display.ttf OFL.txt index.html; do test -s "$file"; done
+            for file in api.php game.js missions.js world.js style.css welcome.webp ninja.ttf display.ttf OFL.txt index.html; do test -s "$file"; done
           fi
       - name: Deploy /kids only, preserving SQLite
         working-directory: kids
@@ -99,7 +99,7 @@ jobs:
                       check('store/'+world+'.json',403)
                   send('store/week.json')
                   check('store/week.json',403)
-                  for name in ['api.php','world.js','style.css','ninja.ttf','display.ttf','OFL.txt','game.js','missions.js']:
+                  for name in ['api.php','world.js','welcome.webp','style.css','ninja.ttf','display.ttf','OFL.txt','game.js','missions.js']:
                       send(name)
                   check('api.php',200)
                   check('store/Kids.sqlite',403)

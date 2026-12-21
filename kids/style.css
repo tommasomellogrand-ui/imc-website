@@ -300,3 +300,161 @@ body[data-world=reef] .sun{background:linear-gradient(150deg,#fff9,#fff1);box-sh
  .door:last-child:nth-child(odd) .beads{justify-content:flex-start}
  .door:last-child:nth-child(odd) .emblem{max-width:50%}
 }
+
+/* BuildLand family entrance */
+@media screen{
+body[data-screen=welcome] #sky,body[data-screen=lobbyStage] #sky,body[data-screen=welcome] :is(#home,#parents){display:none}
+body[data-screen=welcome] .screen{max-width:none;padding:0}
+body[data-screen=welcome] header{position:absolute;z-index:2;right:max(3vw,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));padding:0}
+#stage.welcome{display:block;padding:0;background:#099eea}
+.welcomeScene{width:100%;isolation:isolate;position:relative;display:flex;align-items:center;justify-content:space-between;flex-direction:column;text-align:center;height:100svh;min-height:440px;overflow:hidden;background:linear-gradient(#037ee0,#09a8f4 31%,#35c8fd 60%,#ffc525 74%)}
+.welcomeTools{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(3vw,env(safe-area-inset-left));z-index:1}
+body[data-screen=welcome] .glass{background:#064c99e6;box-shadow:0 3px #033979;border-color:#ffffff6b}
+.welcomeTools .learn{width:auto;padding:0 14px}
+.welcomeArt{position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;pointer-events:none}
+.welcomeLogo{margin-top:max(2.6svh,env(safe-area-inset-top));font-size:min(9vw,13.4svh);transform:rotate(-3deg);filter:drop-shadow(0 .055em 0 #092859)}
+.welcomeLogo>div{display:flex;align-items:center;justify-content:center;gap:.45em;font:.205em/1.05 var(--display);text-transform:uppercase;letter-spacing:.13em;color:white;text-shadow:0 2px #074994}
+.welcomeLogo .icon{color:#ffe032;width:1em}
+.welcomeLogo h1{font:1em/.97 var(--display);letter-spacing:-.04em;margin:0;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:.112em #093371;text-shadow:0 .065em #89cdfd,0 .11em #093371;color:#fff}
+.welcomeLogo strong{color:#ffdc2f;text-shadow:0 .065em #f9850a,0 .11em #093371}
+.welcomeBase{width:100%;padding:0 14px max(2.7svh,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:22px}
+.welcomeButtons{display:flex;justify-content:center;gap:22px}
+.brickBtn{position:relative;font:clamp(20px,min(2.25vw,3.8svh),36px)/1 var(--display);letter-spacing:.005em;min-height:2.55em;padding:.6em 1.15em;border-radius:.52em;border:3px solid #073269;background:linear-gradient(var(--top),var(--bottom));box-shadow:inset 0 4px #ffffff5e,0 6px var(--shade),0 9px #073269,0 13px 15px #53240566;text-shadow:0 2px var(--shade);min-width:10em}
+.brickBtn:before{content:"";position:absolute;left:14%;top:calc(-.34em - 3px);width:72%;height:.34em;background:repeating-linear-gradient(90deg,var(--top) 0 18%,transparent 18% 27.333%);filter:drop-shadow(0 -2px #073269) drop-shadow(2px 0 #073269) drop-shadow(-2px 0 #073269)}
+.brickBtn .icon{width:.9em;height:.9em}
+.enter{--top:#298cff;--bottom:#0650ce;--shade:#00327b}
+.signUp{--top:#ff6257;--bottom:#ed183b;--shade:#a20927}
+.welcomeBase p{margin:0;font-size:clamp(14px,2svh,19px);color:#082e60;background:#fff8dbf5;box-shadow:0 3px #aa5a1f4d;border-radius:20px;padding:5px 18px}
+.guide{text-align:left;font-size:16px}
+.guide section{margin:16px 0}
+.guide b{display:block;color:#094898;font:21px var(--display);margin-bottom:3px}
+@media(min-aspect-ratio:19/10){
+ .welcomeArt{object-fit:fill}
+}
+@media(max-aspect-ratio:3/2){
+ .welcomeArt{height:auto;min-width:100%;width:min(135vw,175svh);left:50%;bottom:8%;transform:translateX(-50%);mask-image:linear-gradient(transparent,#000 12%)}
+ .welcomeScene{background:linear-gradient(#0477d0,#069ff1 38%,#ffbe12 70%)}
+ .welcomeLogo{margin-top:7svh;font-size:min(11.5vw,13svh)}
+ .welcomeBase{padding-bottom:max(4svh,env(safe-area-inset-bottom))}
+}
+@media(max-aspect-ratio:1/1){
+ .welcomeArt{width:130%;bottom:24%}
+ .welcomeLogo{margin-top:12svh;font-size:14vw}
+ .welcomeScene{background:linear-gradient(#0265c7,#049ff4 39%,#ffc530 68%)}
+ .welcomeBase{height:24%;background:radial-gradient(ellipse 20px 14px at 50% 50%,#ffd950 70%,#e9970e 83%,transparent 88%) 0 0/54px 42px,#ffc328;align-content:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:inset 0 8px #ffdb4a,inset 0 12px #ea9514}
+}
+@media(max-aspect-ratio:7/10){
+ .welcomeArt{width:137%;bottom:32%}
+ .welcomeBase{height:32%;gap:16px}
+ .welcomeButtons{flex-direction:column;gap:24px;width:min(85vw,375px)}
+ .brickBtn{font-size:clamp(19px,2.95svh,27px);min-height:2.4em}
+ .welcomeLogo{margin-top:15svh;font-size:15vw}
+ .welcomeLogo>div{font-size:max(15px,.24em);margin-bottom:8px}
+ .welcomeBase p{font-size:clamp(12px,3.4vw,16px);padding:4px 10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .welcomeScene{min-height:320px}
+ .welcomeTools,.screen header{top:9px}
+ .welcomeTools .learn{font-size:13px;padding:0 8px}
+ .brickBtn{font-size:17px}
+ .welcomeBase{gap:15px;padding-bottom:8px}
+ .welcomeBase p{font-size:12px;padding:2px 10px}
+}
+/* Dashboard */
+body[data-screen=lobbyStage]{background:radial-gradient(circle at 50% 8%,#26b8f5,transparent 58%),linear-gradient(160deg,#0376da,#0643a1 77%,#072c77)}
+body[data-screen=lobbyStage] .screen{max-width:1400px}
+#stage.lobbyStage{align-items:start;padding-top:8px}
+.lobby{width:min(1220px,100%);color:#0a305f}
+.passport{border-radius:26px;padding:0 10px 10px;border:3px solid #082458;background:#07377f;box-shadow:0 6px #041e4c,0 12px 24px #06327244,inset 0 3px #3764a6}
+.passportTop,.worldHead{display:flex;align-items:center;justify-content:space-between;color:white;gap:5px}
+.passportTop{padding:5px 14px;color:#ffdd43}
+.passportTop>span{display:flex;align-items:center;gap:9px;font:clamp(17px,2vw,24px) var(--display);text-transform:uppercase;letter-spacing:.04em}
+.passportTop .icon{width:1em;height:1em}
+.changeUser{color:white;font-size:16px;border-radius:22px;padding:6px 13px;background:#ffffff1a}
+.passportPaper{display:flex;gap:clamp(12px,2vw,35px);align-items:center;background:repeating-linear-gradient(-40deg,#fbf3d9 0 1px,transparent 1px 9px),#fffbed;padding:16px 3%;border-radius:16px;outline:2px dashed #e3c88a;outline-offset:-7px}
+.photo{position:relative;background:#b9e8ff;border-radius:10px;padding:5px 10px 24px;width:118px;flex-shrink:0;box-shadow:0 0 0 3px white,0 2px 9px #173a643d;transform:rotate(-3deg)}
+.photo .toy{height:102px}
+.photo span{position:absolute;bottom:0;left:0;right:0;font-size:13px;line-height:24px;background:white;border-radius:0 0 8px 8px}
+.passportName{flex:1;min-width:0;overflow-wrap:anywhere}
+.passportName h2{margin:4px 0 10px;font-size:clamp(28px,4vw,54px);line-height:1;text-align:left;color:#092959}
+.passportName small{color:#225da0}
+.passportName code{font:700 clamp(12px,1.3vw,16px) monospace;color:#406184}
+.totals{display:flex;justify-content:space-around;gap:12px;text-align:center;width:40%;font-size:16px}
+.totals b{display:block;font:clamp(30px,3.3vw,48px) var(--display);color:#094fa0}
+.worldHead{margin:32px 0 17px}
+.worldHead h2{margin:0;color:white;font-size:clamp(28px,3.6vw,42px);text-shadow:0 3px #053473}
+.allWorlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.worldTile{display:flex;align-items:stretch;flex-direction:column;background:#fff;color:#0c3062;border-radius:23px;border:3px solid #07295f;box-shadow:0 6px #062963;overflow:hidden;gap:0;padding:0;justify-content:start}
+.costume{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 45%,#ffffff73,transparent 55%),linear-gradient(150deg,var(--tint),var(--deep));padding:12px 4px}
+.costume .toy{height:clamp(100px,10.6vw,144px);width:53%;z-index:1;filter:drop-shadow(0 5px 4px #23193b3b)}
+.costume .emblem{width:43%;height:auto;margin:0 0 0 -7%;transform:rotate(12deg)}
+.worldText{display:flex;flex-direction:column;align-items:center;flex:1;padding:13px 6px;gap:6px;font-size:14px}
+.worldText b{font:clamp(19px,1.84vw,26px)/1.08 var(--display)}
+.tracks{display:flex;gap:4px;padding-top:9px;margin-top:auto}
+.tracks i{width:14px;height:9px;border-radius:3px;background:#dce7f3}
+.tracks .done{background:#159a5b}
+.worldLink{display:flex;align-items:center;gap:5px;color:#0754be;min-height:27px;font-size:15px}
+.worldLink .icon{width:16px}
+.inactive .worldLink{color:#486080}
+.inactive .costume{filter:saturate(.63)}
+@media(max-width:980px){
+ .allWorlds{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .worldTile{flex-direction:row;text-align:left}
+ .costume{width:37%;padding:6px 0}
+ .worldText{align-items:start;padding:12px}
+ .totals{gap:6px;font-size:14px}
+ .worldText b{font-size:21px}
+ .worldLink{font-size:14px}
+ .passportPaper{flex-wrap:wrap}
+ .passportName code{font-size:12px}
+}
+@media(max-width:740px){
+ .allWorlds{grid-template-columns:100%}
+ .passport{padding:0 6px 6px;border-radius:20px}
+ .passportTop{padding:4px}
+ .passportTop>span{font-size:clamp(13px,3.8vw,18px);letter-spacing:0;gap:5px}
+ .changeUser{font-size:14px;padding:4px 8px}
+ .passportPaper{padding:17px 14px 12px;gap:12px}
+ .photo{width:94px;padding:4px 5px 22px}
+ .photo .toy{height:80px}
+ .photo span{font-size:11px}
+ .passportName small{font-size:13px}
+ .passportName code{display:block;font-size:11px;word-break:break-all}
+ .totals{width:100%;border-top:1px dashed #d1b680;padding-top:6px}
+ .worldHead{margin:22px 0 10px}
+ .worldText{padding:10px;gap:3px}
+ .worldTile{border-radius:18px}
+ .costume{width:35%}
+ .costume .toy{height:86px}
+ .worldLink{font-size:13px}
+ .tracks{padding-top:4px}
+}
+}
+.travelLine{display:none}
+@media(max-aspect-ratio:3/2){
+ .welcomeArt{width:115%;bottom:10%}
+ .welcomeScene{background:linear-gradient(#007bd9,#079ded 35%,#ffc424 79%)}
+}
+@media(max-aspect-ratio:1/1){
+ .welcomeArt{width:114%;bottom:24%}
+ .welcomeLogo{margin-top:11svh;font-size:15.5vw}
+ .welcomeScene{background:linear-gradient(#0060bf,#059eed 46%,#ffc42b 71%)}
+}
+@media(max-aspect-ratio:7/10){
+ .welcomeArt{width:114%;bottom:32%}
+ .welcomeLogo{margin-top:14svh;font-size:17vw}
+ .travelLine{display:block;position:absolute;top:31%;font:clamp(20px,min(5.8vw,3.8svh),30px)/1.16 var(--display);text-shadow:0 2px #0758b3;letter-spacing:.01em}
+}
+@media(max-aspect-ratio:7/10) and (max-height:680px){
+ .travelLine{font-size:18px;top:31%}
+ .welcomeLogo{font-size:15vw}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+ .welcomeArt{bottom:9%;width:115%;height:auto}.welcomeBase{height:auto;background:none;box-shadow:none;padding-bottom:3svh}.welcomeScene{background:linear-gradient(#057dda,#069fee 40%,#ffc125 68%)}
+ .welcomeLogo{margin-top:5svh;font-size:10vw}
+}
+@media(max-width:600px) and (min-aspect-ratio:7/10) and (max-aspect-ratio:1/1){
+ .welcomeButtons{gap:12px}
+ .brickBtn{min-width:0;font-size:clamp(14px,4.2vw,20px);padding-inline:.6em}
+ .welcomeLogo{margin-top:14svh;font-size:14vw}
+}
