@@ -24,6 +24,7 @@ jobs:
           test -s store/.htaccess
           if test -f index.html; then
             php -l api.php
+            python3 -c "import json; w=json.load(open('store/week.json')); assert len(w['chapters'])==len(w['parent'])==7"
             for file in game.js world.js missions.js; do node --check "$file"; done
             for file in api.php game.js missions.js world.js style.css ninja.ttf display.ttf OFL.txt index.html; do test -s "$file"; done
           fi
@@ -89,7 +90,9 @@ jobs:
               check('store/probe.txt',403)
               check('release.txt',200)
               if Path('index.html').exists():
-                  for name in ['world.js','missions.js','game.js','style.css','ninja.ttf','display.ttf','OFL.txt','api.php']:
+                  send('store/week.json')
+                  check('store/week.json',403)
+                  for name in ['api.php','world.js','style.css','ninja.ttf','display.ttf','OFL.txt','game.js','missions.js']:
                       send(name)
                   check('api.php',200)
                   check('store/Kids.sqlite',403)

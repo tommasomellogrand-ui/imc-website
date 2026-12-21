@@ -159,3 +159,8 @@ progress::-webkit-progress-bar{background:#e7d9ee}progress::-webkit-progress-val
  .ruler{width:50mm;height:3mm;border:solid #161327;border-width:0 .25mm .25mm;margin:6mm 0 1mm}
  .badges{display:flex;gap:5mm}.badges b{font:18pt var(--display);border:.6mm solid #321b53;background:#ffdd5f;text-align:center;line-height:12mm;height:13mm;width:13mm;border-radius:50%}
 }
+
+.parentNote blockquote{margin:12px 0 18px;font-size:19px;line-height:1.45;text-align:left;background:#f0e5fe;border-radius:20px;padding:17px}
+.parentNote h3{font-size:21px;color:#673095;margin:16px auto 8px}
+.parentNote p{font-size:16px;text-align:left}
+.reward .gold,.map .gold,.parentNote .gold{font-size:clamp(17px,5vw,22px);padding-inline:17px}

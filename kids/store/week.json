@@ -1,0 +1,758 @@
+{
+  "chapters": [
+    [
+      "Il monastero abbandonato",
+      "Monastero",
+      "Mappa del regno",
+      "Giovane costruttore",
+      [
+        {
+          "title": "Il richiamo del Maestro",
+          "text": "Ciao {nome}! Sette sigilli proteggevano il regno. Stanotte sono scomparsi. Un’ombra ha rapito il drago. Ci aiuti a ritrovarlo?",
+          "art": "dragon",
+          "button": "Eccomi!"
+        },
+        {
+          "title": "Prepara i tuoi giochi",
+          "text": "Scegli un ninja. Prepara mattoncini, fogli, matite e una scatola per i tesori. Se ti manca un colore, puoi cambiarlo!",
+          "art": "bricks",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Cerca i materiali",
+          "text": "Metti sul tavolo 3 mattoncini rossi, 2 blu e 1 giallo. Toccali uno alla volta e contali.",
+          "art": "rrrbbg",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            5,
+            6,
+            7
+          ],
+          "answer": 6,
+          "hint": "Vicino ai tre rossi metti i due blu. Sono cinque. Ora aggiungi il giallo.",
+          "subject": "Matematica",
+          "art": "3 + 2 + 1"
+        },
+        {
+          "title": "Ricostruisci il monastero",
+          "text": "Crea un ingresso con due colonne e un tetto. Puoi usare tutti i pezzi che vuoi. Lascia spazio per il ninja e i sette sigilli.",
+          "art": "gate",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "La tua mappa",
+          "text": "Disegna il monastero su un foglio e metti il ninja all’ingresso. Conserva la mappa, ci servirà ancora.",
+          "art": "map",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Sotto il pavimento",
+          "text": "Qual è la prima lettera di ISOLA?",
+          "options": [
+            "A",
+            "I",
+            "O"
+          ],
+          "answer": "I",
+          "hint": "Ascolta bene. I … sola. Cerca la lettera con un tratto dritto.",
+          "subject": "Italiano",
+          "art": "ISOLA"
+        },
+        {
+          "title": "Il primo sigillo",
+          "text": "Forma la I con i mattoncini. Poi scrivi I su un foglietto e mettilo nella scatola.",
+          "art": "I",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Allenamento ninja",
+          "text": "In uno spazio libero fai 5 salti o batti le mani 5 volte. Poi fai fare al ninja 3 passi avanti e 2 indietro.",
+          "art": "star",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Il monastero è salvo",
+          "text": "Sistema il ninja all’ingresso e riponi la mappa. Hai conquistato il primo sigillo!",
+          "art": "gate",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "Il fiume di lava",
+      "Ponte",
+      "Scaglia del drago",
+      "Ingegnere ninja",
+      [
+        {
+          "title": "Impronte nella cenere",
+          "text": "{nome}, sull’altra sponda vedo delle impronte. Forse il drago è passato di qui!",
+          "art": "dragon",
+          "button": "Avanti"
+        },
+        {
+          "title": "Il fiume",
+          "text": "Disegna la lava su un foglio e mettilo accanto al monastero. Aggiungi il fiume alla mappa.",
+          "art": "map",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Due gruppi di pezzi",
+          "text": "Prendi 4 pezzi di un colore e 3 di un altro. Mettili vicini.",
+          "art": "rrrrbbb",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            6,
+            7,
+            8
+          ],
+          "answer": 7,
+          "hint": "Parti da quattro. Conta altri tre passi sulle dita.",
+          "subject": "Matematica",
+          "art": "4 + 3"
+        },
+        {
+          "title": "Costruisci il ponte",
+          "text": "Unisci le sponde con un ponte che regga il ninja. Lascia sotto uno spazio largo almeno 6 bottoncini per una piccola nave.",
+          "art": "bridge",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Una nave in arrivo",
+          "text": "Completa la parola NAVE. Quale lettera manca?",
+          "options": [
+            "M",
+            "N",
+            "T"
+          ],
+          "answer": "N",
+          "hint": "Pronuncia lentamente. Na … ve. Cerca la N.",
+          "subject": "Italiano",
+          "art": "_ A V E"
+        },
+        {
+          "title": "Attraversa il ponte",
+          "text": "Porta il ninja dall’altra parte. Se il ponte traballa, rinforzalo. Fai passare sotto un pezzo lungo 6 bottoncini.",
+          "art": "bridge",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Una scaglia dorata",
+          "text": "Scegli un pezzo per la scaglia del drago. Scrivi N su un foglietto. Conserva entrambi nella scatola.",
+          "art": "N",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Il passaggio è sicuro",
+          "text": "Il ninja è arrivato sull’altra sponda. Tieni il ponte vicino al monastero e custodisci la scaglia.",
+          "art": "dragon",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "La grotta misteriosa",
+      "Grotta segreta",
+      "Pergamena misteriosa",
+      "Esploratore",
+      [
+        {
+          "title": "La montagna",
+          "text": "Una luce dorata filtra tra le rocce. Il tuo potere del {elemento} ci aprirà la strada!",
+          "art": "dragon",
+          "button": "Avanti"
+        },
+        {
+          "title": "Otto massi",
+          "text": "Metti 8 mattoncini davanti al ninja. Usa il tuo potere e {potere} 3 massi. Toglili dal sentiero.",
+          "art": "bricks",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            4,
+            6,
+            5
+          ],
+          "answer": 5,
+          "hint": "Conta solo i pezzi rimasti davanti al ninja.",
+          "subject": "Matematica",
+          "art": "8 − 3"
+        },
+        {
+          "title": "Una parete segreta",
+          "text": "Costruisci una grotta. Lascia un ingresso e crea una stanza dietro una parete che puoi togliere. Nascondi un pezzo dentro.",
+          "art": "cave",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Il codice dei colori",
+          "text": "Guarda i colori e ricordali. Quando sei pronto, nascondili e ricrea la fila con i tuoi pezzi.",
+          "memory": true,
+          "goal": "RBGV",
+          "parts": [
+            "V",
+            "G",
+            "R",
+            "B"
+          ],
+          "hint": "Riguarda i colori. Inizia con il rosso.",
+          "subject": "Memoria"
+        },
+        {
+          "title": "La pietra parlante",
+          "text": "Unisci le due sillabe per dire SASSO.",
+          "goal": "SASSO",
+          "parts": [
+            "SO",
+            "SAS"
+          ],
+          "hint": "Prima SAS, poi SO.",
+          "subject": "Italiano"
+        },
+        {
+          "title": "La pergamena",
+          "text": "Disegna un simbolo segreto su un foglio e nascondilo dietro la parete. Scrivi la S di sasso su un altro foglietto per la scatola.",
+          "art": "S",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Il nascondiglio",
+          "text": "La pergamena è al sicuro nella grotta. Rimetti la parete al suo posto.",
+          "art": "tower",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "La fortezza delle ombre",
+      "Fortezza",
+      "Chiave della prigione",
+      "Maestro delle ombre",
+      [
+        {
+          "title": "Le due torri",
+          "text": "Una torre ha 8 guardiani, l’altra 5. Tocca il numero più piccolo per incontrarne meno.",
+          "options": [
+            8,
+            5
+          ],
+          "answer": 5,
+          "hint": "Fai una fila di otto pezzi e una di cinque. Qual è la più corta?",
+          "subject": "Matematica",
+          "art": "tower"
+        },
+        {
+          "title": "La fortezza",
+          "text": "Costruisci due torri, una alta e una bassa. Uniscile con un muro. Lascia una porta e un passaggio segreto.",
+          "art": "tower",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Le forme magiche",
+          "text": "Sul tavolo crea il contorno di un quadrato, di un rettangolo e di un triangolo. Puoi anche disegnarli.",
+          "art": "shapes",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Il passaggio segreto",
+          "text": "Quale forma ha tre lati?",
+          "options": [
+            "□",
+            "△",
+            "○"
+          ],
+          "answer": "△",
+          "hint": "Segui il bordo del triangolo con il dito e conta i lati.",
+          "subject": "Matematica",
+          "art": ""
+        },
+        {
+          "title": "La lettera nascosta",
+          "text": "Segui l’alfabeto italiano. Quale lettera viene dopo la H?",
+          "options": [
+            "E",
+            "I",
+            "O"
+          ],
+          "answer": "I",
+          "hint": "Prova a dire effe, gi, acca, i, elle.",
+          "subject": "Italiano",
+          "art": "F G H _ L"
+        },
+        {
+          "title": "Entra di nascosto",
+          "text": "Porta il ninja sulla torre alta senza usare la porta principale. Nascondi una chiave fatta di mattoncini sulla torre.",
+          "art": "tower",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "La seconda I",
+          "text": "Scrivi un’altra I su un foglietto. Metti il foglietto e la chiave nella scatola.",
+          "art": "I",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "La chiave ritrovata",
+          "text": "La chiave è tua! Riponila nella scatola accanto ai sigilli e custodiscila con cura.",
+          "art": "dragon",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "Il drago prigioniero",
+      "Prigione e rifugio",
+      "Amicizia del drago",
+      "Amico dei draghi",
+      [
+        {
+          "title": "Un piccolo ruggito",
+          "text": "{nome}, prendi il drago o costruiscilo con i tuoi pezzi. Ha paura. Avvicina il ninja piano piano.",
+          "art": "dragon",
+          "button": "Avanti"
+        },
+        {
+          "title": "La prigione",
+          "text": "Crea quattro pareti e una porta che si apre. Metti il drago dentro. Recupera la chiave dalla scatola.",
+          "art": "gate",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "La serratura",
+          "text": "La chiave ha tre numeri segreti. Risolvi tre prove. Scrivi ogni risposta su un foglio, in ordine.",
+          "art": "key",
+          "button": "Avanti"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            4,
+            5,
+            6
+          ],
+          "answer": 5,
+          "hint": "Conta tre dita, poi altre due.",
+          "subject": "Matematica",
+          "art": "3 + 2"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            3,
+            4,
+            5
+          ],
+          "answer": 3,
+          "hint": "Prepara sette pezzi e togline quattro. Conta quelli rimasti.",
+          "subject": "Matematica",
+          "art": "7 − 4"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            6,
+            7,
+            8
+          ],
+          "answer": 8,
+          "hint": "Prendi quattro pezzi e altri quattro. Conta le due file insieme.",
+          "subject": "Matematica",
+          "art": "4 + 4"
+        },
+        {
+          "title": "Apri la serratura",
+          "text": "Tocca in ordine i tre numeri che hai scritto.",
+          "goal": "538",
+          "parts": [
+            "8",
+            "5",
+            "3"
+          ],
+          "hint": "Le risposte erano cinque, tre e otto.",
+          "subject": "Matematica"
+        },
+        {
+          "title": "Libera il tuo amico",
+          "text": "Metti le lettere in ordine per formare DRAGO.",
+          "goal": "DRAGO",
+          "parts": [
+            "A",
+            "G",
+            "O",
+            "D",
+            "R"
+          ],
+          "hint": "Prova a dire DRA … GO.",
+          "subject": "Italiano"
+        },
+        {
+          "title": "Il quinto sigillo",
+          "text": "Con quale vocale inizia ELMO?",
+          "options": [
+            "O",
+            "E",
+            "A"
+          ],
+          "answer": "E",
+          "hint": "Ascolta il primo suono. E … lmo.",
+          "subject": "Italiano",
+          "art": "ELMO"
+        },
+        {
+          "title": "Un nuovo amico",
+          "text": "Apri la porta e crea un rifugio. Dai al drago 5 pezzi di cibo. Inventa il suo verso! Scrivi E per la scatola.",
+          "art": "dragon",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Come si chiama?",
+          "text": "Dai un nome al tuo drago. Puoi scegliere uno dei nomi o scriverne uno tuo.",
+          "naming": true,
+          "art": "dragon"
+        },
+        {
+          "title": "Un nuovo legame",
+          "text": "Ora {drago} è al sicuro. Sistematevi nel rifugio e festeggiate il quinto sigillo.",
+          "art": "dragon",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "Il tempio degli elementi",
+      "Tempio",
+      "Cristallo personale",
+      "Custode degli elementi",
+      [
+        {
+          "title": "Quattro elementi",
+          "text": "Cerca due pezzi rossi, due blu, due verdi e due gialli. Metti insieme i pezzi dello stesso colore.",
+          "art": "rrbbvvgg",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            6,
+            8,
+            10
+          ],
+          "answer": 8,
+          "hint": "Conta a coppie. Due, quattro, sei…",
+          "subject": "Matematica",
+          "art": "2 + 2 + 2 + 2"
+        },
+        {
+          "title": "Il tempio",
+          "text": "Costruisci quattro colonne. Fai i due lati uguali, come in uno specchio. Metti un altare al centro.",
+          "art": "gate",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Sette posti",
+          "text": "Lascia un posto per {drago} e sette spazi per i sigilli. Scegli un pezzo speciale per il cristallo del {elemento}.",
+          "art": "star",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Prima colonna",
+          "text": "Quale numero viene dopo?",
+          "options": [
+            3,
+            4,
+            5
+          ],
+          "answer": 4,
+          "hint": "Aggiungi uno al tre.",
+          "subject": "Matematica",
+          "art": "1  2  3  ?"
+        },
+        {
+          "title": "Seconda colonna",
+          "text": "Conta a due a due. Quale numero manca?",
+          "options": [
+            7,
+            8,
+            9
+          ],
+          "answer": 8,
+          "hint": "Aggiungi due pezzi a una fila di sei.",
+          "subject": "Matematica",
+          "art": "2  4  6  ?"
+        },
+        {
+          "title": "Terza colonna",
+          "text": "Conta all’indietro. Quale numero manca?",
+          "options": [
+            6,
+            9,
+            7
+          ],
+          "answer": 7,
+          "hint": "Togli uno da otto.",
+          "subject": "Matematica",
+          "art": "10  9  8  ?"
+        },
+        {
+          "title": "Quarta colonna",
+          "text": "Completa la parola MAESTRO.",
+          "options": [
+            "N",
+            "M",
+            "S"
+          ],
+          "answer": "M",
+          "hint": "La prima lettera è la stessa di mamma.",
+          "subject": "Italiano",
+          "art": "_ A E S T R O"
+        },
+        {
+          "title": "Prepara il regno",
+          "text": "Scrivi M per la scatola. Metti in fila monastero, ponte, grotta, fortezza, prigione e tempio. Puoi disegnare ciò che manca.",
+          "art": "map",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Le luci del tempio",
+          "text": "Guarda come brillano i sei sigilli! Metti il cristallo al sicuro. Tu e {drago} avete fatto un ottimo lavoro.",
+          "art": "dragon",
+          "button": "Prendi il sigillo"
+        }
+      ]
+    ],
+    [
+      "Il segreto dei sette sigilli",
+      "Portale dei mondi",
+      "Portale attivo",
+      "Custode del Drago",
+      [
+        {
+          "title": "Il ritorno dell’ombra",
+          "text": "{nome}, l’ombra è tornata! Metti il ninja e {drago} al monastero. Portali in ogni luogo. Puoi fermarti e riprendere quando vuoi.",
+          "art": "dragon",
+          "button": "Avanti"
+        },
+        {
+          "title": "Al monastero",
+          "text": "Tocca le cinque vocali in ordine.",
+          "goal": "AEIOU",
+          "parts": [
+            "O",
+            "A",
+            "U",
+            "E",
+            "I"
+          ],
+          "hint": "Dille ad alta voce. A, E, I, O, U.",
+          "subject": "Italiano"
+        },
+        {
+          "title": "Raggiungi il ponte",
+          "text": "Fai arrivare i due amici al ponte. Per passare dovrai risolvere due somme.",
+          "art": "bridge",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            5,
+            7,
+            6
+          ],
+          "answer": 6,
+          "hint": "Parti da quattro e aggiungi due.",
+          "subject": "Matematica",
+          "art": "2 + 4"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            9,
+            8,
+            10
+          ],
+          "answer": 9,
+          "hint": "Mostra cinque dita e altre quattro. Contale tutte.",
+          "subject": "Matematica",
+          "art": "5 + 4"
+        },
+        {
+          "title": "Dentro la grotta",
+          "text": "Porta i due amici nella grotta. Ricorda questa fila di colori, poi nascondila e rifalla con i pezzi.",
+          "memory": true,
+          "goal": "GVBR",
+          "parts": [
+            "B",
+            "V",
+            "R",
+            "G"
+          ],
+          "hint": "Parti dal giallo e ripeti i colori a voce.",
+          "subject": "Memoria"
+        },
+        {
+          "title": "Alla fortezza",
+          "text": "Porta gli amici alla fortezza. Qual è il numero più grande?",
+          "options": [
+            6,
+            9,
+            7
+          ],
+          "answer": 9,
+          "hint": "Confronta tre file di sei, nove e sette pezzi.",
+          "subject": "Matematica",
+          "art": "tower"
+        },
+        {
+          "title": "Alla prigione",
+          "text": "Raggiungi la prigione. Togli due pareti e risolvi le due prove.",
+          "art": "gate",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            6,
+            7,
+            8
+          ],
+          "answer": 7,
+          "hint": "Togli due pezzi da una fila di nove.",
+          "subject": "Matematica",
+          "art": "9 − 2"
+        },
+        {
+          "title": "Conta con me",
+          "text": "Tocca il risultato giusto.",
+          "options": [
+            3,
+            2,
+            4
+          ],
+          "answer": 3,
+          "hint": "Togli tre pezzi da una fila di sei.",
+          "subject": "Matematica",
+          "art": "6 − 3"
+        },
+        {
+          "title": "Al tempio",
+          "text": "Porta i due amici al tempio. Riordina le lettere della parola AMICO.",
+          "goal": "AMICO",
+          "parts": [
+            "C",
+            "I",
+            "M",
+            "O",
+            "A"
+          ],
+          "hint": "Ascolta le parti. A … MI … CO.",
+          "subject": "Italiano"
+        },
+        {
+          "title": "L’ultimo enigma",
+          "text": "Se gridi tra le montagne, ripeto la tua voce. Chi sono?",
+          "options": [
+            "Vento",
+            "Eco",
+            "Pioggia"
+          ],
+          "answer": "Eco",
+          "hint": "Se dici ciao, rispondo ciao … ciao …",
+          "subject": "Italiano",
+          "art": "cave"
+        },
+        {
+          "title": "Il settimo sigillo",
+          "text": "Scrivi la E di eco. Porta tutti e sette i foglietti al tempio. Mettili in ordine, dal primo giorno fino a oggi.",
+          "art": "E",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "La parola segreta",
+          "text": "Tocca i sigilli in ordine di giorno e scopri la parola magica.",
+          "goal": "INSIEME",
+          "parts": [
+            "I",
+            "N",
+            "S",
+            "I",
+            "E",
+            "M",
+            "E"
+          ],
+          "hint": "Prova a leggere IN … SIE … ME.",
+          "subject": "Italiano"
+        },
+        {
+          "title": "Insieme",
+          "text": "INSIEME! Anche il ninja più forte ha bisogno di un amico. L’ombra è svanita. Ora create un passaggio verso altri mondi!",
+          "art": "dragon",
+          "button": "Avanti"
+        },
+        {
+          "title": "Il Portale dei Mondi",
+          "text": "Alza due colonne accanto al tempio, uniscile con un arco. Lascia posto per il ninja. Aggiungi il cristallo e un colore diverso dal tuo.",
+          "art": "gate",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Oltre il portale",
+          "text": "Fai passare il ninja e {drago} sotto l’arco. Inventa un mondo che potrebbero trovare dall’altra parte. Racconta il tuo finale!",
+          "art": "dragon",
+          "button": "Ho fatto!"
+        },
+        {
+          "title": "Custode del Drago",
+          "text": "{nome}, hai salvato il regno! Oltre il portale ci sono altri draghi e altri ninja. Un giorno qualcuno avrà bisogno di te.",
+          "art": "star",
+          "button": "Conquista il titolo"
+        }
+      ]
+    ]
+  ],
+  "parent": [
+    null,
+    [
+      "{nome}, stanotte dal monastero si vedrà una luce rossa. Un fiume di lava ci separa dalle impronte del drago! Domani costruirai un ponte. Come farai a far passare il ninja sopra e una nave sotto?",
+      "Conservate il monastero e la mappa. Preparate il ninja, un foglio, colori e mattoncini a scelta."
+    ],
+    [
+      "{nome}, la scaglia che hai trovato sul ponte si è illuminata. La luce porta alla montagna! Domani costruirai una grotta con una parete che si sposta. Cosa potremmo nasconderci?",
+      "Tenete il ponte e la scaglia. Preparate otto pezzi per i massi, altri mattoncini a scelta, carta e matita."
+    ],
+    [
+      "{nome}, ho decifrato il simbolo della pergamena. Indica una fortezza sorvegliata da due torri! Domani la costruirai e dovrai entrarci senza usare il portone. Dove metteresti il passaggio segreto?",
+      "Tenete la pergamena e il ninja. Preparate mattoncini per due torri, carta e matita."
+    ],
+    [
+      "{nome}, ho scoperto cosa apre la chiave che hai trovato. Sotto la fortezza c’è una prigione! Domani la costruirai e aiuterai il drago a uscire. Come lo chiamerai?",
+      "Tenete la fortezza e la chiave. Preparate un drago o dei pezzi per costruirlo, carta e matita per il codice."
+    ],
+    [
+      "{nome}, {drago} ha sussurrato un segreto. Solo il Tempio degli Elementi può spezzare l’incantesimo. Domani lo costruirete insieme. Dove metterai il cristallo?",
+      "Riunite il drago, i sigilli e le costruzioni. Servono quattro coppie di pezzi, altri pezzi a scelta e un piccolo cristallo simbolico."
+    ],
+    [
+      "{nome}, domani tu e {drago} ripercorrerete il regno per trovare l’ultimo sigillo. Poi costruirete un portale capace di unire mondi lontani. Chi vorresti incontrare dall’altra parte?",
+      "Riservate 40–60 minuti, anche con pause. Preparate il ninja, il drago, i sei sigilli, il cristallo e le costruzioni. Per quelle smontate bastano dei disegni."
+    ]
+  ]
+}

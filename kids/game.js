@@ -44,13 +44,15 @@ async function call(op,body={}){
    if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
    throw Error(v.error||'Riprova tra poco.')
   }
-  data=v;me=data.profiles.find(p=>p.id===me?.id);return true
+  if(op==='play')return v
+  const {briefs,...publicData}=v
+  data=publicData;me=data.profiles.find(p=>p.id===me?.id);return briefs||true
  }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
  finally{busy=false;document.body.removeAttribute('aria-busy')}
 }
 const score=p=>awards.slice(0,p.state.day).reduce((a,b)=>a+b,0)
 function route(done=0){
- return '<nav aria-label="Le sette missioni">'+many(7,i=>btn('day:'+i,(i<done?seals[i]:i+1)+(i<done?'<small>'+icon('tick')+'</small>':i>done||i===done&&me?.locked?'<small>'+icon('lock')+'</small>':''),'day '+(i<done?'won':i===done?'here':''),'aria-label="Giorno '+(i+1)+' · '+week[i][0]+'"'))+'</nav>'
+ return '<nav aria-label="Le sette missioni">'+many(7,i=>btn('day:'+i,(i<done?seals[i]:i+1)+(i<done?'<small>'+icon('tick')+'</small>':i>done||i===done&&me?.locked?'<small>'+icon('lock')+'</small>':''),'day '+(i<done?'won':i===done?'here':''),'aria-label="Giorno '+(i+1)+(me?.catalog[i]?' · '+me.catalog[i][0]:' · Missione segreta')+'"'))+'</nav>'
 }
 function home(){
  mode='menu'
@@ -62,14 +64,14 @@ function home(){
  <div class="path">${route()}<div class="legend">7 giorni · 7 missioni</div></div>`,'landing');return
  }
  if(!me)return picker()
- const d=me.state.day,which=Math.min(d,6)
+ const d=me.state.day
  show(`<div class="panel map"><div class="strip">${btn('switch','Cambia profilo')}<b>${score(me)} XP</b></div>
  <div class="pair">${toy(me.avatar)}${dragon}</div>
  <div class="kicker">${enc(me.first)} · ${elements[me.avatar.element]}${me.trial?' · Prova':''}</div>
- ${title(d===7?'Custode del Drago':week[which][0])}
- <p>${d===7?'Hai raccolto i sette sigilli!':('Giorno '+(d+1)+' di 7 · '+(me.locked?'Disponibile domani':(me.state.step?'Prova '+(me.state.step+1)+' di '+week[d][4].length:(d===6?'40–60 minuti':'20–30 minuti'))))}</p>
+ ${title(d===7?'Custode del Drago':me.locked?'Missione di oggi compiuta!':me.catalog[d][0])}
+ <p>${d===7?'Hai raccolto i sette sigilli!':('Giorno '+(d+1)+' di 7 · '+(me.locked?'Una sorpresa per domani':(me.state.step?'Prova '+(me.state.step+1)+' di '+me.catalog[d][4]:(d===6?'40–60 minuti':'20–30 minuti'))))}</p>
  ${route(d)}
- ${btn(d===7?'book':me.locked?'day:'+ (d-1):'day:'+d,icon('play')+(d===7?'I miei tesori':me.locked?'Rigioca la missione':me.state.step?'Continua':'Gioca'),'gold')}
+ ${me.locked?'<p>'+invitation+'</p>'+passButton()+'<div>'+btn('day:'+(d-1),'Rigioca la missione')+'</div>':btn(d===7?'book':'day:'+d,icon('play')+(d===7?'I miei tesori':me.state.step?'Continua':'Gioca'),'gold')}
  <div class="row">${btn('edit','Il mio ninja')}${btn('book','I miei tesori')}</div></div>`)
 }
 function auth(op){
@@ -88,16 +90,70 @@ function picker(){
  (!data.profiles.length?'<p>Crea un profilo per iniziare la prima avventura.</p>':'')+btn('add','+ Nuovo profilo',data.profiles.length?'plain':'gold')+btn('logout','Esci')+'</div>')
 }
 function add(){
- dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Gioca i sette giorni di seguito, senza attese.</label>'+action('Crea il personaggio')+'</form>')
+ dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Il genitore può anticipare ogni nuova missione con il PIN.</label>'+action('Crea il personaggio')+'</form>')
 }
 function gate(){
  dialog(title('Area genitori')+'<form data-form="gate">'+pinField()+action('Entra')+'</form>'+btn('logout','Esci dall’account'))
 }
+const invitation='Mostra a un genitore quello che hai costruito. Passagli il dispositivo. Solo lui può raccontarti cosa farai domani!'
+const passButton=()=>btn('handoff',icon('lock')+' Passa al genitore','gold')
+let privateBriefs={},lesson=null,privacyTimer
+function clearBriefs(){
+ privateBriefs={};clearTimeout(privacyTimer)
+}
+modal.addEventListener('close',()=>{
+ if(!modal.open){clearBriefs();modal.replaceChildren()}
+})
+function conceal(){
+ if(modal.open&&modal.querySelector('[data-private]')){
+  modal.replaceChildren();modal.close()
+ }
+ clearBriefs()
+}
+window.addEventListener('pagehide',conceal)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){conceal();return}
+ if(!busy&&me?.locked&&mode==='menu'&&!modal.open)call('open').then(ok=>{if(ok&&mode==='menu'&&!modal.open)home()})
+})
+function passToParent(){
+ clearBriefs();dialog(title('Per il genitore')+'<p>Prendi il dispositivo e tieni lo schermo rivolto verso di te. Leggerai in silenzio il messaggio del Maestro.</p><form data-form="handoff">'+pinField()+action('Leggi il messaggio')+'</form>'+btn('close','Più tardi'))
+}
+function reveal(id){
+ const p=data.profiles.find(x=>x.id===id),b=privateBriefs[id]
+ if(!p||!b){modal.close();home();return}
+ const line=b.lines[0].replaceAll('{nome}',p.first).replaceAll('{drago}',p.state.dragon||'il drago')
+ dialog(`<div data-private class="parentNote">
+ <div class="kicker">Solo per te · Giorno ${b.day+1}</div>
+ ${title(enc(b.title))}
+ <h3>Da raccontare a ${enc(p.first)}</h3>
+ <blockquote>«${enc(line)}»</blockquote>
+ <h3>Da tenere a portata di mano</h3>
+ <p>${enc(b.lines[1])}</p>
+ ${btn('close','Nascondi il messaggio','gold')}
+ ${b.ticket?btn('testNext:'+id,'Avvia ora in modalità prova'):''}
+ </div>`)
+}
 function dashboard(){
- dialog(title('Area genitori')+'<p>Un giorno alla volta. In modalità prova il giorno seguente si apre appena finita la missione.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)} · ${score(p)} XP</h3><div>${p.state.day}/7 missioni · ${p.trial?'Prova':'Calendario giornaliero'}</div>
+ dialog(title('Area genitori')+'<p data-private>Ogni sera trovi qui la sorpresa da raccontare. In modalità prova puoi avviare subito il giorno successivo dal messaggio.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)} · ${score(p)} XP</h3><div>${p.state.day}/7 missioni · ${p.trial?'Prova':'Calendario giornaliero'}</div>
+ ${privateBriefs[p.id]?btn('reveal:'+p.id,'Cosa farà domani','gold'):''}
  ${Object.entries(p.state.skills).map(([k,v])=>'<p><b>'+k+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
  ${btn('kit:'+p.id,'Stampa il tuo ninja','gold')}${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}</section>`).join('')+btn('add','Nuovo profilo')+btn('logout','Esci')+btn('delete','Elimina account','danger'))
 }
+async function startDay(i,ticket=''){
+ if(!me)return dialog(title('Giorno '+(i+1))+art(i?'key':'gate')+'<p>'+(i?'Questa missione è ancora segreta.':'Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.')+'</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
+ const s=me.state
+ if(i>s.day||i===s.day&&me.locked&&!ticket){
+  const next=i===s.day
+  const t=next?'Questa missione si apre domani. '+invitation:'Questa missione è segreta. Prima completa le altre!'
+  dialog(title('Giorno '+(i+1))+art('key')+'<p>'+t+'</p>'+(next?passButton():'')+btn('close','Torna alla mappa',next?'plain':'gold'))
+  say(t);return
+ }
+ const response=await call('play',{day:i,ticket})
+ if(!response)return
+ lesson=response.lesson
+ day=i;replay=i<s.day;step=replay?0:s.step;dragonName=s.dragon;mission()
+}
+
 const options={
  skin:['Pelle',skins],hair:['Capelli',['Senza','Ciuffo','Lunghi','Ricci','A punta','Chignon']],color:['Colore dei capelli',hairs],eyes:['Occhi',['Vivaci','Felici','Grandi','Occhiolino']],mouth:['Sorriso',['Dolce','Denti','Serio','Furbo']],glasses:['Occhiali',['No','Sì']],suit:['Divisa',suits],mask:['Maschera',['Viso libero','Sciarpa','Cappuccio']],element:['Elemento',elements]}
 let tab=0
@@ -115,31 +171,22 @@ function book(){
  dialog(title('I miei tesori')+'<b>'+score(me)+' XP · '+me.state.day+'/7 sigilli</b>'+
  (me.state.dragon?'<p>Il mio drago · '+enc(me.state.dragon)+'</p>':'')+
  (me.state.day?'<p>Tocca lo stato di una costruzione per cambiarlo.</p>':'<p>Completa la prima missione per conquistare il tuo primo sigillo.</p>')+
- me.state.inventory.map((v,i)=>`<section class="summary"><h3>${seals[i]} · ${week[i][1]}</h3><div>${week[i][2]} · ${week[i][3]}</div>${btn('item:'+i,['Disponibile','Modificata','Smontata'][v],'chip')}</section>`).join(''))
+ me.state.inventory.map((v,i)=>`<section class="summary"><h3>${seals[i]} · ${me.catalog[i][1]}</h3><div>${me.catalog[i][2]} · ${me.catalog[i][3]}</div>${btn('item:'+i,['Disponibile','Modificata','Smontata'][v],'chip')}</section>`).join(''))
 }
 
-function startDay(i){
- if(!me)return dialog(title('Giorno '+(i+1))+'<p>'+week[i][0]+'</p>'+art(['gate','bridge','cave','tower','dragon','gate','star'][i])+'<p>Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
- const s=me.state
- if(i>s.day||i===s.day&&me.locked){
-  let t=i===s.day?'Si apre domani. Intanto puoi rigiocare le missioni completate.':'Prima completa le missioni precedenti.'
-  dialog(title('Giorno '+(i+1))+'<p>'+week[i][0]+'</p>'+art('key')+'<p>'+t+'</p>'+btn('close','Va bene','gold'));say(t);return
- }
- day=i;replay=i<s.day;step=replay?0:s.step;dragonName=me.state.dragon;mission()
-}
 const expand=t=>t.replaceAll('{nome}',me.first).replaceAll('{drago}',dragonName||'Il drago').replaceAll('{elemento}',elements[me.avatar.element]).replaceAll('{potere}',powers[me.avatar.element])
 let used=[],formed='',hidden=false,solved=false
-const current=()=>week[day][4][step]
+const current=()=>lesson[4][step]
 function mission(){
  mode='mission';errors=0;help=false;used=[];formed='';hidden=false;solved=false
- const q=current(),n=week[day][4].length
+ const q=current(),n=lesson[4].length
  let text=expand(q.text),read=q.title+'. '+text
  if(q.art&&/[0-9]/.test(q.art))read+=' '+q.art.replaceAll('−',' meno ').replaceAll('+',' più ').replaceAll('?',' quale numero?')
  if(q.options&&typeof q.options[0]==='string')read+=' '+q.options.map(x=>({'△':'triangolo','□':'quadrato','○':'cerchio'}[x]||x)).join(', ')+'.'
  if(q.memory)read+=' '+[...q.goal].map(k=>chips[k][1]).join(', ')
  show(`<div class="panel quest"><div class="strip">${btn('menu','Pausa')}<b>${replay?'Ripasso':'Giorno '+(day+1)} · ${step+1}/${n}</b>${btn('listen',icon('sound'),'listen','aria-label="Riascolta"')}</div>
  <progress max="${n}" value="${step+1}"></progress>
- <div class="kicker">${week[day][0]}</div>${title(q.title)}
+ <div class="kicker">${lesson[0]}</div>${title(q.title)}
  ${art(q.art)}<p class="task">${enc(text)}</p>
  <div id="play"></div><div id="feedback" role="status"></div>
  <div class="bottom">${step?btn('review','Rileggi prima'):''}${q.hint?btn('hint',icon('help')+' Aiuto'):''}</div></div>`,'inGame')
@@ -169,16 +216,16 @@ async function advance(){
  const q=current()
  if(!replay&&!await call('step',{day,step,subject:q.subject,help,errors,dragon:dragonName}))return
  step++
- if(step<week[day][4].length)return mission()
+ if(step<lesson[4].length)return mission()
  mode='award'
  const ending=day===6?'Hai conquistato il titolo di Custode del Drago!':'Sigillo '+seals[day]+' conquistato!'
- show(`<div class="panel reward"><div class="kicker">Giorno ${day+1} completato</div>${title(week[day][3])}
+ show(`<div class="panel reward"><div class="kicker">Giorno ${day+1} completato</div>${title(lesson[3])}
  <div class="pair">${toy(me.avatar)}<div class="seal">${seals[day]}</div></div>
  <h3>${day===6?'INSIEME':'Sigillo '+seals[day]} · ${replay?'Ripasso completato':'+'+awards[day]+' XP'}</h3>
- <p>${week[day][1]} · ${week[day][2]}</p>
- <p>${day===6?'Il portale è aperto. Conserva le tue costruzioni!':(replay?'Puoi tornare alla mappa.':(me.locked?'Domani':'Prossima missione')+' · '+week[day+1][0])}</p>
- ${btn('menu','Torna alla mappa','gold')}${btn('book','I miei tesori')}</div>`)
- say(ending+' '+week[day][3]+'. '+(replay?'':awards[day]+' punti esperienza.'))
+ <p>${lesson[1]} · ${lesson[2]}</p>
+ <p>${day===6?'Il portale è aperto. Conserva le tue costruzioni!':(replay?'Puoi tornare alla mappa.':invitation)}</p>
+ ${!replay&&day<6?passButton()+'<div>'+btn('menu','Torna alla mappa')+'</div>':btn('menu','Torna alla mappa','gold')}${btn('book','I miei tesori')}</div>`)
+ say(ending+' '+lesson[3]+'. '+(replay?'':awards[day]+' punti esperienza. ' + (day<6?invitation:'')))
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-go]');if(!b||busy)return
@@ -186,6 +233,14 @@ document.addEventListener('click',async e=>{
  switch(op){
  case 'reload':return location.reload()
  case 'close':return modal.close()
+ case 'handoff':return passToParent()
+ case 'reveal':return reveal(i)
+ case 'testNext':{
+  const b=privateBriefs[i]
+  if(!b?.ticket)return
+  me=data.profiles.find(p=>p.id===i)
+  conceal();home();return startDay(b.day,b.ticket)
+ }
  case 'register':case 'login':return auth(op)
  case 'logout':if(await call('logout')){modal.close();home()}return
  case 'switch':return picker()
@@ -213,7 +268,7 @@ document.addEventListener('click',async e=>{
   say(instruction,true);return}
  case 'hint':help=true;if(current().memory){hidden=false;used=[];formed='';renderPlay()}return feedback(current().hint)
  case 'review':{
-  let q=week[day][4][step-1];dialog(title(q.title)+art(q.art)+'<p>'+enc(expand(q.text))+'</p>'+btn('close','Torna alla prova','gold'));say(expand(q.text));return}
+  let q=lesson[4][step-1];dialog(title(q.title)+art(q.art)+'<p>'+enc(expand(q.text))+'</p>'+btn('close','Torna alla prova','gold'));say(expand(q.text));return}
  case 'next':return advance()
  case 'hide':hidden=true;renderPlay();return feedback('Rifai la fila. Poi tocca i colori in ordine.')
  case 'name':$('[name=dragon]').value=key;say(key);return
@@ -238,8 +293,14 @@ document.addEventListener('submit',async e=>{
   if(!await call('parent',{pin:v.pin}))return
   profileDraft=v;me=null;modal.close();editor(true);return
  }
- if(op==='gate'){if(await call('parent',v))dashboard();return}
- if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){home();dashboard()}return}
+ if(op==='gate'||op==='handoff'){
+  const briefs=await call('parent',{...v,view:'adults'})
+  if(!briefs||!modal.open||!f.isConnected||document.hidden)return
+  clearBriefs();privateBriefs=briefs;privacyTimer=setTimeout(conceal,240000)
+  if(op==='handoff')reveal(me.id);else dashboard()
+  return
+ }
+ if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){clearBriefs();modal.close();home();msg('Modalità aggiornata.')}return}
  if(await call(op,v)){modal.close();if(data.profiles.length===1)me=data.profiles[0];home();if(op==='register')add()}
 })
 let instruction=''

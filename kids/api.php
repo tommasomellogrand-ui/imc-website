@@ -28,17 +28,44 @@ function checkRate($key,$max){
     query('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET n=n+1',[$id,$now+900]);
     if(query('SELECT n FROM limits WHERE id=?',[$id])->fetchColumn()>$max) fail('Troppi tentativi. Riprova tra 15 minuti.',429);
 }
+function week(){
+    static $week;
+    if(!$week)$week=json_decode(file_get_contents(__DIR__.'/store/week.json'),true,24,JSON_THROW_ON_ERROR);
+    return $week;
+}
 function profile($row){
     $state=json_decode($row['state'],true,16,JSON_THROW_ON_ERROR);
-    return ['id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
-        'version'=>(int)$row['version'],'state'=>$state,'locked'=>!$row['trial'] && $state['day']<7 && $state['last']>=date('Y-m-d'),
+    $d=$state['day'];
+    $locked=$d>0 && $d<7 && !$state['step'] && $state['last']>=date('Y-m-d');
+    $catalog=[];
+    foreach(week()['chapters'] as $i=>$entry){
+        if($i>$d || ($i===$d && $locked))break;
+        $catalog[] = array_merge(array_slice($entry,0,4),[count($entry[4])]);
+    }
+    return ['catalog'=>$catalog,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
+        'version'=>(int)$row['version'],'state'=>$state,'locked'=>$locked,
         'trial'=>(bool)$row['trial']];
 }
-function result(){
+function result($parentView=false){
     global $pid;
     $profiles=[];
     if($pid)foreach(query('SELECT * FROM children WHERE parent=? ORDER BY id',[$pid]) as $row)$profiles[]=profile($row);
-    respond(['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles]);
+    $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
+    if($parentView){
+        $out['briefs']=[];
+        foreach($profiles as $p){
+            $d=$p['state']['day'];
+            if(!$p['locked'])continue;
+            $id=$p['id'];
+            $brief=['day'=>$d,'title'=>week()['chapters'][$d][0],'lines'=>week()['parent'][$d]];
+            if($p['trial']){
+                $brief['ticket']=bin2hex(random_bytes(24));
+                $_SESSION['trialTicket'][$id]=[$d,$brief['ticket'],time()+300];
+            }
+            $out['briefs'][$id]=$brief;
+        }
+    }
+    respond($out);
 }
 function family($id){
     global $pid;
@@ -78,7 +105,7 @@ try{
           CREATE TABLE IF NOT EXISTS limits(id TEXT PRIMARY KEY, n INTEGER, expires INTEGER);
           PRAGMA user_version=1; COMMIT;');
     }
-    if($_SERVER['REQUEST_METHOD']==='GET')respond(['ready'=>true,'week'=>1]);
+    if($_SERVER['REQUEST_METHOD']==='GET')respond(['ready'=>count(week()['chapters'])===7,'week'=>1,'release'=>2]);
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
     if(!is_array($input))fail('Richiesta non valida.');
@@ -114,7 +141,7 @@ try{
     }
     if(!$pid)fail('Accedi di nuovo per continuare.',401);
     if($op==='logout')family(0);
-    if($op==='parent'){guard();result();}
+    if($op==='parent'){guard();result(field('view')==='adults');}
     if($op==='delete'){
         guard();
         if(!password_verify(field('pass'),$parent['pass']))fail('Controlla la password.');
@@ -139,14 +166,27 @@ try{
     if(($input['version']??-1)!==$p['version'])fail('Profilo aggiornato su un altro dispositivo. Ricarica il gioco.',409);
     $state=$p['state'];$a=$child['avatar'];
     $d=$state['day'];$step=$state['step'];
+    if($op==='play'){
+        $i=$input['day']??null;
+        if(!is_int($i)||$i<0||$i>=$d+1||$i>=7)fail('Missione ancora segreta.',403);
+        if($i===$d && $p['locked']){
+            $grant=$_SESSION['trialTicket'][$id]??null;
+            if(!$p['trial']||!$grant||$grant[0]!==$d||$grant[2]<time()||!hash_equals($grant[1],field('ticket')))
+                fail('Chiedi al genitore di inserire il PIN.',403);
+            unset($_SESSION['trialTicket'][$id]);
+            $_SESSION['playingTrial'][$id]=$d;
+        }
+        respond(['lesson'=>week()['chapters'][$i]]);
+    }
     if($op==='avatar')$a=avatar();
     elseif($op==='item'){
         $i=$input['item']??-1;
         if(!is_int($i)||$i<0||$i>=$d)fail('Costruzione non valida.');
         $state['inventory'][$i]=($state['inventory'][$i]+1)%3;
     }elseif($op==='step'){
-        if($d>=7||$p['locked']||$d!==($input['day']??null)||$step!==($input['step']??null))fail('Torna alla mappa e riprendi la missione.');
-        if($d===4&&$step===10)$state['dragon']=label('dragon');
+        $testing=$p['trial'] && ($_SESSION['playingTrial'][$id]??null)===$d;
+        if($d>=7||($p['locked']&&!$testing)||$d!==($input['day']??null)||$step!==($input['step']??null))fail('Torna alla mappa e riprendi la missione.');
+        if(!empty(week()['chapters'][$d][4][$step]['naming']))$state['dragon']=label('dragon');
         if(in_array(field('subject'),['Matematica','Italiano','Memoria'],true)){
             $key=field('subject');
             $stat=$state['skills'][$key]??[0,0,0];
@@ -154,7 +194,7 @@ try{
             $state['skills'][$key]=$stat;
         }
         $state['step']++;
-        if($state['step']===[10,9,8,8,12,10,18][$d]){
+        if($state['step']===count(week()['chapters'][$d][4])){
             $state['inventory'][]=0;
             $state['step']=0; $state['last']=date('Y-m-d'); $state['day']++;
         }
