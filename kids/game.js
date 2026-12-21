@@ -57,11 +57,11 @@ function route(done=0){
 function home(){
  mode='menu'
  if(!data.family){
- show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} 5 MONDI ${icon('star')}</div>
- <h1>Scegli il tuo <strong>mondo</strong></h1></div>
+ show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} BENVENUTI A ${icon('star')}</div>
+ <h1 aria-label="BuildLand">Build<strong>Land</strong></h1></div>
  <div class="hero">${dragon}</div>
  <div class="launch">${btn('register',icon('play')+' Inizia','gold start')}${btn('login','Ho già un account','login')}</div></div>
- <div class="sample">${listing()}</div>`,'landing');return
+ <div class="sample" role="group" aria-label="I cinque mondi di BuildLand">${listing()}</div>`,'landing');return
  }
  if(!me)return picker()
  if(!active)return portal()
@@ -385,7 +385,7 @@ function kit(p,k){
   }
   function torso(back){return sticker(bw,bh,'0 0 130 110',`<path fill="${t}" stroke="#241839" stroke-width="2" d="M17 1H113L129 109H1Z"/><path fill="#281839" opacity=".7" d="M23 1L65 52L107 1H90L65 28L40 1Z"/><path stroke="#ffd464" stroke-width="5" fill="none" d="M28 0L65 45M100 0L30 88"/><path fill="#241839" d="M6 80H124L127 101H3Z"/><path fill="${e}" stroke="#ffe884" stroke-width="4" d="M65 72l18 18-18 18-18-18Z"/>${!back&&k!=='ninja'?'<g transform="translate(37 6) scale(.47)" stroke="#281941" fill="none" stroke-width="4" stroke-linejoin="round">'+emblems[k]+'</g>':''}${back?'<circle cx="65" cy="45" r="31" fill="#231733"/><path fill="'+e+'" d="M65 19L72 37L91 45L72 52L65 71L58 52L39 45L58 37Z"/>':''}`)}
   const leg=sticker(lw,lh,'0 0 50 90',`<rect x="1" y="1" width="48" height="88" fill="${t}" stroke="#241839" stroke-width="2"/><path fill="#271c39" d="M0 54H50V90H0Z"/><path stroke="${e}" stroke-width="6" d="M0 63H50M0 74H50"/>`)
-  paper.innerHTML=`<div class="kitTop"><div><b>MONDO MIO · ${realms[k].name}</b><h1>${enc(p.first)}</h1>${k==='ninja'?'Ninja del '+elements[a.element]:'Il mio avatar'}</div>${toy(a,k)}</div>
+  paper.innerHTML=`<div class="kitTop"><div><b>BUILDLAND · ${realms[k].name}</b><h1>${enc(p.first)}</h1>${k==='ninja'?'Ninja del '+elements[a.element]:'Il mio avatar'}</div>${toy(a,k)}</div>
   <h3>Adesivi per la tua figura</h3><div class="parts"><div>Viso</div><div>Maschera</div><div>Busto</div><div>Schiena</div><div>Gambe</div></div>
   ${many(3,()=>'<div class="parts">'+[face(0),face(a.mask||1),torso(false),torso(true),leg+leg].map(v=>'<div>'+v+'</div>').join('')+'</div>')}
   <div class="ruler"></div><b>50 mm</b><p>Per un adulto · Stampa su A4 al 100%, senza intestazioni. Misura la linea di 50 mm. Prova gli adesivi su carta comune e regola le misure se necessario.</p>

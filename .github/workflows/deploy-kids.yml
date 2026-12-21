@@ -102,4 +102,13 @@ jobs:
                   check('store/Kids.sqlite',403)
                   send('index.html')
                   check('',200)
+                  # One welcome screen for both addresses, with all assets and API under /kids/.
+                  enter('buildland')
+                  if 'buildland' in names:
+                      marker=io.BytesIO()
+                      ftp.retrbinary('RETR release.txt',marker.write)
+                      if marker.getvalue()!=Path('release.txt').read_bytes(): raise RuntimeError('Unmanaged BuildLand folder')
+                  send('release.txt')
+                  send('index.html')
+                  check('buildland/',200)
           PY

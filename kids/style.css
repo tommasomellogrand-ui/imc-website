@@ -32,8 +32,8 @@ header>div{gap:12px}
 .ribbon:after,.ribbon:before{content:'';position:absolute;top:24%;height:104%;width:1.43em;left:-1.3em;background:#ba163b;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
 .ribbon:after{left:auto;right:-1.31em;transform:scaleX(-1)}
 .ribbon svg{color:#ffdc57;width:1em}
-.headline h1{margin:0;font:.86em/.98 var(--display);text-transform:uppercase;white-space:nowrap;color:#fff9e3;letter-spacing:-.025em;paint-order:stroke fill;-webkit-text-stroke:.112em #271445;text-shadow:0 .075em #ad7da3,0 .13em #271445;filter:drop-shadow(0 .06em 0 #291343)}
-.headline strong{display:block;color:#ffdb4a;font-size:1.18em;text-shadow:0 .068em #fa8c22,0 .12em #271445}
+.headline h1{margin:0;font:1.13em/1.04 var(--display);text-transform:uppercase;white-space:nowrap;color:#fff9e3;letter-spacing:-.025em;paint-order:stroke fill;-webkit-text-stroke:.112em #271445;text-shadow:0 .075em #ad7da3,0 .13em #271445;filter:drop-shadow(0 .06em 0 #291343)}
+.headline strong{color:#ffdb4a;text-shadow:0 .068em #fa8c22,0 .12em #271445}
 .hero{grid-area:1/2/3/3;width:108%;margin-left:-5%;filter:drop-shadow(0 22px 10px #33123542)}
 .dragon{display:block;width:100%;overflow:visible}
 .hero .dragon{animation:fly 3.8s ease-in-out infinite alternate}
@@ -117,7 +117,7 @@ progress::-webkit-progress-bar{background:#e7d9ee}progress::-webkit-progress-val
  #stage.landing{min-height:0}
  .splash{display:flex;flex-direction:column;width:100%;padding:0}
  .hero{width:min(81vw,39svh);margin:0}
- .headline{font-size:min(13.45vw,7.85svh);margin:0;align-self:center}
+ .headline{font-size:min(15.7vw,8.7svh);margin:0 0 .32em;align-self:center}
  .ribbon{font-size:clamp(13px,1.74svh,17px);margin-bottom:1em}
  .launch{gap:11px;align-self:center;margin-top:0}
  .sun{top:48%;left:50%;width:min(80vw,38svh)}
@@ -128,6 +128,7 @@ progress::-webkit-progress-bar{background:#e7d9ee}progress::-webkit-progress-val
  #sky>svg{width:125%;left:-12%}
 }
 @media(max-width:620px){
+ #home{font-size:min(22px,6.1vw)}
  .atelier{grid-template-columns:100%}.figure{padding:0;font-size:18px}.figure .toy{height:145px}.tabs{margin-top:8px}
  .editor h2{font-size:27px}.editor{padding:14px 12px}
  .group>div{gap:6px}.group button.color{min-width:34px;width:34px;min-height:34px}.group{margin:6px 0}
