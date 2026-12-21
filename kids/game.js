@@ -49,7 +49,7 @@ async function call(op,body={}){
    if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
    throw Error(v.error||'Riprova tra poco.')
   }
-  if(op==='play'||op==='friends'||op==='enter')return v
+  if(op==='play'||op==='friends'||op==='enter'||(op==='timed'&&body.action==='brief'))return v
   const {briefs,access,...publicData}=v
   data=publicData;select(data.profiles.find(p=>p.id===me?.id),active);return access?{briefs,access}:briefs||true
  }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
@@ -139,7 +139,7 @@ async function dashboard(tab=parentTab){
  if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
  ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
- ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+'</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
+ ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+(k==='ninjago'?stormReport(p.id):'')+'</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
  <div>${game.state.day}/7 missioni · ${score(game)} XP</div>
  ${privateBriefs[p.id+'-'+k]?btn('reveal:'+p.id+':'+k,'Cosa farà domani','primary'):''}
  ${Object.entries(game.state.skills).map(([key,v])=>'<p><b>'+enc(key)+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
@@ -305,6 +305,7 @@ function timedClock(){
  const t=timedSeconds(),phase=timedPhase(t)
  $('#timedTime').textContent=timedClockValue(t)
  $('#timedProgress').value=timedSession.duration-t
+ if(timedSession.isStorm)return stormClock(timedSession,t)
  if(t<=600&&!timedSession.twist)requestTwist(timedSession)
  if(timedSession.phase===phase)return
  timedSession.phase=phase
@@ -319,6 +320,116 @@ function timedClock(){
   $('#timedTip').textContent='Mostra la costruzione all’adulto. Potete rifinirla prima di confermare.'
  }
 }
+// The pilot uses the existing profile, timed session and speech controls.
+const stormBands=['3–4 anni','5–6 anni','7–8 anni']
+function stormReport(id){
+ const reports=privateBriefs['storm'+id]
+ if(!reports?.length)return ''
+ const last=reports[reports.length-1],prev=reports[0]
+ const total=(r,k)=>Object.values(r.stats).reduce((a,b)=>a+b[k],0)
+ const change=total(last,'first')-total(prev,'first')
+ return `<details class="stormReport"><summary>La tempesta sul monte · ${stormBands[last.band]}</summary>
+ <p>${total(last,'total')} attività, incluso il disegno. ${total(last,'first')-1} su 16 risposte al primo tentativo.
+ ${reports.length>1&&prev.band===last.band?'Rispetto alla volta precedente '+(change>0?'+':'')+change+'.':''}</p>
+ ${Object.entries(last.stats).map(([name,s])=>`<p><b>${enc(name)}</b> · ${timedClockValue(s.seconds)}<br>${name==='Disegno'?'Progetto completato':s.first+'/'+s.total+' al primo tentativo · Errori '+s.errors+' · Indizi '+s.hints}</p>`).join('')}
+ <small>I tempi includono la lettura, escludono le pause e si fermano allo zero.</small></details>`
+}
+function stormPrepare(){
+ const ctx=timedSession
+ dialog(title('Giochiamo in due')+`<p>Tenete a portata di mano il PIN del genitore. Servirà per l’imprevisto e per confermare la missione.</p>
+ <form data-form="fpStart"><fieldset class="stormBands"><legend>Scegliete il livello delle prove</legend>
+ ${stormBands.map((label,i)=>`<label class="check"><input type="radio" name="band" value="${i}" ${i===ctx.suggested?'checked':''}>${label}</label>`).join('')}</fieldset>
+ <label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>${action('Avvia i 30 minuti')}</form>`)
+}
+function stormAnswers(c){
+ const picked=c.picked||[]
+ const prompt=c.miss>=3?'Facciamolo insieme. Tocca la risposta evidenziata.':c.miss===2?'Un indizio per te. '+c.hint:c.miss?'Ci sei quasi! Riprova con calma.':''
+ const order=picked.length?'<ol>'+picked.map(i=>'<li>'+enc(c.choices[i])+'</li>').join('')+'</ol>':''
+ return `${order}${prompt?'<p class="stormHint" role="status">'+enc(prompt)+'</p>':''}
+ <div class="stormChoices ${c.type==='sort'?'ordered':''}">${c.choices.map((v,i)=>picked.includes(i)?'':btn('storm:answer:'+i,enc(v),'stormChoice'+(c.guide===i?' suggested':''))).join('')}</div>`
+}
+function stormActivity(c,paused,feedback){
+ if(paused)return '<h2>Missione in pausa</h2><p>Il tempo è fermo. Riprendete insieme quando siete pronti.</p>'
+ const label=c.page===0?'Disegniamo il progetto':c.page===1?'Disegno pronto':c.checks?.length?'Controllato insieme':'Continua'
+ const checks=(c.checks||[]).map(t=>`<label class="stormCheck"><input type="checkbox" required><span>${enc(t)}</span></label>`).join('')
+ let controls=''
+ if(c.choices)controls=stormAnswers(c)
+ else if(c.type==='secret')controls=btn('storm:private',icon('lock')+' Messaggio per l’adulto','gold')
+ else if(c.type==='wait'||c.type==='end')controls='<div id="stormGate" aria-live="polite"></div>'
+ else controls=`<form data-form="stormBuild">${checks}${c.adult?'<aside><b>Per l’adulto</b> '+enc(c.adult)+'</aside>':''}${action(label)}</form>`
+ const text=c.text.split(' ').map(w=>w.includes('_')?'<strong class="stormWord">'+enc(w)+'</strong>':enc(w)).join(' ')
+ return `<article class="stormActivity" data-page="${c.page}">
+ <div class="fpLine"><b>${c.time} min</b><small>${c.type==='end'?'Traguardo':'Tappa '+(c.page+1)+' di '+c.count}</small>
+ ${btn('storm:read',icon('sound'),'fpRead','aria-label="Riascolta la prova"')}</div>
+ ${feedback?'<div role="status" class="stormGood">'+icon('tick')+' '+enc(feedback)+'</div>':''}
+ <h2 tabindex="-1">${enc(c.name)}</h2><p>${text}</p>${c.clue?'<p>'+enc(c.clue)+'</p>':''}${controls}</article>`
+}
+function stormRead(explicit=false){
+ const c=timedSession?.card
+ if(!c||timedSession.run.paused)return
+ const help=$('.stormHint')?.textContent
+ const text=c.text.replace(/[A-Z]*_[A-Z]*/g,'parola da completare')
+ say([$('.stormGood')?.textContent,c.name,text,c.clue,...(c.checks||[]),help||c.choices?.filter((v,i)=>!c.picked?.includes(i)).join(', '),c.adult?'Per l’adulto. '+c.adult:''].filter(Boolean).join('. '),explicit)
+}
+function stormPage(info,path){
+ const {run,card:c,done,plans}=info,k='ninjago'
+ const intro=`<div class="fpTitle"><span>Missione 1 di 10</span><span>${icon('clock')} 30 min</span></div>
+ <h2>${enc(plans[0][0])}</h2><div class="fpFigure"><span>Minifigure di partenza</span><b>${enc(plans[0][5])}</b></div>
+ <p>Un temporale minaccia la valle. Disegna un rifugio, costruiscilo in cima al monte e metti in salvo il cristallo.</p>
+ <aside><b>Preparate insieme</b> La figura o un segnaposto, mattoncini adatti all’età, carta, matita e un oggetto per il cristallo.</aside>
+ ${btn('fp:prepare',icon('play')+(done?' Rigioca insieme':' Iniziamo insieme'),'gold')}
+ <p class="stormNote">Al minuto 20 arriva un imprevisto. Tenete qualche pezzo da parte!</p>`
+ const tools=run?`<div class="fpTicker">
+ <div><small id="timedPhase">${run.paused?'In pausa':'Tempo rimasto'}</small><b id="timedTime" role="timer">${timedClockValue(run.left)}</b></div>
+ ${btn('fp:'+(run.paused?'resume':'pause'),run.paused?'Riprendi':'Pausa','fpPause')}
+ <progress id="timedProgress" value="${info.duration-run.left}" max="${info.duration}" aria-label="Tempo trascorso"></progress></div>
+ ${stormActivity(c,run.paused,info.feedback)}
+ <p class="stormNote">I minuti indicati sono una guida. Il tempo scorre anche a schermo spento. Usate Pausa per fermarlo.</p>`:intro
+ mode='timed';styleWorld(k)
+ show(`<div class="doorFrame fpWrap stormWrap">
+ <div class="doorBar">${btn('door:'+k,'‹ Modalità','glass')}<span>${enc(me.first)}</span></div>
+ <div class="fpHeading">${toy(me.avatar,k)}<div><div>Ninjago · Missioni a tempo</div><h1 tabindex="-1">${run?enc(plans[0][0]):'Missione 01'}</h1></div>${badge(k)}</div>
+ <div class="fpSheet">${tools}${run&&done?btn('fp:stopReplay','Lascia la ripetizione'):''}${path}</div></div>`,'doorStage')
+ timedSession={...info,k,n:1,received:Date.now(),isStorm:true}
+ stage.querySelector('h1').focus({preventScroll:true})
+ if(run){
+  timedTick=setInterval(timedClock,500);timedClock()
+  if(!modal.open&&!document.hidden)stormRead()
+ }
+}
+function stormClock(ctx,t){
+ if(ctx.run.paused)return
+ const gate=$('#stormGate'),wait=ctx.card.type==='wait'
+ if(!t)$('#timedPhase').textContent='Tempo finito · continua pure'
+ if(!gate)return
+ if(t>(wait?600:0)){
+  const s=wait?'Il temporale arriva tra '+timedClockValue(t-600):'Potete confermare allo scadere dei 30 minuti.'
+  if(gate.textContent!==s)gate.textContent=s
+ }else if(wait){
+  if(busy||document.hidden||modal.open||ctx.refresh)return
+  ctx.refresh=true
+  gate.innerHTML=btn('reload','Scopri l’imprevisto','gold')
+  call('enter',{world:ctx.k,mode:'missioni-a-tempo'}).then(v=>{
+   if(timedSession===ctx&&v?.timedPlay)timedPage(ctx.k,v.timedPlay)
+  })
+ }else if(!gate.querySelector('button'))gate.innerHTML=btn('fp:confirm',icon('lock')+' Conferma con PIN','gold')
+}
+function stormAction(key,val){
+ if(!timedSession?.isStorm||busy)return
+ const page=timedSession.card.page
+ if(key==='read')return stormRead(true)
+ if(key==='answer')return timedAction('lesson',0,{page,answer:Number(val)})
+ if(key==='ready')return timedAction('lesson',0,{page})
+ if(key==='private')dialog('<div data-private>'+title('Solo per l’adulto')+'<p>Gira lo schermo verso di te. Leggi in silenzio il messaggio.</p><form data-form="stormPin">'+pinField()+action('Apri il messaggio')+'</form></div>')
+}
+async function stormBrief(pin){
+ const ctx=timedSession
+ const reply=await call('timed',{world:ctx.k,mode:'missioni-a-tempo',number:1,action:'brief',page:ctx.card.page,pin})
+ if(reply?.instructions&&ctx===timedSession&&modal.open&&!document.hidden&&modal.querySelector('[data-form="stormPin"]')){
+  dialog('<div data-private>'+title('Prepara la frana')+'<p>'+enc(reply.instructions)+'</p>'+btn('storm:ready','È tutto pronto','gold')+'</div>')
+ }
+}
+
 function timedPage(k,info,choose=0){
  const {run,done,plans}=info
  const n=run?.number||choose||Math.min(10,done+1)
@@ -347,6 +458,7 @@ function timedPage(k,info,choose=0){
  const path=`<section class="fpMap"><div class="fpLine"><b>Le tue missioni</b><small>${done} / 10</small></div>
   <div class="fpNumbers" role="group" aria-label="Missioni in ordine di difficoltà">${list}</div>
   <p>${done===10?'Percorso completato! Puoi rigiocare ogni missione.':run?'Una missione alla volta. Il timer si salva sul profilo.':'Completa una missione per aprire la successiva.'}</p></section>`
+ if(k==='ninjago'&&n===1)return stormPage(info,path)
  mode='timed'
  styleWorld(k)
  show(`<div class="doorFrame fpWrap">
@@ -379,6 +491,7 @@ async function timedAction(task,val,extra={}){
  if(task==='retry'){ctx.retryAt=0;return requestTwist(ctx)}
  if(task==='read')return say(phaseLabels[val]+'. '+(val===2&&ctx.twist?'Imprevisto! '+ctx.twist+' ':'')+plans[n-1][val+1],true)
  if(task==='prepare'){
+  if(ctx.isStorm)return stormPrepare()
   dialog(title('Giochiamo in due')+'<p>Preparate la figura di '+enc(plans[n-1][5])+' o un pezzo che la rappresenti. Tu e un adulto avete 30 minuti. L’adulto ti aiuta in ogni fase e alla fine conferma la missione con il PIN del genitore.</p><p>Scegliete pezzi adatti all’età e lasciate spazio per la costruzione.</p>'+
    '<form data-form="fpStart"><label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>'+action('Avvia i 30 minuti')+'</form>')
   return
@@ -402,7 +515,8 @@ async function timedAction(task,val,extra={}){
   const next=done===n-1&&n<10
   show(`<div class="panel fpWon"><div class="kicker">${doors[k].name} · Missioni a tempo</div>
    ${badge(k)}${title(result.done===10&&n>done?'Dieci su dieci!':'Missione completata!')}
-   <p>${enc(plans[n-1][0])}</p><p>${n<=done?'Ripetizione riuscita!':next?'Avete sbloccato la missione '+(n+1)+'.':'Avete completato tutte le missioni di questo mondo.'}</p>
+   <p>${enc(plans[n-1][0])}</p>
+   ${ctx.isStorm?'<p>'+(!ctx.awarded?'+100 XP · ':'')+'Medaglia Costruttore della montagna · Cristallo della valle</p>':''}<p>${n<=done?'Ripetizione riuscita!':next?'Avete sbloccato la missione '+(n+1)+'.':'Avete completato tutte le missioni di questo mondo.'}</p>
    ${btn('door:'+k+':missioni-a-tempo',next?'Missione '+(n+1):'Le tue missioni','gold')}
    <div>${btn('hub','Torna al passaporto')}</div></div>`,'doorStage')
   say('Missione completata! Complimenti a tutti e due!')
@@ -456,7 +570,7 @@ async function enterDoor(k,section='',push=true){
  styleWorld(k)
  const heading=s?s[0]:r.name
  document.title=heading+' · '+(s?r.name+' · ':'')+'BuildLand'
- if(section==='missioni-a-tempo')return timedPage(k,ok.timedPlay)
+ if(section==='missioni-a-tempo')return timedPage(k,ok.timedPlay,!push&&k==='ninjago'&&new URLSearchParams(location.search).get('missione')==='1'?1:0)
  let body
  if(!section){
   body=`<div class="doorModes">${Object.entries(sections).map(([m,[label,desc,symbol]])=>
@@ -503,7 +617,8 @@ function portal(){
  ${btn('edit',toy(me.avatar)+'<span>Modifica avatar</span>','photo')}
  <div class="passportName"><small>Livello ${pp.level}</small><h2>${enc(me.first)}</h2><code>BL · ${enc(pp.code.toUpperCase())}</code></div>
  <div class="totals">${[[pp.xp,'Punti XP'],[pp.completed,'Missioni'],[pp.medals,'Medaglie']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('')}</div>
- </div></section>
+ </div>
+ ${pp.storm?'<div class="passportTop">'+icon('star')+' Costruttore della montagna · Cristallo della valle</div>':''}</section>
  <div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
  <div class="allWorlds">${worldTiles()}</div>
  <details class="earlier"><summary>Altre avventure BuildLand</summary><div class="allWorlds">${cards}</div></details>
@@ -695,6 +810,7 @@ document.addEventListener('click',async e=>{
  case 'reveal':return reveal(i,val)
  case 'learn':return guide()
  case 'hub':return hub()
+ case 'storm':return stormAction(key,val)
  case 'fp':return timedAction(key,Number(val))
  case 'door':return enterDoor(key,val)
  case 'manageFriends':return gate()
@@ -773,7 +889,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return
  const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
- if(op==='fpStart')return timedAction('start',0,{together:true})
+ if(op==='stormBuild')return timedAction('lesson',0,{page:timedSession.card.page,checks:f.querySelectorAll('input:checked').length})
+ if(op==='stormPin')return stormBrief(v.pin)
+ if(op==='fpStart')return timedAction('start',0,{together:true,...(v.band?{band:Number(v.band)}:{})})
  if(op==='fpFinish')return timedAction('finish',0,{pin:v.pin})
  if(op==='searchFriends'){friendFilter=v.search.trim();return friendship('list',{page:'0'})}
  if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}

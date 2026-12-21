@@ -850,3 +850,42 @@ body[data-screen=avatarStudio]{background:radial-gradient(ellipse at 38% 0,#17b4
   .studio:has(.wardrobe) .studioModel .toy{height:110px}
  }
 }
+
+/* Guided mountain mission */
+.stormWrap{max-width:730px}
+.stormWrap .fpSheet>p,.stormActivity p{font-size:clamp(18px,2.4vw,22px);line-height:1.4;margin:12px 0}
+.stormWrap .fpSheet .stormNote{font-size:15px;color:#45617e;margin:13px 0}
+.stormWrap .fpHeading h1{font-size:clamp(25px,4.2vw,43px)}
+.stormWrap .fpMap{margin-top:20px}
+.stormWrap .fpSheet aside,.stormHint,#stormGate{border-radius:15px;background:#fff0c9;padding:12px 15px;margin:12px 0 16px;font-size:17px;line-height:1.45}
+.stormWrap .fpSheet aside b{display:block;color:#734200}
+.stormActivity .fpLine{color:#295888;margin-top:8px}
+.stormActivity h2{margin:8px 0}
+.stormActivity .stormWord{display:block;color:#113e87;font:clamp(26px,5vw,41px)/1.4 var(--display);letter-spacing:.055em}
+.stormChoices{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.stormChoices.ordered{flex-direction:column}
+.stormChoice{min-height:60px;font:26px/1.1 var(--display);color:#10356b;border:2px solid #185198;background:#e2f1ff;box-shadow:0 4px #163c78;border-radius:17px;flex:1;padding:12px;min-width:55px}
+.stormChoice:active{transform:translateY(3px);box-shadow:none}
+.stormChoice.suggested{background:#ffdf70;border-color:#945300}
+.stormCheck{display:flex;align-items:center;gap:12px;color:#133160;background:#eaf3ff;margin:8px 0;padding:11px 12px;border-radius:14px;cursor:pointer;font-size:17px;line-height:1.35}
+.stormCheck:has(input:checked){background:#d6f5e1}
+.stormCheck input,.stormBands input{flex:none;height:24px;width:24px;margin:0;accent-color:#036c56}
+.stormGood{color:#076444;display:flex;align-items:center;gap:6px;font-weight:bold}
+.stormGood svg{height:22px;width:22px}
+.stormBands{border:2px solid #b1ceed;border-radius:15px;padding:8px 14px}
+.stormBands .check{margin:4px 0;min-height:42px}
+.stormReport summary{padding:10px 0;cursor:pointer;font-weight:bold}
+.stormReport p{font-size:15px}
+.stormWrap #stormGate:has(button){padding:0;background:transparent}
+.stormWrap #timedPhase{max-width:165px}
+@media(max-width:600px){
+ .stormWrap .fpHeading{padding:3px 0 12px}
+ .stormWrap .fpHeading .toy{height:56px}
+ .stormWrap .fpHeading .emblem{display:none}
+ .stormWrap .fpTicker{padding:9px 13px}
+ .stormWrap #timedTime{font-size:32px}
+ .stormWrap .fpSheet .gold{width:100%}
+ .stormWrap .stormChoice{font-size:21px}
+ .stormWrap .stormChoices{gap:9px}
+ .stormWrap .fpTitle{font-size:15px}
+}

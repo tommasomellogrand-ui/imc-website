@@ -279,7 +279,7 @@ function timedPlans(){
     if($plans!==null)return $plans;
     $raw=<<<'PLANS'
 [ninjago]
-Il dojo sul monte|Scegli il posto più alto del tuo dojo. L’adulto traccia con il dito il sentiero per arrivarci.|Costruisci una pedana e un gradino. L’adulto prepara un piccolo stendardo. Scegli tu dove fissarlo.|Fai salire il ninja e giralo sulla pedana. Lo stendardo deve restare in piedi.|Inventate un saluto ninja in tre mosse. Scambiatevi i ruoli e ripetetelo al contrario.|Jay|Il vento cambia direzione. Spostate lo stendardo sul lato opposto senza allargare la pedana.
+La tempesta sul monte|Disegna un rifugio sul monte per il cristallo della valle.|Costruisci la montagna e il dojo seguendo il tuo progetto.|Trova un percorso sicuro per portare il cristallo a valle.|Ripercorri l’avventura insieme all’adulto.|Jay|Una frana blocca la porta del dojo.
 Il cancello del vento|Decidi quanto spazio serve al ninja per entrare. L’adulto misura con due dita la sua altezza.|Alza due colonne. L’adulto prepara la cima del portale. Provate a unire le colonne senza stringere il passaggio.|L’adulto porta il ninja sotto il portale con un carico sulla testa. Se urta, alza la cima.|Allargate il varco per far passare due ninja insieme. Quale parte potete lasciare com’è?|Kai|Il carico è più alto del previsto. Guadagnate un gradino di altezza riusando solo i pezzi del portale.
 I sassi del silenzio|Scegli due rive sul tavolo. L’adulto indica un punto nel fiume dove nessuno può atterrare.|Crea tre isole di forme diverse. L’adulto sposta le rive finché il ninja può attraversare con piccoli salti.|Provate il percorso in entrambi i sensi. A ogni salto il ninja deve stare fermo su un’isola.|L’adulto sposta un’isola. Trova un nuovo percorso e insegnaglielo senza parlare.|Nya|Una delle tre isole è scomparsa. Per ogni salto potete spostare soltanto l’isola rimasta alle vostre spalle.
 Il nascondiglio a sorpresa|Scegli un oggetto da custodire. L’adulto sceglie da quale lato arriverà la sentinella.|Costruisci una parete con una nicchia. L’adulto fa un pannello rimovibile. Aggiungete un segno che solo voi conoscete.|La sentinella guarda davanti e ai lati. L’oggetto deve restare invisibile e uscire senza smontare la parete.|Scambiatevi i posti. L’adulto nasconde l’oggetto e tu spieghi come ritrovarlo con due indizi.|Zane|La sentinella ha trovato uno specchio. Il nascondiglio deve restare invisibile anche da dietro.
@@ -347,14 +347,155 @@ PLANS;
 function timedLeft($run){
     return max(0,$run['left']-($run['since']===null?0:max(0,time()-$run['since'])));
 }
-function timedView($saved,$world){
+// Guided learning pilot. Only the current activity is returned to the browser.
+function stormBand($child){
+    if(empty($child['birth_date']))return 1;
+    $age=(new DateTimeImmutable($child['birth_date']))->diff(new DateTimeImmutable('today'))->y;
+    return $age<5?0:($age<7?1:2);
+}
+function stormInit($band){
+    return ['band'=>$band,'page'=>0,'miss'=>0,'order'=>0,'at'=>0,'stats'=>[]];
+}
+function stormCards($band){
+    $small=$band===0;$older=$band===2;
+    $cards=[];
+    $task=function($time,$name,$text,$adult,$checks=[])use(&$cards){
+        $cards[]=compact('time','name','text','adult','checks')+['type'=>'build'];
+    };
+    $quiz=function($time,$name,$text,$choices,$key,$hint,$word='')use(&$cards){
+        $cards[]=compact('time','name','text','choices','key','hint','word')+['type'=>'quiz'];
+    };
+    $task('0–2','Allarme nella valle','Il cielo di Ninjago si fa viola. Un fulmine ha spezzato il vecchio dojo, la scuola dei ninja. Sotto le travi brilla ancora il cristallo che illumina la valle. Hai mezz’ora per costruirgli un rifugio in cima al monte. Riuscirai a raggiungerlo anche nella tempesta?',
+        'Affida il cristallo al bambino. Chiedi che cosa dovete proteggere e dove costruirete il nuovo dojo.');
+    $task('2–5','Disegna il tuo progetto','Prendi foglio e matita. Dopo ogni passaggio, metti la spunta.',
+        'Chiedi di inventare il nome della scuola e il simbolo da disegnare sulla bandiera.',
+        ['Un grande triangolo per la montagna','Un rettangolo in cima per il dojo','Un triangolo per il tetto','Tre quadrati a scaletta sul fianco','Una bandiera con il tuo simbolo nel punto più alto']);
+    if($older){
+        $quiz('2–5','Geometria','Quanti lati hanno in tutto i due triangoli e il rettangolo, contando ogni figura da sola?',['9','12','10'],2,'Conta 3 lati, poi altri 3, poi i 4 del rettangolo.');
+        $quiz('2–5','Geometria','Copri il progetto. Quali figure hai disegnato per arrivare al dojo?',['Tre quadrati','Due triangoli','Quattro cerchi'],0,'Ricorda la forma e il numero dei gradini.');
+    }else{
+        $quiz('2–5','Geometria','Guarda la montagna e il tetto. Quanti triangoli hai disegnato?',['1','2','3'],1,'Segui con il dito prima il monte e poi il tetto.');
+        $quiz('2–5','Geometria','Dove sventola la bandiera rispetto al tetto?',['Sopra','Sotto'],0,'Indica con il dito il punto più alto.');
+    }
+    $math='Matematica';
+    $quiz('5–8',$math,[
+        'Prendi 2 pezzi e aggiungine 1. Quanti sono?','Prendi 4 pezzi e aggiungine 3. Quanti sono in tutto?','Nel deposito ci sono 24 pezzi. Ne arrivano altri 13. Quanti ne hai ora?'
+    ][$band],[['2','3','4'],['6','7','8'],['27','37','47']][$band],1,'Unisci i gruppi e conta. Puoi usare la matita per segnare le decine.');
+    $quiz('5–8',$math,[
+        'Metti da parte 1 dei 3 pezzi. Quanti ne restano?','Metti da parte 2 dei 7 pezzi. Quanti ne restano?','Dei 37 pezzi ne tieni 12 per il tetto. Quanti ne restano?'
+    ][$band],[['2','1','3'],['5','4','6'],['25','35','24']][$band],0,'Sposta i pezzi che vuoi tenere da parte o barrali sul foglio. Conta quelli rimasti.');
+    $quiz('5–8','Sequenze','Rosso, blu, rosso, blu, rosso… Quale colore viene dopo?',['Rosso','Giallo','Blu'],2,'Ripeti a coppie. Rosso e blu, rosso e blu…');
+    $task('8–13','Costruite la montagna','Scegli il pezzo più lungo per la base. Alterna due colori come nella sequenza. Puoi usare quelli che hai.',
+        'Confrontate l’altezza con la figura. Contate gli strati e date un colpetto leggero alla base. Se traballa, allargatela.',
+        ['Una base larga e stabile','Pezzi sfalsati che uniscono lo strato sotto','Strati sempre più stretti, alti almeno quanto la figura','Una cima piatta con spazio per il dojo e la figura']);
+    $words=[
+        ['MONT_GNA',['A','E','I'],0,'È alta e ha una cima.','MONTAGNA','La ___ è alta.'],
+        ['SCA_A',['M','L','P'],1,'Ha tanti gradini.','SCALA','Salgo sulla ___.'],
+        ['TET_O',['T','S','R'],0,'Copre la casa e ripara dalla pioggia.','TETTO','La pioggia batte sul ___.'],
+        ['BANDI_RA',['A','E','O'],1,'Sventola nel punto più alto.','BANDIERA','Il vento muove la ___.'],
+        ['CRISTA_LO',['L','N','M'],0,'La pietra che illumina la valle.','CRISTALLO','Il ___ brilla nel buio.']
+    ];
+    foreach($words as $i=>[$gap,$opts,$key,$hint,$word,$phrase]){
+        if($small){$gap='_'.substr($word,1);$opts=[['S','M'],['B','S'],['T','C'],['B','M'],['T','C']][$i];$key=array_search($word[0],$opts,true);}
+        $quiz('13–15','Italiano',($i===0?'Un lampo ha cancellato cinque lettere dal messaggio. ':'').'Tocca la lettera mancante. '.($older?str_replace('___',$gap,$phrase):$gap),$opts,$key,$hint,$word);
+    }
+    $task('15–20','Il messaggio ritrovato','«Sulla montagna costruisci il tetto, prepara la scala, proteggi il cristallo e alza la bandiera!» Usa il progetto e lascia qualche pezzo libero.',
+        'Hai 20 secondi per trovare il cristallo senza smontare i muri. Conta ad alta voce. Poi rimettilo al suo posto e porta la figura a valle.',
+        ['Tre pareti e una porta davanti','Un tetto che si può sollevare','Un nascondiglio per il cristallo','Una scala di almeno tre gradini','La bandiera nel punto più alto']);
+    $cards[]=['type'=>'secret','time'=>'20–23','name'=>'Il cielo si oscura','text'=>'Passa il dispositivo all’adulto e chiudi gli occhi. Una sorpresa sta per cambiare il percorso.'];
+    $quiz('20–23',$math,'Una frana ha distrutto la scala, bloccato la porta e fatto cadere la bandiera! '.['Hai 2 pezzi e ne trovi altri 2. Quanti sono?','Recuperi 3 pezzi dalla scala, 2 dal sentiero e 1 dalla bandiera. Quanti pezzi hai?','Recuperi 18 pezzi dalla scala, 12 dal sentiero e 6 dalla bandiera. Quanti pezzi hai?'][$band],[['3','5','4'],['5','7','6'],['32','38','36']][$band],2,'Disegna un puntino per ogni pezzo. Conta tutti i puntini.');
+    $quiz('20–23',$math,['Ti servono 4 pezzi. Solo 3 sono interi. Quanti ne mancano?','Servono 6 pezzi ma solo 4 sono interi. Quanti ne mancano?','Servono 36 pezzi ma solo 28 sono interi. Quanti ne mancano?'][$band],[['1','2','3'],['2','3','4'],['8','6','12']][$band],0,'Parti dal numero dei pezzi interi. Conta quanti passi mancano al totale.');
+    $quiz('20–23','Orientamento','Guarda la porta di fronte a te. Davanti c’è la frana. Alla tua destra c’è un burrone. Da quale lato puoi salire?',['Davanti','A sinistra','A destra'],1,'Indica la mano destra. Il sentiero sicuro è dall’altra parte.');
+    $task('23–27','Aprite un nuovo passaggio','Usa i pezzi recuperati e quelli di riserva. Non spostare la montagna, il foglio della frana o il cristallo. Lascia in piedi il dojo.',
+        'Fai scegliere al bambino una soluzione e provatela insieme. Se la figura scivola, cercate un appoggio più largo.',
+        ['A sinistra costruisco una rampa, un ponte o una scala','Apro una seconda porta sul fianco senza demolire il dojo','Rimetto la bandiera e rinforzo la sua base']);
+    $quiz('27–29','Comprensione','Che cosa ha distrutto la scala?',['La frana','Il cristallo','La bandiera'],0,'Ricorda che cosa ha bloccato anche la porta.');
+    $quiz('27–29','Comprensione','Che cosa dovevi proteggere per tenere accesa la valle?',['La scala','Il tetto','Il cristallo'],2,'Era nascosto nel dojo e brillava.');
+    $cards[]=['type'=>'sort','time'=>'27–29','name'=>'Ordine degli eventi','text'=>'Tocca le azioni dalla prima all’ultima. Racconta la vostra avventura.',
+        'choices'=>['Arriva la frana','Disegno il progetto','Apro un nuovo passaggio','Costruisco il dojo'],'key'=>[1,3,0,2],'hint'=>'Prima viene il progetto. La frana arriva quando il dojo è già costruito.'];
+    $task('29–30','Il viaggio di ritorno','Porta la figura dalla valle al rifugio e torna con il cristallo. Se qualcosa cede, riparalo e riprova. Anche a tempo finito potete continuare.',
+        'Seguite il percorso insieme. Spuntate solo i passaggi riusciti.',
+        ['Raggiungo la cima','Evito la frana','Entro dalla seconda porta','Recupero il cristallo','Torno a valle con il cristallo','La bandiera è ancora in piedi']);
+    $cards[]=['type'=>'end','time'=>'30','name'=>'La valle si riaccende','text'=>'Una dopo l’altra, le finestre della valle tornano a brillare. Racconta all’adulto quale pezzo ha salvato la tua costruzione.'];
+    return $cards;
+}
+function stormView($s,$left){
+    $cards=stormCards($s['band']);
+    $card=$cards[$s['page']];
+    if($card['type']==='secret'&&$left>600){
+        $card=['type'=>'wait','time'=>'15–20','name'=>'Il rifugio è pronto','text'=>'Mentre aspetti il temporale, fai salire e scendere la figura. Rinforza i punti deboli e prova a trovare il cristallo in 20 secondi.'];
+    }
+    if($card['type']==='sort')$card['picked']=array_slice($card['key'],0,$s['order']);
+    if($s['miss']>=3)$card['guide']=$card['type']==='sort'?$card['key'][$s['order']]:$card['key'];
+    unset($card['key']);
+    if($s['miss']<2)unset($card['hint']);
+    if(!empty($card['word'])){
+        $card['clue']=!empty($s['band'])?'':$cards[$s['page']]['hint'];
+        unset($card['word']);
+    }
+    return $card+['page'=>$s['page'],'count'=>count($cards)-1,'miss'=>$s['miss'],'band'=>$s['band']];
+}
+function stormMove(&$s,$left,$action){
+    global $input;
+    $c=stormCards($s['band'])[$s['page']];
+    $type=$c['type'];
+    if(($input['page']??null)!==$s['page']||$type==='end')fail('Riapri la prova corrente.');
+    if($type==='secret'){
+        if($left>600)fail('Il temporale non è ancora arrivato.');
+        if($action==='brief'){
+            guard();
+            $_SESSION['storm']=[(int)$input['id'],$input['version'],time()+300];
+            respond(['instructions'=>'Senza farti vedere, stacca la scala e la bandiera. Blocca la porta davanti con un foglietto. Lascia il cristallo al suo posto. Restituisci i pezzi tolti. Poi premi il pulsante e invita il bambino a riaprire gli occhi.']);
+        }
+        [$id,$v,$until]=$_SESSION['storm']??[null,null,0];
+        if($until<time()||$id!==$input['id']||$v!==$input['version'])fail('Riapri il messaggio con il PIN.');
+        unset($_SESSION['storm']);
+    }elseif($action!=='lesson')fail('Azione non disponibile.');
+    $quiz=$type==='quiz'||$type==='sort';
+    if($quiz){
+        $answer=$input['answer']??null;
+        $key=$type==='sort'?$c['key'][$s['order']]:$c['key'];
+        if(!is_int($answer)||!isset($c['choices'][$answer]))fail('Scegli una risposta.');
+        if($answer!==$key){
+            $s['miss']++;
+            $s['wrong']=true;
+            if($s['miss']===2)$s['hints']=($s['hints']??0)+1;
+            $s['errors']=($s['errors']??0)+1;
+            return '';
+        }
+        $s['miss']=0;
+        if($type==='sort'&&++$s['order']<count($c['key']))return '';
+    }elseif(!empty($c['checks'])&&($input['checks']??0)!==count($c['checks']))fail('Controllate tutti i passaggi insieme.');
+    $elapsed=TIMED_SECONDS-$left;
+    if($quiz||$c['name']==='Disegna il tuo progetto'){
+        $name=$quiz?$c['name']:'Disegno';
+        $row=$s['stats'][$name]??['total'=>0,'first'=>0,'errors'=>0,'hints'=>0,'seconds'=>0];
+        $row['total']++;
+        if(empty($s['wrong']))$row['first']++;
+        $row['errors']+=$s['errors']??0;
+        $row['hints']+=$s['hints']??0;
+        $row['seconds']+=max(0,$elapsed-$s['at']);
+        $s['stats'][$name]=$row;
+    }
+    unset($s['wrong'],$s['errors'],$s['hints']);
+    $s['page']++;$s['at']=$elapsed;
+    return $c['word']??($quiz?'Esatto!':'');
+}
+
+function timedView($saved,$world,$child){
     $slot=$saved['timed'][$world]??['done'=>0];
     $run=$slot['run']??null;
     $result=['done'=>$slot['done'],'duration'=>TIMED_SECONDS,
         'plans'=>array_slice(timedPlans()[$world],0,min(TIMED_LEVELS,$slot['done']+1))];
     if($run)$result['run']=['number'=>$run['number'],'paused'=>$run['since']===null,'left'=>timedLeft($run)];
     // Send the change of plan only when the build phase ends.
-    if($run&&$result['run']['left']<=600)$result['twist']=$result['plans'][$run['number']-1][6];
+    if($world==='ninjago'){
+        $result['suggested']=stormBand($child);
+        $result['awarded']=isset($slot['stormAward']);
+    }
+    if($world==='ninjago'&&($run['number']??null)===1){
+        $result['card']=stormView($run['storm']??stormInit($result['suggested']),$result['run']['left']);
+    }elseif($run&&$result['run']['left']<=600)$result['twist']=$result['plans'][$run['number']-1][6];
     foreach($result['plans'] as $i=>$entry)unset($result['plans'][$i][6]);
     return $result;
 }
@@ -365,19 +506,36 @@ function timedUpdate($child,$saved,$world){
     $n=$input['number']??null;
     $action=field('action');
     if(!is_int($n)||$n<1||$n>min(TIMED_LEVELS,$slot['done']+1))fail('Completa prima la missione precedente.',403);
+    $storm=$world==='ninjago'&&$n===1;
+    $feedback='';
     if($action==='start'){
         if($run)fail('C’è già una missione in corso.');
         if(($input['together']??null)!==true)fail('Iniziate insieme a un adulto.');
         $slot['run']=['number'=>$n,'since'=>time(),'left'=>TIMED_SECONDS];
+        if($storm){
+            $band=$input['band']??stormBand($child);
+            if(!in_array($band,[0,1,2],true))fail('Scegli una fascia di età.');
+            $slot['run']['storm']=stormInit($band);
+        }
     }else{
         if(!$run||$run['number']!==$n)fail('Riapri la missione in corso.');
         $left=timedLeft($run);
         if($action==='pause'&&$run['since']!==null){
-            $slot['run']=['number'=>$n,'since'=>null,'left'=>$left];
+            $slot['run']=array_replace($run,['since'=>null,'left'=>$left]);
+        }elseif($storm&&in_array($action,['lesson','brief'],true)){
+            if($run['since']===null)fail('Riprendi la missione.');
+            if(!isset($slot['run']['storm']))$slot['run']['storm']=stormInit(stormBand($child));
+            $feedback=stormMove($slot['run']['storm'],$left,$action);
         }elseif($action==='resume'&&$run['since']===null){
             $slot['run']['since']=time();
         }elseif($action==='finish'){
             if($left>0)fail('Il tempo di gioco non è ancora finito.');
+            if($storm){
+                $s=$run['storm']??null;
+                if(!$s||stormView($s,$left)['type']!=='end')fail('Completate tutte le prove prima di confermare.');
+                $slot['stormAward']=true;
+                $slot['reports']=array_slice(array_merge($slot['reports']??[],[['band'=>$s['band'],'stats'=>$s['stats']]]),-2);
+            }
             guard();
             if($n>$slot['done']){
                 $slot['done']=$n;
@@ -390,13 +548,20 @@ function timedUpdate($child,$saved,$world){
     }
     $saved['timed'][$world]=$slot;
     saveProfile((int)$child['id'],(int)$child['version'],$child['avatar'],$saved,false);
-    result(false,timedView($saved,$world));
+    $view=timedView($saved,$world,$child);
+    if($feedback)$view['feedback']=$feedback;
+    result(false,$view);
 }
 function profile($row){
     $saved=savedGames($row);
     $games=[];
     foreach($saved['worlds'] as $key)if(!isset(DOORS[$key]))$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
     $passport=query('SELECT code,level,xp,completed,medals FROM passport_summary WHERE child_id=?',[$row['id']])->fetch();
+    if(!empty($saved['timed']['ninjago']['stormAward'])){
+        $passport['xp']+=100;
+        $passport['medals']++;
+        $passport['storm']=true;
+    }
     $timed=[];
     foreach($saved['timed']??[] as $k=>$slot){
         $passport['completed']+=$slot['done'];
@@ -418,6 +583,10 @@ function result($parentView=false,$timedPlay=null){
             $out['access']=$key;
         }
         $out['briefs']=[];
+        foreach(query('SELECT id,state FROM children WHERE parent=?',[$pid]) as $r){
+            $reports=savedGames($r)['timed']['ninjago']['reports']??[];
+            if($reports)$out['briefs']['storm'.$r['id']]=$reports;
+        }
         foreach($profiles as $p)foreach($p['games'] as $world=>$game){
             $d=$game['state']['day'];
             if(!$game['locked'])continue;
@@ -553,7 +722,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>9,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>10,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -645,7 +814,7 @@ try{
             timedUpdate($child,$saved,$world);
         }
         $reply=['world'=>$world,'mode'=>field('mode')];
-        if(field('mode')==='missioni-a-tempo')$reply['timedPlay']=timedView($saved,$world);
+        if(field('mode')==='missioni-a-tempo')$reply['timedPlay']=timedView($saved,$world,$child);
         respond($reply);
     }
     if(!isset($p['games'][$world]))fail('Questo mondo non è attivo sul profilo.',403);

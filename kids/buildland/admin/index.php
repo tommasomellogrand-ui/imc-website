@@ -128,6 +128,10 @@ function dashboard(){
         $join=$updated?' LEFT JOIN passport_summary s ON s.child_id=c.id ':' ';
         $today=date('Y-m-d');
         foreach(sql('SELECT c.id,c.first,c.surname,c.trial,c.state'.$extras.' FROM children c'.$join.'WHERE c.parent=? ORDER BY c.id',$updated?[$today,$today,$today,$row['id']]:[$row['id']]) as $c){
+            if($updated&&!empty(json_decode($c['state'],true,24,JSON_THROW_ON_ERROR)['timed']['ninjago']['stormAward'])){
+                $c['xp']+=100;
+                $c['medals']++;
+            }
             $c['games']=readProgress($c['state']);unset($c['state']);
             $row['children'][]=$c;
         }
