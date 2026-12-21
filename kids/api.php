@@ -40,8 +40,8 @@ function week($world){
 }
 function selection(){
     global $input;
-    $choices=array_merge(array_keys(DOORS),WORLDS);
-    $ids=$input['worlds']??['ninja'];
+    $choices=array_keys(DOORS);
+    $ids=$input['worlds']??$choices;
     if(!is_array($ids)||!count($ids)||count($ids)>count($choices))fail('Scegli almeno un mondo.');
     foreach($ids as $key)if(!in_array($key,$choices,true))fail('Mondo non valido.');
     return array_values(array_unique($ids));
@@ -64,8 +64,7 @@ function birthDate(){
     return $date;
 }
 
-// The original save remains playable. Its relational history is written in
-// the same transaction, including games hidden by the parent.
+// Keep the original adventure history and earned awards for existing passports.
 function syncHistory($childId,$saved,$changed=null){
     $keys=array_unique(array_merge($saved['worlds'],array_keys($saved['games'])));
     if($changed!==null)$keys=[$changed];
@@ -580,8 +579,8 @@ function timedUpdate($child,$saved,$world){
 }
 function profile($row){
     $saved=savedGames($row);
-    $games=[];
-    foreach($saved['worlds'] as $key)if(!isset(DOORS[$key]))$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
+    // Retired adventures stay in the original save, never in the playable catalog.
+    $enabled=array_values(array_intersect(array_keys(DOORS),$saved['worlds']));
     $passport=query('SELECT code,level,xp,completed,medals FROM passport_summary WHERE child_id=?',[$row['id']])->fetch();
     if(!empty($saved['timed']['ninjago']['stormAward'])){
         $passport['xp']+=100;
@@ -590,11 +589,12 @@ function profile($row){
     }
     $timed=[];
     foreach($saved['timed']??[] as $k=>$slot){
+        if(!isset(DOORS[$k]))continue;
         $passport['completed']+=$slot['done'];
-        if(in_array($k,$saved['worlds'],true))$timed[$k]=['done'=>$slot['done'],'inProgress'=>isset($slot['run'])];
+        if(in_array($k,$enabled,true))$timed[$k]=['done'=>$slot['done'],'inProgress'=>isset($slot['run'])];
     }
     return ['timed'=>$timed,'passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
-        'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
+        'version'=>(int)$row['version'],'worlds'=>$enabled,'games'=>[],'trial'=>(bool)$row['trial']];
 }
 function confirmedFriends($id){
     $rows=query('SELECT c.first AS name,c.avatar FROM friendships f
@@ -755,9 +755,9 @@ try{
     initBuildLand();
     if($_SERVER['REQUEST_METHOD']==='GET'){
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
-        $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
+        $catalog=$db->query('SELECT (SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>12,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>13,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'worlds'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -834,7 +834,7 @@ try{
         foreach(WORLDS as $world)unset($_SESSION['trialTicket'][$id.'-'.$world],$_SESSION['playingTrial'][$id.'-'.$world]);
         result();
     }
-    $world=field('world')?:'ninja';
+    $world=field('world');
     if($op==='avatar'){
         saveProfile($id,$p['version'],avatar($p['avatar']),$saved,false);
         result();

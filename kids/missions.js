@@ -3,13 +3,6 @@ const powers=['scalda','gela','sposta','illumina','incanta','soffia via']
 const colors=['#fa6041','#50c8ff','#65cd86','#ffbb22','#bf89ff','#95dce0']
 const awards=[100,120,130,140,150,160,200]
 let seals='INSIEME'
-const realms={
- ninja:{name:'Ninja Club',about:'Salva il drago dei sette sigilli',final:'Custode del Drago',secret:'INSIEME',tint:'#ed4556',bg:'#7e235f',suit:0},
- space:{name:'Posta stellare',about:'Riaccendi le stelle con Ada',final:'Pilota delle stelle',secret:'PIANETA',tint:'#588fff',bg:'#34247b',suit:5},
- reef:{name:'Baia delle sirene',about:'Ritrova le note perdute di Nila',final:'Voce dell’oceano',secret:'CORALLO',tint:'#07bdc5',bg:'#146699',suit:1},
- dino:{name:'Valle dei dinosauri',about:'Aiuta Pip a ritrovare il branco',final:'Custode della valle',secret:'FOSSILE',tint:'#76c758',bg:'#16755d',suit:2},
- magic:{name:'Regno degli unicorni',about:'Riporta i colori nel regno di Luna',final:'Custode dei colori',secret:'INCANTO',tint:'#ee73bc',bg:'#7331b4',suit:7}
-}
 const emblems={
 ninja:'<circle cx="60" cy="61" r="44" fill="#26223c"/><path fill="#fa3853" d="M92 43l25-31-3 23-10 8 13 6-7 12zM17 51Q29 19 96 36L104 55Q68 40 17 51Z"/><rect x="24" y="52" width="72" height="29" rx="14" fill="#ffce88"/><path d="M35 61l12 6m35-6-12 6" stroke-width="7"/>',
 space:'<g transform="rotate(32 60 60)"><path fill="#ff9d22" d="M43 83Q37 101 60 117Q83 99 77 83Z"/><path fill="#ffe65a" d="M54 82L60 108 68 82"/><path fill="#fa4754" d="M37 53L20 72V95L60 73 100 95V72L83 53"/><path fill="#f3f6ff" d="M40 89Q24 38 60 3Q96 38 80 89Z"/><path fill="#f94857" d="M41 33Q50 11 60 3Q73 16 79 33Z"/><circle cx="60" cy="56" r="13" fill="#36c8f3"/><path stroke="white" d="M53 54l5-5"/></g>',
@@ -36,8 +29,7 @@ const doors={
  friends:{name:'LEGO Friends',about:'Amicizia e animali',figure:'una mini-doll di Heartlake City',tint:'#f65cab',bg:'#a31266',suit:7},
  city:{name:'LEGO City',about:'Strade e soccorsi',figure:'una minifigure della città',tint:'#16b9f1',bg:'#045ab3',suit:1}
 }
-const originalWorlds=Object.keys(realms)
-Object.assign(realms,doors)
+const realms=doors
 Object.assign(emblems,{
  ninjago:emblems.ninja,
  'star-wars':emblems.space,

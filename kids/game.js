@@ -140,11 +140,7 @@ async function dashboard(tab=parentTab){
  if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
  ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
- ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+(k==='ninjago'?stormReport(p.id):'')+'</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
- <div>${game.state.day}/7 missioni · ${score(game)} XP</div>
- ${privateBriefs[p.id+'-'+k]?btn('reveal:'+p.id+':'+k,'Cosa farà domani','primary'):''}
- ${Object.entries(game.state.skills).map(([key,v])=>'<p><b>'+enc(key)+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
- ${btn('kit:'+p.id+':'+k,'Stampa avatar')}</section>`}).join('')}
+ ${p.worlds.map(k=>'<section class="familyCard"><h3>'+doors[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+(k==='ninjago'?stormReport(p.id):'')+'</section>').join('')}
  ${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}`)
  if(!friendData)familyPanel('<p role="status">Cerco i profili…</p>'+btn('link:list','Aggiorna'))
  await friendship('list')
@@ -670,7 +666,7 @@ async function enterDoor(k,section='',push=true){
 
 function worldPicks(enabled=Object.keys(doors)){
   const list=keys=>'<div class="picks">'+keys.map(k=>[k,realms[k]]).map(([k,v])=>`<label class="pick" style="${hue(k)}"><input type="checkbox" name="worlds" value="${k}" ${enabled.includes(k)?'checked':''}><span>${badge(k)}</span><div><b>${v.name}</b>${v.about}</div></label>`).join('')+'</div>'
- return list(Object.keys(doors))+'<details class="otherPicks"><summary>Altre avventure BuildLand</summary>'+list(originalWorlds)+'</details>'
+ return list(Object.keys(doors))
 }
 function configure(p,k='',section=''){
  const preselected=k?[...p.worlds,k]:p.worlds
@@ -690,8 +686,7 @@ function passportTabs(){
    btn('lobby:'+key,icon(mark)+title,'passportTab',lobbyPage===key?'aria-current="page"':'')).join('')+'</nav>'
 }
 function passportWorld(k){
- const r=realms[k],game=me.games[k]
- const count=doors[k]?timedCount(me,k):game.state.day,limit=doors[k]?10:7
+ const r=doors[k],count=timedCount(me,k),limit=10
  const name=r.name.replace(/^LEGO /,'')
  const playing=me.timed?.[k]?.inProgress
  return `<li style="${hue(k)}"><div class="passportStamp">${badge(k)}</div>
@@ -720,7 +715,7 @@ function passportBook(){
    <div class="travelPages">
     <section class="passportWorlds">
      <div class="passportHeading"><h3>${icon('blocks')} I miei mondi <span>${me.worlds.length}</span></h3></div>
-     <ul class="stampAlbum">${me.worlds.map(passportWorld).join('')}</ul>
+     ${me.worlds.length?'<ul class="stampAlbum">'+me.worlds.map(passportWorld).join('')+'</ul>':btn('configure:'+me.id,icon('lock')+' Scegli i mondi con un genitore','friendGate')}
     </section>
     <section class="passportFriends">${passportFriends()}</section>
    </div>
@@ -733,19 +728,10 @@ function portal(){
  show('<div class="lobby '+lobbyPage+'View">'+passportTabs()+panel+'</div>','lobbyStage')
 }
 function gameLibrary(){
- const card=k=>{
-  const g=me.games[k],r=realms[k],s=g?.state
-  const label=!g?'Attiva con un genitore':s.day===7?'Completato':g.locked?'Torna domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'
-  return btn(g?'world:'+k:'configure:'+me.id,`<span class="costume">${toy(me.avatar)}${badge(k)}</span>
-    <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
-    <span class="tracks" ${g?'aria-label="'+s.day+' missioni completate su 7"':'aria-hidden="true"'}>${g?many(7,i=>'<i class="'+(i<s.day?'done':'')+'"></i>'):''}</span>
-    <span class="worldLink">${icon(!g?'lock':s.day===7?'tick':'play')}${label}</span></span>`,'worldTile'+(g?'':' inactive'),'style="'+hue(k)+'"')
- }
- const activeExtras=originalWorlds.filter(k=>me.games[k])
- const more=originalWorlds.filter(k=>!me.games[k])
+ const activeTiles=worldTiles(true),available=worldTiles(false)
  return `<div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
- <div class="allWorlds">${worldTiles(true)}${activeExtras.map(card).join('')}</div>
- ${more.length||Object.keys(doors).some(k=>!me.worlds.includes(k))?'<details class="earlier"><summary>Altri mondi da attivare</summary><div class="allWorlds">'+worldTiles(false)+more.map(card).join('')+'</div></details>':''}`
+ <div class="allWorlds">${activeTiles||available}</div>
+ ${activeTiles&&available?'<details class="earlier"><summary>Altri mondi da attivare</summary><div class="allWorlds">'+available+'</div></details>':''}`
 }
 async function startDay(i,ticket=''){
  if(!me)return dialog(title('Giorno '+(i+1))+art(i?'key':'gate')+'<p>'+(i?'Questa missione è ancora segreta.':'Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.')+'</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
@@ -938,7 +924,6 @@ document.addEventListener('click',async e=>{
  case 'fp':return timedAction(key,Number(val))
  case 'door':return enterDoor(key,val)
  case 'manageFriends':return gate()
- case 'world':if(me?.games[key]){select(me,key);home();say(realms[key].name+'. '+(me.locked?invitation:me.state.day===7?'Avventura completata!':me.catalog[me.state.day][0]))}return
  case 'configure':return configure(data.profiles.find(p=>p.id===i))
  case 'testNext':{
   const b=privateBriefs[i+'-'+val]
