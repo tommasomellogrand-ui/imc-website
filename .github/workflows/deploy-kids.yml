@@ -1,0 +1,98 @@
+name: Kids - publish standalone adventure to Aruba
+on:
+  push:
+    branches: [main]
+    paths: ['kids/**','.github/workflows/deploy-kids.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kids-aruba
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: kids
+      - name: Validate release
+        working-directory: kids
+        run: |
+          set -eu
+          test -s store/.htaccess
+          if test -f index.html; then
+            php -l api.php
+            for file in game.js world.js missions.js; do node --check "$file"; done
+            for file in api.php game.js missions.js world.js style.css ninja.ttf OFL.txt index.html; do test -s "$file"; done
+          fi
+      - name: Deploy /kids only, preserving SQLite
+        working-directory: kids
+        env:
+          FTP_USER: ${{ secrets.ARUBA_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import io, os, ssl, time, ftplib, urllib.request, urllib.error
+          from pathlib import Path
+          ctx = ssl.create_default_context()
+          # Aruba uses a shared FTPS server certificate. Validate the CA and provider hostname.
+          class Client(ftplib.FTP_TLS):
+              def auth(self):
+                  if isinstance(self.sock,ssl.SSLSocket): raise RuntimeError('TLS already enabled')
+                  response=self.voidcmd('AUTH TLS')
+                  self.sock=self.context.wrap_socket(self.sock,server_hostname=self.host)
+                  self.file=self.sock.makefile(mode='r',encoding=self.encoding)
+                  names=[v.lower() for t,v in self.sock.getpeercert().get('subjectAltName',[]) if t=='DNS']
+                  if not any(n=='ftp.italianmastersclub.it' or n.endswith(('.aruba.it','.arubabusiness.it','.italianmastersclub.it','.aruba.cloud')) for n in names):
+                      raise RuntimeError('Unexpected FTPS certificate '+str(names))
+                  return response
+          ctx.check_hostname=False
+          def check(path,expected):
+              for i in range(5):
+                  url='https://www.italianmastersclub.it/kids/'+path+'?verify='+str(time.time_ns())
+                  try:
+                      with urllib.request.urlopen(url,timeout=20) as res: status=res.status
+                  except urllib.error.HTTPError as ex: status=ex.code
+                  if status==expected: return
+                  time.sleep(3)
+              raise RuntimeError(path+' returned '+str(status))
+          with Client(context=ctx,timeout=45) as ftp:
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['FTP_USER'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it')
+              def enter(name):
+                  try: ftp.cwd(name)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'): raise
+                      ftp.mkd(name)
+                      ftp.cwd(name)
+              def send(name):
+                  data=Path(name).read_bytes()
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  if ftp.size(name)!=len(data): raise ValueError(name)
+              enter('kids')
+              names=[x.split('/')[-1] for x in ftp.nlst() if x not in ('.','..')]
+              if names and 'release.txt' not in names: raise RuntimeError('Existing folder, stopping')
+              if 'release.txt' in names:
+                  f=io.BytesIO()
+                  ftp.retrbinary('RETR release.txt',f.write)
+                  if f.getvalue()!=Path('release.txt').read_bytes(): raise RuntimeError('Different application')
+              send('release.txt')
+              send('.htaccess')
+              enter('store')
+              ftp.cwd('..')
+              send('store/.htaccess')
+              send('store/probe.txt')
+              check('store/probe.txt',403)
+              check('release.txt',200)
+              if Path('index.html').exists():
+                  for name in ['world.js','missions.js','game.js','style.css','ninja.ttf','OFL.txt','api.php']:
+                      send(name)
+                  check('api.php',200)
+                  check('store/Kids.sqlite',403)
+                  send('index.html')
+                  check('',200)
+          PY

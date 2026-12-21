@@ -1,0 +1,3 @@
+store/*
+!store/.htaccess
+!store/probe.txt
