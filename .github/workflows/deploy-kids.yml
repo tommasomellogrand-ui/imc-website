@@ -24,6 +24,9 @@ jobs:
           test -s store/.htaccess
           if test -f index.html; then
             php -l api.php
+            php -l buildland/admin/index.php
+            node --check buildland/admin/panel.js
+            test -s buildland/admin/panel.css
             node store/tales.js
             python3 -c "import json; w=json.load(open('store/week.json')); assert len(w['chapters'])==len(w['parent'])==7"
             for file in game.js world.js missions.js; do node --check "$file"; done
@@ -111,4 +114,10 @@ jobs:
                   send('release.txt')
                   send('index.html')
                   check('buildland/',200)
+                  enter('admin')
+                  ftp.cwd('..')
+                  ftp.cwd('..')
+                  for name in ['panel.css','panel.js','index.php']:
+                      send('buildland/admin/'+name)
+                  check('buildland/admin/',200)
           PY
