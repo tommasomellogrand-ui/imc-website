@@ -458,3 +458,81 @@ body[data-screen=lobbyStage] .screen{max-width:1400px}
  .brickBtn{min-width:0;font-size:clamp(14px,4.2vw,20px);padding-inline:.6em}
  .welcomeLogo{margin-top:14svh;font-size:14vw}
 }
+
+/* Parent workspace */
+@media screen{
+#parents{background:#ffdb46;color:#102f63;border-color:#fff397;box-shadow:0 4px #cf7306,0 6px #042c62;padding:0 15px;width:auto;font:18px var(--display)}
+#parents span{display:inline}
+@media(max-width:600px){
+ header{padding:14px 0 15px;gap:6px}
+ #home{font-size:clamp(16px,5.2vw,24px);gap:4px}
+ #home svg{width:1.75em}
+ #parents{font-size:16px;gap:5px;padding:0 11px}
+ header>div{gap:7px}
+}
+@media(max-width:345px){
+ #home svg{display:none}
+}
+dialog:has(.parentGate),dialog:has(.familyPanel){color:#0a2e60;background:#f0f7ff;border:3px solid #073671;box-shadow:0 6px #062660,0 16px 45px #06183e55}
+dialog:has(.parentGate){padding:28px 20px 14px;max-width:min(94vw,420px)}
+.parentGate .lockMark{display:inline-grid;place-items:center;background:#ffdc41;border:3px solid #103464;box-shadow:0 4px #df9214;border-radius:20px;margin-bottom:12px;width:62px;height:58px;font-size:26px}
+.parentGate p{font-size:16px;max-width:320px}
+.parentGate label{text-align:center}
+.parentGate input{letter-spacing:.55em;padding-left:.9em;text-align:center;font-size:23px;border:2px solid #9dc7f6;max-width:225px;margin:6px auto}
+.parentGate .gold{font-size:19px;padding:12px}
+.parentGate .plain{color:#154a96}
+dialog:has(.familyPanel){padding:0;width:min(760px,96vw);max-width:96vw;max-height:92dvh;border-radius:22px;text-align:left;overscroll-behavior:contain}
+dialog:has(.familyPanel)>.close{color:white;background:#ffffff25;top:7px;right:9px}
+.familyPanel{font-size:16px;line-height:1.35}
+.familyHeading{display:flex;align-items:center;gap:8px;background:linear-gradient(110deg,#074391,#096ecd);color:white;height:58px;padding:0 16px;font:24px var(--display)}
+.familyHeading .icon{width:1em;color:#ffdd47}
+.childBar,.parentTabs,.childButton,.familyTitle,.myAlias,.friendRow,.friendPerson,.decide,.familyPanel form[data-form=searchFriends]{display:flex;align-items:center;gap:8px}
+.childBar{overflow-x:auto;padding:10px 12px;background:white}
+.childButton{min-width:0;flex-shrink:0;max-width:84%;padding:5px 13px 5px 6px;border-radius:14px;border:2px solid #cfe1f8;font:17px var(--display);text-align:left}
+.childButton[aria-pressed=true]{background:#fff3be;border-color:#eaaa14}
+.childButton .toy{height:42px;width:33px;flex-shrink:0}
+.parentTabs{background:white;border-bottom:1px solid #d6e7fa;padding:0 8px;gap:4px}
+.parentTabs .pt{flex:1;padding:0 3px;border-bottom:4px solid transparent;color:#4b617c;font:clamp(16px,4vw,19px) var(--display)}
+.parentTabs .pt[aria-pressed=true]{color:#0056b9;border-color:#0072e2}
+.familyBody{padding:14px 18px 20px}
+.familyTitle,.myAlias,.friendRow{justify-content:space-between}
+.familyPanel h3{margin:0;font:clamp(21px,5vw,25px)/1.15 var(--display);min-width:0}
+.familyPanel h3 small{font-size:.77em;color:#43618b}
+.familyPanel .primary,.familyPanel .secondary{font:16px/1.1 var(--display);border-radius:12px;padding:8px 13px;flex-shrink:0}
+.familyPanel .primary{color:white;background:#075bc5;box-shadow:0 3px #003987}
+.familyPanel .secondary{color:#084da5;background:#e1eeff}
+.familyPanel .primary:active{box-shadow:none}
+.myAlias{border-radius:14px;padding:11px 13px;background:#0a428e;color:white;font-size:14px;margin:9px 0;gap:4px}
+.myAlias b{display:block;color:#ffe260;font:clamp(17px,4.7vw,21px) var(--display);user-select:text;-webkit-user-select:text}
+.friendNote{font-size:14px;color:#425b79;margin:7px 0}
+.familyCard{background:white;border:1px solid #cddff4;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px #dce8f8}
+.familyCard h3{font-size:21px}
+.familyCard form[data-form=searchFriends]{margin:12px 0 6px}
+.familyCard input{min-width:0;border-color:#b1c9e6;font-size:16px;margin:0;padding:8px}
+.friendRow{padding:10px 0;border-top:1px solid #e1e9f4;flex-wrap:wrap}
+.friendRow:last-child{padding-bottom:2px}
+.friendRow:first-of-type{margin-top:8px}
+.friendPerson{min-width:0;font:17px var(--display);gap:7px}
+.friendPerson .emblem{width:35px;height:35px;margin:0}
+.friendPerson code{display:block;font:700 13px/1.5 monospace;color:#415f80;letter-spacing:.03em}
+.friendStatus{font-size:14px;color:#196342;background:#e4faea;border-radius:10px;padding:7px}
+.friendFeedback:not(:empty){border-left:4px solid #008762;background:#ddfaef;color:#004834;padding:10px;border-radius:8px;margin:12px 0}
+.familySettings{display:grid;gap:12px;margin:20px 0}
+.familyCard summary{font:18px var(--display)}
+.familyPanel button:focus-visible{outline-offset:0}
+@media(max-width:480px){
+ .familyBody{padding:9px 10px 14px}
+ .familyCard{padding:11px}
+ .familyPanel .primary,.familyPanel .secondary{font-size:15px;padding:7px 10px}
+ .friendRow{gap:5px}
+ .friendPerson{font-size:16px}
+ .friendPerson .emblem{width:29px;height:29px}
+ .myAlias{padding:11px 9px}
+ .familyPanel form[data-form=searchFriends]{gap:5px}
+}
+@media(max-width:350px){
+ .friendPerson .emblem{display:none}
+ .familyPanel .primary,.familyPanel .secondary{padding:7px}
+ .childBar{padding:8px}
+}
+}

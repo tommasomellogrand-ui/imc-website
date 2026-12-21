@@ -93,7 +93,7 @@ function syncHistory($childId,$saved,$changed=null){
 }
 function initBuildLand(){
     global $db;
-    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=2)return;
+    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=3)return;
     $db->exec('BEGIN IMMEDIATE');
     try{
         if((int)$db->query('PRAGMA user_version')->fetchColumn()===0){
@@ -193,6 +193,48 @@ SQL
             if($db->query('PRAGMA foreign_key_check')->fetch())throw new RuntimeException('Invalid references');
             $db->exec('PRAGMA user_version=2');
         }
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()===2){
+            $db->exec(<<<'SQL'
+CREATE TABLE game_names(
+    child_id INTEGER PRIMARY KEY REFERENCES children(id) ON DELETE CASCADE,
+    nickname TEXT NOT NULL UNIQUE,
+    listed INTEGER NOT NULL DEFAULT 1 CHECK(listed IN (0,1))
+);
+CREATE VIEW missing_game_names AS
+    SELECT c.id AS child_id,
+        trim(substr('Koala Panda Volpe Tigre Gufo  Falco Gatto Leone ',1+6*abs(random()%8),6))||' '||
+        trim(substr('Blu    Verde  Oro    Viola  Rosa   Sole   Neve   Rubino ',1+7*abs(random()%8),7))||' '||
+        hex(randomblob(4)) AS nickname
+    FROM children c WHERE NOT EXISTS(SELECT 1 FROM game_names g WHERE g.child_id=c.id);
+CREATE TRIGGER issue_game_name AFTER INSERT ON children BEGIN
+    INSERT INTO game_names(child_id,nickname)
+        SELECT child_id,nickname FROM missing_game_names WHERE child_id=NEW.id;
+END;
+INSERT INTO game_names(child_id,nickname) SELECT child_id,nickname FROM missing_game_names;
+CREATE TABLE friend_codes(
+    child_id INTEGER PRIMARY KEY REFERENCES children(id) ON DELETE CASCADE,
+    digest TEXT NOT NULL UNIQUE,
+    suffix TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+);
+CREATE TABLE friendships(
+    ref TEXT PRIMARY KEY NOT NULL,
+    sender INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    recipient INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL, expires_at INTEGER, accepted_at INTEGER,
+    suffix TEXT NOT NULL,
+    CHECK(sender<>recipient),
+    CHECK((accepted_at IS NULL)<>(expires_at IS NULL))
+);
+CREATE UNIQUE INDEX one_friend_pair ON friendships(min(sender,recipient),max(sender,recipient));
+CREATE INDEX friends_sent ON friendships(sender);
+CREATE INDEX friends_received ON friendships(recipient);
+CREATE INDEX friends_expiry ON friendships(expires_at) WHERE accepted_at IS NULL;
+CREATE INDEX codes_expiry ON friend_codes(expires_at);
+PRAGMA user_version=3;
+SQL
+            );
+        }
         $db->exec('COMMIT');
     }catch(Throwable $e){
         $db->exec('ROLLBACK');
@@ -235,6 +277,11 @@ function result($parentView=false){
     if($pid)foreach(query('SELECT * FROM children WHERE parent=? ORDER BY id',[$pid]) as $row)$profiles[]=profile($row);
     $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
     if($parentView){
+        if(field('scope')==='family'){
+            $key=bin2hex(random_bytes(24));
+            $_SESSION['friend_access']=['key'=>$key,'until'=>time()+240];
+            $out['access']=$key;
+        }
         $out['briefs']=[];
         foreach($profiles as $p)foreach($p['games'] as $world=>$game){
             $d=$game['state']['day'];
@@ -262,6 +309,94 @@ function guard(){
     if(!password_verify(field('pin'),$parent['pin']))fail('PIN non corretto.',403);
     query("DELETE FROM limits WHERE id=?",[hash("sha256","kids:pin".$pid.":".floor(time()/900))]);
 }
+function friendRequest($id){
+    global $db,$pid;
+    $now=time();
+    $grant=$_SESSION['friend_access']??null;
+    if(!$grant||$grant['until']<=$now||!hash_equals($grant['key'],field('access')))
+        fail('Accesso genitore scaduto. Inserisci di nuovo il PIN.',403);
+    $action=field('action');
+    if($action==='send')checkRate('friend-code'.$pid,18);
+    if($action==='issue')checkRate('friend-create'.$pid,30);
+    if(!in_array($action,['list','hide','show','issue','revoke','send','accept','reject','cancel','remove'],true))
+        fail('Operazione non disponibile.');
+    $code=null;
+    $db->exec('BEGIN IMMEDIATE');
+    try{
+        if(!query('SELECT 1 FROM children WHERE id=? AND parent=?',[$id,$pid])->fetchColumn())
+            throw new DomainException('Profilo non disponibile.');
+        query('DELETE FROM friend_codes WHERE expires_at<=?',[$now]);
+        query('DELETE FROM friendships WHERE accepted_at IS NULL AND expires_at<=?',[$now]);
+        if($action==='hide'||$action==='show'){
+            query('UPDATE game_names SET listed=? WHERE child_id=?',[(int)($action==='show'),$id]);
+        }elseif($action==='issue'){
+            // Only the issuing response contains the full, single-use code.
+            $alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            $code='';
+            for($i=0;$i<12;$i++)$code.=$alphabet[random_int(0,31)];
+            query('INSERT INTO friend_codes(child_id,digest,suffix,expires_at) VALUES(?,?,?,?)
+                 ON CONFLICT(child_id) DO UPDATE SET digest=excluded.digest,suffix=excluded.suffix,expires_at=excluded.expires_at',
+                 [$id,hash('sha256',$code),substr($code,-4),$now+86400]);
+        }elseif($action==='revoke'){
+            query('DELETE FROM friend_codes WHERE child_id=?',[$id]);
+        }elseif($action==='send'){
+            $value=strtoupper(preg_replace('/[\s-]/','',field('code')));
+            if(field('target')!==''){
+                $dest=query('SELECT n.child_id FROM game_names n JOIN children c ON c.id=n.child_id
+                             WHERE n.nickname=? AND n.listed=1 AND c.parent<>?',[field('target'),$pid])->fetchColumn();
+                if(!$dest)throw new DomainException('Profilo non disponibile. Aggiorna l’elenco.');
+                $value='';
+            }else{
+                $dest=query('SELECT f.child_id FROM friend_codes f JOIN children c ON c.id=f.child_id
+                             WHERE digest=? AND expires_at>? AND c.parent<>?',
+                             [hash('sha256',$value),$now,$pid])->fetchColumn();
+                if(!$dest)throw new DomainException('Codice non valido, scaduto o già usato. Chiedi un nuovo codice all’altra famiglia.');
+    }
+            $dest=(int)$dest;
+            $existing=query('SELECT 1 FROM friendships WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)',
+                [$id,$dest,$dest,$id])->fetchColumn();
+            if($existing)throw new DomainException('Questi profili sono già collegati o hanno una richiesta in sospeso.');
+            query('INSERT INTO friendships(ref,sender,recipient,created_at,expires_at,suffix) VALUES(?,?,?,?,?,?)',
+                  [bin2hex(random_bytes(16)),$id,$dest,$now,$now+604800,substr($value,-4)]);
+            if($value!=='')query('DELETE FROM friend_codes WHERE child_id=?',[$dest]);
+        }elseif($action!=='list'){
+            $ref=field('ref');
+            if($action==='accept'){
+                $change=query('UPDATE friendships SET accepted_at=?,expires_at=NULL
+                               WHERE ref=? AND recipient=? AND accepted_at IS NULL AND expires_at>?',[$now,$ref,$id,$now]);
+            }elseif($action==='reject'){
+                $change=query('DELETE FROM friendships WHERE ref=? AND recipient=? AND accepted_at IS NULL',[$ref,$id]);
+            }elseif($action==='cancel'){
+                $change=query('DELETE FROM friendships WHERE ref=? AND sender=? AND accepted_at IS NULL',[$ref,$id]);
+            }else{
+                $change=query('DELETE FROM friendships WHERE ref=? AND (sender=? OR recipient=?) AND accepted_at IS NOT NULL',[$ref,$id,$id]);
+            }
+            if(!$change->rowCount())throw new DomainException('La richiesta non è più disponibile. Aggiorna l’elenco.');
+        }
+        $rows=query("SELECT f.ref,f.suffix,
+                     CASE WHEN f.accepted_at IS NOT NULL THEN 'friends'
+                          WHEN f.recipient=? THEN 'received' ELSE 'sent' END AS kind,
+                     other.nickname AS name
+                     FROM friendships f JOIN game_names other ON other.child_id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END
+                     WHERE f.sender=? OR f.recipient=? ORDER BY f.created_at DESC",[$id,$id,$id,$id])->fetchAll();
+        $self=query('SELECT nickname,listed FROM game_names WHERE child_id=?',[$id])->fetch();
+        $needle=substr(trim(field('search')),0,64);
+        $where=' FROM game_names n JOIN children c ON c.id=n.child_id
+                 WHERE c.parent<>? AND n.listed=1 AND instr(upper(n.nickname),upper(?))>0';
+        $total=(int)query('SELECT count(*)'.$where,[$pid,$needle])->fetchColumn();
+        $page=min(max(0,(int)field('page')),max(0,(int)ceil($total/20)-1));
+        $directory=query('SELECT n.nickname'.$where.' ORDER BY n.nickname LIMIT 20 OFFSET ?',[$pid,$needle,$page*20])->fetchAll(PDO::FETCH_COLUMN);
+        $pending=query('SELECT c.id,count(*) AS n FROM children c JOIN friendships f ON f.recipient=c.id
+                     WHERE c.parent=? AND f.accepted_at IS NULL GROUP BY c.id',[$pid])->fetchAll(PDO::FETCH_KEY_PAIR);
+        $invite=query('SELECT suffix,expires_at FROM friend_codes WHERE child_id=?',[$id])->fetch()?:null;
+        $db->exec('COMMIT');
+    }catch(Throwable $e){
+        $db->exec('ROLLBACK');
+        if($e instanceof DomainException)fail($e->getMessage());
+        throw $e;
+    }
+    respond(['self'=>$self,'directory'=>$directory,'total'=>$total,'page'=>$page,'pending'=>$pending,'links'=>$rows,'invite'=>$invite,'code'=>$code]);
+}
 function avatar(){
     global $input;
     $out=[];
@@ -285,7 +420,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>4,'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>5,'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -345,6 +480,7 @@ try{
         result();
     }
     $id=(int)($input['id']??0);
+    if($op==='friends')friendRequest($id);
     $child=query('SELECT * FROM children WHERE id=? AND parent=?',[$id,$pid])->fetch();
     if(!$child)fail('Profilo non disponibile.',404);
     $p=profile($child);
