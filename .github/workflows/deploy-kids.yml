@@ -25,7 +25,7 @@ jobs:
           if test -f index.html; then
             php -l api.php
             for file in game.js world.js missions.js; do node --check "$file"; done
-            for file in api.php game.js missions.js world.js style.css ninja.ttf OFL.txt index.html; do test -s "$file"; done
+            for file in api.php game.js missions.js world.js style.css ninja.ttf display.ttf OFL.txt index.html; do test -s "$file"; done
           fi
       - name: Deploy /kids only, preserving SQLite
         working-directory: kids
@@ -89,7 +89,7 @@ jobs:
               check('store/probe.txt',403)
               check('release.txt',200)
               if Path('index.html').exists():
-                  for name in ['world.js','missions.js','game.js','style.css','ninja.ttf','OFL.txt','api.php']:
+                  for name in ['world.js','missions.js','game.js','style.css','ninja.ttf','display.ttf','OFL.txt','api.php']:
                       send(name)
                   check('api.php',200)
                   check('store/Kids.sqlite',403)

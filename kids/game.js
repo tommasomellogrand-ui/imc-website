@@ -1,0 +1,277 @@
+'use strict'
+const stage=$('#stage'),modal=$('#modal'),sound=$('#sound'),parents=$('#parents')
+const enc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const btn=(id,label,cls='plain',extra='')=>`<button type="button" class="${cls}" data-go="${id}" ${extra}>${label}</button>`
+const title=s=>'<h2>'+s+'</h2>'
+const action=(text,extra='')=>'<button class="gold" type="submit" '+extra+'>'+text+'</button>'
+const input=(label,key,opt='')=>`<label>${label}<input name="${key}" ${opt}></label>`
+const pinField=()=>input('PIN genitore','pin','required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"')
+const nameRules='maxlength="32" autocomplete="off"'
+let data,me,voice=true,busy=false,msgTimer,voiceLine='',day,step,replay,errors,help,mode='menu',newAvatar,profileDraft,dragonName='',started=false
+function msg(t){const n=$('#notice');n.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>n.textContent='',4500)}
+function stop(){if(window.speechSynthesis)window.speechSynthesis.cancel()}
+function say(t,explicit=false){
+ stop();voiceLine=t
+ if(!voice&&!explicit)return
+ if(!window.speechSynthesis){if(explicit)msg('Voce non disponibile su questo browser.');return}
+ let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.88;u.pitch=1.05
+ const voices=speechSynthesis.getVoices(),italian=voices.find(v=>v.lang.startsWith('it')&&v.localService)||voices.find(v=>v.lang.startsWith('it'))
+ if(italian)u.voice=italian
+ u.onerror=e=>{if(explicit&&!['canceled','interrupted'].includes(e.error))msg('Voce italiana non disponibile sul dispositivo.')}
+ speechSynthesis.speak(u)
+}
+function soundIcon(){sound.innerHTML=icon(voice?'sound':'mute');sound.setAttribute('aria-label',voice?'Disattiva voce':'Attiva voce')}
+soundIcon();sound.onclick=()=>{voice=!voice;soundIcon();if(voice)say(voiceLine||'Voce attiva.',true);else stop()}
+parents.innerHTML=icon('parent')+'<span>Genitori</span>'
+parents.onclick=()=>{if(!busy&&data)data.family?gate():auth('login')}
+$('#home').onclick=()=>{if(data&&!busy){if(modal.open)modal.close();home()}}
+function show(html,cls=''){
+ stop();voiceLine='';stage.className=cls;stage.innerHTML=html;scrollTo(0,0)
+}
+function dialog(html){
+ stop();modal.innerHTML=btn('close',icon('close'),'close','aria-label="Chiudi"')+html+'<p class="error" role="alert"></p>'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function error(t){if(modal.open&&modal.querySelector('.error'))modal.querySelector('.error').textContent=t;else msg(t)}
+async function call(op,body={}){
+ if(busy)return false
+ busy=true;document.body.setAttribute('aria-busy','true')
+ try{
+  const r=await fetch('api.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Kids':'1'},body:JSON.stringify({op,token:data?.token,id:me?.id,version:me?.version,...body}),signal:AbortSignal.timeout?AbortSignal.timeout(18000):undefined})
+  const v=await r.json()
+  if(!r.ok||v.error){
+   if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
+   throw Error(v.error||'Riprova tra poco.')
+  }
+  data=v;me=data.profiles.find(p=>p.id===me?.id);return true
+ }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
+ finally{busy=false;document.body.removeAttribute('aria-busy')}
+}
+const score=p=>awards.slice(0,p.state.day).reduce((a,b)=>a+b,0)
+function route(done=0){
+ return '<nav aria-label="Le sette missioni">'+many(7,i=>btn('day:'+i,(i<done?seals[i]:i+1)+(i<done?'<small>'+icon('tick')+'</small>':i>done||i===done&&me?.locked?'<small>'+icon('lock')+'</small>':''),'day '+(i<done?'won':i===done?'here':''),'aria-label="Giorno '+(i+1)+' · '+week[i][0]+'"'))+'</nav>'
+}
+function home(){
+ mode='menu'
+ if(!data.family){
+ show(`<div class="splash"><div class="headline"><div class="ribbon">${icon('star')} AVVENTURA 01 ${icon('star')}</div>
+ <h1>Il segreto dei <strong>Sette Sigilli</strong></h1></div>
+ <div class="hero">${dragon}</div>
+ <div class="launch">${btn('register',icon('play')+' Inizia','gold start')}${btn('login','Ho già un account','login')}</div></div>
+ <div class="path">${route()}<div class="legend">7 giorni · 7 missioni</div></div>`,'landing');return
+ }
+ if(!me)return picker()
+ const d=me.state.day,which=Math.min(d,6)
+ show(`<div class="panel map"><div class="strip">${btn('switch','Cambia profilo')}<b>${score(me)} XP</b></div>
+ <div class="pair">${toy(me.avatar)}${dragon}</div>
+ <div class="kicker">${enc(me.first)} · ${elements[me.avatar.element]}${me.trial?' · Prova':''}</div>
+ ${title(d===7?'Custode del Drago':week[which][0])}
+ <p>${d===7?'Hai raccolto i sette sigilli!':('Giorno '+(d+1)+' di 7 · '+(me.locked?'Disponibile domani':(me.state.step?'Prova '+(me.state.step+1)+' di '+week[d][4].length:(d===6?'40–60 minuti':'20–30 minuti'))))}</p>
+ ${route(d)}
+ ${btn(d===7?'book':me.locked?'day:'+ (d-1):'day:'+d,icon('play')+(d===7?'I miei tesori':me.locked?'Rigioca la missione':me.state.step?'Continua':'Gioca'),'gold')}
+ <div class="row">${btn('edit','Il mio ninja')}${btn('book','I miei tesori')}</div></div>`)
+}
+function auth(op){
+ const reg=op==='register'
+ dialog(title(reg?'Crea un account':'Accedi')+`<p>${reg?'Un adulto crea l’account di famiglia. Poi potrai costruire il tuo ninja!':'Entra con l’email del genitore.'}</p>
+ <form data-form="${op}">${input('Email del genitore','email','required type="email" autocomplete="username" maxlength="254"')}${input('Password'+(reg?' · almeno 10 caratteri':''),'pass','required minlength="10" maxlength="72" type="password" autocomplete="'+(reg?'new':'current')+'-password"')}
+ ${reg?pinField()+'<label class="check"><input type="checkbox" required name="adult"> Sono il genitore o tutore e autorizzo la creazione dei profili.</label>':''}
+ ${action(reg?'Crea account':'Accedi')}</form>
+ ${btn(reg?'login':'register',reg?'Ho già un account':'Crea un account')}
+ <details><summary>Dati e accesso</summary><p>Versione di prova. Usa dati di fantasia per il test. L’email serve per accedere. Non vengono inviate email di recupero. Conserva password e PIN.</p><p>Account, avatar e progressi sono salvati sul server per riprendere il gioco. Nessuna foto. La lettura vocale usa la sintesi del dispositivo. Per eliminare i dati apri Genitori e scegli Elimina account.</p></details>`)
+}
+function picker(){
+ me=null
+ show('<div class="panel">'+title(data.profiles.length?'Chi gioca?':'Il tuo primo ninja')+
+ '<div class="profiles">'+data.profiles.map(p=>btn('pick:'+p.id,toy(p.avatar)+'<b>'+enc(p.first)+'</b>','choice')).join('')+'</div>'+
+ (!data.profiles.length?'<p>Crea un profilo per iniziare la prima avventura.</p>':'')+btn('add','+ Nuovo profilo',data.profiles.length?'plain':'gold')+btn('logout','Esci')+'</div>')
+}
+function add(){
+ dialog(title('Nuovo profilo')+'<p>Puoi usare anche un nome di fantasia.</p><form data-form="add">'+input('Nome del bambino','first','required '+nameRules)+input('Cognome · facoltativo','surname',nameRules)+pinField()+'<label class="check"><input name="trial" type="checkbox"> Modalità prova. Gioca i sette giorni di seguito, senza attese.</label>'+action('Crea il personaggio')+'</form>')
+}
+function gate(){
+ dialog(title('Area genitori')+'<form data-form="gate">'+pinField()+action('Entra')+'</form>'+btn('logout','Esci dall’account'))
+}
+function dashboard(){
+ dialog(title('Area genitori')+'<p>Un giorno alla volta. In modalità prova il giorno seguente si apre appena finita la missione.</p>'+data.profiles.map(p=>`<section class="summary"><h3>${enc(p.first)} · ${score(p)} XP</h3><div>${p.state.day}/7 missioni · ${p.trial?'Prova':'Calendario giornaliero'}</div>
+ ${Object.entries(p.state.skills).map(([k,v])=>'<p><b>'+k+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
+ ${btn('kit:'+p.id,'Stampa il tuo ninja','gold')}${btn('trial:'+p.id,p.trial?'Attiva calendario giornaliero':'Attiva modalità prova')}</section>`).join('')+btn('add','Nuovo profilo')+btn('logout','Esci')+btn('delete','Elimina account','danger'))
+}
+const options={
+ skin:['Pelle',skins],hair:['Capelli',['Senza','Ciuffo','Lunghi','Ricci','A punta','Chignon']],color:['Colore dei capelli',hairs],eyes:['Occhi',['Vivaci','Felici','Grandi','Occhiolino']],mouth:['Sorriso',['Dolce','Denti','Serio','Furbo']],glasses:['Occhiali',['No','Sì']],suit:['Divisa',suits],mask:['Maschera',['Viso libero','Sciarpa','Cappuccio']],element:['Elemento',elements]}
+let tab=0
+function editor(fresh){
+ if(fresh){tab=0;newAvatar=me?{...me.avatar}:{skin:2,hair:1,color:1,eyes:0,mouth:0,glasses:0,suit:0,mask:0,element:0}}
+ const keys=[['skin','eyes','mouth','glasses'],['hair','color'],['element','suit','mask']][tab]
+ show(`<div class="panel editor">${title('Crea il tuo ninja')}<div class="atelier"><div class="figure">${toy(newAvatar)}<b>${enc(me?.first||profileDraft.first)}</b></div>
+ <div class="controls"><div class="tabs">${['Viso','Capelli','Ninja'].map((v,i)=>btn('tab:'+i,v,tab===i?'sel':'')).join('')}</div>
+ ${keys.map(k=>'<div class="group">'+options[k][0]+'<div>'+options[k][1].map((v,i)=>{
+ let color=v.startsWith('#');return btn('opt:'+k+':'+i,color?(newAvatar[k]===i?icon('tick'):''):v,(newAvatar[k]===i?'sel ':'')+(color?'color':''),'aria-pressed="'+(newAvatar[k]===i)+'" '+(color?'style="background:'+v+'" aria-label="'+options[k][0]+' '+(i+1)+'"':''))
+ }).join('')+'</div></div>').join('')}</div></div>
+ ${btn(tab===2?'saveToy':'tab:'+(tab+1),tab===2?'Salva il ninja':'Continua','gold')}${btn('cancelToy','Annulla')}</div>`)
+}
+function book(){
+ dialog(title('I miei tesori')+'<b>'+score(me)+' XP · '+me.state.day+'/7 sigilli</b>'+
+ (me.state.dragon?'<p>Il mio drago · '+enc(me.state.dragon)+'</p>':'')+
+ (me.state.day?'<p>Tocca lo stato di una costruzione per cambiarlo.</p>':'<p>Completa la prima missione per conquistare il tuo primo sigillo.</p>')+
+ me.state.inventory.map((v,i)=>`<section class="summary"><h3>${seals[i]} · ${week[i][1]}</h3><div>${week[i][2]} · ${week[i][3]}</div>${btn('item:'+i,['Disponibile','Modificata','Smontata'][v],'chip')}</section>`).join(''))
+}
+
+function startDay(i){
+ if(!me)return dialog(title('Giorno '+(i+1))+'<p>'+week[i][0]+'</p>'+art(['gate','bridge','cave','tower','dragon','gate','star'][i])+'<p>Costruisci con i tuoi mattoncini e conquista un sigillo al giorno.</p>'+btn('register','Inizia','gold')+btn('login','Accedi'))
+ const s=me.state
+ if(i>s.day||i===s.day&&me.locked){
+  let t=i===s.day?'Si apre domani. Intanto puoi rigiocare le missioni completate.':'Prima completa le missioni precedenti.'
+  dialog(title('Giorno '+(i+1))+'<p>'+week[i][0]+'</p>'+art('key')+'<p>'+t+'</p>'+btn('close','Va bene','gold'));say(t);return
+ }
+ day=i;replay=i<s.day;step=replay?0:s.step;dragonName=me.state.dragon;mission()
+}
+const expand=t=>t.replaceAll('{nome}',me.first).replaceAll('{drago}',dragonName||'Il drago').replaceAll('{elemento}',elements[me.avatar.element]).replaceAll('{potere}',powers[me.avatar.element])
+let used=[],formed='',hidden=false,solved=false
+const current=()=>week[day][4][step]
+function mission(){
+ mode='mission';errors=0;help=false;used=[];formed='';hidden=false;solved=false
+ const q=current(),n=week[day][4].length
+ let text=expand(q.text),read=q.title+'. '+text
+ if(q.art&&/[0-9]/.test(q.art))read+=' '+q.art.replaceAll('−',' meno ').replaceAll('+',' più ').replaceAll('?',' quale numero?')
+ if(q.options&&typeof q.options[0]==='string')read+=' '+q.options.map(x=>({'△':'triangolo','□':'quadrato','○':'cerchio'}[x]||x)).join(', ')+'.'
+ if(q.memory)read+=' '+[...q.goal].map(k=>chips[k][1]).join(', ')
+ show(`<div class="panel quest"><div class="strip">${btn('menu','Pausa')}<b>${replay?'Ripasso':'Giorno '+(day+1)} · ${step+1}/${n}</b>${btn('listen',icon('sound'),'listen','aria-label="Riascolta"')}</div>
+ <progress max="${n}" value="${step+1}"></progress>
+ <div class="kicker">${week[day][0]}</div>${title(q.title)}
+ ${art(q.art)}<p class="task">${enc(text)}</p>
+ <div id="play"></div><div id="feedback" role="status"></div>
+ <div class="bottom">${step?btn('review','Rileggi prima'):''}${q.hint?btn('hint',icon('help')+' Aiuto'):''}</div></div>`,'inGame')
+ instruction=read;renderPlay();say(read)
+}
+function renderPlay(){
+ let q=current(),body=''
+ if(solved)body=btn('next',icon('tick')+' Continua','gold')
+ else if(q.options)body='<div class="answers">'+q.options.map((x,i)=>btn('answer:'+i,x,'choice')).join('')+'</div>'
+ else if(q.goal){
+  const block=(k)=>'<span class="dot" style="background:'+chips[k][0]+'" aria-label="'+chips[k][1]+'"></span>'
+  const slots=q.parts.map((_,i)=>{let k=q.parts[used[i]];return '<span class="slot">'+(q.memory?(hidden?(k?block(k):''):block(q.goal[i])):k||'')+'</span>'}).join('')
+  body='<div class="slots">'+slots+'</div>'
+  if(q.memory&&!hidden)body+=btn('hide','Nascondi i colori','gold')
+  else body+='<div class="answers tiles">'+q.parts.map((x,i)=>btn('piece:'+i,q.memory?block(x):x,'choice',used.includes(i)?'disabled':'')).join('')+'</div>'
+ }else if(q.naming){
+  body='<form data-form="dragon">'+input('Nome del drago','dragon','required '+nameRules+' value="'+enc(dragonName)+'"')+'<div>'+['Rubino','Lampo','Nuvola'].map(t=>btn('name:'+t,t,'chip')).join('')+'</div>'+action('Ho scelto!')+'</form>'
+ }else body=btn('next',(q.button==='Ho fatto!'?icon('tick'):'')+q.button,'gold')
+ $('#play').innerHTML=body
+}
+function feedback(t,good=false){let n=$('#feedback');n.textContent=t;n.className=good?'good':'';say(t)}
+function correct(){
+ solved=true;renderPlay();feedback(current().memory?'Perfetto! Hai ricordato i colori.':current().goal?'Ben fatto! '+current().goal+'.':'Risposta giusta!',true)
+}
+function retry(){errors++;feedback(errors>=2?current().hint:'Quasi! Prova ancora.');if(errors>=2)help=true}
+async function advance(){
+ const q=current()
+ if(!replay&&!await call('step',{day,step,subject:q.subject,help,errors,dragon:dragonName}))return
+ step++
+ if(step<week[day][4].length)return mission()
+ mode='award'
+ const ending=day===6?'Hai conquistato il titolo di Custode del Drago!':'Sigillo '+seals[day]+' conquistato!'
+ show(`<div class="panel reward"><div class="kicker">Giorno ${day+1} completato</div>${title(week[day][3])}
+ <div class="pair">${toy(me.avatar)}<div class="seal">${seals[day]}</div></div>
+ <h3>${day===6?'INSIEME':'Sigillo '+seals[day]} · ${replay?'Ripasso completato':'+'+awards[day]+' XP'}</h3>
+ <p>${week[day][1]} · ${week[day][2]}</p>
+ <p>${day===6?'Il portale è aperto. Conserva le tue costruzioni!':(replay?'Puoi tornare alla mappa.':(me.locked?'Domani':'Prossima missione')+' · '+week[day+1][0])}</p>
+ ${btn('menu','Torna alla mappa','gold')}${btn('book','I miei tesori')}</div>`)
+ say(ending+' '+week[day][3]+'. '+(replay?'':awards[day]+' punti esperienza.'))
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-go]');if(!b||busy)return
+ const [op,key,val]=b.dataset.go.split(':'),i=Number(key)
+ switch(op){
+ case 'reload':return location.reload()
+ case 'close':return modal.close()
+ case 'register':case 'login':return auth(op)
+ case 'logout':if(await call('logout')){modal.close();home()}return
+ case 'switch':return picker()
+ case 'pick':me=data.profiles.find(p=>p.id===i);return home()
+ case 'menu':return home()
+ case 'day':return startDay(i)
+ case 'add':return add()
+ case 'book':return book()
+ case 'item':if(await call('item',{item:i}))book();return
+ case 'edit':return editor(true)
+ case 'cancelToy':profileDraft=null;return home()
+ case 'opt':newAvatar[key]=+val;return editor()
+ case 'tab':tab=i;return editor()
+ case 'saveToy':{
+  const adding=!me
+  if(await call(adding?'add':'avatar',{...profileDraft,avatar:newAvatar})){
+   if(adding)me=data.profiles.at(-1)
+   profileDraft=null;home();say('Ciao '+me.first+'. Il tuo ninja è pronto!')
+  }return}
+ case 'trial':{
+  const p=data.profiles.find(p=>p.id===i)
+  dialog(title(p.trial?'Calendario giornaliero':'Modalità prova')+'<p>'+enc(p.first)+' · I progressi vengono conservati.</p><form data-form="trial" data-id="'+i+'">'+pinField()+action('Conferma')+'</form>');return}
+ case 'delete':return dialog(title('Elimina account')+'<p>Tutti i profili, i personaggi e i progressi della famiglia saranno cancellati definitivamente.</p><form data-form="delete">'+input('Password','pass','type="password" required')+pinField()+action('Elimina definitivamente')+'</form>'+btn('close','Annulla'))
+ case 'listen':{if(!voice){voice=true;soundIcon()}
+  say(instruction,true);return}
+ case 'hint':help=true;if(current().memory){hidden=false;used=[];formed='';renderPlay()}return feedback(current().hint)
+ case 'review':{
+  let q=week[day][4][step-1];dialog(title(q.title)+art(q.art)+'<p>'+enc(expand(q.text))+'</p>'+btn('close','Torna alla prova','gold'));say(expand(q.text));return}
+ case 'next':return advance()
+ case 'hide':hidden=true;renderPlay();return feedback('Rifai la fila. Poi tocca i colori in ordine.')
+ case 'name':$('[name=dragon]').value=key;say(key);return
+ case 'answer':return current().options[i]===current().answer?correct():retry()
+ case 'piece':{
+  const q=current(),v=q.parts[i];if(used.includes(i))return
+  if(!q.goal.startsWith(formed+v))return retry()
+  used.push(i);formed+=v
+  if(formed===q.goal)return correct()
+  renderPlay();return feedback(q.memory?chips[v][1]:v)
+ }
+ case 'kit':return kit(data.profiles.find(p=>p.id===i))
+ case 'print':return window.print()
+ }
+})
+document.addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return
+ const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
+ if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}
+ if(op==='add'){
+  if(!v.first.trim())return error('Scegli un nome.')
+  if(!await call('parent',{pin:v.pin}))return
+  profileDraft=v;me=null;modal.close();editor(true);return
+ }
+ if(op==='gate'){if(await call('parent',v))dashboard();return}
+ if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){home();dashboard()}return}
+ if(await call(op,v)){modal.close();if(data.profiles.length===1)me=data.profiles[0];home();if(op==='register')add()}
+})
+let instruction=''
+async function boot(){
+ if(await call('open')){if(data.profiles.length===1)me=data.profiles[0];home()}
+ else show('<div class="panel">'+title('Connessione non disponibile')+btn('reload','Riprova','gold')+'</div>')
+}
+boot()
+
+function kit(p){
+ const dims=[['Viso',10,7],['Busto',13,11],['Gamba',5,9]]
+ dialog(title('Stampa il tuo ninja')+'<p>Misura le superfici della tua figura neutra. Regola larghezza e altezza in millimetri. I valori iniziali sono indicativi.</p><div class="measures">'+dims.map(([k,w,h],i)=>'<b>'+k+'</b>'+input('Larghezza','w'+i,'type="number" step="0.1" min="2" max="22" value="'+w+'"')+input('Altezza','h'+i,'type="number" min="2" max="22" step="0.1" value="'+h+'"')).join('')+'</div><p>Prova su carta normale. Imposta A4 e scala 100%, senza adattare al foglio. Controlla che la linea stampata misuri 5 cm.</p>'+btn('print','Stampa A4','gold')+btn('close','Chiudi'))
+ const paper=document.createElement('article');paper.id='printKit';document.body.append(paper)
+ function draw(){
+  let fields=[...modal.querySelectorAll('input')];modal.querySelector('[data-go=print]').disabled=fields.some(f=>!f.value||!f.checkValidity())
+  const [fw,fh,bw,bh,lw,lh]=fields.map(f=>Math.min(22,Math.max(2,+f.value||2)))
+  const a=p.avatar,t=suits[a.suit],e=colors[a.element]
+  function sticker(w,h,view,art){return `<svg width="${w}mm" height="${h}mm" viewBox="${view}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${art}</svg>`}
+  function face(mask){
+    const body=toy({...a,mask}).split('<g stroke="#281835"')[1].split('</svg>')[0]
+    return sticker(fw,fh,'32 31 76 69','<rect x="32" y="31" width="76" height="69" fill="'+skins[a.skin]+'"/><g stroke="#281835"'+body+'<rect x="33" y="32" width="74" height="67" rx="5" stroke="#382536" fill="none" stroke-width="1"/>')
+  }
+  function torso(back){return sticker(bw,bh,'0 0 130 110',`<path fill="${t}" stroke="#241839" stroke-width="2" d="M17 1H113L129 109H1Z"/><path fill="#281839" opacity=".7" d="M23 1L65 52L107 1H90L65 28L40 1Z"/><path stroke="#ffd464" stroke-width="5" fill="none" d="M28 0L65 45M100 0L30 88"/><path fill="#241839" d="M6 80H124L127 101H3Z"/><path fill="${e}" stroke="#ffe884" stroke-width="4" d="M65 72l18 18-18 18-18-18Z"/>${back?'<circle cx="65" cy="45" r="31" fill="#231733"/><path fill="'+e+'" d="M65 19L72 37L91 45L72 52L65 71L58 52L39 45L58 37Z"/>':''}`)}
+  const leg=sticker(lw,lh,'0 0 50 90',`<rect x="1" y="1" width="48" height="88" fill="${t}" stroke="#241839" stroke-width="2"/><path fill="#271c39" d="M0 54H50V90H0Z"/><path stroke="${e}" stroke-width="6" d="M0 63H50M0 74H50"/>`)
+  paper.innerHTML=`<div class="kitTop"><div><b>NINJA CLUB · I SETTE SIGILLI</b><h1>${enc(p.first)}</h1>Ninja del ${elements[a.element]}</div>${toy(a)}</div>
+  <h3>Adesivi per la tua figura</h3><div class="parts"><div>Viso</div><div>Maschera</div><div>Busto</div><div>Schiena</div><div>Gambe</div></div>
+  ${many(3,()=>'<div class="parts">'+[face(0),face(a.mask||1),torso(false),torso(true),leg+leg].map(v=>'<div>'+v+'</div>').join('')+'</div>')}
+  <div class="ruler"></div><b>50 mm</b><p>Per un adulto · Stampa su A4 al 100%, senza intestazioni. Misura la linea di 50 mm. Prova gli adesivi su carta comune e regola le misure se necessario.</p>
+  <p>Ritaglia lungo i bordi. Scegli un volto, applica il busto e la schiena, poi una striscia su ogni gamba. Lascia liberi gli snodi. Usa carta adesiva rimovibile.</p>
+  <h3>I tuoi sette sigilli</h3><div class="badges">${[...seals].map(x=>'<b>'+x+'</b>').join('')}</div>`
+ }
+ modal.querySelector('.measures').oninput=draw;draw()
+ modal.addEventListener('close',()=>paper.remove(),{once:true})
+}
+
