@@ -52,6 +52,165 @@ function savedGames($row){
     if(!isset($s['games']))$s=['worlds'=>['ninja'],'games'=>['ninja'=>$s]];
     return $s;
 }
+function birthDate(){
+    $date=field('birth_date');
+    if($date==='')return null;
+    if(!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$date,$m)
+        || !checkdate((int)$m[2],(int)$m[3],(int)$m[1]) || $date>date('Y-m-d'))
+        fail('Controlla la data di nascita.');
+    return $date;
+}
+
+// The original save remains playable. Its relational history is written in
+// the same transaction, including games hidden by the parent.
+function syncHistory($childId,$saved,$changed=null){
+    $keys=array_unique(array_merge($saved['worlds'],array_keys($saved['games'])));
+    if($changed!==null)$keys=[$changed];
+    else query('UPDATE child_adventures SET active=0 WHERE child_id=? AND active=1',[$childId]);
+    foreach($keys as $key){
+        $game=$saved['games'][$key]??emptyProgress();
+        $day=$game['day'];
+        if(!is_int($day)||$day<0||$day>7)throw new RuntimeException('Invalid progress');
+        $active=(int)in_array($key,$saved['worlds'],true);
+        query('INSERT INTO child_adventures(child_id,adventure_id,active,completed_days,step,last_played)
+               VALUES(?,?,?,?,?,?) ON CONFLICT(child_id,adventure_id) DO UPDATE SET
+               active=excluded.active,completed_days=excluded.completed_days,
+               step=excluded.step,last_played=excluded.last_played',
+               [$childId,$key,$active,$day,$game['step'],$game['last']?:null]);
+        for($i=0;$i<$day;$i++){
+            // Legacy saves know only the most recent date. Leave earlier dates unknown.
+            $date=$i===$day-1?($game['last']?:null):null;
+            query('INSERT INTO child_progress(child_id,adventure_id,day,completed_on)
+                   VALUES(?,?,?,?) ON CONFLICT(child_id,adventure_id,day) DO NOTHING',
+                   [$childId,$key,$i+1,$date]);
+            query('INSERT INTO builds(child_id,adventure_id,day,status) VALUES(?,?,?,?)
+                   ON CONFLICT(child_id,adventure_id,day) DO UPDATE SET status=excluded.status
+                   WHERE status<>excluded.status',[$childId,$key,$i+1,$game['inventory'][$i]??0]);
+        }
+        if($day===7)query('INSERT INTO child_achievements(child_id,achievement_id,earned_on)
+            VALUES(?,?,?) ON CONFLICT(child_id,achievement_id) DO NOTHING',[$childId,$key,$game['last']?:null]);
+    }
+}
+function initBuildLand(){
+    global $db;
+    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=2)return;
+    $db->exec('BEGIN IMMEDIATE');
+    try{
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()===0){
+            $db->exec('
+          CREATE TABLE IF NOT EXISTS parents(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass TEXT NOT NULL, pin TEXT NOT NULL, created INTEGER NOT NULL);
+          CREATE TABLE IF NOT EXISTS children(id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER NOT NULL REFERENCES parents(id) ON DELETE CASCADE, first TEXT NOT NULL, surname TEXT NOT NULL, avatar TEXT NOT NULL, trial INTEGER DEFAULT 0, version INTEGER DEFAULT 0, state TEXT NOT NULL);
+          CREATE INDEX IF NOT EXISTS family_idx ON children(parent);
+          CREATE TABLE IF NOT EXISTS limits(id TEXT PRIMARY KEY, n INTEGER, expires INTEGER);
+          PRAGMA user_version=1;');
+        }
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()===1){
+            $db->exec(<<<'SQL'
+ALTER TABLE parents ADD COLUMN first TEXT;
+ALTER TABLE parents ADD COLUMN surname TEXT;
+ALTER TABLE children ADD COLUMN birth_date TEXT;
+CREATE TABLE passports(
+    child_id INTEGER PRIMARY KEY REFERENCES children(id) ON DELETE CASCADE,
+    code TEXT NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(12)))),
+    issued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    level INTEGER NOT NULL DEFAULT 1 CHECK(level>0)
+);
+CREATE TRIGGER issue_passport AFTER INSERT ON children BEGIN
+    INSERT INTO passports(child_id) VALUES(NEW.id);
+END;
+INSERT INTO passports(child_id) SELECT id FROM children;
+CREATE TABLE worlds(id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL);
+CREATE TABLE adventures(
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL REFERENCES worlds(id),
+    title TEXT NOT NULL
+);
+CREATE TABLE missions(
+    adventure_id TEXT NOT NULL REFERENCES adventures(id),
+    day INTEGER NOT NULL CHECK(day>0),
+    title TEXT NOT NULL, build_name TEXT NOT NULL,
+    xp INTEGER NOT NULL CHECK(xp>=0),
+    PRIMARY KEY(adventure_id,day)
+);
+CREATE TABLE achievements(
+    id TEXT PRIMARY KEY NOT NULL, adventure_id TEXT NOT NULL REFERENCES adventures(id),
+    name TEXT NOT NULL
+);
+CREATE TABLE child_adventures(
+    child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    adventure_id TEXT NOT NULL REFERENCES adventures(id),
+    active INTEGER NOT NULL CHECK(active IN (0,1)),
+    completed_days INTEGER NOT NULL CHECK(completed_days>=0),
+    step INTEGER NOT NULL CHECK(step>=0), last_played TEXT,
+    PRIMARY KEY(child_id,adventure_id)
+);
+CREATE TABLE child_progress(
+    child_id INTEGER NOT NULL, adventure_id TEXT NOT NULL, day INTEGER NOT NULL,
+    completed_on TEXT, confirmed_at TEXT,
+    PRIMARY KEY(child_id,adventure_id,day),
+    FOREIGN KEY(child_id,adventure_id) REFERENCES child_adventures(child_id,adventure_id) ON DELETE CASCADE,
+    FOREIGN KEY(adventure_id,day) REFERENCES missions(adventure_id,day)
+);
+CREATE TABLE builds(
+    child_id INTEGER NOT NULL, adventure_id TEXT NOT NULL, day INTEGER NOT NULL,
+    status INTEGER NOT NULL CHECK(status IN (0,1,2)),
+    PRIMARY KEY(child_id,adventure_id,day),
+    FOREIGN KEY(child_id,adventure_id,day) REFERENCES child_progress(child_id,adventure_id,day) ON DELETE CASCADE
+);
+CREATE TABLE child_achievements(
+    child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    achievement_id TEXT NOT NULL REFERENCES achievements(id), earned_on TEXT,
+    PRIMARY KEY(child_id,achievement_id)
+);
+CREATE VIEW passport_summary AS
+    SELECT p.child_id,p.code,p.level,
+    (SELECT coalesce(sum(m.xp),0) FROM child_progress g JOIN missions m USING(adventure_id,day)
+       WHERE g.child_id=p.child_id) AS xp,
+    (SELECT count(*) FROM child_progress g WHERE g.child_id=p.child_id) AS completed,
+    (SELECT count(*) FROM child_achievements a WHERE a.child_id=p.child_id) AS medals
+    FROM passports p;
+SQL
+            );
+            $titles=[
+                'ninja'=>['Ninja Club','Salva il drago dei sette sigilli','Custode del Drago'],
+                'space'=>['Posta stellare','Riaccendi le stelle con Ada','Pilota delle stelle'],
+                'reef'=>['Baia delle sirene','Ritrova le note perdute di Nila','Voce dell’oceano'],
+                'dino'=>['Valle dei dinosauri','Aiuta Pip a ritrovare il branco','Custode della valle'],
+                'magic'=>['Regno degli unicorni','Riporta i colori nel regno di Luna','Custode dei colori']
+            ];
+            $awards=[100,120,130,140,150,160,200];
+            foreach(WORLDS as $key){
+                [$name,$title,$medal]=$titles[$key];
+                $chapters=week($key)['chapters'];
+                if(count($chapters)!==count($awards))throw new RuntimeException('Incomplete adventure');
+                query('INSERT INTO worlds VALUES(?,?)',[$key,$name]);
+                query('INSERT INTO adventures VALUES(?,?,?)',[$key,$key,$title]);
+                query('INSERT INTO achievements VALUES(?,?,?)',[$key,$key,$medal]);
+                foreach($chapters as $i=>$c)
+                    query('INSERT INTO missions VALUES(?,?,?,?,?)',[$key,$i+1,$c[0],$c[1],$awards[$i]]);
+            }
+            foreach(query('SELECT id,state FROM children') as $row)syncHistory($row['id'],savedGames($row));
+            if($db->query('PRAGMA foreign_key_check')->fetch())throw new RuntimeException('Invalid references');
+            $db->exec('PRAGMA user_version=2');
+        }
+        $db->exec('COMMIT');
+    }catch(Throwable $e){
+        $db->exec('ROLLBACK');
+        throw $e;
+    }
+}
+function saveProfile($id,$version,$avatar,$saved,$changed=null){
+    global $pid,$db;
+    $db->beginTransaction();
+    $q=query('UPDATE children SET avatar=?,state=?,version=version+1 WHERE parent=? AND id=? AND version=?',
+             [$avatar,json_encode($saved,JSON_THROW_ON_ERROR),$pid,$id,$version]);
+    if(!$q->rowCount()){
+        $db->rollBack();
+        fail('Ricarica il profilo per allineare i progressi.',409);
+    }
+    if($changed!==false)syncHistory($id,$saved,$changed);
+    $db->commit();
+}
 function progress($state,$world){
     $d=$state['day'];
     $locked=$d>0 && $d<7 && !$state['step'] && $state['last']>=date('Y-m-d');
@@ -66,7 +225,8 @@ function profile($row){
     $saved=savedGames($row);
     $games=[];
     foreach($saved['worlds'] as $key)$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
-    return ['id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
+    $passport=query('SELECT code,level,xp,completed,medals FROM passport_summary WHERE child_id=?',[$row['id']])->fetch();
+    return ['passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
         'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
 }
 function result($parentView=false){
@@ -120,17 +280,12 @@ try{
     umask(0077);
     $db=new PDO('sqlite:'.$dir.'/Kids.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_TIMEOUT=>5]);
     $db->exec('PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON; PRAGMA busy_timeout=5000;');
-    if(!$db->query('PRAGMA user_version')->fetchColumn()){
-        $db->exec('BEGIN IMMEDIATE;
-          CREATE TABLE IF NOT EXISTS parents(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass TEXT NOT NULL, pin TEXT NOT NULL, created INTEGER NOT NULL);
-          CREATE TABLE IF NOT EXISTS children(id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER NOT NULL REFERENCES parents(id) ON DELETE CASCADE, first TEXT NOT NULL, surname TEXT NOT NULL, avatar TEXT NOT NULL, trial INTEGER DEFAULT 0, version INTEGER DEFAULT 0, state TEXT NOT NULL);
-          CREATE INDEX IF NOT EXISTS family_idx ON children(parent);
-          CREATE TABLE IF NOT EXISTS limits(id TEXT PRIMARY KEY, n INTEGER, expires INTEGER);
-          PRAGMA user_version=1; COMMIT;');
-    }
+    initBuildLand();
     if($_SERVER['REQUEST_METHOD']==='GET'){
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
-        respond(['ready'=>true,'worlds'=>count(WORLDS),'release'=>3]);
+        $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
+        if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
+        respond(['ready'=>true,'release'=>4,'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -156,7 +311,7 @@ try{
         if($op==='register'){
             if(!preg_match('/^[0-9]{4}$/D',field('pin'))||empty($input['adult']))fail('Conferma di essere un adulto e scegli un PIN di 4 cifre.');
             checkRate('new'.($_SERVER['REMOTE_ADDR']??''),10);
-            $q=query('INSERT OR IGNORE INTO parents(email,pass,pin,created) VALUES(?,?,?,?)',[$email,password_hash($pass,PASSWORD_DEFAULT),password_hash(field('pin'),PASSWORD_DEFAULT),time()]);
+            $q=query('INSERT OR IGNORE INTO parents(email,pass,pin,created,first,surname) VALUES(?,?,?,?,?,?)',[$email,password_hash($pass,PASSWORD_DEFAULT),password_hash(field('pin'),PASSWORD_DEFAULT),time(),label('first',false)?:null,label('surname',false)?:null]);
             if(!$q->rowCount())fail('Registrazione non disponibile. Se hai già un account, accedi.');
             family((int)$db->lastInsertId());
         }
@@ -175,10 +330,18 @@ try{
         family(0);
     }
     if($op==='add'){
-        if(query('SELECT count(*) FROM children WHERE parent=?',[$pid])->fetchColumn()>=10)fail('Puoi creare fino a 10 profili.');
         guard();
         $s=['worlds'=>selection(),'games'=>[]];
-        query('INSERT INTO children(parent,first,surname,avatar,state,trial) VALUES(?,?,?,?,?,?)',[$pid,label('first'),label('surname',false),avatar(),json_encode($s),!empty($input['trial'])?1:0]);
+        $values=[$pid,label('first'),label('surname',false),avatar(),json_encode($s),!empty($input['trial'])?1:0,birthDate(),$pid];
+        $db->beginTransaction();
+        $q=query('INSERT INTO children(parent,first,surname,avatar,state,trial,birth_date)
+                  SELECT ?,?,?,?,?,?,? WHERE (SELECT count(*) FROM children WHERE parent=?)<10',$values);
+        if(!$q->rowCount()){
+            $db->rollBack();
+            fail('Puoi creare fino a 10 profili.');
+        }
+        syncHistory((int)$db->lastInsertId(),$s);
+        $db->commit();
         result();
     }
     $id=(int)($input['id']??0);
@@ -194,8 +357,7 @@ try{
     if($op==='worlds'){
         guard();
         $saved['worlds']=selection();
-        $q=query('UPDATE children SET state=?,version=version+1 WHERE parent=? AND id=? AND version=?',[json_encode($saved),$pid,$id,$p['version']]);
-        if(!$q->rowCount())fail('Ricarica il profilo e riprova.',409);
+        saveProfile($id,$p['version'],$child['avatar'],$saved);
         foreach(WORLDS as $world)unset($_SESSION['trialTicket'][$id.'-'.$world],$_SESSION['playingTrial'][$id.'-'.$world]);
         result();
     }
@@ -240,8 +402,9 @@ try{
         }
     }else fail('Azione non prevista.');
     $saved['games'][$world]=$state;
-    $q=query('UPDATE children SET avatar=?,state=?,version=version+1 WHERE parent=? AND id=? AND version=?',[$a,json_encode($saved),$pid,$id,$p['version']]);
-    if(!$q->rowCount())fail('Ricarica il profilo per allineare i progressi.',409);
+    saveProfile($id,$p['version'],$a,$saved,$op==='avatar'?false:$world);
     result();
-}catch(Throwable $e){fail('Archivio momentaneamente non disponibile. Riprova tra poco.',503);}
+}catch(Throwable $e){
+    if(isset($db)&&$db->inTransaction())$db->rollBack();
+    fail('Archivio momentaneamente non disponibile. Riprova tra poco.',503);}
 
