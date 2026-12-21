@@ -214,3 +214,89 @@ body[data-world=reef] .sun{background:linear-gradient(150deg,#fff9,#fff1);box-sh
 }
 @media (max-height:680px) and (orientation:portrait){.hero{width:34svh}}
 
+
+/* Flexible tracks for portrait tablets, split screens and landscape. */
+@media screen {
+ #stage{grid-template-columns:minmax(0,1fr)}
+ .screen{padding-inline-start:max(3vw,env(safe-area-inset-left));padding-inline-end:max(3vw,env(safe-area-inset-right))}
+ .splash,.panel,.atelier>*,.door>div,.pick>div{min-width:0}
+ .door>div:last-child{overflow-wrap:anywhere}
+ dialog{max-height:min(90svh,calc(100dvh - 32px));overflow-y:auto}
+ .pick{min-height:64px}
+ .demoWorld span{overflow-wrap:anywhere}
+ #stage.landing{min-height:0}
+}
+@media screen and (min-width:600px) and (max-width:1366px){
+ header{padding-bottom:10px}
+ .portal{padding:clamp(16px,2.4vw,30px)}
+ .portal .plain,.strip .plain,.tabs button,.group button,.chip,.listen{min-height:46px}
+ .portal .row{gap:20px}
+ .sample{gap:clamp(5px,1.3vw,18px);padding-bottom:clamp(16px,3svh,40px)}
+ .demoWorld{max-width:18%;font-size:clamp(15px,1.95vw,18px)}
+ .demoWorld .emblem{width:clamp(62px,8.4svh,88px)}
+ dialog{max-width:min(550px,92vw);width:100%}
+ .pick b{font-size:22px}
+ .pick{font-size:16px}
+ .map,.quest{width:min(720px,100%)}
+ .task{max-width:575px;font-size:clamp(21px,2.4vw,25px)}
+ .editor{width:min(900px,100%)}
+ .editor .group>div{gap:9px}
+ .editor .group button.color{min-width:44px}
+ .editor .row{gap:12px}
+ .door b{font-size:clamp(21px,2.35vw,27px)}
+}
+@media screen and (min-width:600px) and (max-width:1100px) and (orientation:portrait){
+ #home{font-size:clamp(24px,3.55vw,34px)}
+ #parents span{display:inline}
+ #parents{width:auto;padding:0 16px}
+ .splash{display:flex;flex-direction:column;justify-content:center;width:100%;padding:0}
+ .headline{font-size:min(14.2vw,8.2svh);align-self:center;margin:0 0 .23em}
+ .ribbon{font-size:clamp(16px,1.9svh,23px);margin-bottom:1em}
+ .sun{left:50%;top:48%;width:min(69vw,40svh)}
+ .hero{width:min(72vw,39svh);margin:0}
+ .launch{gap:1.55svh;align-self:center;margin-top:.4svh}
+ .start{font-size:clamp(30px,3.4svh,43px)}
+ .login{font-size:19px}
+ .doors{gap:18px}
+ .door{width:calc(50% - 10px);border-radius:24px;padding:12px;flex-direction:column;text-align:center;align-items:center;justify-content:center}
+ .island{width:100%}
+ .island .toy{height:clamp(94px,12.7svh,168px)}
+ .island .emblem{max-width:37%;margin-left:-7%}
+ .beads{justify-content:center}
+ .door span{font-size:16px}
+ .door b{font-size:clamp(22px,2.95vw,29px)}
+ .portal h2{font-size:clamp(36px,5vw,46px)}
+}
+@media screen and (orientation:landscape) and (max-height:850px){
+ .hero{max-width:52svh}
+ .launch{gap:12px}
+ .portal{padding-block:10px}
+ .portal .kicker{margin:0}
+ .doors{gap:14px;margin:14px auto 10px}
+ .island .toy{height:clamp(78px,13svh,110px)}
+ .island .emblem{max-width:92px}
+ .door{padding-block:6px 10px}
+ .door b{font-size:clamp(20px,2.15vw,24px)}
+ .door span{font-size:14px}
+ .beads{margin-top:5px}
+ .beads i{height:9px;width:9px}
+ .editor{padding-block:12px}
+ .editor h2,.portal h2{font-size:34px;margin:0 auto 10px}
+}
+@media screen and (max-width:599px) and (orientation:portrait) and (max-height:660px){
+ .hero{width:min(63vw,29svh)}
+ .start{font-size:24px;min-height:50px}
+ .launch{gap:7px}
+ .headline{font-size:min(15.7vw,8svh)}
+ .demoWorld{gap:5px}
+ .sample{padding:3px 0 8px}
+}
+@media screen and (min-width:600px) and (max-width:1100px) and (orientation:portrait){
+ .portal{padding-block:14px}
+ .doors{margin-block:15px}
+ .island .toy{height:clamp(88px,11svh,145px)}
+ .door:last-child:nth-child(odd){width:100%;flex-direction:row;gap:12px;text-align:left;padding-block:6px}
+ .door:last-child:nth-child(odd) .island{width:33%;max-width:210px}
+ .door:last-child:nth-child(odd) .beads{justify-content:flex-start}
+ .door:last-child:nth-child(odd) .emblem{max-width:50%}
+}
