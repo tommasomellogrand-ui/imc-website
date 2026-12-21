@@ -68,9 +68,9 @@ function readProgress($raw){
     $records=[];
     foreach(WORLDS as $key=>$name){
         $active=in_array($key,$s['worlds'],true);
-        if(!$active&&!isset($s['games'][$key]))continue;
+        if(!$active&&!isset($s['games'][$key])&&!isset($s['timed'][$key]))continue;
         $g=$s['games'][$key]??[];
-        $records[$key]=['name'=>$name,'active'=>$active,'done'=>(int)($g['day']??0),
+        $records[$key]=['name'=>$name,'active'=>$active,'done'=>(int)($s['timed'][$key]['done']??$g['day']??0),
         'step'=>(int)($g['step']??0),'last'=>$g['last']??'','skills'=>$g['skills']??[]];
     }
     return $records;
@@ -89,6 +89,7 @@ function dashboard(){
         $stats['trial']=(int)sql('SELECT count(*) FROM children WHERE trial=1')->fetchColumn();
         $stats['missions']=(int)sql('SELECT count(*) FROM child_progress')->fetchColumn();
         if((int)$db->query('PRAGMA user_version')->fetchColumn()>=4){
+            $stats['missions']+=(int)sql("SELECT sum(json_extract(j.value,'$.done')) FROM children c,json_each(c.state,'$.timed') j")->fetchColumn();
             foreach(sql("SELECT j.value AS id,count(*) AS total FROM children c, json_each(c.state,'$.worlds') j GROUP BY j.value") as $entry){
                 if(isset(DOORS[$entry['id']]))$worlds[$entry['id']]=[(int)$entry['total'],0];
             }
@@ -255,7 +256,7 @@ try{
 <span class="pill"><?=$c['trial']?'Prova':'Giornaliero'?></span></div>
 <?php if(isset($c['level'])): ?><p>Passaporto · Livello <?=(int)$c['level']?> · <?=(int)$c['xp']?> XP · Medaglie <?=(int)$c['medals']?></p><?php endif ?>
 <?php foreach($c['games'] as $k=>$g): ?>
-<?php if(isset(DOORS[$k])): ?><div class="game sub"><b><?=esc($g['name'])?></b><span>Attivo</span></div><?php continue; endif ?>
+<?php if(isset(DOORS[$k])): ?><div class="game sub"><b><?=esc($g['name'])?></b><span><?=!$g['active']?'Nascosto · ':''?>Missioni a tempo · <?=$g['done']?>/10</span></div><?php continue; endif ?>
 <div class="game">
 <div class="sub"><b><?=esc($g['name'])?></b><b><?=$g['done']?>/7</b></div>
 <progress max="7" value="<?=$g['done']?>" aria-label="<?=esc($g['name'])?>"></progress>

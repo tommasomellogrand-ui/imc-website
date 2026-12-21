@@ -26,6 +26,7 @@ parents.innerHTML=icon('parent')+'<span>Genitori</span>'
 parents.onclick=()=>{if(!busy&&data)data.family?gate():auth('login')}
 $('#home').onclick=()=>{if(data&&!busy){if(modal.open)modal.close();hub()}}
 function show(html,cls=''){
+ clearTimed()
  stop();voiceLine='';document.body.dataset.screen=cls;stage.className=cls;stage.innerHTML=html;scrollTo(0,0)
 }
 function dialog(html){
@@ -138,7 +139,7 @@ async function dashboard(tab=parentTab){
  if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
  ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
- ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Gioco Libero · Storia · Multiplayer</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
+ ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Missioni a tempo · '+timedText(p,k)+'</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
  <div>${game.state.day}/7 missioni · ${score(game)} XP</div>
  ${privateBriefs[p.id+'-'+k]?btn('reveal:'+p.id+':'+k,'Cosa farà domani','primary'):''}
  ${Object.entries(game.state.skills).map(([key,v])=>'<p><b>'+enc(key)+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
@@ -208,6 +209,7 @@ function conceal(){
 window.addEventListener('pagehide',conceal)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){conceal();return}
+ if(mode==='timed'&&timedSession?.run)timedClock()
  if(!busy&&me?.locked&&mode==='menu'&&!modal.open)call('open').then(ok=>{if(ok&&mode==='menu'&&!modal.open)home()})
 })
 function passToParent(){
@@ -249,19 +251,172 @@ function hub(){
  profileDraft=null;draft=null
  home()
 }
-const doorPath=()=>location.pathname.match(/^\/kids\/buildland\/(ninjago|star-wars|harry-potter|friends|city)(?:\/(gioco-libero|storia|multiplayer))?\/?$/)
+const doorPath=()=>location.pathname.match(/^\/kids\/buildland\/(ninjago|star-wars|harry-potter|friends|city)(?:\/(gioco-libero|missioni-a-tempo|storia|multiplayer))?\/?$/)
 const doorURL=(world,section='')=>'/kids/buildland/'+world+'/'+(section?section+'/':'')
 const sections={
  'gioco-libero':['Gioco Libero','Costruite a modo vostro','blocks'],
+ 'missioni-a-tempo':['Missioni a tempo','10 missioni da 30 minuti','clock'],
  storia:['Storia','Scoprite le avventure','pages'],
  multiplayer:['Multiplayer','Giocate con gli amici','team']
 }
 const modeSymbol=k=>'<span class="modeMark '+k+'">'+icon(k)+'</span>'
+// The server determines what is unlocked and how much time is left.
+// Only the countdown display runs locally, including after the screen sleeps.
+let timedSession=null,timedTick=0
+const phaseLabels=['Progettate','Costruite','Mettete alla prova','Giocate e migliorate']
+const phaseMinutes=[5,15,5,5]
+const timedCount=(p,k)=>p.timed?.[k]?.done||0
+const timedText=(p,k)=>timedCount(p,k)+'/10'+(p.timed?.[k]?.inProgress?' · In corso':'')
+function clearTimed(){
+ clearInterval(timedTick)
+ timedSession=null
+}
+function timedSeconds(){
+ const {run,received}=timedSession
+ return run.paused?run.left:Math.max(0,run.left-Math.max(0,Math.floor((Date.now()-received)/1000)))
+}
+const timedClockValue=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+function timedPhase(left){
+ return left>1500?0:left>600?1:left>300?2:left>0?3:4
+}
+function showTwist(){
+ const box=$('#timedTwist')
+ if(!box||!timedSession)return
+ box.classList.add('revealed')
+ box.innerHTML='<b>Imprevisto!</b><p>'+enc(timedSession.twist)+'</p>'
+}
+async function requestTwist(ctx){
+ if(ctx.waiting||busy||document.hidden||Date.now()<(ctx.retryAt||0))return
+ ctx.waiting=true
+ ctx.retryAt=Date.now()+15000
+ const reply=await call('enter',{world:ctx.k,mode:'missioni-a-tempo'})
+ ctx.waiting=false
+ if(timedSession!==ctx)return
+ if(reply?.timedPlay?.twist){
+  ctx.twist=reply.timedPlay.twist
+  showTwist()
+  if(!modal.open)say('Imprevisto! '+ctx.twist)
+ }else if($('#timedTwist')){
+  $('#timedTwist').innerHTML='Ricollegatevi per scoprire l’imprevisto. '+btn('fp:retry','Riprova')
+ }
+}
+function timedClock(){
+ if(!timedSession?.run||!$('#timedTime'))return
+ const t=timedSeconds(),phase=timedPhase(t)
+ $('#timedTime').textContent=timedClockValue(t)
+ $('#timedProgress').value=timedSession.duration-t
+ if(t<=600&&!timedSession.twist)requestTwist(timedSession)
+ if(timedSession.phase===phase)return
+ timedSession.phase=phase
+ stage.querySelectorAll('.fpStep').forEach((el,i)=>{
+  el.classList.toggle('isNow',phase===i)
+  el.classList.toggle('isPast',i<phase)
+ })
+ $('#timedPhase').textContent=t?(timedSession.run.paused?'In pausa':phaseLabels[phase]):'Tempo completato'
+ if(!t){
+  clearInterval(timedTick)
+  $('#timedControl').innerHTML=btn('fp:confirm',icon('lock')+' Conferma con PIN','gold')
+  $('#timedTip').textContent='Mostra la costruzione all’adulto. Potete rifinirla prima di confermare.'
+ }
+}
+function timedPage(k,info,choose=0){
+ const {run,done,plans}=info
+ const n=run?.number||choose||Math.min(10,done+1)
+ const mission=plans[n-1]
+ const r=doors[k]
+ const isReplay=n<=done
+ const chosen=run?'Missione '+n+(isReplay?' · Ripetizione':''):isReplay?'Missione '+n+' · Completata':'Missione '+n+' di 10'
+ const list=many(10,i=>{
+  const num=i+1,finished=num<=done,locked=num>done+1
+  const label='Missione '+num+(finished?', completata':locked?', bloccata':'')+(plans[i]?', '+plans[i][0]:'')
+  return btn('fp:pick:'+num,'<span>'+num+'</span>'+(finished?icon('tick'):locked?icon('lock'):''),
+   'fpNum'+(finished?' passed':''),
+   'aria-label="'+enc(label)+'" '+(n===num?'aria-current="step" ':'')+(locked||run&&n!==num?'disabled':''))
+ })
+ const tools=run?`<div class="fpTicker">
+  <div><small id="timedPhase" aria-live="polite"></small><b id="timedTime" role="timer">${timedClockValue(run.left)}</b></div>
+  <div id="timedControl">${btn('fp:'+(run.paused?'resume':'pause'),run.paused?'Riprendi':'Pausa','fpPause')}</div>
+  <progress id="timedProgress" value="${info.duration-run.left}" max="${info.duration}" aria-label="Tempo trascorso"></progress></div>
+  <p id="timedTip">${run.paused?'Il tempo è fermo. Riprendete insieme quando volete.':'Il tempo scorre anche a schermo spento. Usate Pausa per fermarlo.'}</p>`:
+  `<div class="fpIntro"><p>Insieme a un adulto, preparate la figura e i pezzi che avete. Se manca la figura, usate un segnaposto.</p>
+   ${btn('fp:prepare',icon('play')+(isReplay?'Rigioca insieme':'Iniziamo insieme'),'gold')}</div>`
+ const steps=phaseLabels.map((t,i)=>`<section class="fpStep"><div class="fpLine">
+  <span class="fpIndex">${i+1}</span><b>${t}</b><small>${phaseMinutes[i]} min</small>
+  ${btn('fp:read:'+i,icon('sound'),'fpRead','aria-label="Ascolta la fase '+(i+1)+'"')}</div>
+  <p>${enc(mission[i+1])}</p></section>`).join('')
+ const path=`<section class="fpMap"><div class="fpLine"><b>Le tue missioni</b><small>${done} / 10</small></div>
+  <div class="fpNumbers" role="group" aria-label="Missioni in ordine di difficoltà">${list}</div>
+  <p>${done===10?'Percorso completato! Puoi rigiocare ogni missione.':run?'Una missione alla volta. Il timer si salva sul profilo.':'Completa una missione per aprire la successiva.'}</p></section>`
+ mode='timed'
+ styleWorld(k)
+ show(`<div class="doorFrame fpWrap">
+  <div class="doorBar">${btn('door:'+k,'‹ Modalità','glass')}<span>${enc(me.first)}</span></div>
+  <div class="fpHeading">${toy(me.avatar,k)}<div><div>${r.name}</div><h1 tabindex="-1">Missioni a tempo</h1></div>${badge(k)}</div>
+  <div class="fpSheet">
+   ${run?'':path}
+   <div class="fpTitle"><span>${chosen}</span><span>${icon('clock')} 30 min</span></div>
+   <h2>${enc(mission[0])}</h2>
+   <div class="fpFigure"><span>${k==='friends'?'Mini-doll':'Minifigure'} di partenza</span><b>${enc(mission[5])}</b></div>
+   ${tools}
+   <div id="timedTwist" aria-live="polite">${icon('lock')} <span>Al minuto 20 arriva un imprevisto. Tenete qualche pezzo da parte!</span></div>
+   <div class="fpSteps">${steps}</div>
+   ${run?path:''}
+   ${run&&isReplay?btn('fp:stopReplay','Lascia la ripetizione'):''}
+  </div></div>`,'doorStage')
+ timedSession={...info,k,n,received:Date.now()}
+ stage.querySelector('h1').focus({preventScroll:true})
+ if(info.twist)showTwist()
+ if(run){timedTick=setInterval(timedClock,500);timedClock()}
+}
+async function timedAction(task,val,extra={}){
+ const ctx=timedSession
+ if(!ctx||mode!=='timed'||busy)return
+ const {n,k,plans,done,run}=ctx
+ if(task==='pick'){
+  if(!run&&plans[val-1])timedPage(k,ctx,val)
+  return
+ }
+ if(task==='retry'){ctx.retryAt=0;return requestTwist(ctx)}
+ if(task==='read')return say(phaseLabels[val]+'. '+(val===2&&ctx.twist?'Imprevisto! '+ctx.twist+' ':'')+plans[n-1][val+1],true)
+ if(task==='prepare'){
+  dialog(title('Giochiamo in due')+'<p>Preparate la figura di '+enc(plans[n-1][5])+' o un pezzo che la rappresenti. Tu e un adulto avete 30 minuti. L’adulto ti aiuta in ogni fase e alla fine conferma la missione con il PIN del genitore.</p><p>Scegliete pezzi adatti all’età e lasciate spazio per la costruzione.</p>'+
+   '<form data-form="fpStart"><label class="check"><input type="checkbox" required> Sono l’adulto e giocherò insieme a te per tutta la missione.</label>'+action('Avvia i 30 minuti')+'</form>')
+  return
+ }
+ if(task==='confirm'){
+  if(!run||timedSeconds()>0)return
+  dialog('<div data-private>'+title('Conferma del genitore')+'<p>'+enc(plans[n-1][0])+' · 30 minuti</p><form data-form="fpFinish"><label class="check"><input type="checkbox" required> Confermo che abbiamo completato insieme la costruzione e la prova, affrontando l’imprevisto.</label>'+pinField()+action('Conferma missione')+'</form></div>')
+  return
+ }
+ if(task==='stopReplay'&&!confirm('Lasciare la ripetizione? I progressi già ottenuti restano salvati.'))return
+ const before=location.pathname
+ const ok=await call('timed',{world:k,mode:'missioni-a-tempo',number:n,action:task,...extra})
+ if(!ok)return
+ if(modal.open)modal.close()
+ if(location.pathname!==before)return openAddress()
+ const result=data.timedPlay
+ if(!result)return location.reload()
+ if(task==='finish'){
+  mode='timedWon'
+  styleWorld(k)
+  const next=done===n-1&&n<10
+  show(`<div class="panel fpWon"><div class="kicker">${doors[k].name} · Missioni a tempo</div>
+   ${badge(k)}${title(result.done===10&&n>done?'Dieci su dieci!':'Missione completata!')}
+   <p>${enc(plans[n-1][0])}</p><p>${n<=done?'Ripetizione riuscita!':next?'Avete sbloccato la missione '+(n+1)+'.':'Avete completato tutte le missioni di questo mondo.'}</p>
+   ${btn('door:'+k+':missioni-a-tempo',next?'Missione '+(n+1):'Le tue missioni','gold')}
+   <div>${btn('hub','Torna al passaporto')}</div></div>`,'doorStage')
+  say('Missione completata! Complimenti a tutti e due!')
+  return
+ }
+ timedPage(k,result)
+}
+
 function worldTiles(){
  return Object.keys(doors).map(k=>{
   const r=doors[k],allowed=me.worlds.includes(k)
   return btn('door:'+k,`<span class="costume">${toy(me.avatar)}${badge(k)}</span>
    <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
+   ${allowed&&me.timed?.[k]?'<span class="fpCount">Missioni a tempo · '+timedText(me,k)+'</span>':''}
    <span class="worldLink">${icon(allowed?'play':'lock')}${allowed?'Entra':'Attiva con un genitore'}</span></span>`,
    'worldTile entrance'+(allowed?'':' inactive'),'style="'+hue(k)+'"')
  }).join('')
@@ -301,6 +456,7 @@ async function enterDoor(k,section='',push=true){
  styleWorld(k)
  const heading=s?s[0]:r.name
  document.title=heading+' · '+(s?r.name+' · ':'')+'BuildLand'
+ if(section==='missioni-a-tempo')return timedPage(k,ok.timedPlay)
  let body
  if(!section){
   body=`<div class="doorModes">${Object.entries(sections).map(([m,[label,desc,symbol]])=>
@@ -319,7 +475,7 @@ async function enterDoor(k,section='',push=true){
    ${s?'':'<p>Scegli come giocare</p>'}</div></div>
   ${body}</div>`,'doorStage')
  stage.querySelector('h1').focus({preventScroll:true})
- say(r.name+'. '+(s?s[0]:'Scegli come giocare. Gioco libero, storia o multiplayer.'))
+ say(r.name+'. '+(s?s[0]:'Scegli come giocare. Gioco libero, missioni a tempo, storia o multiplayer.'))
 }
 
 function worldPicks(enabled=Object.keys(doors)){
@@ -508,6 +664,7 @@ document.addEventListener('click',async e=>{
  case 'reveal':return reveal(i,val)
  case 'learn':return guide()
  case 'hub':return hub()
+ case 'fp':return timedAction(key,Number(val))
  case 'door':return enterDoor(key,val)
  case 'manageFriends':return gate()
  case 'world':if(me?.games[key]){select(me,key);home();say(realms[key].name+'. '+(me.locked?invitation:me.state.day===7?'Avventura completata!':me.catalog[me.state.day][0]))}return
@@ -570,6 +727,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return
  const f=e.target,v=Object.fromEntries(new FormData(f)),op=f.dataset.form
+ if(op==='fpStart')return timedAction('start',0,{together:true})
+ if(op==='fpFinish')return timedAction('finish',0,{pin:v.pin})
  if(op==='searchFriends'){friendFilter=v.search.trim();return friendship('list',{page:'0'})}
  if(op==='dragon'){if(!v.dragon.trim())return msg('Scegli un nome.');dragonName=v.dragon.trim();return advance()}
  if(op==='worlds'||op==='add'){

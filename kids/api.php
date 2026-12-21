@@ -271,19 +271,146 @@ function progress($state,$world){
     }
     return ['catalog'=>$catalog,'state'=>$state,'locked'=>$locked];
 }
+// Timed play has its own sequential progression, independent of the story calendar.
+const TIMED_SECONDS=1800;
+const TIMED_LEVELS=10;
+function timedPlans(){
+    static $plans=null;
+    if($plans!==null)return $plans;
+    $raw=<<<'PLANS'
+[ninjago]
+Il dojo sul monte|Scegli il posto più alto del tuo dojo. L’adulto traccia con il dito il sentiero per arrivarci.|Costruisci una pedana e un gradino. L’adulto prepara un piccolo stendardo. Scegli tu dove fissarlo.|Fai salire il ninja e giralo sulla pedana. Lo stendardo deve restare in piedi.|Inventate un saluto ninja in tre mosse. Scambiatevi i ruoli e ripetetelo al contrario.|Jay|Il vento cambia direzione. Spostate lo stendardo sul lato opposto senza allargare la pedana.
+Il cancello del vento|Decidi quanto spazio serve al ninja per entrare. L’adulto misura con due dita la sua altezza.|Alza due colonne. L’adulto prepara la cima del portale. Provate a unire le colonne senza stringere il passaggio.|L’adulto porta il ninja sotto il portale con un carico sulla testa. Se urta, alza la cima.|Allargate il varco per far passare due ninja insieme. Quale parte potete lasciare com’è?|Kai|Il carico è più alto del previsto. Guadagnate un gradino di altezza riusando solo i pezzi del portale.
+I sassi del silenzio|Scegli due rive sul tavolo. L’adulto indica un punto nel fiume dove nessuno può atterrare.|Crea tre isole di forme diverse. L’adulto sposta le rive finché il ninja può attraversare con piccoli salti.|Provate il percorso in entrambi i sensi. A ogni salto il ninja deve stare fermo su un’isola.|L’adulto sposta un’isola. Trova un nuovo percorso e insegnaglielo senza parlare.|Nya|Una delle tre isole è scomparsa. Per ogni salto potete spostare soltanto l’isola rimasta alle vostre spalle.
+Il nascondiglio a sorpresa|Scegli un oggetto da custodire. L’adulto sceglie da quale lato arriverà la sentinella.|Costruisci una parete con una nicchia. L’adulto fa un pannello rimovibile. Aggiungete un segno che solo voi conoscete.|La sentinella guarda davanti e ai lati. L’oggetto deve restare invisibile e uscire senza smontare la parete.|Scambiatevi i posti. L’adulto nasconde l’oggetto e tu spieghi come ritrovarlo con due indizi.|Zane|La sentinella ha trovato uno specchio. Il nascondiglio deve restare invisibile anche da dietro.
+Il ponte di bambù|Scegli la distanza tra due rocce. L’adulto prepara un ninja e un carico da trasportare.|Costruisci due appoggi della stessa altezza. L’adulto unisce i pezzi del ponte. Insieme rinforzate il centro sovrapponendo i giunti.|Fermate il ninja con il carico al centro. Se il ponte si piega, scegliete dove mettere un rinforzo.|Provate ad allontanare le rocce di un dito. Riuscite a riusare gli stessi pezzi?|Lloyd|Il carico si è sdoppiato. Fate incontrare due viaggiatori al centro senza appoggiare altri piloni nel fiume.
+La torre dei segnali|Inventate due segnali per dire «via» e «aspetta». L’adulto sceglie un punto lontano del tavolo.|Costruisci una torre con base larga e cima stretta. L’adulto crea due segnali intercambiabili con sagome diverse.|Dall’altro lato del tavolo l’adulto deve riconoscere tre segnali di fila. Cambiali senza far cadere la torre.|Ora l’adulto invia i segnali e tu muovi il ninja. Create un terzo segnale per tornare indietro.|Jay|La nebbia nasconde i colori. Girate i segnali e rendeteli riconoscibili solo dal loro contorno.
+Il campo delle ombre|Decidi quale prova richiede un salto e quale un giro. L’adulto indica il traguardo.|Costruisci un ostacolo basso e uno da aggirare. L’adulto aggiunge un passaggio coperto. Collegate le tre prove con tracce sul tavolo.|Guida l’adulto a voce. Il ninja deve superare tutti e tre gli ostacoli senza spostarli.|Girate il campo e ripetete il tragitto al contrario. Modificate solo il punto più difficile.|Kai|Il passaggio coperto cambia posto. Spostate il tetto sopra il bivio e lasciate due vie per uscire.
+L’approdo del drago|Apri due dita come ali per scegliere l’ingombro del drago. L’adulto indica una zona che deve restare libera.|Fai una piattaforma rialzata con due accessi. L’adulto costruisce un drago stilizzato. Trovate spazio per una vedetta e per le ali.|Atterrate da due direzioni. Mentre il drago è fermo, il ninja deve poter salire e scendere.|L’adulto allarga le ali. Trasforma la piattaforma mantenendo la vedetta e almeno un accesso.|Nya|La vedetta occupa metà dell’approdo. Liberate una zona di atterraggio spostando solo due elementi.
+Le due facce del tempio|Scegliete il segno del sole e quello della luna. A ogni segno corrisponde un ingresso diverso.|Costruisci un cortile con due porte. L’adulto prepara una parete mobile che chiuda una porta alla volta. Create un posto per ciascun segno.|Muovi la parete tre volte. Ogni volta soltanto il passaggio indicato deve condurre al cortile.|L’adulto nasconde il segno. Osserva la parete e indovina quale segno serve. Poi scambiatevi.|Zane|Il vento apre una porta. Trovate un fermo rimovibile che tenga chiuso un varco senza bloccare l’altro.
+La fortezza dei quattro venti|Scegliete quattro luoghi da collegare. Servono un ingresso, un ponte, una torre e un rifugio.|Tu costruisci ingresso e rifugio. L’adulto prepara torre e ponte. Concordate la larghezza dei passaggi e unite tutto intorno a un cortile.|Il ninja entra, attraversa il ponte e raggiunge la torre. Ora togliete il ponte e tornate al rifugio per un’altra strada.|Ciascuno modifica una sola parte. Provate entrambe le strade e presentate la fortezza con una dimostrazione a due voci.|Lloyd|Una frana chiude il cortile. Unite torre e rifugio senza passare dal cortile né rimettere il ponte.
+[star-wars]
+Il primo atterraggio|Scegli un punto sul tavolo per atterrare. L’adulto indica con una mano da dove arriva la navetta.|Costruisci una pista piatta con un segno al centro. L’adulto crea una piccola navetta. Aggiungi un bordo solo su un lato.|Atterrate sulla pista tre volte. La navetta deve fermarsi al centro senza toccare il bordo.|Scambiatevi il comando. Date un nome al pianeta e inventate il suono dell’atterraggio perfetto.|Luke Skywalker|La tempesta copre il centro. Inventate due riferimenti ai lati per atterrare ancora nello stesso punto.
+La cabina del pilota|Scegli il pilota e prova quanto spazio occupa da seduto. L’adulto decide dove sarà il muso.|Costruisci sedile e schienale. L’adulto aggiunge un pannello dei comandi. Sistemate una finestra aperta davanti.|Guarda dal posto del pilota. Deve vedere la pista e poter uscire senza staccare il pannello.|L’adulto fa il copilota dalla torre. Inventa tre comandi e fagli indovinare a cosa servono.|Han Solo|Il pilota indossa un casco più alto. Guadagnate spazio senza sollevare l’intera cabina.
+Le ali gemelle|Disegna nell’aria un’ala corta o lunga. L’adulto ripete il gesto dall’altro lato.|Costruisci il corpo dell’astronave e un’ala. L’adulto copia l’ala a specchio anche usando pezzi diversi. Unite le parti.|Confrontate le due punte appoggiando la nave sul tavolo. Devono arrivare alla stessa distanza dal centro.|Trasformate entrambe le ali per un volo tra rocce strette. Controllate che siano ancora simmetriche.|Chewbecca|Un’ala perde un pezzo. Ripristinate la simmetria senza recuperare il pezzo e senza accorciare l’altra ala.
+Il piccolo droide corriere|Decidi cosa consegnerà il droide. L’adulto sceglie il luogo di partenza e uno di arrivo.|Crea un corpo con una testa riconoscibile. L’adulto costruisce una tasca sul retro. Unite le parti lasciando un’apertura.|Fate scivolare il droide per due curve. Il carico deve restare a bordo e uscire all’arrivo.|Cambiate il carico con uno più lungo. Scegliete come regolare la tasca senza rifare il droide.|Principessa Leia|La base cambia il punto di consegna. Aggiungete un’apertura laterale per scaricare vicino a una parete.
+La dogana lunare|Scegli due merci con forme diverse. L’adulto assegna una banchina a ciascuna.|Costruisci una nave con due stive separate. L’adulto crea i contrassegni delle banchine. Lasciate un accesso per ogni stiva.|L’adulto chiama le banchine in ordine casuale. Scarica la merce giusta senza muovere l’altra.|Invertite le destinazioni. Cambiate solo i contrassegni e ripetete la consegna a ruoli scambiati.|Obi-Wan Kenobi|Una banchina può aprirsi solo dall’alto. Cambiate un accesso lasciando utilizzabile l’altro.
+La radio orbitale|Inventate un codice con tre posizioni per chiamare tre lune. L’adulto dispone le lune sul tavolo.|Fai una torre con una punta orientabile a mano. L’adulto costruisce una console con i tre simboli delle lune.|L’adulto indica un simbolo. Orienta la punta verso la luna giusta senza spostare la base. Provate tutti i simboli.|Mandate una sequenza di tre messaggi. Il ricevente li ripete nello stesso ordine.|Luke Skywalker|Due lune sono allineate. Aggiungete un segno per distinguere la luna vicina da quella lontana.
+Il passaggio degli asteroidi|L’adulto sceglie tre rocce. Tu decidi quale sarà vicina al decollo e quale vicino all’arrivo.|Fai una navetta con due ali che si possano togliere. L’adulto crea una rotta con un varco largo e uno stretto. Prevedete un posto per le ali staccate.|Attraversate il varco largo, riducete la navetta e attraversate quello stretto portando con voi le ali.|L’adulto cambia una curva. Ritornate alla base decidendo quando rimontare le ali.|Han Solo|Un’ala deve restare montata. Studiate come superare il varco con la nave asimmetrica e il carico a bordo.
+Il porto dei due mondi|Scegliete due navette di larghezze diverse, anche immaginarie. L’adulto ne misura gli ingressi con le dita.|Crea due moli a diverse altezze. L’adulto costruisce una passerella staccabile. Inventate un appoggio che la adatti a entrambi.|Portate un passeggero da ciascuna navetta alla stessa sala d’attesa. La passerella deve restare stabile in due posizioni.|Scambiate le navette. Adattate un solo appoggio per riaprire entrambi i moli.|Chewbecca|Manca un sostegno. Trasformate una parte del molo in appoggio comune senza chiudere la sala d’attesa.
+La capsula di soccorso|Scegli il punto in cui una nave immobile chiede aiuto. L’adulto prepara due passeggeri da recuperare.|Costruisci il mezzo di soccorso. L’adulto prepara una capsula con due posti. Create un aggancio accessibile anche a pieno carico.|Staccate la capsula, caricate i due passeggeri e riagganciatela. La nave deve tornare alla base senza perderli.|Simulate un guasto a un lato della nave. Trovate un secondo punto di aggancio e ripetete il recupero.|Principessa Leia|Una capsula non può più girarsi. Create un attracco che consenta di entrare e uscire dallo stesso lato.
+La base sulla doppia luna|Affidatevi due compiti ciascuno. Servono una pista, un magazzino, un’antenna e una navetta da carico.|Tu prepari pista e nave. L’adulto crea magazzino e antenna. Concordate le misure di un carico che possa passare da un modulo all’altro.|Ricevete il segnale, caricate la nave, decollate e consegnate su entrambe le lune. Riportate indietro un campione.|Trasferite la base sull’altra luna, scambiando di posto due moduli. Ripetete la missione senza perdere il collegamento.|Obi-Wan Kenobi|La pista è occupata. Ricavate un secondo punto di arrivo accanto al magazzino senza interrompere le comunicazioni.
+[harry-potter]
+Il banco degli incantesimi|Scegli un oggetto che farà da libro. L’adulto sistema un allievo davanti al banco immaginario.|Costruisci un banco basso con un piano piatto. L’adulto aggiunge un leggio. Decidete insieme come tenere il libro in vista.|Mettete il libro sul leggio e sedete l’allievo. Il libro deve restare al suo posto anche quando l’allievo si alza.|Inventate una parola magica. Quando la pronunciate, scambiate la posizione del libro e dell’allievo.|Hermione Granger|Compare un secondo libro. Trovategli posto sul banco senza chiudere il primo.
+La casa del gufo|Apri la mano come un’ala. L’adulto sceglie un pezzo che rappresenta il gufo e uno che fa da lettera.|Costruisci un posatoio con un piccolo tetto. L’adulto aggiunge un posto per le lettere all’esterno.|Il gufo atterra dal davanti. L’adulto ritira la lettera senza spostare il gufo né sollevare il tetto.|Spostate la posta dall’altro lato e inventate una consegna notturna, parlando sottovoce.|Luna Lovegood|Arriva una busta doppia. Deve passare senza togliere il tetto né spostare il gufo.
+Tre pozioni in ordine|Scegli tre ingredienti diversi per forma. L’adulto inventa un nome buffo per ognuno.|Costruisci un calderone e un ripiano con tre spazi. L’adulto sistema i tre ingredienti e ti mostra una sequenza.|Ripeti la ricetta nel calderone e rimetti gli ingredienti nei loro posti. Fate una seconda prova a ruoli invertiti.|Cambiate un ingrediente. Decidete quale effetto produce la pozione e mostratelo con un gesto.|Ron Weasley|Un ingrediente si divide in due. Cambiate una sola parte del ripiano per custodire entrambe le metà nello stesso posto.
+La porta del ritratto|Decidi chi abita nel quadro. L’adulto inventa una parola d’ordine che faccia ridere il ritratto.|Costruisci un muro con un’apertura. L’adulto prepara un quadro da togliere a mano. Insieme inventate un appoggio per tenerlo chiuso.|Con la parola giusta il quadro si apre e passa un allievo. Richiudetelo tre volte senza far cadere il muro.|A turno cambiate il personaggio del ritratto e il modo in cui chiede la parola d’ordine.|Harry Potter|Il ritratto deve restare in piedi anche quando il passaggio è aperto. Costruitegli un secondo appoggio.
+La serra delle radici|Scegli una pianta bassa e una alta da inventare. L’adulto segna il punto in cui arriva la luce.|Crea due vasi con piante estraibili. L’adulto costruisce la parete e una copertura per la serra. Lasciate un lato aperto.|Togliete la pianta più alta senza muovere la piccola. Spostate i vasi perché entrambe vedano la luce.|Fate crescere la pianta bassa di due pezzi. Adattate la serra conservando un passaggio per il giardiniere.|Neville Paciock|La luce arriva dal lato opposto. Spostate la copertura e fate arrivare la luce a entrambe le piante senza scambiare i vasi.
+La scala che cambia idea|Scegli un’aula al piano basso e una più in alto. L’adulto decide dove si parte.|Costruisci due pianerottoli. L’adulto prepara una scala staccabile. Inventate una prolunga per arrivare al piano più alto.|Fate salire un allievo in entrambe le aule con la stessa scala. Controllate che i gradini restino accessibili.|L’adulto sposta un’aula. Trova un altro modo per appoggiare la scala e guida il ritorno.|Hermione Granger|La scala perde un gradino. Riutilizzate il pezzo come sostegno e mantenete raggiungibili entrambe le aule.
+Il labirinto della biblioteca|Tu scegli il libro da cercare. L’adulto indica un punto d’ingresso e uno d’uscita.|Costruisci due file di scaffali con un bivio. L’adulto aggiunge una parete che scorre a mano e una sala di lettura.|Con la parete chiusa arrivate al libro. Aprendola trovate una scorciatoia per uscire senza tornare al bivio.|Scambiatevi i posti. A turno fate da guida descrivendo il percorso senza indicare la strada.|Luna Lovegood|Un libro gigante blocca la scorciatoia. Spostate un solo scaffale per uscire senza tornare al bivio.
+La bottega delle bacchette|Inventate tre bacchette di lunghezze diverse. Decidete chi farà il cliente e chi gestirà la bottega.|Prepara un espositore a gradini. L’adulto costruisce tre custodie, anche di carta. Unite un banco con uno scomparto segreto.|Il cliente indica una bacchetta. Estraetela senza smuovere le altre e mettetela nella custodia giusta.|Un cliente vuole una bacchetta più lunga di tutte. Trasformate una custodia e un gradino per accoglierla.|Ron Weasley|Un ordine deve partire in segreto. La custodia più corta deve sparire sotto il banco e uscire dal retro.
+Il treno delle valigie|Scegliete due bagagli e un animale da portare a scuola. L’adulto traccia una curva fra due fermate.|Tu costruisci la locomotiva e un vagone. L’adulto prepara il secondo vagone e il binario immaginario. Unite i vagoni o guidateli vicini lungo la curva.|Alla prima fermata fate scendere l’animale. Alla seconda scaricate i bagagli senza separare il convoglio.|Cambiate l’ordine dei vagoni. Inventate una fermata in galleria e trovate un modo per raggiungere ogni bagaglio.|Harry Potter|Una valigia è stata dimenticata. Aggiungete un posto per caricarla durante la fermata senza staccare i vagoni.
+Il castello delle stanze mobili|Scegliete quattro ambienti magici. Uno deve essere nascosto e uno deve stare più in alto degli altri.|Costruite due stanze a testa, anche solo con i contorni. Usate una misura comune per le porte. Unite una scala spostabile e un ingresso segreto.|Un allievo visita tutte le stanze. L’adulto cambia di posto due ambienti mentre l’allievo resta dentro. Ritrovate l’uscita.|A turno raccontate come raggiungere la camera nascosta. Fate un ultimo scambio di stanze e provate di nuovo.|Neville Paciock|Le scale non raggiungono più la stanza alta. Usate una delle altre stanze come pianerottolo, mantenendo segreto il passaggio nascosto.
+[friends]
+Un picnic a Heartlake|Scegli il posto del picnic e il cibo da condividere. L’adulto porta due amici al tavolo.|Costruisci una panca e un tavolino. L’adulto prepara i piatti, anche disegnati. Decidete come sistemare i due amici.|Entrambi devono raggiungere il cibo. Provate a far alzare un amico senza far cadere il pranzo.|Invitate un terzo amico. Trasformate la panca o aggiungete una seduta e inventate il brindisi.|Liann|Il prato è bagnato da un lato. Spostate i due posti sul lato asciutto senza allontanarli dal tavolo.
+La cuccia su misura|Tu scegli un animale e gli dai un nome. L’adulto mostra quanto spazio serve per farlo dormire.|Crea una cuccia con ingresso e parete sul fondo. L’adulto costruisce un tetto che si possa alzare.|Fate entrare l’animale e ritiratelo dall’alto. Controllate che il tetto si richiuda ogni volta.|Aggiungete un punto dove tenere la ciotola. Scambiatevi i ruoli per la prima visita alla cuccia.|Autumn|L’animale arriva con una coperta. Create un posto asciutto sotto il tetto che lasci libero l’ingresso.
+La gelateria dei gusti strani|Inventate insieme tre gusti e scegliete una forma diversa per riconoscerli. L’adulto fa il primo ordine.|Crea un bancone con tre vaschette. L’adulto prepara i coni, anche di carta, e uno spazio per la fila.|Servi due gusti nell’ordine richiesto. Il cliente deve riconoscerli dalla forma e rimetterli al posto giusto.|Scambiate i ruoli. Create il gusto del giorno unendo due forme e dategli un nome da ricordare.|Aliya|Due clienti vogliono lo stesso gusto. Dividete una porzione in due e segnate quale vaschetta è vuota.
+Il palco del parco|Scegli chi sale sul palco e che musica farà. L’adulto mostra da dove arriverà il pubblico.|Costruisci una pedana con gradini. L’adulto allinea due file di posti. Cercate un punto per l’ingresso degli artisti.|Guardate dal posto più lontano. Spostate le sedute finché tutti vedono l’artista e lasciano libero il passaggio.|L’adulto batte un ritmo e tu lo ripeti. Aggiungete un secondo artista senza coprire il primo.|Paisley|In prima fila si apre un ombrello. Cambiate la disposizione del pubblico senza spostare il palco.
+L’ambulanza degli animali|Scegli un animale da accompagnare in clinica. L’adulto decide dove fermarsi per farlo salire.|Costruisci un furgone con spazio sul retro. L’adulto prepara una barella di pezzi o carta piegata. Create una rampa rimovibile.|Caricate l’animale sulla barella, fate scorrere il furgone lungo una curva e scaricatelo senza farlo rotolare.|L’adulto sceglie un secondo animale più grande. Adattate la rampa e provate il trasporto di ritorno.|Autumn|La rampa si accorcia. Usate una parte del veicolo come gradino intermedio per tenere la barella quasi orizzontale.
+Il giardino di tutti|Decidete dove saranno i fiori, la panchina e l’acqua. L’adulto sceglie un mezzo che farà da passeggino.|Costruisci le aiuole e una panchina. L’adulto crea il punto per l’acqua. Lasciate un sentiero continuo, largo quanto il passeggino.|Percorrete il sentiero fino a ogni zona e fate inversione senza entrare nelle aiuole. Allargate la curva più stretta.|Spostate l’ingresso dalla parte opposta. Raggiungete di nuovo ogni zona conservando tutti i fiori.|Liann|La fontana perde acqua. Disegnate una pozzanghera sulla curva e deviate il sentiero senza togliere le aiuole.
+Il laboratorio delle sorprese|L’adulto ordina due regali di forme diverse. Tu scegli i simboli che indicheranno i destinatari.|Crea un banco per preparare i pacchi e un ripiano per ritirarli. L’adulto fa due scatole apribili. Aggiungete i simboli.|Uno di voi mescola i pacchi, l’altro consegna ogni regalo controllando simbolo e forma. Scambiate i ruoli.|Arriva un ordine doppio. Unite le scatole per trasportarle insieme, mantenendole apribili una per volta.|Nova|Le etichette spariscono. Inventate un codice riconoscibile al tatto per consegnare i pacchi senza aprirli.
+La casa sull’albero|Scegliete due attività da fare tra i rami. L’adulto misura con le dita la larghezza della stanza più grande.|Costruisci un tronco con due sostegni laterali. L’adulto crea due terrazzini. Collegate i piani con una salita e aggiungete una ringhiera.|Fate salire due amici. Spostateli entrambi sullo stesso terrazzo e controllate che la casa resti in equilibrio.|Spostate una terrazza e create un nuovo accesso. Mostratevi a vicenda la vista dal posto preferito.|Nova|Il vento impedisce di usare la salita. Costruite un secondo accesso dal lato opposto lasciando entrambi i terrazzi in equilibrio.
+La festa con la pioggia|Scegliete dove mettere la torta, la musica e il tavolo degli invitati. L’adulto decide da dove arriverà la pioggia immaginaria.|Tu fai due tavoli e un palco. L’adulto prepara due tetti mobili. Create un passaggio tra le tre aree.|Quando l’adulto dice «piove», proteggete torta e invitati. Quando torna il sole, liberate la pista senza spostare i tavoli.|Cambiate la direzione della pioggia. Modificate solo i ripari e fate arrivare un invitato con una torta più alta.|Paisley|Il palco si bagna. Trasferite la musica sotto un riparo, tenete asciutta la torta e lasciate un corridoio fra i tavoli.
+Il festival di Heartlake|Scegliete il tema della festa e quattro spazi. Uno deve offrire un angolo tranquillo per chi vuole riposare.|Tu costruisci ingresso e palco. L’adulto crea un chiosco e l’angolo tranquillo. Unite le parti con strade per passare in due e un segnale per ogni zona.|Uno accompagna un ospite dal palco al riposo. L’altro porta un vassoio dal chiosco all’ingresso. Incontratevi senza bloccare la strada.|Chiudete un tratto per la parata. Inventate una deviazione per entrambi, poi inaugurate il festival a due voci.|Aliya|Il chiosco ha una coda lunghissima. Create una zona di attesa che non invada il percorso verso l’angolo tranquillo.
+[city]
+La fermata dell’autobus|Scegli dove aspetteranno i passeggeri. L’adulto fa passare una mano come se fosse l’autobus.|Costruisci una panchina e un cartello. L’adulto disegna o indica la strada. Decidete insieme dove lasciare il varco.|Il passeggero si alza e sale sul bus senza urtare il cartello. Riprovate arrivando dall’altro lato.|L’adulto annuncia il nome della fermata. Aggiungi un posto per chi viaggia con una valigia.|Duke DeTain|Una bicicletta occupa il varco. Create un parcheggio vicino alla panchina e liberate lo spazio per salire.
+Il garage del quartiere|Scegli un veicolo, anche un pezzo che scivola. L’adulto lo usa per misurare la larghezza dell’ingresso.|Crea due pareti e un posto auto. L’adulto costruisce il tetto. Provate a montarlo sopra le pareti.|Entrate e uscite in retromarcia senza muovere il garage. Se serve, cambiate la distanza fra le pareti.|Aggiungete un cartello che segnala se il posto è libero. A turno guidate e cambiate il cartello.|Freya McCloud|Arriva un mezzo con un lampeggiante sul tetto. Fatelo entrare senza allargare il garage.
+Il semaforo parlante|Scegliete due segni per «fermi» e «via». L’adulto traccia una strada e un passaggio pedonale.|Tu crei il semaforo con segnali da scambiare a mano. L’adulto fa un marciapiede per chi aspetta di attraversare.|L’adulto muove il veicolo mentre tu cambi i segnali. Il pedone attraversa soltanto quando il mezzo si ferma.|Invertite i ruoli e aggiungete una fermata. Riuscite a far attraversare tre pedoni a turno?|Sindaco Fleck|Il semaforo resta spento. Inventate due gesti che facciano attraversare a turno pedoni e veicoli.
+Il furgone dei pacchi|Scegli due pacchi di forme diverse. L’adulto assegna loro due indirizzi e indica una curva stretta.|Costruisci il furgone con un vano aperto dietro. L’adulto crea un separatore e un portellone da appoggiare e togliere.|Fate scorrere il furgone lungo la curva. Alla prima casa scaricate il pacco giusto lasciando il secondo dentro.|L’adulto cambia l’ordine delle fermate. Riorganizzate il vano per consegnare ancora più facilmente.|Shirley Keeper|Un pacco deve restare in piedi. Trasformate il separatore in un sostegno che lo tenga fermo nelle curve.
+Il ponte sul porto|Scegliete una barca e un veicolo. L’adulto indica la larghezza del canale che la barca deve attraversare.|Costruisci i piloni sulle rive. L’adulto unisce i pezzi della strada. Controllate lo spazio sotto il ponte prima di fissarlo.|La barca passa sotto mentre il veicolo si ferma sopra. Provate anche con il veicolo al centro.|Alzate la cabina della barca. Modificate il ponte per farla passare mantenendo la strada in piano.|Harl Hubbs|La riva destra è più bassa. Rimettete la strada in piano modificando solo uno dei due piloni.
+La caserma dei pompieri|Scegliete due punti di un edificio da raggiungere. L’adulto decide dove parcheggiare il mezzo di soccorso.|Tu fai un mezzo con una base per la scala. L’adulto prepara l’edificio con finestre a due altezze. Create una scala allungabile aggiungendo pezzi.|Usate la scala per toccare prima una finestra e poi l’altra. Il mezzo deve restare appoggiato al tavolo.|Spostate il parcheggio di lato. Adattate insieme la scala perché arrivi ancora a entrambe le finestre.|Freya McCloud|La finestra più alta è dietro un balcone. Raggiungetela avvicinando la scala da un lato senza spostare il mezzo.
+Il centro di riciclo|Scegliete tre tipi di carico da distinguere per forma. L’adulto disegna o indica tre punti di raccolta.|Costruisci un camion con contenitore che si possa staccare. L’adulto prepara tre depositi. Abbinate una forma a ogni deposito.|Raccogliete cinque pezzi misti, staccate il contenitore e distribuite il carico. Controllate a vicenda gli abbinamenti.|Un deposito è pieno. Create un’area temporanea e segnate il percorso per recuperare il materiale più tardi.|Shirley Keeper|Un carico contiene due materiali uniti. Separate i pezzi e create un punto di controllo prima dei depositi.
+La stazione di scambio|Decidete dove si incontrano il treno e l’autobus. L’adulto sceglie un bagaglio che viaggerà su entrambi.|Tu fai treno e banchina. L’adulto costruisce bus e fermata. Collegate le fermate con un percorso che eviti i binari.|Fate cambiare mezzo a due viaggiatori con il bagaglio. Controllate che il passaggio resti libero anche col treno fermo.|Invertite il senso di marcia del bus. Spostate una sola parte della stazione per accorciare il cambio.|Duke DeTain|La banchina è affollata. Separate chi arriva da chi parte senza far attraversare i binari a nessuno.
+Il cantiere che si sposta|Scegliete il posto per due case. L’adulto segna una strada che deve restare percorribile durante i lavori.|Tu costruisci la base di un mezzo da lavoro e due muri. L’adulto crea un braccio mobile a mano e una barriera. Unite il mezzo e provate a spostare i muri.|Trasferite un muro alla volta oltre la barriera aiutandovi con le dita. Un veicolo deve poter passare nel frattempo.|Spostate il cantiere sul lato opposto. Modificate il braccio o la barriera per servire anche la seconda casa.|Harl Hubbs|La barriera non si può aprire. Fate raggiungere al braccio entrambi i muri lasciando libera la strada.
+La città in un isolato|Decidete dove saranno ospedale, parco, stazione e porto. Scegliete una strada che più tardi potrebbe essere chiusa.|Costruite due luoghi a testa, anche solo con le sagome. Unite le strade e preparate un ponte, una fermata e due mezzi di larghezza diversa.|L’autobus collega stazione e parco. Un mezzo di soccorso va dal porto all’ospedale. Fate incrociare i due percorsi senza spostare gli edifici.|Chiudete la strada scelta e inventate una deviazione per entrambi i mezzi. Fate un giro guidato della città scambiandovi il comando.|Sindaco Fleck|Il ponte si deve aprire per una nave. Indicate con segnali due itinerari che funzionino sia a ponte aperto sia a ponte chiuso.
+PLANS;
+    $plans=[];
+    foreach(explode("\n",$raw) as $line){
+        if($line[0]==='['){$k=trim($line,"[]\r");continue;}
+        $plan=explode('|',trim($line));
+        if(count($plan)!==7)throw new RuntimeException('Invalid timed play plan');
+        $plans[$k][]=$plan;
+    }
+    foreach(DOORS as $k=>$label)if(count($plans[$k])!==TIMED_LEVELS)throw new RuntimeException('Incomplete timed play');
+    return $plans;
+}
+function timedLeft($run){
+    return max(0,$run['left']-($run['since']===null?0:max(0,time()-$run['since'])));
+}
+function timedView($saved,$world){
+    $slot=$saved['timed'][$world]??['done'=>0];
+    $run=$slot['run']??null;
+    $result=['done'=>$slot['done'],'duration'=>TIMED_SECONDS,
+        'plans'=>array_slice(timedPlans()[$world],0,min(TIMED_LEVELS,$slot['done']+1))];
+    if($run)$result['run']=['number'=>$run['number'],'paused'=>$run['since']===null,'left'=>timedLeft($run)];
+    // Send the change of plan only when the build phase ends.
+    if($run&&$result['run']['left']<=600)$result['twist']=$result['plans'][$run['number']-1][6];
+    foreach($result['plans'] as $i=>$entry)unset($result['plans'][$i][6]);
+    return $result;
+}
+function timedUpdate($child,$saved,$world){
+    global $input;
+    $slot=$saved['timed'][$world]??['done'=>0];
+    $run=$slot['run']??null;
+    $n=$input['number']??null;
+    $action=field('action');
+    if(!is_int($n)||$n<1||$n>min(TIMED_LEVELS,$slot['done']+1))fail('Completa prima la missione precedente.',403);
+    if($action==='start'){
+        if($run)fail('C’è già una missione in corso.');
+        if(($input['together']??null)!==true)fail('Iniziate insieme a un adulto.');
+        $slot['run']=['number'=>$n,'since'=>time(),'left'=>TIMED_SECONDS];
+    }else{
+        if(!$run||$run['number']!==$n)fail('Riapri la missione in corso.');
+        $left=timedLeft($run);
+        if($action==='pause'&&$run['since']!==null){
+            $slot['run']=['number'=>$n,'since'=>null,'left'=>$left];
+        }elseif($action==='resume'&&$run['since']===null){
+            $slot['run']['since']=time();
+        }elseif($action==='finish'){
+            if($left>0)fail('Il tempo di gioco non è ancora finito.');
+            guard();
+            if($n>$slot['done']){
+                $slot['done']=$n;
+                $slot['confirmed'][]=time();
+            }
+            unset($slot['run']);
+        }elseif($action==='stopReplay'&&$n<=$slot['done']){
+            unset($slot['run']);
+        }else fail('Azione non disponibile.');
+    }
+    $saved['timed'][$world]=$slot;
+    saveProfile((int)$child['id'],(int)$child['version'],$child['avatar'],$saved,false);
+    result(false,timedView($saved,$world));
+}
 function profile($row){
     $saved=savedGames($row);
     $games=[];
     foreach($saved['worlds'] as $key)if(!isset(DOORS[$key]))$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
     $passport=query('SELECT code,level,xp,completed,medals FROM passport_summary WHERE child_id=?',[$row['id']])->fetch();
-    return ['passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
+    $timed=[];
+    foreach($saved['timed']??[] as $k=>$slot){
+        $passport['completed']+=$slot['done'];
+        if(in_array($k,$saved['worlds'],true))$timed[$k]=['done'=>$slot['done'],'inProgress'=>isset($slot['run'])];
+    }
+    return ['timed'=>$timed,'passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
         'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
 }
-function result($parentView=false){
+function result($parentView=false,$timedPlay=null){
     global $pid;
     $profiles=[];
     if($pid)foreach(query('SELECT * FROM children WHERE parent=? ORDER BY id',[$pid]) as $row)$profiles[]=profile($row);
     $out=['token'=>$_SESSION['csrf'],'family'=>(bool)$pid,'profiles'=>$profiles];
+    if($timedPlay!==null)$out['timedPlay']=$timedPlay;
     if($parentView){
         if(field('scope')==='family'){
             $key=bin2hex(random_bytes(24));
@@ -426,7 +553,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>8,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>8,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -508,12 +635,18 @@ try{
         saveProfile($id,$p['version'],avatar($p['avatar']),$saved,false);
         result();
     }
-    if($op==='enter'){
+    if($op==='enter'||$op==='timed'){
         if(!isset(DOORS[$world])||!in_array($world,$p['worlds'],true))
             fail('Chiedi al genitore di attivare questo mondo.',403);
-        if(!in_array(field('mode'),['','gioco-libero','storia','multiplayer'],true))
+        if(!in_array(field('mode'),['','gioco-libero','missioni-a-tempo','storia','multiplayer'],true))
             fail('Modalità non disponibile.',404);
-        respond(['world'=>$world,'mode'=>field('mode')]);
+        if($op==='timed'){
+            if(field('mode')!=='missioni-a-tempo')fail('Seleziona Missioni a tempo.',400);
+            timedUpdate($child,$saved,$world);
+        }
+        $reply=['world'=>$world,'mode'=>field('mode')];
+        if(field('mode')==='missioni-a-tempo')$reply['timedPlay']=timedView($saved,$world);
+        respond($reply);
     }
     if(!isset($p['games'][$world]))fail('Questo mondo non è attivo sul profilo.',403);
     $slot=$id.'-'.$world;
