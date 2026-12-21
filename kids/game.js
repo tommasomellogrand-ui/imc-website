@@ -48,7 +48,7 @@ async function call(op,body={}){
    if(r.status===401||r.status===409){if(modal.open)modal.close();show('<div class="panel">'+title('Riprendi il gioco')+'<p>'+enc(v.error)+'</p>'+btn('reload','Ricarica','gold')+'</div>');return false}
    throw Error(v.error||'Riprova tra poco.')
   }
-  if(op==='play'||op==='friends')return v
+  if(op==='play'||op==='friends'||op==='enter')return v
   const {briefs,access,...publicData}=v
   data=publicData;select(data.profiles.find(p=>p.id===me?.id),active);return access?{briefs,access}:briefs||true
  }catch(e){error(e.name==='Error'?e.message:'Collegamento interrotto. Riprova o ricarica la pagina.');return false}
@@ -138,7 +138,7 @@ async function dashboard(tab=parentTab){
  if(parentTab==='settings')return familyPanel(`<h3>La mia famiglia</h3>${p?'':'<p>Crea il primo profilo e scegli i mondi per il tuo bambino.</p>'}<div class="familySettings">
  ${btn('add','+ Nuovo profilo','primary')}${btn('logout','Esci dall’account')}${btn('delete','Elimina account','danger')}</div>`)
  if(tab==='games')return familyPanel(`<div class="familyTitle"><h3>Avventure di ${enc(p.first)}</h3>${btn('configure:'+p.id,'Scegli mondi','primary')}</div>
- ${p.worlds.map(k=>{const game=p.games[k];return `<section class="familyCard"><h3>${realms[k].name}</h3>
+ ${p.worlds.map(k=>{const game=p.games[k];if(doors[k])return '<section class="familyCard"><h3>'+realms[k].name+'</h3>Gioco Libero · Storia · Multiplayer</section>';return `<section class="familyCard"><h3>${realms[k].name}</h3>
  <div>${game.state.day}/7 missioni · ${score(game)} XP</div>
  ${privateBriefs[p.id+'-'+k]?btn('reveal:'+p.id+':'+k,'Cosa farà domani','primary'):''}
  ${Object.entries(game.state.skills).map(([key,v])=>'<p><b>'+enc(key)+'</b><br>'+v[0]+' prove · '+v[1]+' tentativi da ripetere · '+v[2]+' con aiuto</p>').join('')}
@@ -244,19 +244,95 @@ function select(p,k=''){
  styleWorld(active)
 }
 function hub(){
+ leaveDoors()
  select(data.profiles.find(p=>p.id===me?.id))
  profileDraft=null;draft=null
  home()
 }
-function worldPicks(enabled=[]){
- return '<div class="picks">'+Object.entries(realms).map(([k,v])=>`<label class="pick" style="${hue(k)}"><input type="checkbox" name="worlds" value="${k}" ${enabled.includes(k)?'checked':''}><span>${badge(k)}</span><div><b>${v.name}</b>${v.about}</div></label>`).join('')+'</div>'
+const doorPath=()=>location.pathname.match(/^\/kids\/buildland\/(ninjago|star-wars|harry-potter|friends|city)(?:\/(gioco-libero|storia|multiplayer))?\/?$/)
+const doorURL=(world,section='')=>'/kids/buildland/'+world+'/'+(section?section+'/':'')
+const sections={
+ 'gioco-libero':['Gioco Libero','Costruite a modo vostro','blocks'],
+ storia:['Storia','Scoprite le avventure','pages'],
+ multiplayer:['Multiplayer','Giocate con gli amici','team']
 }
-function configure(p){
- dialog(title('Scegli i mondi')+'<p>Per '+enc(p.first)+'. Puoi nascondere un mondo e riattivarlo più avanti. I progressi restano salvati.</p><form data-form="worlds" data-id="'+p.id+'">'+worldPicks(p.worlds)+pinField()+action('Salva mondi')+'</form>')
+const modeSymbol=k=>'<span class="modeMark '+k+'">'+icon(k)+'</span>'
+function worldTiles(){
+ return Object.keys(doors).map(k=>{
+  const r=doors[k],allowed=me.worlds.includes(k)
+  return btn('door:'+k,`<span class="costume">${toy(me.avatar,k)}${badge(k)}</span>
+   <span class="worldText"><b>${r.name}</b><span>${r.about}</span>
+   <span class="worldLink">${icon(allowed?'play':'lock')}${allowed?'Entra':'Attiva con un genitore'}</span></span>`,
+   'worldTile entrance'+(allowed?'':' inactive'),'style="'+hue(k)+'"')
+ }).join('')
+}
+function leaveDoors(){
+ if(doorPath())history.pushState(null,'','/kids/buildland/')
+ document.title='BuildLand · Avventure con i mattoncini'
+}
+function openAddress(){
+ const route=doorPath()
+ if(route&&me&&data.family)return enterDoor(route[1],route[2]||'',false)
+ home()
+}
+window.addEventListener('popstate',()=>{
+ if(!data||busy)return
+ if(modal.open)modal.close()
+ if(me)select(data.profiles.find(p=>p.id===me.id))
+ profileDraft=null
+ openAddress()
+})
+async function enterDoor(k,section='',push=true){
+ if(!doors[k]||!me||!data.family||busy)return
+ if(!me.worlds.includes(k)){
+  if(!push){history.replaceState(null,'','/kids/buildland/');portal()}
+  return configure(me,k,section)
+ }
+ const path=location.pathname
+ const ok=await call('enter',{world:k,mode:section})
+ if(path!==location.pathname)return openAddress()
+ if(!ok||ok.world!==k||ok.mode!==section){
+  if(!push&&stage.textContent.trim()==='Caricamento…')portal()
+  return
+ }
+ if(push&&location.pathname!==doorURL(k,section))history.pushState(null,'',doorURL(k,section))
+ mode='door'
+ const r=doors[k],s=sections[section]
+ styleWorld(k)
+ const heading=s?s[0]:r.name
+ document.title=heading+' · '+(s?r.name+' · ':'')+'BuildLand'
+ let body
+ if(!section){
+  body=`<div class="doorModes">${Object.entries(sections).map(([m,[label,desc,symbol]])=>
+   btn('door:'+k+':'+m,modeSymbol(symbol)+'<span><b>'+label+'</b><small>'+desc+'</small></span>'+icon('play'),'modeTile')).join('')}</div>`
+ }else{
+  const intro=section==='gioco-libero'?
+   '<p>Scegli '+r.figure+' e i mattoncini che hai a casa. Costruisci insieme a un adulto quello che vuoi, senza timer né punti.</p>':
+   section==='storia'?'<p>La prima storia di questo mondo è in preparazione.</p>':
+   '<p>Un genitore può già collegare gli amici con il PIN. Le partite insieme saranno disponibili più avanti.</p>'+btn('manageFriends',icon('lock')+' Gestisci amici','gold')
+  body='<section class="modeIntro">'+modeSymbol(s[2])+intro+'</section>'
+ }
+ show(`<div class="doorFrame">
+  <div class="doorBar">${btn(section?'door:'+k:'hub','‹ '+(section?'Modalità':'I miei mondi'),'glass')}<span>${enc(me.first)}</span></div>
+  <div class="doorHero"><div class="doorAvatar">${toy(me.avatar,k)}${badge(k)}</div>
+  <div>${s?'<div class="doorTag">'+r.name+'</div>':''}<h1 tabindex="-1">${heading}</h1>
+   ${s?'':'<p>Scegli come giocare</p>'}</div></div>
+  ${body}</div>`,'doorStage')
+ stage.querySelector('h1').focus({preventScroll:true})
+ say(r.name+'. '+(s?s[0]:'Scegli come giocare. Gioco libero, storia o multiplayer.'))
+}
+
+function worldPicks(enabled=Object.keys(doors)){
+  const list=keys=>'<div class="picks">'+keys.map(k=>[k,realms[k]]).map(([k,v])=>`<label class="pick" style="${hue(k)}"><input type="checkbox" name="worlds" value="${k}" ${enabled.includes(k)?'checked':''}><span>${badge(k)}</span><div><b>${v.name}</b>${v.about}</div></label>`).join('')+'</div>'
+ return list(Object.keys(doors))+'<details class="otherPicks"><summary>Altre avventure BuildLand</summary>'+list(originalWorlds)+'</details>'
+}
+function configure(p,k='',section=''){
+ const preselected=k?[...p.worlds,k]:p.worlds
+ dialog(title(k?'Attiva '+doors[k].name:'Scegli i mondi')+'<p>Per '+enc(p.first)+'. Puoi nascondere un mondo e riattivarlo più avanti. I progressi restano salvati.</p><form data-form="worlds" data-id="'+p.id+'" data-door="'+k+'" data-section="'+section+'">'+worldPicks(preselected)+pinField()+action(k?'Conferma e apri':'Salva mondi')+'</form>')
 }
 function portal(){
  const pp=me.passport
- const cards=Object.keys(realms).map(k=>{
+ const cards=originalWorlds.map(k=>{
   const g=me.games[k],r=realms[k],s=g?.state
   const label=!g?'Attiva con un genitore':s.day===7?'Completato':g.locked?'Torna domani':s.day||s.step?'Continua · Giorno '+(s.day+1):'Inizia · Giorno 1'
   return btn(g?'world:'+k:'configure:'+me.id,`<span class="costume">${toy(me.avatar,k)}${badge(k)}</span>
@@ -273,7 +349,8 @@ function portal(){
  <div class="totals">${[[pp.xp,'Punti XP'],[pp.completed,'Missioni'],[pp.medals,'Medaglie']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('')}</div>
  </div></section>
  <div class="worldHead"><h2>I miei mondi</h2>${btn('configure:'+me.id,icon('lock')+' Scegli mondi','changeUser')}</div>
- <div class="allWorlds">${cards}</div>
+ <div class="allWorlds">${worldTiles()}</div>
+ <details class="earlier"><summary>Altre avventure BuildLand</summary><div class="allWorlds">${cards}</div></details>
  </div>`,'lobbyStage')
 }
 async function startDay(i,ticket=''){
@@ -297,11 +374,11 @@ let tab=0
 function editor(fresh){
  const available=me?.worlds||profileDraft.worlds
  if(fresh){costume=active||available[0];tab=0;newAvatar=me?{...me.avatar}:{skin:2,hair:1,color:1,eyes:0,mouth:0,glasses:0,suit:0,mask:0,element:0}}
- const keys=[['skin','eyes','mouth','glasses'],['hair','color'],costume==='ninja'?['element','suit','mask']:['element']][tab]
+ const keys=[['skin','eyes','mouth','glasses'],['hair','color'],['ninja','ninjago'].includes(costume)?['element','suit','mask']:['element']][tab]
  show(`<div class="panel editor">${title('Crea il tuo avatar')}<div class="atelier"><div class="figure">${toy(newAvatar,costume)}<b>${enc(me?.first||profileDraft.first)}</b></div>
  <div class="controls"><div class="tabs">${['Viso','Capelli','Costumi'].map((v,i)=>btn('tab:'+i,v,tab===i?'sel':'')).join('')}</div>
  ${tab===2?'<div class="group">Prova il costume di ogni mondo<div>'+available.map(k=>btn('dress:'+k,realms[k].name,k===costume?'sel':'')).join('')+'</div></div>':''}
- ${keys.map(k=>'<div class="group">'+(k==='element'&&costume!=='ninja'?'Cristallo della cintura':options[k][0])+'<div>'+options[k][1].map((v,i)=>{
+ ${keys.map(k=>'<div class="group">'+(k==='element'&&!['ninja','ninjago'].includes(costume)?'Cristallo della cintura':options[k][0])+'<div>'+options[k][1].map((v,i)=>{
  let color=v.startsWith('#');return btn('opt:'+k+':'+i,color?(newAvatar[k]===i?icon('tick'):''):v,(newAvatar[k]===i?'sel ':'')+(color?'color':''),'aria-pressed="'+(newAvatar[k]===i)+'" '+(color?'style="background:'+v+'" aria-label="'+options[k][0]+' '+(i+1)+'"':''))
  }).join('')+'</div></div>').join('')}</div></div>
  ${btn(tab===2?'saveToy':'tab:'+(tab+1),tab===2?'Salva avatar':'Continua','gold')}${btn('cancelToy','Annulla')}</div>`)
@@ -387,6 +464,8 @@ document.addEventListener('click',async e=>{
  case 'reveal':return reveal(i,val)
  case 'learn':return guide()
  case 'hub':return hub()
+ case 'door':return enterDoor(key,val)
+ case 'manageFriends':return gate()
  case 'world':if(me?.games[key]){select(me,key);home();say(realms[key].name+'. '+(me.locked?invitation:me.state.day===7?'Avventura completata!':me.catalog[me.state.day][0]))}return
  case 'dress':costume=key;return editor()
  case 'configure':return configure(data.profiles.find(p=>p.id===i))
@@ -394,12 +473,12 @@ document.addEventListener('click',async e=>{
   const b=privateBriefs[i+'-'+val]
   if(!b?.ticket)return
   select(data.profiles.find(p=>p.id===i),val)
-  conceal();home();return startDay(b.day,b.ticket)
+  conceal();leaveDoors();home();return startDay(b.day,b.ticket)
  }
  case 'register':case 'login':return auth(op)
- case 'logout':if(await call('logout')){profileDraft=null;modal.close();home()}return
- case 'switch':return picker()
- case 'pick':select(data.profiles.find(p=>p.id===i));return home()
+ case 'logout':if(await call('logout')){leaveDoors();profileDraft=null;modal.close();home()}return
+ case 'switch':leaveDoors();return picker()
+ case 'pick':select(data.profiles.find(p=>p.id===i));return openAddress()
  case 'menu':return home()
  case 'day':return startDay(i)
  case 'parentEntry':return gate()
@@ -414,7 +493,7 @@ document.addEventListener('click',async e=>{
   const adding=!me
   if(await call(adding?'add':'avatar',{...profileDraft,avatar:newAvatar})){
    if(adding)select(data.profiles.at(-1))
-   profileDraft=null;home();say('Ciao '+me.first+'. Il tuo avatar è pronto! Scegli un mondo.')
+   profileDraft=null;if(doorPath())return openAddress();home();say('Ciao '+me.first+'. Il tuo avatar è pronto! Scegli un mondo.')
   }return}
  case 'trial':{
   const p=data.profiles.find(p=>p.id===i)
@@ -451,7 +530,9 @@ document.addEventListener('submit',async e=>{
   if(op==='worlds'){
    const p=data.profiles.find(p=>p.id===+f.dataset.id)
    if(await call('worlds',{...v,id:p.id,version:p.version})){
-    modal.close();select(data.profiles.find(x=>x.id===p.id));home()
+    modal.close();select(data.profiles.find(x=>x.id===p.id))
+    if(f.dataset.door&&me.worlds.includes(f.dataset.door))return enterDoor(f.dataset.door,f.dataset.section)
+    leaveDoors();home()
    }
    return
   }
@@ -469,12 +550,12 @@ document.addEventListener('submit',async e=>{
   await dashboard('friends')
   return
  }
- if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){clearBriefs();modal.close();home();msg('Modalità aggiornata.')}return}
- if(await call(op,v)){modal.close();if(data.profiles.length===1)select(data.profiles[0]);home();if(op==='register')add()}
+ if(op==='trial'){let id=+f.dataset.id;if(await call('trial',{id,pin:v.pin,trial:!data.profiles.find(p=>p.id===id).trial})){clearBriefs();modal.close();openAddress();msg('Modalità aggiornata.')}return}
+ if(await call(op,v)){modal.close();if(data.profiles.length===1)select(data.profiles[0]);openAddress();if(op==='register')add()}
 })
 let instruction=''
 async function boot(){
- if(await call('open')){if(data.profiles.length===1)select(data.profiles[0]);home()}
+ if(await call('open')){if(data.profiles.length===1)select(data.profiles[0]);openAddress()}
  else show('<div class="panel">'+title('Connessione non disponibile')+btn('reload','Riprova','gold')+'</div>')
 }
 boot()

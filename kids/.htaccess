@@ -8,3 +8,8 @@ Require all denied
  Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
  Header always set Cache-Control "no-store"
 </IfModule>
+
+<IfModule mod_rewrite.c>
+ RewriteEngine On
+ RewriteRule ^buildland/(ninjago|star-wars|harry-potter|friends|city)(/(gioco-libero|storia|multiplayer))?/?$ /kids/buildland/index.html [END]
+</IfModule>

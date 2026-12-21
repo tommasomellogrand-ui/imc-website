@@ -10,7 +10,8 @@ header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self'");
 const OWNER='20758115058acad7e16caa9fc2b7c9ed9aa4921cf038999cc2f79fa6e9502711';
 const HERE='/kids/buildland/admin/';
-const WORLDS=['ninja'=>'Ninja Club','space'=>'Posta stellare','reef'=>'Baia delle sirene','dino'=>'Valle dei dinosauri','magic'=>'Regno degli unicorni'];
+const DOORS=['ninjago'=>'LEGO NINJAGO','star-wars'=>'LEGO Star Wars','harry-potter'=>'LEGO Harry Potter','friends'=>'LEGO Friends','city'=>'LEGO City'];
+const WORLDS=DOORS+['ninja'=>'Ninja Club','space'=>'Posta stellare','reef'=>'Baia delle sirene','dino'=>'Valle dei dinosauri','magic'=>'Regno degli unicorni'];
 const PAGE=15;
 function esc($v){return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function post($key){return is_string($_POST[$key]??null)?trim($_POST[$key]):'';}
@@ -87,6 +88,11 @@ function dashboard(){
         $stats['profiles']=(int)sql('SELECT count(*) FROM children')->fetchColumn();
         $stats['trial']=(int)sql('SELECT count(*) FROM children WHERE trial=1')->fetchColumn();
         $stats['missions']=(int)sql('SELECT count(*) FROM child_progress')->fetchColumn();
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()>=4){
+            foreach(sql("SELECT j.value AS id,count(*) AS total FROM children c, json_each(c.state,'$.worlds') j GROUP BY j.value") as $entry){
+                if(isset(DOORS[$entry['id']]))$worlds[$entry['id']]=[(int)$entry['total'],0];
+            }
+        }
         foreach(sql('SELECT adventure_id,count(*) AS total,sum(completed_days>=7) AS done FROM child_adventures WHERE active=1 GROUP BY adventure_id') as $r){
             if(isset($worlds[$r['adventure_id']]))$worlds[$r['adventure_id']]=[(int)$r['total'],(int)$r['done']];
         }
@@ -248,7 +254,8 @@ try{
 <section class="child"><div class="sub"><h3><?=esc(trim($c['first'].' '.$c['surname']))?><?=isset($c['age'])?' · '.(int)$c['age'].' anni':''?></h3>
 <span class="pill"><?=$c['trial']?'Prova':'Giornaliero'?></span></div>
 <?php if(isset($c['level'])): ?><p>Passaporto · Livello <?=(int)$c['level']?> · <?=(int)$c['xp']?> XP · Medaglie <?=(int)$c['medals']?></p><?php endif ?>
-<?php foreach($c['games'] as $g): ?>
+<?php foreach($c['games'] as $k=>$g): ?>
+<?php if(isset(DOORS[$k])): ?><div class="game sub"><b><?=esc($g['name'])?></b><span>Attivo</span></div><?php continue; endif ?>
 <div class="game">
 <div class="sub"><b><?=esc($g['name'])?></b><b><?=$g['done']?>/7</b></div>
 <progress max="7" value="<?=$g['done']?>" aria-label="<?=esc($g['name'])?>"></progress>
@@ -266,7 +273,7 @@ try{
 <h2>Mondi scelti</h2><p>Profili con il mondo attivo e avventure concluse.</p>
 <?php foreach($worlds as $key=>[$total,$completed]): ?>
 <div class="world <?=$key?>"><div class="sub"><b><?=esc(WORLDS[$key])?></b><b><?=$total?></b></div>
-<progress max="<?=max(1,$stats['profiles'])?>" value="<?=$total?>" aria-label="<?=esc(WORLDS[$key])?>"></progress><small>Avventure concluse · <?=$completed?></small></div>
+<progress max="<?=max(1,$stats['profiles'])?>" value="<?=$total?>" aria-label="<?=esc(WORLDS[$key])?>"></progress><?php if(!isset(DOORS[$key])): ?><small>Avventure concluse · <?=$completed?></small><?php endif ?></div>
 <?php endforeach ?>
 </aside>
 </div>

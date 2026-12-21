@@ -26,6 +26,31 @@ const extras={
  dino:'<path fill="#fdc985" d="M41 105L62 112V149H35ZM99 105L78 112V149H105Z"/><path d="M39 127h18m25 0h18"/><path fill="#dc9648" d="M31 32L40 10H99L109 32"/><path fill="#ffcf7e" d="M12 32Q70 24 128 32L115 40Q68 37 24 40Z"/><path fill="#73ce65" d="M64 29L78 14L86 24L70 30Z"/>',
  magic:'<path fill="#ffcb43" d="M36 29L32 11L57 23L70 2L83 23L108 11L104 29Q70 34 36 29Z"/><path fill="#9d61fb" d="M63 21L70 12L77 21L70 29Z"/><path fill="#fff99c" d="M70 106L76 118L91 120L80 130L82 144L70 138L58 144L60 130L49 120L64 118Z"/>'
 }
-const outfit=(avatar,key)=>key==='ninja'?avatar:{...avatar,mask:0,suit:realms[key].suit}
+const outfit=(avatar,key)=>(key==='ninja'||key==='ninjago')?avatar:{...avatar,mask:0,suit:realms[key].suit}
 const hue=key=>'--tint:'+realms[key].tint+';--deep:'+realms[key].bg
 
+const doors={
+ ninjago:{name:'LEGO NINJAGO',about:'Ninja e draghi',figure:'una minifigure ninja',tint:'#f74346',bg:'#8c1533',suit:0},
+ 'star-wars':{name:'LEGO Star Wars',about:'Pianeti e astronavi',figure:'una minifigure della galassia',tint:'#5264dd',bg:'#151354',suit:5},
+ 'harry-potter':{name:'LEGO Harry Potter',about:'Magia e incantesimi',figure:'una minifigure di Hogwarts',tint:'#a063ef',bg:'#48227b',suit:6},
+ friends:{name:'LEGO Friends',about:'Amicizia e animali',figure:'una mini-doll di Heartlake City',tint:'#f65cab',bg:'#a31266',suit:7},
+ city:{name:'LEGO City',about:'Strade e soccorsi',figure:'una minifigure della città',tint:'#16b9f1',bg:'#045ab3',suit:1}
+}
+const originalWorlds=Object.keys(realms)
+Object.assign(realms,doors)
+Object.assign(emblems,{
+ ninjago:emblems.ninja,
+ 'star-wars':emblems.space,
+ 'harry-potter':'<path d="M27 107L12 92l51-52 15 15Z" fill="#aa6340"/><path d="M41 63l12 12 23-22-12-12Z" fill="#fff"/><path d="M80 5l8 24 26 6-22 13 1 25-18-17-25 8 11-22-14-20 26 3Z" fill="#ffdb4d"/><path d="M20 21v25M8 34h24m64 51v24M84 97h24" stroke="#fff"/>',
+ friends:'<path d="M60 109Q2 68 6 39C9 10 43 2 60 27C78 2 111 10 114 39Q118 68 60 109Z" fill="#ffda54"/><path d="M60 91Q19 61 19 42C19 23 43 15 60 47C77 15 101 23 101 42Q101 61 60 91Z" fill="#ff568b"/><path d="M31 46q1-10 10-10" stroke="#fff" stroke-width="6"/>',
+ city:'<path fill="#ffc638" d="M10 105V46H54V12H98V105Z"/><path fill="#f3faff" d="M40 104V60H8L35 33 63 60H50V104Z"/><path fill="#3989da" d="M66 26h18v14H66Zm0 26h18v14H66ZM23 72h13v30H23Zm51 32V77h16v27Z"/><path d="M4 105h109" stroke-width="7"/>'
+})
+extras['star-wars']=extras.space
+extras['harry-potter']='<path d="M42 100Q70 115 98 100L102 112 78 117 86 143 69 147 61 117 38 111Z" fill="#aa2335"/><path d="M65 124l13-4m-10 16 13-4" stroke="#ffce47" stroke-width="5"/>'
+extras.city='<path d="M20 40Q22 1 70 3Q119 1 120 40Z" fill="#ffb629"/><path d="M12 38h116v8H12Z" fill="#ffdf41"/>'
+extras.friends='<path d="M70 140l-14-14c-9-12 8-20 14-9 7-11 24-3 15 9Z" fill="#fff49d"/>'
+Object.assign(icons,{
+ blocks:'<path d="M2 13h20v7H2zM5 5h14v8H5zM8 5V3h2v2m4 0V3h2v2m-5 8v7"/>',
+ pages:'<path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/>',
+ team:'<circle cx="8" cy="8" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 12 0v1M16 5a3.5 3.5 0 0 1 0 7m1 2q5 1 5 6"/>'
+})

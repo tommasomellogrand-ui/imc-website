@@ -29,6 +29,8 @@ function checkRate($key,$max){
     if(query('SELECT n FROM limits WHERE id=?',[$id])->fetchColumn()>$max) fail('Troppi tentativi. Riprova tra 15 minuti.',429);
 }
 const WORLDS=['ninja','space','reef','dino','magic'];
+// Doors and existing seven-day adventures have separate identities.
+const DOORS=['ninjago'=>'LEGO NINJAGO','star-wars'=>'LEGO Star Wars','harry-potter'=>'LEGO Harry Potter','friends'=>'LEGO Friends','city'=>'LEGO City'];
 function week($world){
     static $weeks=[];
     if(!in_array($world,WORLDS,true))fail('Mondo non disponibile.');
@@ -38,9 +40,10 @@ function week($world){
 }
 function selection(){
     global $input;
+    $choices=array_merge(array_keys(DOORS),WORLDS);
     $ids=$input['worlds']??['ninja'];
-    if(!is_array($ids)||!count($ids)||count($ids)>count(WORLDS))fail('Scegli almeno un mondo.');
-    foreach($ids as $key)if(!in_array($key,WORLDS,true))fail('Mondo non valido.');
+    if(!is_array($ids)||!count($ids)||count($ids)>count($choices))fail('Scegli almeno un mondo.');
+    foreach($ids as $key)if(!in_array($key,$choices,true))fail('Mondo non valido.');
     return array_values(array_unique($ids));
 }
 function emptyProgress(){
@@ -68,6 +71,7 @@ function syncHistory($childId,$saved,$changed=null){
     if($changed!==null)$keys=[$changed];
     else query('UPDATE child_adventures SET active=0 WHERE child_id=? AND active=1',[$childId]);
     foreach($keys as $key){
+        if(isset(DOORS[$key]))continue;
         $game=$saved['games'][$key]??emptyProgress();
         $day=$game['day'];
         if(!is_int($day)||$day<0||$day>7)throw new RuntimeException('Invalid progress');
@@ -93,7 +97,7 @@ function syncHistory($childId,$saved,$changed=null){
 }
 function initBuildLand(){
     global $db;
-    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=3)return;
+    if((int)$db->query('PRAGMA user_version')->fetchColumn()>=4)return;
     $db->exec('BEGIN IMMEDIATE');
     try{
         if((int)$db->query('PRAGMA user_version')->fetchColumn()===0){
@@ -235,6 +239,10 @@ PRAGMA user_version=3;
 SQL
             );
         }
+        if((int)$db->query('PRAGMA user_version')->fetchColumn()===3){
+            foreach(DOORS as $key=>$name)query('INSERT INTO worlds(id,name) VALUES(?,?)',[$key,$name]);
+            $db->exec('PRAGMA user_version=4');
+        }
         $db->exec('COMMIT');
     }catch(Throwable $e){
         $db->exec('ROLLBACK');
@@ -266,7 +274,7 @@ function progress($state,$world){
 function profile($row){
     $saved=savedGames($row);
     $games=[];
-    foreach($saved['worlds'] as $key)$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
+    foreach($saved['worlds'] as $key)if(!isset(DOORS[$key]))$games[$key]=progress($saved['games'][$key]??emptyProgress(),$key);
     $passport=query('SELECT code,level,xp,completed,medals FROM passport_summary WHERE child_id=?',[$row['id']])->fetch();
     return ['passport'=>$passport,'id'=>(int)$row['id'],'first'=>$row['first'],'avatar'=>json_decode($row['avatar'],true),
         'version'=>(int)$row['version'],'worlds'=>$saved['worlds'],'games'=>$games,'trial'=>(bool)$row['trial']];
@@ -409,7 +417,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>6,'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>7,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
@@ -487,7 +495,17 @@ try{
         result();
     }
     $world=field('world')?:'ninja';
-    if($op==='avatar')$world=$p['worlds'][0];
+    if($op==='avatar'){
+        saveProfile($id,$p['version'],avatar(),$saved,false);
+        result();
+    }
+    if($op==='enter'){
+        if(!isset(DOORS[$world])||!in_array($world,$p['worlds'],true))
+            fail('Chiedi al genitore di attivare questo mondo.',403);
+        if(!in_array(field('mode'),['','gioco-libero','storia','multiplayer'],true))
+            fail('Modalità non disponibile.',404);
+        respond(['world'=>$world,'mode'=>field('mode')]);
+    }
     if(!isset($p['games'][$world]))fail('Questo mondo non è attivo sul profilo.',403);
     $slot=$id.'-'.$world;
     $game=$p['games'][$world];
@@ -505,8 +523,7 @@ try{
         }
         respond(['lesson'=>week($world)['chapters'][$i]]);
     }
-    if($op==='avatar')$a=avatar();
-    elseif($op==='item'){
+    if($op==='item'){
         $i=$input['item']??-1;
         if(!is_int($i)||$i<0||$i>=$d)fail('Costruzione non valida.');
         $state['inventory'][$i]=($state['inventory'][$i]+1)%3;
@@ -527,7 +544,7 @@ try{
         }
     }else fail('Azione non prevista.');
     $saved['games'][$world]=$state;
-    saveProfile($id,$p['version'],$a,$saved,$op==='avatar'?false:$world);
+    saveProfile($id,$p['version'],$a,$saved,$world);
     result();
 }catch(Throwable $e){
     if(isset($db)&&$db->inTransaction())$db->rollBack();
