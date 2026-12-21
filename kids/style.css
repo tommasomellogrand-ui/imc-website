@@ -967,3 +967,33 @@ body[data-screen=avatarStudio]{background:radial-gradient(ellipse at 38% 0,#17b4
  .stampAlbum b{font-size:10.8px}
 }
 }
+
+/* Navigation within the timed mountain activity */
+.stepTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 4px}
+.stepTool,.stepBrowse button,.stepListen{background:#e8f3ff;color:#123963;border:1px solid #b2d0ee;border-radius:13px;font-size:16px;line-height:1.15;padding:9px 5px}
+.stepTool svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stepTools .stepTool:last-child,.stepReset{background:#fff1e0;border:1px solid #e6bf90;color:#8a340c}
+dialog:has(.stepReview){width:min(470px,94vw);padding:51px 19px 15px;color:#102e58;background:#fffdf6;border:3px solid #102e58}
+.stepReview{text-align:left;font-size:17px;line-height:1.4}
+.stepReview h2{color:#102e58;text-align:left;margin:6px 0 12px}
+.stepTime{position:absolute;top:17px;left:19px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.stepCaption{color:#167153;font-size:15px}
+.stepReview ul{padding-left:22px}
+.stepReview aside,.stepAnswer{background:#fff0c9;padding:12px;border-radius:12px}
+.stepReview aside b{display:block}
+.stepAnswer{background:#ddf6e8;color:#10563b}
+.stepRow,.stepReturn,.stepReset{border-radius:13px;min-height:50px;width:100%;margin:4px 0;font-size:17px;padding:9px 11px}
+.stepRow{background:#eaf3ff;text-align:left;justify-content:flex-start}
+.stepRow b{width:32px;min-width:32px;height:32px;display:grid;place-items:center;background:white;border-radius:10px}
+.stepRow>svg,.stepRow small{margin-left:auto;color:#116a4d;flex:none}
+.stepRow.active{background:#ffdf80}
+.stepReturn{background:#113766;color:white}
+.stepBrowse{display:flex;gap:5px;margin:14px 0 6px}
+.stepBrowse button{flex:1;font-size:15px}
+.stepListen{padding:10px 14px}
+@media(max-width:640px){
+ .stepTools .stepTool{flex-direction:column;gap:4px;padding:7px 2px;font-size:clamp(13px,3.8vw,16px)}
+ .stepTool span{max-width:10ch;text-wrap:balance}
+ .stepTools{gap:5px}
+ .stepBrowse button{padding:7px 2px;font-size:clamp(13px,3.5vw,15px)}
+}

@@ -205,6 +205,7 @@ function clearBriefs(){
  familyAccess='';selectedChild=0;friendData=null;friendFilter='';privateBriefs={};clearTimeout(privacyTimer)
 }
 modal.addEventListener('close',()=>{
+ if(!modal.open&&modal.querySelector('.stepReview')){stop();voiceLine=''}
  if(!modal.open){clearBriefs();modal.replaceChildren()}
 })
 function conceal(){
@@ -362,10 +363,53 @@ function stormAnswers(c){
  return `${order}${prompt?'<p class="stormHint" role="status">'+enc(prompt)+'</p>':''}
  <div class="stormChoices ${c.type==='sort'?'ordered':''}">${c.choices.map((v,i)=>picked.includes(i)?'':btn('storm:answer:'+i,enc(v),'stormChoice'+(c.guide===i?' suggested':''))).join('')}</div>`
 }
+// Review completed steps without replacing the live form or submitting answers.
+function stormNavigation(c){
+ const item=(name,label,d,disabled=false)=>btn('storm:'+name,svg('0 0 24 24','<path d="'+d+'"/>')+'<span>'+label+'</span>','stepTool',disabled?'disabled':'')
+ return `<div role="navigation" class="stepTools" aria-label="Navigazione della missione">
+ ${item('back','Tappa precedente','M19 12H5m7-7-7 7 7 7',!c.page)}
+ ${item('list','Elenco tappe','M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11')}
+ ${item('restart','Ricomincia missione','M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7')}</div>`
+}
+function stormReview(index){
+ const {card,run}=timedSession
+ const history=card.previous
+ const current=card.type==='end'?'al traguardo':'alla tappa '+(card.page+1)
+ const clock=`<div class="stepTime">${icon('clock')} <span id="stepReviewClock">${timedClockValue(timedSeconds())}</span>${run.paused?' · In pausa':''}</div>`
+ const close=btn('close','Torna '+current,'stepReturn')
+ if(index===undefined){
+  const list=history.map((item,i)=>btn('storm:view:'+i,`<b>${i+1}</b><span>${enc(item.name)}</span>${icon('tick')}`,'stepRow')).join('')
+  dialog(`<section class="stepReview">${clock}${title('Elenco tappe')}
+   ${close}<p>${list?'Scegli una tappa completata per rileggerla.':'Qui troverai le tappe completate.'}</p>
+   ${list}${btn('close','<b>'+(card.type==='end'?icon('star'):card.page+1)+'</b><span>'+enc(card.name)+'</span><small>Qui</small>','stepRow active','aria-current="step"')}
+   ${card.page+1<card.count?'<p>'+icon('lock')+' Le altre tappe si aprono una alla volta.</p>':''}</section>`)
+  return
+ }
+ const c=history[index]
+ if(!c)return
+ const checks=c.checks?.length?'<ul>'+c.checks.map(v=>'<li>'+enc(v)+'</li>').join('')+'</ul>':''
+ dialog(`<section class="stepReview">${clock}
+ <div class="stepCaption">Tappa ${index+1} di ${card.count} · Completata</div>
+ ${title(enc(c.name))}
+ ${btn('storm:listen:'+index,icon('sound')+' Riascolta','stepListen')}
+ <p>${enc(c.text)}</p>${checks}
+ ${c.answer?'<p class="stepAnswer">'+icon('tick')+' '+enc(c.answer)+'</p>':''}
+ ${c.adult?'<aside><b>Per l’adulto</b> '+enc(c.adult)+'</aside>':''}
+ <div class="stepBrowse">${index?btn('storm:view:'+(index-1),'‹ Precedente'):''}${btn('storm:list','Elenco tappe')}
+
+ ${index+1<card.page?btn('storm:view:'+(index+1),'Successiva ›'):''}</div>${close}</section>`)
+}
+function stormRestart(){
+ dialog(`<section class="stepReview">${title('Ricominciare la missione?')}
+ <p>Ripartirete dalla tappa 1 con 30 minuti e lo stesso livello. Perderete le risposte e le spunte di questa partita. I premi già ottenuti restano nel passaporto.</p>
+ ${btn('close','Annulla','stepReturn')}
+ ${btn('storm:reset','Sì, ricomincia da capo','stepReset')}</section>`)
+}
+
 function stormActivity(c,paused,feedback){
  if(paused)return '<h2>Missione in pausa</h2><p>Il tempo è fermo. Riprendete insieme quando siete pronti.</p>'
  const label=c.page===0?'Disegniamo il progetto':c.page===1?'Disegno pronto':c.checks?.length?'Controllato insieme':'Continua'
- const checks=(c.checks||[]).map(t=>`<label class="stormCheck"><input type="checkbox" required><span>${enc(t)}</span></label>`).join('')
+ const checks=(c.checks||[]).map((t,i)=>`<label class="stormCheck"><input type="checkbox" required ${c.marked?.includes(i)?'checked':''}><span>${enc(t)}</span></label>`).join('')
  let controls=''
  if(c.choices)controls=stormAnswers(c)
  else if(c.type==='secret')controls=btn('storm:private',icon('lock')+' Messaggio per l’adulto','gold')
@@ -397,6 +441,7 @@ function stormPage(info,path){
  <div><small id="timedPhase">${run.paused?'In pausa':'Tempo rimasto'}</small><b id="timedTime" role="timer">${timedClockValue(run.left)}</b></div>
  ${btn('fp:'+(run.paused?'resume':'pause'),run.paused?'Riprendi':'Pausa','fpPause')}
  <progress id="timedProgress" value="${info.duration-run.left}" max="${info.duration}" aria-label="Tempo trascorso"></progress></div>
+ ${stormNavigation(c)}
  ${stormActivity(c,run.paused,info.feedback)}
  <p class="stormNote">I minuti indicati sono una guida. Il tempo scorre anche a schermo spento. Usate Pausa per fermarlo.</p>`:intro
  mode='timed';styleWorld(k)
@@ -412,6 +457,8 @@ function stormPage(info,path){
  }
 }
 function stormClock(ctx,t){
+ const clock=$('#stepReviewClock')
+ if(clock)clock.textContent=timedClockValue(t)
  if(ctx.run.paused)return
  const gate=$('#stormGate'),wait=ctx.card.type==='wait'
  if(!t)$('#timedPhase').textContent='Tempo finito · continua pure'
@@ -431,6 +478,16 @@ function stormClock(ctx,t){
 function stormAction(key,val){
  if(!timedSession?.isStorm||busy)return
  const page=timedSession.card.page
+ if(key==='back')return stormReview(page-1)
+ if(key==='list')return stormReview()
+ if(key==='view')return stormReview(Number(val))
+ if(key==='listen'){
+  const c=timedSession.card.previous[Number(val)]
+  if(c)say([c.name,c.text,...(c.checks||[]),c.answer,c.adult?'Per l’adulto. '+c.adult:''].filter(Boolean).join('. '),true)
+  return
+ }
+ if(key==='restart')return stormRestart()
+ if(key==='reset')return timedAction('restart',0,{confirmed:true})
  if(key==='read')return stormRead(true)
  if(key==='answer')return timedAction('lesson',0,{page,answer:Number(val)})
  if(key==='ready')return timedAction('lesson',0,{page})
@@ -514,6 +571,9 @@ async function timedAction(task,val,extra={}){
   if(!run||timedSeconds()>0)return
   dialog('<div data-private>'+title('Conferma del genitore')+'<p>'+enc(plans[n-1][0])+' · 30 minuti</p><form data-form="fpFinish"><label class="check"><input type="checkbox" required> Confermo che abbiamo completato insieme la costruzione e la prova, affrontando l’imprevisto.</label>'+pinField()+action('Conferma missione')+'</form></div>')
   return
+ }
+ if(ctx.isStorm&&task==='pause'){
+  extra.marked=[...stage.querySelectorAll('.stormCheck input')].flatMap((el,i)=>el.checked?[i]:[])
  }
  if(task==='stopReplay'&&!confirm('Lasciare la ripetizione? I progressi già ottenuti restano salvati.'))return
  const before=location.pathname

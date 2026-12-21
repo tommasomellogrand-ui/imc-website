@@ -347,7 +347,7 @@ PLANS;
 function timedLeft($run){
     return max(0,$run['left']-($run['since']===null?0:max(0,time()-$run['since'])));
 }
-// Guided learning pilot. Only the current activity is returned to the browser.
+// Guided learning pilot. Include the current activity and read-only recaps of completed steps.
 function stormBand($child){
     if(empty($child['birth_date']))return 1;
     $age=(new DateTimeImmutable($child['birth_date']))->diff(new DateTimeImmutable('today'))->y;
@@ -433,7 +433,22 @@ function stormView($s,$left){
         $card['clue']=!empty($s['band'])?'':$cards[$s['page']]['hint'];
         unset($card['word']);
     }
-    return $card+['page'=>$s['page'],'count'=>count($cards)-1,'miss'=>$s['miss'],'band'=>$s['band']];
+    $previous=[];
+    foreach(array_slice($cards,0,$s['page']) as $past){
+        $item=['name'=>$past['name'],'text'=>$past['text']];
+        if($past['type']==='build'){
+            $item['checks']=$past['checks'];
+            $item['adult']=$past['adult'];
+        }elseif($past['type']==='quiz'){
+            $item['answer']=$past['word']?:$past['choices'][$past['key']];
+        }elseif($past['type']==='sort'){
+            $item['answer']=implode(' → ',array_map(fn($i)=>$past['choices'][$i],$past['key']));
+        }elseif($past['type']==='secret'){
+            $item['text']='Il temporale è arrivato. Avete preparato la sorpresa insieme.';
+        }
+        $previous[]=$item;
+    }
+    return $card+['previous'=>$previous,'marked'=>$s['marked']??[],'page'=>$s['page'],'count'=>count($cards)-1,'miss'=>$s['miss'],'band'=>$s['band']];
 }
 function stormMove(&$s,$left,$action){
     global $input;
@@ -478,6 +493,7 @@ function stormMove(&$s,$left,$action){
         $s['stats'][$name]=$row;
     }
     unset($s['wrong'],$s['errors'],$s['hints']);
+    unset($s['marked']);
     $s['page']++;$s['at']=$elapsed;
     return $c['word']??($quiz?'Esatto!':'');
 }
@@ -520,7 +536,17 @@ function timedUpdate($child,$saved,$world){
     }else{
         if(!$run||$run['number']!==$n)fail('Riapri la missione in corso.');
         $left=timedLeft($run);
-        if($action==='pause'&&$run['since']!==null){
+        if($storm&&$action==='restart'){
+            if(($input['confirmed']??null)!==true)fail('Confermate di voler ricominciare.');
+            $band=$run['storm']['band']??stormBand($child);
+            $slot['run']=['number'=>1,'since'=>time(),'left'=>TIMED_SECONDS,'storm'=>stormInit($band)];
+            if(($_SESSION['storm'][0]??null)===(int)$child['id'])unset($_SESSION['storm']);
+        }elseif($action==='pause'&&$run['since']!==null){
+            if($storm&&isset($run['storm'])&&is_array($input['marked']??null)){
+                $state=$run['storm'];
+                $checks=stormCards($state['band'])[$state['page']]['checks']??[];
+                $run['storm']['marked']=array_values(array_filter(array_keys($checks),fn($i)=>in_array($i,$input['marked'],true)));
+            }
             $slot['run']=array_replace($run,['since'=>null,'left'=>$left]);
         }elseif($storm&&in_array($action,['lesson','brief'],true)){
             if($run['since']===null)fail('Riprendi la missione.');
@@ -731,7 +757,7 @@ try{
         foreach(WORLDS as $world)if(count(week($world)['chapters'])!==7)fail('Contenuti incompleti.',503);
         $catalog=$db->query('SELECT (SELECT count(*) FROM worlds) worlds,(SELECT count(*) FROM adventures) adventures,(SELECT count(*) FROM missions) missions')->fetch();
         if((int)$catalog['missions']!==7*count(WORLDS))fail('Catalogo incompleto.',503);
-        respond(['ready'=>true,'release'=>11,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
+        respond(['ready'=>true,'release'=>12,'timedMissions'=>array_sum(array_map('count',timedPlans())),'timedSeconds'=>TIMED_SECONDS,'doors'=>count(DOORS),'schema'=>(int)$db->query('PRAGMA user_version')->fetchColumn()]+array_map('intval',$catalog));
     }
     if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_KIDS']??'')!=='1'||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='cross-site')fail('Richiesta non valida.',403);
     $input=json_decode(file_get_contents('php://input',false,null,0,8193),true,12);
