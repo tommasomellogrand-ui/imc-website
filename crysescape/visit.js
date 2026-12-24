@@ -94,7 +94,7 @@ function visit(j,replay=false,n=0){
   wrong='Controlla la borsa. Devi selezionare tutti gli oggetti richiesti.'
  }else play();
  function play(){
-  step='task';area.scrollTop=0;submit.textContent='Conferma';say('');board.replaceChildren();tell(Crew.name()||s.person,s.prompt);
+  step='task';area.scrollTop=0;submit.textContent='Conferma';say('');board.replaceChildren();tell(j.place>=firstShop13?s.person:Crew.name()||s.person,s.prompt);
   wrong='Controlla gli indizi e riprova. Non perdi stelle.';
   let d=s.data,a=s.answer;
   switch(s.kind){
@@ -197,7 +197,7 @@ function visit(j,replay=false,n=0){
    nums(20).forEach(i=>{
     const b=tile(i%5===2?'⋮':'⛱',()=>{if(seat>=0)g.children[seat].classList.remove('on');seat=i;b.classList.add('on');say('Fila '+(1+Math.floor(i/5))+' · colonna '+(i%5+1))});
     b.disabled=i%5===2;g.append(b)
-   });test=()=>seat===a;explain=()=>'Guarda la terza fila dall’acqua. Conta a partire dalla passerella.';break
+   });test=()=>seat===a;explain=()=>j.place===150?'Seconda fila dal mare, seconda colonna da sinistra.':'Guarda la terza fila dall’acqua. Conta a partire dalla passerella.';break
   }
   case 'pour':{
    const unit=key===105?'cl':'l',v=[0,0],max=[5,3],g=grid(2),cups=[];
@@ -253,7 +253,7 @@ function heartTotal(){return stops.length+Number(!!window.interior)}
 function outingsPage(){
  const b=sheet(heartCount()+'/'+heartTotal()+' tappe · Accesso libero','I posti del cuore');
  const list=el('div','places trips6');b.append(list);
- list.append(button('Novità · 17 tappe  ›',()=>directory(false,true),'unlock6'));window.interior?.add(list);
+ list.append(button('In famiglia  ›',()=>album13(),'unlock6'));list.append(button('Novità · '+shops13.length+' tappe  ›',()=>directory(false,true),'unlock6'));window.interior?.add(list);
  for(const [index,[title,numbers,memory]] of outings.entries()){
   const jobs=numbers.map(n=>byPlace[100+n]),count=jobs.filter(completed).length;
   list.append(el('h3','',title+' · '+count+'/'+jobs.length));
