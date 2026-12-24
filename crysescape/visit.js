@@ -42,7 +42,7 @@ function visit(j,replay=false){
  const helper=assist(j),hint=button('Chiedi a '+helper.split(' ')[0],()=>{say(helper+' · '+explain());msg.scrollIntoView({block:'nearest'})},'minor');
  const submit=button('Conferma',check,'go');ctl.append(hint,submit);
  const say=(t,bad=false)=>{msg.textContent=t;msg.classList.toggle('bad',bad)};
- const info=el('div','reward6',replay?'RIPROVA · SENZA COSTI':(j.outing?'POSTI DEL CUORE':j.side?'INCARICO EXTRA':'CAPITOLO '+(j.ch+1))+'  ·  '+(j.cost?j.cost+' ★ PER CONCLUDERE':'SENZA STELLE'));
+ const info=el('div','reward6',replay?'RIPROVA · SENZA COSTI':(j.outing?'POSTI DEL CUORE':j.side?'INCARICO EXTRA':'CAPITOLO '+(j.ch+1))+'  ·  '+'+1 ★ PER LA VILLA');
  area.append(info,el('h2','',j.title));
  if(j.address)area.append(el('div','address6',j.address));
  area.append(desc,panel,el('div','collect6','Nella borsa dopo la missione · '+s.item));panel.append(board);
@@ -63,9 +63,7 @@ function visit(j,replay=false){
   returnTo(j);
   if(replay){dialog('Prova riuscita',j.result,'Chiudi',()=>{});return}
   if(!localDone(j)){state.solved.push(j.id);save()}
-  if(!j.cost)return complete(j);
-  const rich=balance()>=j.cost;
-  dialog('Prova superata!',rich?'Hai '+balance()+' ★. Completa l’incarico per ottenere «'+s.item+'».':'La prova è salvata. Per ottenere «'+s.item+'» ti mancano '+(j.cost-balance())+' ★. Guadagnale nel Match-3.',rich?'Usa '+j.cost+' ★':'Gioca per le ★',()=>rich?offer(j):startMatch(j),'Più tardi',()=>{})
+  complete(j);
  }
  function tile(text,fn){const b=button(text,fn,'choice6');return b}
  function grid(n,cl=''){
