@@ -39,16 +39,17 @@ if(isset($_GET['art'])){
 }
 if(isset($_GET['journey'])){
     if(!$key)stopRequest(403);
+    if($_GET['journey']!=='11')stopRequest(409);
     header('Content-Type: application/json');
     try{
         $db=new PDO('sqlite:'.__DIR__.'/villa.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
         $db->exec('PRAGMA busy_timeout=3500');
-        $db->exec('CREATE TABLE IF NOT EXISTS journey6 (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT)');
-        $db->exec('INSERT OR IGNORE INTO journey6 VALUES(1,0,NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS journey11 (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT)');
+        $db->exec('INSERT OR IGNORE INTO journey11 VALUES(1,0,NULL)');
         if($post){
-            $raw=file_get_contents('php://input',false,null,0,12001);
+            $raw=file_get_contents('php://input',false,null,0,24577);
             $s=json_decode($raw,true);
-            if(strlen($raw)>12000||!is_array($s))stopRequest(422);
+            if(strlen($raw)>24576||!is_array($s))stopRequest(422);
             foreach(['rev'=>2147483646,'next'=>31,'level'=>320,'credit'=>500,'spent'=>500,'bonus'=>200] as $k=>$max){
                 if(!isset($s[$k])||!is_int($s[$k])||$s[$k]<0||$s[$k]>$max)stopRequest(422);
             }
@@ -56,22 +57,47 @@ if(isset($_GET['journey'])){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            foreach(['roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
+            foreach(['untilRepair'=>8,'lastRepair'=>5,'lastPartner'=>68,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
-            foreach(['decor'=>[19,1000,2001,2,2,1],'parties'=>[3,4,255,1,2]] as $k=>$limits){
+            foreach(['casa'=>[27,3,7,19,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
                 if(!array_key_exists($k,$s))continue;
                 $rows=$s[$k];
-                if(!is_array($rows)||array_values($rows)!==$rows||count($rows)>($k==='decor'?80:20))stopRequest(422);
+                if(!is_array($rows)||array_values($rows)!==$rows||count($rows)>($k==='casa'?160:20))stopRequest(422);
                 foreach($rows as $row){
                     if(!is_array($row)||array_values($row)!==$row||count($row)!==count($limits))stopRequest(422);
+                    if($k==='parties'&&is_array($row[2])){
+                        if(array_values($row[2])!==$row[2]||!count($row[2])||count($row[2])>8)stopRequest(422);
+                        foreach($row[2] as $idx)if(!is_int($idx)||$idx<0||$idx>74)stopRequest(422);
+                        $row[2]=0;
+                    }
                     foreach($limits as $i=>$max)if(!is_int($row[$i])||$row[$i]<0||$row[$i]>$max)stopRequest(422);
                 }
             }
+            foreach(['names'=>60,'gifts'=>69,'ready'=>684] as $k=>$max){
+                if(!array_key_exists($k,$s))continue;
+                $vals=$s[$k];
+                if(!is_array($vals)||array_values($vals)!==$vals||count($vals)>$max)stopRequest(422);
+                foreach($vals as $value){
+                    if($k==='names'&&(!is_string($value)||!preg_match("/^\p{L}[\p{L}\p{M} ’'.-]{0,27}$/uD",$value)))stopRequest(422);
+                    if($k==='gifts'&&!in_array($value,[0,2,3,4],true))stopRequest(422);
+                    if($k==='ready'&&(!is_int($value)||$value<0||$value>683))stopRequest(422);
+                }
+            }
+            if(isset($s['friend'])&&(!is_int($s['friend'])||$s['friend']< -1||$s['friend']>8+count($s['names']??[])))stopRequest(422);
+            if(array_key_exists('repair',$s)){
+                $r=$s['repair'];
+                if(!is_array($r)||count($r)!==4||($s['untilRepair']??null)!==0)stopRequest(422);
+                foreach(['kind'=>5,'deck'=>23,'won'=>4,'partner'=>8+count($s['names']??[])] as $field=>$limit){
+                    if(!isset($r[$field])||!is_int($r[$field])||$r[$field]<($field==='partner'?-1:0)||$r[$field]>$limit)stopRequest(422);
+                }
+                $idx=$r['partner'];
+                if(intdiv($r['deck'],4)!==$r['kind']||($idx<0&&$r['won']>0)||($idx>=0&&$idx<9&&!(($s['met']??3)&(1<<$idx))))stopRequest(422);
+            }elseif(($s['untilRepair']??3)===0)stopRequest(422);
             if(array_key_exists('medals',$s)){
                 $scores=$s['medals'];
-                if(!is_array($scores)||count($scores)!==152||array_values($scores)!==$scores)stopRequest(422);
-                foreach($scores as $points)if(!in_array($points,[0,1,2,3,5],true))stopRequest(422);
+                if(!is_array($scores)||count($scores)!==684||array_values($scores)!==$scores)stopRequest(422);
+                foreach($scores as $points)if(!in_array($points,[0,1,2,3,4,5],true))stopRequest(422);
             }
             if(isset($s['nook'])&&(!is_int($s['nook'])||$s['nook']<0||$s['nook']>127))stopRequest(422);
             if(count($s['styles'])!==6||$s['credit']!==0)stopRequest(422);
@@ -82,11 +108,11 @@ if(isset($_GET['journey'])){
             for($i=0;$i<$s['next'];$i++)if(!in_array($i,$s['solved'],true))stopRequest(422);
             foreach($s['side'] as $v)if(!in_array(100+$v,$s['solved'],true))stopRequest(422);
             if($s['spent']>1+intdiv($s['level'],3)+$s['bonus']+intdiv(count($s['side']),3))stopRequest(422);
-            $st=$db->prepare('UPDATE journey6 SET rev=rev+1,payload=? WHERE id=1 AND rev=?');
+            $st=$db->prepare('UPDATE journey11 SET rev=rev+1,payload=? WHERE id=1 AND rev=?');
             $st->execute([$raw,$s['rev']]);
             if(!$st->rowCount())http_response_code(409);
         }
-        $r=$db->query('SELECT rev,payload FROM journey6 WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+        $r=$db->query('SELECT rev,payload FROM journey11 WHERE id=1')->fetch(PDO::FETCH_ASSOC);
         $data=json_decode($r['payload']??'{}',true);
         $data['rev']=(int)$r['rev'];
         echo json_encode($data);
@@ -140,26 +166,26 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=10">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=11">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
-<p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
+<p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare in casa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=10"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=11"></script>
 <?php else: ?>
-<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La villa sul mare</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
+<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La casa di Cry</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section id="journal" hidden><div id="diaryhead"></div><div id="paper"></div><nav id="journeys"></nav></section>
 <section hidden id="studio"></section><section hidden id="annex"></section><section hidden id="visit"></section>
-<section hidden id="garden"><div id="estate"><img src="index.php?art=map" alt="La villa sul promontorio, dal cancello alla caletta"><div id="changes"></div><div id="placed"></div><div id="marks"></div></div>
+<section hidden id="garden"><div id="estate" hidden></div>
 <div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Esplora il Circeo</button><div id="mission" class="card"></div></section>
 <section hidden id="puzzle">
-<div class="rail"><button class="round back" aria-label="Torna alla villa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
+<div class="rail"><button class="round back" aria-label="Torna a casa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
 <div id="table"><div id="stats"><div><small>MOSSE</small><strong id="moves"></strong></div><div><small>OBIETTIVI</small><div id="goals"></div></div></div>
 <div id="grid" aria-label="Gemme da scambiare"></div>
 <div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
-<dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=10"></script><script src="world.js?v=10"></script><script src="atlas.js?v=10"></script><script src="games.js?v=10"></script><script src="diary.js?v=10"></script><script src="tide.js?v=10"></script><script src="places.js?v=10"></script><script src="visit.js?v=10"></script><script src="index.php?episode=10"></script><script src="furnish.js?v=10"></script><script src="play.js?v=10"></script>
+<dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
+<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=11"></script><script src="places.js?v=11"></script><script src="visit.js?v=11"></script><script src="index.php?episode=11"></script><script src="furnish.js?v=11"></script><script src="play.js?v=11"></script>
 <?php endif; ?></body></html>

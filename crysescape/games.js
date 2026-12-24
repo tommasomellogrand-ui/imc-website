@@ -66,7 +66,15 @@ function pipes({board,rand,shuffle,end,msg,guide,cells,id}){
   msg(wet.size+' / '+a.length+' collegate · '+moves+' rotazioni');if(wet.size===a.length)end()
  }render()
 }
-function photo(id){return 'url("index.php?art='+(id?'cover':'map')+'")'}
+function photo(id){
+ const p=id?2:0;
+ const scene=document.createElement('canvas'),a=document.createElement('canvas');
+ scene.width=a.width=scene.height=a.height=700;
+ Barca.render(scene,p,state.casa||[],.38,false);
+ const ctx=a.getContext('2d');ctx.fillStyle=p?'#ffe3bd':'#86d2c8';ctx.fillRect(0,0,700,700);ctx.drawImage(scene,0,0);
+ return 'url("'+a.toDataURL()+'")'
+}
+
 function mosaic({id,board,rand,shuffle,guide,msg,cells,end,action}){
  guide('Tocca due tessere per scambiarle. Ricomponi il quadro entro il limite.');
  const n=4,p=shuffle(Array.from({length:n*n},(_,i)=>i));let from=-1,left=19,peek=false;
@@ -76,8 +84,9 @@ function mosaic({id,board,rand,shuffle,guide,msg,cells,end,action}){
   if(from!==i){[p[from],p[i]]=[p[i],p[from]];left--}from=-1;draw();
   if(p.every((v,j)=>v===j))end();else if(!left)end(false)
  });
+ const sourceImage=photo(0);
  function draw(){
-  b.forEach((e,i)=>{let v=peek?i:p[i];e.style.backgroundImage=photo(0);e.style.backgroundPosition=(v%n)*100/(n-1)+'% '+Math.floor(v/n)*100/(n-1)+'%';e.className=i===from?'pick':'';e.setAttribute('aria-label','Tessera '+(i+1))});
+  b.forEach((e,i)=>{let v=peek?i:p[i];e.style.backgroundImage=sourceImage;e.style.backgroundPosition=(v%n)*100/(n-1)+'% '+Math.floor(v/n)*100/(n-1)+'%';e.className=i===from?'pick':'';e.setAttribute('aria-label','Tessera '+(i+1))});
   msg(peek?'Modello · torna al puzzle per giocare':left+' scambi disponibili')
  }
  const a=action('Vedi modello',()=>{peek=!peek;a.textContent=peek?'Torna al puzzle':'Vedi modello';draw()});draw()

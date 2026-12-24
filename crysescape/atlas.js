@@ -1,14 +1,7 @@
 'use strict';
 // Local equirectangular projection. Positions are in decimetres.
 const geo=(lon,lat)=>[(lon-13.082)*838400,(41.234-lat)*1110600];
-const villaSite=geo(13.081735,41.223798);
-const sites=[
- [villaSite,'Villa di Cry',[0,3]],
- [geo(13.09255,41.243015),'La Cona',[1]],
- [geo(13.08895,41.23304),'Paese vecchio',[2]],
- [geo(13.068564,41.222337),'Faro',[4]],
- [geo(13.092723,41.225782),'Porto',[5]]
-];
+const homeSite=()=>landmarks[window.interior?.spot??103].slice(1);
 function outline(q){
  const p=new Path2D();q.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));return p
 }
@@ -36,7 +29,7 @@ function relief(rows=circeo.dem){
 }
 let terrain,wide,view=null,flyTo,stopAtlas=()=>{};
 function mountAtlas(host,mission,go){
- host.innerHTML='<div id="geo"><canvas aria-label="San Felice Circeo, nord in alto"></canvas><div id="spots"></div><div class="geoZoom"><button id="plus" aria-label="Ingrandisci">+</button><button id="minus" aria-label="Riduci">−</button></div><div class="geoTabs"><button id="all">Tutto</button><button id="near">Zona villa</button></div><div class="north">▲<br>N</div><div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen</a></div></div>';
+ host.innerHTML='<div id="geo"><canvas aria-label="San Felice Circeo, nord in alto"></canvas><div id="spots"></div><div class="geoZoom"><button id="plus" aria-label="Ingrandisci">+</button><button id="minus" aria-label="Riduci">−</button></div><div class="geoTabs"><button id="all">Tutto</button><button id="near">Zona casa</button></div><div class="north">▲<br>N</div><div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen</a></div></div>';
  const wrap=$('geo'),cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d');
  terrain=terrain||relief();wide=wide||relief(wideDem);
  let W,H,scale,base,X,Y,raf,mode='all',ready=false;
@@ -57,7 +50,7 @@ function mountAtlas(host,mission,go){
  function focus(id){
    mode=id;
    if(id==='all'){scale=base;X=500;Y=-31500}
-   if(id==='near'){chosen=-1;exploreCard();scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
+   if(id==='near'){chosen=-1;exploreCard();scale=Math.min(W/2860,(H-92)/2410);[X,Y]=homeSite()}
    schedule()
  }
  function resize(){
@@ -114,9 +107,9 @@ function mountAtlas(host,mission,go){
     ctx.beginPath();ctx.arc(x,y,s>.018?6:s>.006?4:i>=100?4:2.7,0,Math.PI*2);
     ctx.fillStyle=countAt(i)?'#008867':byPlace[i].id===state.next?'#ffcd31':i>=100?'#bd1766':byPlace[i].side?'#b85026':'#697883';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
   }
-  const [tx,ty]=xy(chosen<0?villaSite:landmarks[chosen].slice(1));
+  const [tx,ty]=xy(chosen<0?homeSite():landmarks[chosen].slice(1));
   ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.strokeStyle='#074457';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffc136';ctx.lineWidth=4;ctx.stroke();if(s<.006)used.push([tx,ty,21,21]);
-  if(s>.05){let [vx,vy]=xy(villaSite);ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ Villa di Cry',vx,vy+22);ctx.fillText('⌂ Villa di Cry',vx,vy+22)}
+  if(s>.05){let [vx,vy]=xy(homeSite());ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ '+interior.title+'',vx,vy+22);ctx.fillText('⌂ '+interior.title+'',vx,vy+22)}
   const priority=markers.map(([p],i)=>i).sort((a,b)=>Number(markers[b][0]===chosen)-Number(markers[a][0]===chosen));
   for(let j of priority){
     const [x,y]=xy(landmarks[markers[j][0]].slice(1)),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
@@ -195,8 +188,8 @@ function mountAtlas(host,mission,go){
    if(tap&&e.type==='pointerup'){
     let nearest=0,min=Infinity;
     landmarks.forEach(([,x,y],i)=>{const dist=Math.hypot((x-X)*scale+W/2-tap[0],(y-Y)*scale+H/2-tap[1]);if(dist<min){min=dist;nearest=i}});
-    const villaDist=Math.hypot((villaSite[0]-X)*scale+W/2-tap[0],(villaSite[1]-Y)*scale+H/2-tap[1]);
-    if(villaDist<18&&villaDist<min){estate();return}
+    const homeDist=Math.hypot((homeSite()[0]-X)*scale+W/2-tap[0],(homeSite()[1]-Y)*scale+H/2-tap[1]);
+    if(homeDist<18&&homeDist<=min&&chosen!==interior.spot){estate();return}
     if(min<32)flyTo(nearest,scale<.011)
    }
    tap=null

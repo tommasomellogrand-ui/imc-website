@@ -5,7 +5,7 @@ const stops=[
  ['La Stiva','Lungomare Circe, 32',13.09925,41.2331,'Servi i tavoli sul mare','Il cuoco scrive la ricetta degli spaghetti alle vongole dietro la comanda di Domy.'],
  ['Casa del Dolce','Via Sabaudia, 103',13.088851,41.243893,'Riempi il vassoio di bombe','Domy apre la scatola. «Quella con la crema è tua, mamma. Ho già messo il caffè sul fuoco!»'],
  ['Ristorante Il Convento','Piazza Mazzini, 4',13.08891,41.23286,'Sistema i posti a cena','Il tavolo è pronto. Cry porta a casa i segnaposto scritti a mano per rifarli in terrazza.'],
- ['Chez Louis','Viale Tittoni, 36',13.0941,41.24253,'Componi la pizza di famiglia','Domy si è ricordata anche dello spicchio senza olive. Sulla scatola disegna la villa.'],
+ ['Chez Louis','Viale Tittoni, 36',13.0941,41.24253,'Componi la pizza di famiglia','Domy si è ricordata anche dello spicchio senza olive. Sulla scatola disegna la casa.'],
  ['Tiki Bar','Corso Vittorio Emanuele',13.09003,41.232325,'Miscela il Tramonto di Cry','Arancia, lime e granatina. Domy trascrive la ricetta analcolica sul sottobicchiere.'],
  ['Il Veliero','Viale Europa, 41',13.10871,41.24471,'Guida il pedalò tra le boe','Nello scomparto del pedalò Cry ritrova il cappellino con una vela ricamata.'],
  ['Saporetti','Torre Paola · Sabaudia',13.03604,41.248897,'Allinea il profilo di Torre Paola','La torre coincide con il profilo della vecchia foto. Domy mette lo scatto nuovo accanto al primo.'],
@@ -20,17 +20,17 @@ const stops=[
  ['Perilli Altavilla','Lungomare Circe, 21',13.096244,41.230731,'Prepara Cry per la festa','Cry si guarda nello specchio. «Il ciuffo lo lasciamo così. E gli occhiali vanno sulla testa!»'],
  ['La Conchiglia sul Mare','Lungomare Circe, 13',13.09603,41.23051,'Ritrova la cabina di famiglia','Domy apre la cabina e ritrova il vecchio telo che useranno sugli scogli.'],
  ['Villa Penelope','Via Ammiraglio Bergamini, 1',13.09512,41.22929,'Ricomponi le cartoline degli ospiti','Le cartoline diventano un piccolo album per la camera degli ospiti.'],
- ['Hotel Maga Circe','Via Ammiraglio Bergamini, 7',13.09521,41.22857,'Ricalca i riflessi in piscina','Lia trasforma il riflesso in un motivo per il bordo della piscina della villa.'],
+ ['Hotel Maga Circe','Via Ammiraglio Bergamini, 7',13.09521,41.22857,'Ricalca i riflessi in piscina','Lia trasforma il riflesso in un motivo per il bordo del lavabo di casa.'],
  ['C1 Cafe','Via Ammiraglio Bergamini · Porto',13.09336,41.22698,'Prepara il vassoio per la barca','Cry consegna la colazione sul molo. Mario le tiene da parte il cornetto caldo.'],
- ['Il Grottino al Porto','Via Ammiraglio Bergamini, 58',13.09374,41.22706,'Ricostruisci la ricetta del sugo','Cry trascrive i passaggi nel quaderno delle cene in giardino.'],
- ['Locanda degli Artisti','Via Ammiraglio Bergamini, 48',13.09397,41.22723,'Appendi i quadri del porto','Domy sceglie una stampa per il salotto della villa.'],
- ['Mariolino Pescheria','Via Ammiraglio Bergamini, 24',13.09420,41.22738,'Pesa il pescato per la grigliata','La cassetta è pronta. Gianni passa a ritirarla prima di salire in villa.'],
+ ['Il Grottino al Porto','Via Ammiraglio Bergamini, 58',13.09374,41.22706,'Ricostruisci la ricetta del sugo','Cry trascrive i passaggi nel quaderno delle cene sul balcone.'],
+ ['Locanda degli Artisti','Via Ammiraglio Bergamini, 48',13.09397,41.22723,'Appendi i quadri del porto','Domy sceglie una stampa per il salotto di casa.'],
+ ['Mariolino Pescheria','Via Ammiraglio Bergamini, 24',13.09420,41.22738,'Pesa il pescato per la grigliata','La cassetta è pronta. Gianni passa a ritirarla prima di salire a casa.'],
  ['AnnarellAmmare','Via Ammiraglio Bergamini, 14',13.09445,41.22756,'Abbina le pizze agli invitati','Cry segna i gusti di tutti sul retro del menù per la prossima serata.'],
  ['Parcheggio del porto','Via Ammiraglio Bergamini · Banchina',13.09362,41.22679,'Porta il carrello al molo','Mario scarica i cuscini del gozzo. Nessuno è finito in acqua!'],
  ['Cinema Anna Magnani','Piazza Vittorio Veneto · Centro storico',13.08881,41.23304,'Monta il film di famiglia','Alla fine della pellicola si vede Cry salutare dal balcone di Casa Barca.'],
  ['Chiesa di San Felice Martire','Centro storico · Piazza Lanzuisi',13.08919,41.23279,'Ricorda la sequenza delle campane','Domy annota i rintocchi accanto a una foto della piazza.'],
  ['Carabinieri','Piazza Luigi Lanzuisi, 2',13.08864,41.23273,'Riconosci il mazzo smarrito','Cry torna a casa con le vecchie chiavi della rimessa.'],
- ['Assassino – Paninari a Sangue Caldo','Piazzale San Francesco, 7',13.08888,41.23256,'Componi il panino di Mario','Mario divide il panino con Gianni sulla panchina prima di tornare in villa.'],
+ ['Assassino – Paninari a Sangue Caldo','Piazzale San Francesco, 7',13.08888,41.23256,'Componi il panino di Mario','Mario divide il panino con Gianni sulla panchina prima di tornare a casa.'],
  ['Scuderie Templari','Via Giuseppe Garibaldi, 2/4',13.08935,41.23251,'Ricopia il motivo della tovaglietta','Vera userà il ricamo per preparare i tovaglioli della festa.'],
  ['Mercato','Centro storico · Zona piazzale San Francesco',13.08903,41.23235,'Compra i limoni per la granita','Con il succo Cry prepara la granita e con le scorze profuma la cucina.'],
  ['Grey Goose Caffè','Centro storico · Belvedere',13.08862,41.23226,'Consegna le colazioni al belvedere','Cry lascia un posto libero per Domy con la tazzina già pronta.']
@@ -43,7 +43,7 @@ const outings=[
  ['Una sera al Circeo',[9,1,3,5],'Tra le pagine del diario spunta una lista di desideri. Domy ne spunta uno con la penna del ristorante. «Una casa da cui si vede il mare.»'],
  ['La prima grigliata',[13,14,15,4],'Le foto oscillano sul filo della terrazza. Cry ha ordinato la pizza anche per chi arriva tardi. A casa sua c’è sempre posto.'],
  ['La festa sul lungomare',[16,17,18,19],'Domy ritrova il fermaglio di Cry sulla prima pagina dell’album. «Lo metti anche stasera?»'],
- ['Un tavolo al porto',[20,21,22,23,24],'Sul tavolo della villa arrivano i piatti del porto. Mario appende la stampa del gozzo proprio sopra la credenza.'],
+ ['Un tavolo al porto',[20,21,22,23,24],'Sul tavolo di casa arrivano i piatti del porto. Mario appende la stampa del gozzo proprio sopra la credenza.'],
  ['Dal molo alla piazza',[25,26,27,28],'Nel filmato si vedono le chiavi della rimessa in mano a Cry. «E io che le cercavo da un’estate!»'],
  ['Domenica in paese',[29,30,31,32],'Il profumo dei limoni e il ricamo sulla tovaglia riportano Cry alle colazioni in piazza con Domy.']
 ];
@@ -89,37 +89,37 @@ set(113,'Cry','Busta per la spesa','Sportello di gioco. Preleva 120 € in sei b
 sum(114,'Domy','Borsa termica','Quattro pacchi per sei persone, 300 grammi a testa. La bilancia deve segnare il peso esatto.','g',[280,430,540,370,480,520,610,320],4,1800);
 pick(115,'Cry','Kit da terrazza','Mi servono tre articoli. Fissa le foto senza forarle, proteggi il tavolo dalla pioggia e illumina il pergolato senza presa.','Puntine|Lampadine a filo|Mollette di legno|Telo incerato|Luci solari|Tovaglia di lino|Graffette','234');
 // The six renovation chapters. Inventory prerequisites refer to earlier story beats.
-pick(4,'Domy','Calco della serratura','Mamma, sulla busta si legge un numero di due cifre. La seconda è il doppio della prima e la somma fa nove. Sulla colonna c’è un limone.','18 · Limone|36 · Pino|42 · Vela|36 · Limone|63 · Limone|24 · Limone','3');
+pick(4,'Domy','Calco della serratura','Mamma, sulla busta si legge un numero di due cifre. La seconda è il doppio della prima e la somma fa nove. Sulla busta c’è un limone.','18 · Limone|36 · Pino|42 · Vela|36 · Limone|63 · Limone|24 · Limone','3');
 pick(51,'Aldo · fabbro','Buono del fabbro','Il calco ha 5 denti e foro tondo. Trova il preventivo in ottone con queste misure, entro 35 €.','5 · Tondo · Ferro · 29 €|4 · Tondo · Ottone · 31 €|5 · Tondo · Ottone · 34 €|5 · Ovale · Ottone · 25 €|5 · Tondo · Ottone · 38 €|6 · Tondo · Ottone · 33 €','2');
 order(52,'Aldo · fabbro','Chiave col limone','Allinea le cinque tacche della chiave. Il sole fra mare e pino, il pino subito prima della luna. Prima la casa, poi il mare.','Casa|Mare|Sole|Pino|Luna');
 flip(303,'Cry','Numero in ceramica','La chiave gira a metà. Fai rientrare tutti i perni color ottone della serratura.',[0,4,6,7]);
 path(304,'Domy','Spazzola di saggina','Segui il rampicante dalla base al bordo. Staccalo senza strappare i fiori.',[0,5,10,15,16,17,12,7,8,9,14,19,24]);
-flip(305,'Cry','Disegno della vasca','La patina resiste tra le piastrelle. Pulisci tutti i riquadri color rame.',[1,2,4,5,8]);
+flip(305,'Cry','Disegno del lavello','La patina resiste tra le piastrelle. Pulisci tutti i riquadri color rame.',[1,2,4,5,8]);
 pick(306,'Gianni · idraulico','Raccordo rotto · 20 mm','Confronta le due letture di ogni tubo. La perdita è sul tratto con il calo più forte a parità di tempo.','A · 82 → 70|B · 76 → 48|C · 96 → 76|D · 70 → 29|E · 62 → 27|F · 89 → 57','3');
 pick(50,'Gianni · idraulico','Gomito in ottone da 20 mm','Il pezzo rotto è un gomito di ottone a 90°, da 20 mm, con due filetti interni (F/F). Quale ricambio combacia?','20 mm · F/F · 45° · Ottone|25 mm · F/F · 90° · Ottone|20 mm · M/F · 90° · Ottone|20 mm · F/F · 90° · PVC|20 mm · F/F · 90° · Ottone|20 mm · M/M · 90° · Ottone','4');
 ink(30,'Lia · ceramista','Bordo di maiolica','Ricostruisci la metà mancante della greca. Le due estremità del bordo si guardano.','1101001101001011',1);
-kit(309,'Gianni · idraulico','Fontana in funzione','Ho rimontato il gomito nuovo. Ruota i tratti di tubo finché l’acqua raggiunge ogni casella.','pipes');
-set(60,'Rosa · vivaio','Vasi per la fontana','Prendiamo 15 vasi. I gerani sono il doppio delle lavande. Quattro vasi di basilico e due di salvia.','Gerani|Lavande|Basilico|Salvia',[6,3,4,2]);
+kit(309,'Gianni · idraulico','Lavello funzionante','Ho rimontato il gomito nuovo. Ruota i tratti di tubo finché l’acqua raggiunge ogni casella.','pipes');
+set(60,'Rosa · vivaio','Vasi per il balcone','Prendiamo 15 vasi. I gerani sono il doppio delle lavande. Quattro vasi di basilico e due di salvia.','Gerani|Lavande|Basilico|Salvia',[6,3,4,2]);
 sum(96,'Nino · falegname','Progetto del pergolato','Unisci tre travi per una campata esatta di cinque metri, senza tagli.','cm',[130,154,180,190,195,220,211,167],3,500);
 pick(34,'Domy','Sei sedie di paglia','Sulla ricevuta c’è scritto “Corte”. La porta ha un numero dispari, una sedia impagliata e un’insegna verde.','14 · Verde · Paglia|21 · Verde · Cuoio|17 · Blu · Paglia|15 · Verde · Paglia|13 · Rossa · Cuoio|20 · Verde · Paglia','3');
 pick(32,'Vera · sartoria','Tovaglia in lino','Il tavolo per sei misura 180 × 90 cm. Voglio una caduta di 25 cm su tutti i lati, in lino naturale.','Lino 205 × 115|Cotone 230 × 140|Lino 230 × 140|Lino 230 × 115|Lino 215 × 140|Lino 240 × 145','2');
 sum(90,'Domy','Cesta della cena','Al banco del mercato prendi quattro cestini di pomodori diversi per le bruschette. Ci servono due chili.','g',[240,370,610,530,320,490,700,460],4,2000);
-pair(315,'Domy','Foto della prima cena','Sistema la tavola. Porta ciascun oggetto nella posizione descritta sul mio biglietto.','A sinistra del piatto/Forchetta|A destra, lama interna/Coltello|Sopra, per il dolce/Cucchiaino|In alto a destra/Calice');
-ink(39,'Lia · ceramista','Cartone della stella','Ricalca la stella sul cartone per il fondo della piscina.','00100111110111001010');
-pick(74,'Gianni · idraulico','Pompa della piscina','L’etichetta del modello dice serie M, seconda cifra tripla della prima e finale B. Cerca il pezzo nel furgone.','M24B|N26B|M26D|M39B|M36B|N39B','3');
+pair(315,'Domy','Progetto per la prima cena','Sistema la tavola. Porta ciascun oggetto nella posizione descritta sul mio biglietto.','A sinistra del piatto/Forchetta|A destra, lama interna/Coltello|Sopra, per il dolce/Cucchiaino|In alto a destra/Calice');
+ink(39,'Lia · ceramista','Cartone della stella','Ricalca la stella sul cartone per il pavimento del bagno.','00100111110111001010');
+pick(74,'Gianni · idraulico','Pompa della doccia','L’etichetta del modello dice serie M, seconda cifra tripla della prima e finale B. Cerca il pezzo nel furgone.','M24B|N26B|M26D|M39B|M36B|N39B','3');
 sum(79,'Teo · trasporti','Bancale di tessere','Riempi il bancale con quattro scatole intere. Il carico previsto è di 96 kg.','kg',[16,23,26,31,34,19,25,28],4,96);
 ink(319,'Lia · ceramista','Stella posata','Le tessere si posano dal lato opposto al cartone. Rifletti il disegno dal basso verso l’alto.','00100111110111001010',2);
-kit(320,'Cry','Chiave della piscina','Per provare il galleggiante servono 4 litri esatti nella tanica grande. Usa i due recipienti da 5 e 3 litri.','pour');
+kit(320,'Cry','Chiave del bagno','Per provare il galleggiante servono 4 litri esatti nella tanica grande. Usa i due recipienti da 5 e 3 litri.','pour');
 ink(0,'Domy','Profilo della grotta','Seguendo il disegno della cartolina riporta l’arco che si vede dal mare.','01110100011000110001');
 path(5,'Domy','Traccia della scalinata','Ritrova sul disegno il tratto di ringhiera tra le svolte numerate.',[20,21,16,11,6,7,8,13,18,19,14,9,4]);
 kit(10,'Domy','Sequenza dei lampi','Osserva la sequenza del faro. Poi riproducila sulle lanterne da sinistra a destra, nell’ordine dei lampi.','signal',[0,2,1,1,3,0]);
-pick(19,'Nico · luci','Lanterne del sentiero','Metti nella borsa entrambe le lampade da esterno a luce calda, una da parete e una da terra.','Calda · Interno · Palo|Calda · Esterno · Parete|Fredda · Esterno · Palo|Calda · Esterno · Palo|Neutra · Esterno · Parete|Calda · Interno · Parete','13');
+pick(19,'Nico · luci','Luci di riferimento','Metti nella borsa entrambe le lampade da esterno a luce calda, una da parete e una da terra.','Calda · Interno · Palo|Calda · Esterno · Parete|Fredda · Esterno · Palo|Calda · Esterno · Palo|Neutra · Esterno · Parete|Calda · Interno · Parete','13');
 flip(325,'Domy','Foto della scala accesa','Spegni le spie arancioni del quadro per accendere la luce di ogni gradino.',[0,2,3,4,7]);
 pick(40,'Domy','Foto del gozzo','Guarda le prue. Cerchiamo una striscia verde tra due blu con il nome che finisce in O.','Argo · Verde Blu Verde|Circe · Blu Verde Blu|Milo · Blu Blu Verde|Argo · Blu Verde Blu|Enea · Blu Verde Blu|Vento · Verde Blu Blu','3');
 order(41,'Toni · maestro d’ascia','Ricevuta del cantiere','Rimetti in ordine le foto del restauro. Prima si vede il gozzo sulla gru, alla fine il collaudo. Il colore viene dopo il fondo.','Alaggio|Vecchie tavole rimosse|Tavole nuove|Fondo|Colore|Collaudo');
 sum(80,'Toni · cordaio','Cime di ormeggio','Scegli tre spezzoni per i tre ormeggi. Il disegno ne richiede 38 metri in tutto.','m',[7,9,12,15,16,19,22],3,38);
-pick(89,'Domy','Remi della villa','Scegli i due remi gemelli di frassino lunghi 220 cm. Uno per lato.','220 · Frassino · Sinistra|225 · Frassino · Destra|220 · Pino · Destra|220 · Frassino · Destra|200 · Frassino · Sinistra|220 · Faggio · Sinistra','03');
-path(330,'Cry','Diario di bordo','Dal pontile alla casa. Segui i punti sulla carta di Domy e torna all’ormeggio prima del tramonto.',[24,19,14,9,4,3,2,7,12,11,10,15,20]);
+pick(89,'Domy','Remi di casa','Scegli i due remi gemelli di frassino lunghi 220 cm. Uno per lato.','220 · Frassino · Sinistra|225 · Frassino · Destra|220 · Pino · Destra|220 · Frassino · Destra|200 · Frassino · Sinistra|220 · Faggio · Sinistra','03');
+path(330,'Cry','Stampe per le camere','Dal pontile alla casa. Segui i punti sulla carta di Domy e torna all’ormeggio prima del tramonto.',[24,19,14,9,4,3,2,7,12,11,10,15,20]);
 // Coast, promontory and old town
 ink(1,'Domy','Schizzo della caletta','Riporta le pieghe della scogliera viste da ovest.','11100110000110011110',1);
 ink(2,'Lia · ceramista','Motivo sedimentario','Ripeti la venatura chiara per il bordo della doccia.','00110110000011110000');
@@ -149,7 +149,7 @@ path(29,'Gianni · idraulico','Schema di raccolta','Collega le gronde alla ciste
 faces(31,'Vera · sartoria','Tovaglioli ricamati','Riunisci le iniziali ricamate con lo stesso filo.','C|D|T|G|M|L');
 sum(33,'Nino · falegname','Disegno dei gradini','Scegli quattro rampe del modellino per arrivare esattamente a 47 alzate.','alzate',[7,9,12,14,16,19,22,10],4,47);
 pair(35,'Aldo · ferramenta','Maniglie in ottone','Ogni maniglia va in un cassetto con la stessa distanza tra i fori. Converti i cm in mm.','Credenza 9,6 cm/96 mm|Comò 12,8 cm/128 mm|Tavolo 6,4 cm/64 mm|Mobile 16 cm/160 mm');
-order(36,'Lia · ceramista','Targa della villa','Disponi le lettere capovolte dal vento per leggere il nome del promontorio, CIRCEO.','C|I|R|C|E|O');
+order(36,'Lia · ceramista','Targa di casa','Disponi le lettere capovolte dal vento per leggere il nome del promontorio, CIRCEO.','C|I|R|C|E|O');
 ink(37,'Nino · falegname','Profilo del corrimano','Riporta sul legno la curva dei gradini, dal lato opposto.','11000011000011000011',1);
 flip(38,'Domy','Cornice dorata','Rimuovi le macchie dal bordo dorato della foto.',[1,3,6,8]);
 // Port and La Cona

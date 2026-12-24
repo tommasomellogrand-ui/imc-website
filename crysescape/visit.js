@@ -27,11 +27,11 @@ function shape(s){
  return a.map((v,i)=>a[s.answer===1?Math.floor(i/w)*w+w-1-i%w:s.answer===2?(3-Math.floor(i/w))*w+i%w:i]==='1'?1:0)
 }
 let activeVisit=0;
-function visit(j,replay=false){
+function visit(j,replay=false,n=0){
  if(!replay&&!j.side&&current()!==j)return;
  clearView();show('visit');
- const token=++activeVisit,host=$('visit'),s=spec(j),key=storyKey(j),needed=requires[j.id]||[];
- const leave=()=>{activeVisit++;returnTo(j)};
+ const token=++activeVisit,host=$('visit'),s=task11(j,n),key=key11(j.place,n),needed=n?[]:requires[j.id]||[];
+ const leave=()=>{activeVisit++;map(j,true);hub11(j)};
  const top=el('div','walkHead');
  const back=button('‹',leave,'round');back.setAttribute('aria-label','Torna alla tappa');
  const bag=button('Borsa',()=>inventory(),'minor');
@@ -39,13 +39,12 @@ function visit(j,replay=false){
  const area=el('div','walkArea'),panel=el('div','walkPanel'),desc=el('div','talk6'),board=el('div','board6');
  const msg=el('div','prompt6');msg.setAttribute('role','status');
  const ctl=el('div','walkButtons');
- const helper=assist(j),hint=button('Chiedi a '+helper.split(' ')[0],()=>{say(helper+' · '+explain());msg.scrollIntoView({block:'nearest'})},'minor');
+ const helper=assist(j),hint=button(Crew.name()?'Chiedi a '+Crew.name():'Un aiuto',()=>{say((Crew.name()||'Indizio')+' · '+explain());msg.scrollIntoView({block:'nearest'})},'minor hint11');
  const submit=button('Conferma',check,'go');ctl.append(hint,submit);
  const say=(t,bad=false)=>{msg.textContent=t;msg.classList.toggle('bad',bad)};
- const info=el('div','reward6',replay?'RIPROVA · MIGLIORA IL RECORD':(j.outing?'POSTI DEL CUORE':j.side?'INCARICO EXTRA':'CAPITOLO '+(j.ch+1))+'  ·  '+'MATCH-3 · 1–5 ★');
- area.append(info,el('h2','',j.title));
- if(j.address)area.append(el('div','address6',j.address));
- area.append(desc,panel,el('div','collect6','Nella borsa dopo la missione · '+s.item));panel.append(board);
+ const info=el('div','reward6','ATTIVITÀ '+(n+1)+' DI 5  ·  MATCH-3  ·  1–5 ★');
+ area.append(info,el('h2','',s.title),Crew.link(j.place));
+ area.append(desc,panel,el('div','collect6',!n&&!completed(j)?'Dopo il Match-3 · '+s.item:'Completa la prova e scegli il tuo Match-3.'));panel.append(board);
  host.replaceChildren(top,area,msg,ctl);
  function tell(name,text){
   const block=el('div');block.append(el('b','',name),el('span','',text));
@@ -61,8 +60,8 @@ function visit(j,replay=false){
  function finish(){
   if(ended||activeVisit!==token)return;ended=true;activeVisit++;
   returnTo(j);
-  if(!localDone(j)){state.solved.push(j.id);save()}
-  stage10(j);
+  if(!n&&!localDone(j))state.solved.push(j.id);
+  queue11(key);save();stage10(j,n);
  }
  function tile(text,fn){const b=button(text,fn,'choice6');return b}
  function grid(n,cl=''){
@@ -95,7 +94,7 @@ function visit(j,replay=false){
   wrong='Controlla la borsa. Devi selezionare tutti gli oggetti richiesti.'
  }else play();
  function play(){
-  step='task';area.scrollTop=0;submit.textContent='Conferma';say('');board.replaceChildren();tell(s.person,s.prompt);
+  step='task';area.scrollTop=0;submit.textContent='Conferma';say('');board.replaceChildren();tell(Crew.name()||s.person,s.prompt);
   wrong='Controlla gli indizi e riprova. Non perdi stelle.';
   let d=s.data,a=s.answer;
   switch(s.kind){
@@ -206,7 +205,17 @@ function visit(j,replay=false){
    max.forEach((m,i)=>{
     const col=el('div','cupCol6'),c=el('div','cup6');cups.push(c);
     col.append(c,tile('Riempi',()=>{v[i]=m;refresh()}),tile(i?'← Travasa':'Travasa →',()=>{let a=Math.min(v[i],max[1-i]-v[1-i]);v[i]-=a;v[1-i]+=a;refresh()}),tile('Svuota',()=>{v[i]=0;refresh()}));g.append(col)
-   });refresh();test=()=>v[0]===4;explain=()=>'Riempi il grande e travasa nel piccolo. Svuota il piccolo e mettici i 2 rimasti. Ora gli manca solo 1.';break
+   });refresh();test=()=>v[0]===4;explain=()=>{
+    const seen=new Set(),q=[[...v,'']];
+    while(q.length){
+     const [x,y,first]=q.shift(),key=x+','+y;
+     if(x===4)return first||'Ci siamo, premi Conferma.';
+     if(seen.has(key))continue;seen.add(key);
+     const a=Math.min(x,3-y),b=Math.min(y,5-x);
+     for(const [u,w,msg] of [[5,y,'Riempi il misurino da 5.'],[x,3,'Riempi quello da 3.'],[0,y,'Svuota quello da 5.'],[x,0,'Svuota quello da 3.'],[x-a,y+a,'Travasa dal 5 al 3.'],[x+b,y-b,'Travasa dal 3 al 5.']])q.push([u,w,first||msg])
+    }
+    return 'Svuota entrambi i misurini.'
+   };break
   }
   case 'faces':{
    let pack=mixed6(d.concat(d),key),prev=-1,waiting=false,found=new Set();
@@ -225,7 +234,7 @@ function visit(j,replay=false){
    peek(4000);test=()=>found.size===pack.length;explain=()=>{peek(2200);return 'Ecco un’altra occhiata alle tessere.'};break
   }
   case 'signal':{
-   let v=[],playing=false;cap('Osserva i sei lampi, poi ripeti la sequenza.');
+   let v=[],playing=false;cap('Osserva i lampi, poi ripeti la sequenza.');
    const g=grid(4,'square6 signal6'),label=cap('');
    const bs=nums(4).map(i=>{const b=tile(i+1,()=>{if(!playing&&v.length<d.length){v.push(i);label.textContent=v.map(k=>k+1).join(' · ')}});g.append(b);return b});
    async function run(){if(playing)return;v=[];playing=true;label.textContent='Guarda…';await wait(550);for(const i of d){if(activeVisit!==token)return;bs[i].classList.add('on');await wait(480);bs[i].classList.remove('on');await wait(180)}playing=false;label.textContent='Adesso tocca a te'}
@@ -250,7 +259,7 @@ function outingsPage(){
   list.append(el('h3','',title+' · '+count+'/'+jobs.length));
   for(const j of jobs){
    let a=button('',()=>{b.close();if(completed(j))memoryPage(j);else map(j,true)});
-   let txt=el('div','info5');txt.append(el('strong','',where(j)),el('small','',j.title));a.append(txt,el('b','',completed(j)?record10(j.place)+' ★':localDone(j)?'Gemme':'›'));list.append(a)
+   let txt=el('div','info5');txt.append(el('strong','',where(j)),el('small','',j.title));a.append(txt,el('b','',tally11(j.place)+'/5'));list.append(a)
   }
   if(count===jobs.length)list.append(button(state.pages.includes(index)?'Leggi il ricordo ›':'Apri il ricordo nella borsa ›',()=>inventory('pages'),'unlock6'))
  }
@@ -263,6 +272,7 @@ function inventory(tab='items'){
  for(let [key,label] of [['items','Oggetti'],['pages','Ricordi'],['people','Aiutanti']])nav.append(button(label,()=>inventory(key),key===tab?'on':''));
  const list=el('div','places bagList6');b.append(list);
  if(tab==='people'){
+  list.append(Crew.link(),el('p','','Incontra i compagni nei luoghi del Circeo. Il primo incontro con ognuno vale da 2 a 4 stelle.'));
   for(const [i,name] of helpers.entries()){
    list.append(el('h3','',name),el('p','',i?'«Mi occupo del cancello, del parcheggio e del gozzo. Se qualcosa si blocca, ci penso io.»':'«Per tubi, fontana e piscina chiama me. Ti do una mano anche a risolvere gli enigmi del paese.»'));
    const task=mainJobs.find(j=>!completed(j)&&assist(j)===name);
