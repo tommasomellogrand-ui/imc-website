@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
-if(location.hash)history.replaceState(null,'','./');
+const directMap=new URLSearchParams(location.search).get('vista')==='mappa';
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const stages=[
  ['La villa','Apri il cancello','Il cancello della villa è incastrato. Sotto le foglie si intravede il binario dell’anta scorrevole.',50,8,2,'Rimosse le foglie e pulita la guida, la chiave gira e il cancello scorre. Dal vialetto si vede la fontana asciutta.'],
  ['La Cona','Ripara la fontana','Dal raccordo della fontana gocciola acqua. Cry porta la vecchia guarnizione a La Cona, in zona Viale Tittoni.',52,14,3,'Il ricambio combacia. Dopo la prova di tenuta, la fontana riprende a zampillare.'],
@@ -57,10 +58,15 @@ async function load(){
   step=local();
   try{const cloud=await sync(false);if(cloud<step)await sync(true);step=Math.max(step,cloud);keep()}
   catch{notify('Salvataggio sul dispositivo. Riproverò a collegarmi.')}
-  $('start').disabled=false
+  resumeLabel();
+  $('start').disabled=$('openAtlas').disabled=false;
+  if(directMap){atlas=true;garden();history.replaceState(null,'',location.pathname+'?v=3')}
 }
-load();
-function advance(n){step=Math.min(limit,Math.max(step,n));keep();sync(true).catch(()=>notify('Progresso locale. Sincronizzo alla prossima apertura.'))}
+function resumeLabel(){
+  const i=chapter(),stars=step-i;
+  $('resume').textContent=step===limit?'Capitolo completato':stars===totals[i+1]?'Completa il lavoro '+(i+1)+'/6':'Livello '+(stars+1)+' di 21'
+}
+function advance(n){step=Math.min(limit,Math.max(step,n));keep();resumeLabel();sync(true).catch(()=>notify('Progresso locale. Sincronizzo alla prossima apertura.'))}
 function show(id){for(let el of document.querySelectorAll('section'))el.hidden=el.id!==id}
 function dialog(title,description,ok,action,alt,cancel,icon=''){
   const d=$('popup');d.innerHTML='<div class="trophy">'+icon+'</div><h2>'+title+'</h2><p>'+description+'</p><button class="go">'+ok+'</button>'+(alt?'<button class="exit">'+alt+'</button>':'');
@@ -69,6 +75,7 @@ function dialog(title,description,ok,action,alt,cancel,icon=''){
   d.oncancel=e=>{e.preventDefault();if(alt){d.close();cancel()}};
   d.showModal()
 }
+$('openAtlas').onclick=()=>{atlas=true;garden()};
 $('start').onclick=()=>{atlas=false;garden()};
 document.querySelector('#garden .back').onclick=()=>{if(atlas){atlas=false;garden()}else show('home')};
 $('travel').onclick=()=>{atlas=!atlas;garden()};
@@ -93,7 +100,7 @@ function garden(){
   const i=chapter(),done=step===limit,won=step-checkpoints[i],high=!atlas&&i>=4;
   const a=stages[i],ready=!done&&won===a[5];
   $('garden').classList.toggle('cartography',atlas);
-  $('progress').textContent=atlas?'Circeo  ·  '+i+'/6':'Villa  ·  '+i+'/6   ★ '+won;
+  $('progress').textContent=atlas?'Circeo Pro · '+i+'/6':'Villa Pro · '+i+'/6   ★ '+won;
   $('atlas').hidden=!atlas;$('estate').hidden=atlas;$('zoom').style.visibility=atlas?'hidden':'visible';
   $('changes').innerHTML='<svg viewBox="0 0 1024 1536" preserveAspectRatio="none">'+fixes.slice(0,i).join('')+'</svg>';
   $('atlas').replaceChildren();$('marks').replaceChildren();
@@ -267,3 +274,5 @@ grid.onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))choose(Number(e.targ
 function rules(){if(!busy)dialog('Regole Pro','Scambia due gemme adiacenti e allineane almeno tre. Con quattro liberi la linea, con cinque elimini il colore. Raccogli le quantità indicate e fai scoppiare le gemme sulle caselle azzurre una volta, su quelle dorate due volte. Il contatore ▧ indica le caselle rimaste.','Ho capito',()=>{})}
 $('help').onclick=rules;
 document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Tornare alla villa?','Al tuo ritorno ricomincerai questo livello. Le missioni concluse sono già salvate.','Torna alla villa',garden,'Continua a giocare',()=>{})};
+
+load();

@@ -133,3 +133,10 @@ dialog::backdrop{background:#022a3cb8;backdrop-filter:blur(4px)}
 @media(orientation:landscape) and (max-height:520px){#garden.cartography #atlas{width:69%;margin-top:0}#garden.cartography #mission{position:absolute;right:1%;width:29%;left:auto;top:65px;bottom:auto;border-radius:14px}#garden.cartography .rail #progress{display:none}#geo .north{display:none}#garden.cartography #mission h2{font-size:17px}#garden.cartography #mission .go{font-size:13px;padding:7px 9px}}
 
 #garden.cartography .rail #progress{white-space:nowrap}#garden.cartography #travel{padding:9px 13px}#garden.cartography .rail{pointer-events:none}#garden.cartography .rail button{pointer-events:auto}
+
+#homeActions{position:absolute;z-index:2;inset:auto 0 max(3.2%,calc(env(safe-area-inset-bottom) + 10px));display:grid;justify-items:center;gap:19px}
+#homeActions #start{position:relative;inset:auto;transform:none;width:min(69%,320px);padding:9px 14px;line-height:1.15;font-size:clamp(22px,3.55dvh,32px)}
+#homeActions #start:active{transform:translateY(3px)}
+#resume{display:block;color:white;letter-spacing:.025em;font-size:clamp(14px,1.9dvh,18px);font-weight:750;margin-top:3px}
+#openAtlas{min-height:44px;padding:8px 26px;font-size:16px}
+@media(orientation:landscape) and (max-height:520px){#homeActions{gap:12px;bottom:10px}#homeActions #start{font-size:18px;width:210px;padding:5px}#resume{font-size:12px}#openAtlas{font-size:14px;min-height:35px}}

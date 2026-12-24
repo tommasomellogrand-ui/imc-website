@@ -57,16 +57,16 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=2">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=1"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=3"></script>
 <?php else: ?>
-<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><button id="start" class="go" disabled>GIOCA</button></section>
+<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>GIOCA PRO<span id="resume">21 livelli</span></button><button id="openAtlas" class="minor" disabled>Mappa del Circeo</button></div></section>
 <section hidden id="garden"><div id="estate"><img src="index.php?art=map" alt="La villa sul promontorio, dal cancello alla caletta"><div id="changes"></div><div id="marks"></div></div>
 <div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Mappa del Circeo</button><div id="mission" class="card"></div></section>
 <section hidden id="puzzle">
@@ -75,5 +75,5 @@ if(isset($_GET['progress'])){
 <div id="grid" aria-label="Gemme da scambiare"></div>
 <div id="tip" role="status"></div></div></section>
 <dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=2"></script><script src="atlas.js?v=2"></script><script src="play.js?v=2"></script>
+<script src="circeo.js?v=3"></script><script src="atlas.js?v=3"></script><script src="play.js?v=3"></script>
 <?php endif; ?></body></html>
