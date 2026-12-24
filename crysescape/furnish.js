@@ -75,7 +75,7 @@ const Furnish=(()=>{
   view.append(scene,event,tools);root.replaceChildren(head,tabs,view,tray);
   let draft=null,index=-1,all=false,center,party=null,held=null;
   function earn(){
-   dialog('Guadagna stelle','Ogni nuova tappa vale 1 ★. Puoi anche giocare con le gemme.','Esplora il Circeo',()=>{journal();directory(true)},'Gioca a Gemme',()=>startMatch(null))
+   dialog('Guadagna stelle','Risolvi la prova del luogo, poi scegli un Match-3 da 1 a 5 ★.','Esplora il Circeo',()=>{journal();directory(true)},'Gioca a Gemme',()=>startMatch(null))
   }
   function reset(){center=focus[zone].slice();all=false;draft=null;index=-1;held=null;draw()}
   function resize(){

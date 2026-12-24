@@ -42,7 +42,7 @@ function visit(j,replay=false){
  const helper=assist(j),hint=button('Chiedi a '+helper.split(' ')[0],()=>{say(helper+' · '+explain());msg.scrollIntoView({block:'nearest'})},'minor');
  const submit=button('Conferma',check,'go');ctl.append(hint,submit);
  const say=(t,bad=false)=>{msg.textContent=t;msg.classList.toggle('bad',bad)};
- const info=el('div','reward6',replay?'RIPROVA · SENZA COSTI':(j.outing?'POSTI DEL CUORE':j.side?'INCARICO EXTRA':'CAPITOLO '+(j.ch+1))+'  ·  '+'+1 ★ PER LA VILLA');
+ const info=el('div','reward6',replay?'RIPROVA · MIGLIORA IL RECORD':(j.outing?'POSTI DEL CUORE':j.side?'INCARICO EXTRA':'CAPITOLO '+(j.ch+1))+'  ·  '+'MATCH-3 · 1–5 ★');
  area.append(info,el('h2','',j.title));
  if(j.address)area.append(el('div','address6',j.address));
  area.append(desc,panel,el('div','collect6','Nella borsa dopo la missione · '+s.item));panel.append(board);
@@ -61,9 +61,8 @@ function visit(j,replay=false){
  function finish(){
   if(ended||activeVisit!==token)return;ended=true;activeVisit++;
   returnTo(j);
-  if(replay){dialog('Prova riuscita',j.result,'Chiudi',()=>{});return}
   if(!localDone(j)){state.solved.push(j.id);save()}
-  complete(j);
+  stage10(j);
  }
  function tile(text,fn){const b=button(text,fn,'choice6');return b}
  function grid(n,cl=''){
@@ -244,15 +243,16 @@ function heartCount(){return state.side.filter(n=>n>=100).length+Number(!!window
 function heartTotal(){return stops.length+Number(!!window.interior)}
 function outingsPage(){
  const b=sheet(heartCount()+'/'+heartTotal()+' tappe · Accesso libero','I posti del cuore');
- const list=el('div','places trips6');b.append(list);window.interior?.add(list);
+ const list=el('div','places trips6');b.append(list);
+ list.append(button('Novità · 17 tappe  ›',()=>directory(false,true),'unlock6'));window.interior?.add(list);
  for(const [index,[title,numbers,memory]] of outings.entries()){
   const jobs=numbers.map(n=>byPlace[100+n]),count=jobs.filter(completed).length;
-  list.append(el('h3','',title+' · '+count+'/4'));
+  list.append(el('h3','',title+' · '+count+'/'+jobs.length));
   for(const j of jobs){
    let a=button('',()=>{b.close();if(completed(j))memoryPage(j);else map(j,true)});
-   let txt=el('div','info5');txt.append(el('strong','',where(j)),el('small','',j.title));a.append(txt,el('b','',completed(j)?'✓':'›'));list.append(a)
+   let txt=el('div','info5');txt.append(el('strong','',where(j)),el('small','',j.title));a.append(txt,el('b','',completed(j)?record10(j.place)+' ★':localDone(j)?'Gemme':'›'));list.append(a)
   }
-  if(count===4)list.append(button(state.pages.includes(index)?'Leggi il ricordo ›':'Apri il ricordo nella borsa ›',()=>inventory('pages'),'unlock6'))
+  if(count===jobs.length)list.append(button(state.pages.includes(index)?'Leggi il ricordo ›':'Apri il ricordo nella borsa ›',()=>inventory('pages'),'unlock6'))
  }
  b.append(button('Tutti i '+(byPlace.length+Number(!!window.interior))+' luoghi',()=>directory(),'small6'))
 }
@@ -273,7 +273,7 @@ function inventory(tab='items'){
  if(tab==='pages'){
   outings.forEach(([title,numbers,memory],i)=>{
    const jobs=numbers.map(n=>byPlace[100+n]),pending=jobs.filter(j=>!completed(j));
-   list.append(el('h3','',title+' · '+(4-pending.length)+'/4'));
+   list.append(el('h3','',title+' · '+(jobs.length-pending.length)+'/'+jobs.length));
    if(state.pages.includes(i)){list.append(el('p','',memory));return}
    list.append(el('p','',jobs.filter(completed).map(j=>spec(j).item).join(' · ')||'Nessun oggetto raccolto.'));
    if(pending.length)list.append(button('Vai a '+where(pending[0])+' ›',()=>{b.close();map(pending[0],true)}));

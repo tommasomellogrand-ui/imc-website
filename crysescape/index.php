@@ -52,11 +52,11 @@ if(isset($_GET['journey'])){
             foreach(['rev'=>2147483646,'next'=>31,'level'=>320,'credit'=>500,'spent'=>500,'bonus'=>200] as $k=>$max){
                 if(!isset($s[$k])||!is_int($s[$k])||$s[$k]<0||$s[$k]>$max)stopRequest(422);
             }
-            foreach(['styles'=>2,'side'=>115,'trials'=>215,'solved'=>215,'pages'=>3] as $k=>$max){
+            foreach(['styles'=>2,'side'=>132,'trials'=>232,'solved'=>232,'pages'=>7] as $k=>$max){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            foreach(['roomWins'=>4095,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
+            foreach(['roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
             foreach(['decor'=>[19,1000,2001,2,2,1],'parties'=>[3,4,255,1,2]] as $k=>$limits){
@@ -67,6 +67,11 @@ if(isset($_GET['journey'])){
                     if(!is_array($row)||array_values($row)!==$row||count($row)!==count($limits))stopRequest(422);
                     foreach($limits as $i=>$max)if(!is_int($row[$i])||$row[$i]<0||$row[$i]>$max)stopRequest(422);
                 }
+            }
+            if(array_key_exists('medals',$s)){
+                $scores=$s['medals'];
+                if(!is_array($scores)||count($scores)!==152||array_values($scores)!==$scores)stopRequest(422);
+                foreach($scores as $points)if(!in_array($points,[0,1,2,3,5],true))stopRequest(422);
             }
             if(isset($s['nook'])&&(!is_int($s['nook'])||$s['nook']<0||$s['nook']>127))stopRequest(422);
             if(count($s['styles'])!==6||$s['credit']!==0)stopRequest(422);
@@ -135,14 +140,14 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=9">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=10">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=9"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=10"></script>
 <?php else: ?>
 <main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La villa sul mare</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section id="journal" hidden><div id="diaryhead"></div><div id="paper"></div><nav id="journeys"></nav></section>
@@ -156,5 +161,5 @@ if(isset($_GET['progress'])){
 <div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=9"></script><script src="world.js?v=9"></script><script src="atlas.js?v=9"></script><script src="games.js?v=9"></script><script src="diary.js?v=9"></script><script src="tide.js?v=9"></script><script src="places.js?v=9"></script><script src="visit.js?v=9"></script><script src="index.php?episode=9"></script><script src="furnish.js?v=9"></script><script src="play.js?v=9"></script>
+<script src="circeo.js?v=10"></script><script src="world.js?v=10"></script><script src="atlas.js?v=10"></script><script src="games.js?v=10"></script><script src="diary.js?v=10"></script><script src="tide.js?v=10"></script><script src="places.js?v=10"></script><script src="visit.js?v=10"></script><script src="index.php?episode=10"></script><script src="furnish.js?v=10"></script><script src="play.js?v=10"></script>
 <?php endif; ?></body></html>
