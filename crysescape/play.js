@@ -2,21 +2,52 @@
 const $=id=>document.getElementById(id);
 if(location.hash)history.replaceState(null,'','./');
 const stages=[
-  ['Via del Faro','Apri il cancello','«Oddio… e adesso da dove comincio?» La chiave gira a fatica. Raccogli le prime gemme per liberare la serratura.',50,8,14,{0:6},'Il cancello si apre. Dal vialetto si vede la fontana, asciutta da anni.'],
-  ['La Cona','Riaccendi la fontana','Cry scende a La Cona. In una bottega trova i ricambi per far tornare l’acqua nel cortile.',52,14,16,{1:9},'Dal centro della fontana sale un piccolo getto. Cry sente di nuovo il rumore dell’acqua.'],
-  ['Paese vecchio','Illumina la terrazza','Tra i vicoli del borgo, Cry trova le lucine della foto di una vecchia festa in terrazza.',61,32,18,{2:8,0:6},'Una fila di luci dorate si accende sul pergolato. Adesso manca solo una bella tavolata.'],
-  ['La villa','Riempi la piscina','Sotto le foglie c’è ancora il mosaico azzurro. Aiuta Cry a ripulirlo e riaprire l’acqua.',15,47,19,{1:10,3:9},'La piscina torna turchese. Da qui si vede una scala nascosta tra le agavi.'],
-  ['Il faro','Segna la discesa al mare','Al tramonto il sentiero si vede appena. Trova le lanterne per illuminare i gradini fino alla spiaggia.',49,69,24,{0:11,4:9},'Le lanterne si accendono fino alla caletta. In fondo c’è un gozzo da rimettere in mare.'],
-  ['Il porto','Rimetti in mare il gozzo','Al porto Cry recupera due remi e una cima. Manca solo una mano di vernice per tornare a navigare.',70,83,26,{3:10,2:9,1:7},'Il gozzo è di nuovo in acqua. Dal mare Cry guarda le luci della villa. «Domy, vieni a vedere!»']
+ ['La villa','Apri il cancello','Il cancello della villa è incastrato. Sotto le foglie si intravede il binario dell’anta scorrevole.',50,8,2,'Rimosse le foglie e pulita la guida, la chiave gira e il cancello scorre. Dal vialetto si vede la fontana asciutta.'],
+ ['La Cona','Ripara la fontana','Dal raccordo della fontana gocciola acqua. Cry porta la vecchia guarnizione a La Cona, in zona Viale Tittoni.',52,14,3,'Il ricambio combacia. Dopo la prova di tenuta, la fontana riprende a zampillare.'],
+ ['Paese vecchio','Una sera in terrazza','In Piazza Vittorio Veneto, Domy mostra a Cry la foto della loro tavolata. Quante luci serviranno per ricrearla?',61,32,3,'Il pergolato è illuminato proprio come nella foto. Domy ha già scelto il suo posto.'],
+ ['La villa','Recupera il mosaico','Le foglie nascondono alcune tessere rotte. Cry organizza il ripristino della piscina prima del riempimento.',15,47,4,'Riparata la vasca, il mosaico torna a brillare sott’acqua. Dalla terrazza si vede la scogliera.'],
+ ['Capo Circeo','Luci sul sentiero','Di ritorno dal faro lungo Via del Faro, Cry sceglie come illuminare i gradini del giardino verso il mare.',49,69,4,'Le lanterne segnano la scala della villa. Ora si vede anche la vecchia rimessa.'],
+ ['Il porto','Il ritorno del gozzo','Alla darsena, in fondo a Via Ammiraglio Bergamini, il cantiere prepara il gozzo per il varo.',70,83,5,'Dal mare Cry guarda la villa accesa. «Domy, vieni a vedere!»']
 ];
-const limit=stages.length*2;
-let step=0,atlas=false,zoomed=false,active=0,playing=false,practice=false,busy=false;
-const saved='circeo-progress-1';
-function local(){try{return Math.max(0,Math.min(limit,parseInt(localStorage.getItem(saved))||0))}catch{return 0}}
+const workOrders=[
+ ['Qual è l’ordine dei lavori per riaprire il cancello?','Raccogli le foglie','Pulisci la guida scoperta','Prova lo scorrimento'],
+ ['La guarnizione ha un diametro esterno di 24 mm e uno spessore di 3 mm per lato. Le confezioni indicano diametro interno × spessore. Quale scegli?','18 × 3 mm','18 × 2 mm','20 × 3 mm'],
+ ['Il pergolato misura 6 × 4 m. Lascia libero un lato corto e aggiungi 2 m di cavo. Quale lunghezza serve?','18 m','16 m','22 m'],
+ ['Metti in ordine gli interventi della squadra.','Pulisci e individua i danni','Sostituisci le tessere rotte','Attendi la presa e verifica la tenuta'],
+ ['Lungo i 36 m della discesa serve una lanterna ogni 4 m, estremi inclusi. Tre lanterne funzionano ancora. Quante ne ordini?','7 lanterne','6 lanterne','8 lanterne'],
+ ['Ordina le fasi del lavoro del cantiere.','Ispeziona lo scafo a secco','Ripara e rifinisci lo scafo','Dopo il collaudo, organizza il varo']
+];
+function doWork(i,finish){
+ const [title,...parts]=workOrders[i],seq=[0,3,5].includes(i),d=$('popup');
+ let next=0;
+ d.innerHTML='<small>'+stages[i][0]+'</small><h2>'+stages[i][1]+'</h2><p></p><div id="worklist"></div><small id="feedback" aria-live="polite"></small><button class="exit">Torna più tardi</button>';
+ d.querySelector('p').textContent=title;
+ d.oncancel=null;
+ d.querySelector('.exit').onclick=()=>d.close();
+ let order=[1,0,2];for(let j=2;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[k],order[j]]=[order[j],order[k]]}
+ if(seq&&order.join('')==='012')order.reverse();
+ for(let n of order){
+  const btn=document.createElement('button');btn.textContent=parts[n];$('worklist').append(btn);
+  btn.onclick=()=>{
+   if(n!==next){btn.classList.add('miss');$('feedback').textContent=seq?'Prima serve un altro passaggio.':'Ricontrolla le misure e riprova.';return}
+   btn.disabled=true;btn.classList.remove('miss');btn.textContent=(n+1)+' · '+parts[n]+' ✓';$('feedback').textContent='';
+   if(!seq||++next===3){d.close();finish()}
+  }
+ }
+ d.showModal()
+}
+const checkpoints=[0],totals=[0];
+for(const a of stages){checkpoints.push(checkpoints.at(-1)+a[5]+1);totals.push(totals.at(-1)+a[5])}
+const limit=checkpoints.at(-1);
+const saved='circeo-pro-1';
+const legacy=v=>checkpoints[Math.floor(v/2)]+v%2;
+let step=0,atlas=false,zoomed=false,active=0,playing=false,practice=false,busy=false,levelIndex=0;
+function local(){try{const old=Number(localStorage.getItem('circeo-progress-1'));return Math.max(0,Math.min(limit,parseInt(localStorage.getItem(saved))||0),Number.isInteger(old)&&old>=0&&old<=12?legacy(old):0)}catch{return 0}}
+function chapter(){return checkpoints.filter(n=>step>=n).length-1}
 function keep(){try{localStorage.setItem(saved,step)}catch{}}
 function notify(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(notify.timeout);notify.timeout=setTimeout(()=>$('notice').hidden=true,3600)}
 async function sync(write){
-  let res=await fetch('index.php?progress=1',{...(write?{method:'POST',headers:{'X-Cry':'1'},body:new URLSearchParams({step})}:{}),signal:AbortSignal.timeout(6000)});
+  let res=await fetch('index.php?progress=2',{...(write?{method:'POST',headers:{'X-Cry':'1'},body:new URLSearchParams({step})}:{}),signal:AbortSignal.timeout(6000)});
   if(!res.ok)throw Error('offline');
   let data=await res.json();
   if(!Number.isInteger(data.step)||data.step>limit)throw Error('data');
@@ -43,7 +74,7 @@ document.querySelector('#garden .back').onclick=()=>{if(atlas){atlas=false;garde
 $('travel').onclick=()=>{atlas=!atlas;garden()};
 $('zoom').onclick=()=>{zoomed=!zoomed;setZoom()};
 function setZoom(){
-  let [, , ,x,y]=stages[Math.min(stages.length-1,Math.floor(step/2))];
+  let [, , ,x,y]=stages[Math.min(stages.length-1,chapter())];
   $('estate').style.transformOrigin=x+'% '+y+'%';
   $('estate').style.transform=zoomed?'scale(1.65)':'none';$('zoom').textContent=zoomed?'−':'＋';
   $('zoom').setAttribute('aria-label',zoomed?'Riduci mappa':'Ingrandisci mappa')
@@ -57,102 +88,134 @@ const fixes=[
   lights([[550,862],[430,934],[550,1006],[385,1108],[473,1181],[394,1230],[465,1293]]),
   '<g transform="translate(689,1394) rotate(-17)"><ellipse rx="87" ry="35" fill="#066a77" opacity=".6"/><path d="M-76 0Q-48 61 73 4Q0 -46 -76 0Z" fill="#c8833d" stroke="#fffbc9" stroke-width="8"/><path d="M-39 -8V16M-6 -15V17M27 -12V13" stroke="#703f28" stroke-width="7"/></g>'
 ];
-const route=[[48,18],[76,12],[70,28],[35,29],[17,39],[76,44]];
-const names=['Via del Faro','La Cona','Paese vecchio','Villa','Faro','Porto'];
-function landmarks(){
- const pine='<path fill="#775439" d="M-2 0h4v22h-4z"/><path fill="#397759" d="M-21 0Q-25-14 0-17Q25-14 21 0Q16 7 0 3Q-18 7-21 0"/><path fill="#679845" d="M-21-5Q-10-24 13-13L6-8Z"/>';
- const townHouse='<path fill="#ffe4ad" stroke="#92522a" d="M-15 0V-21H15V0Z"/><path fill="#bb5e36" d="M-19-20L-9-29H9L19-20Z"/><path fill="#136565" d="M-10-15h5v8h-5zM5-15h5v8H5zM-2-9h5v9h-5z"/>';
- const buildings=[[92,200,1.3],[126,191,1.6],[160,203,1],[259,197,.8],[281,188,1.4],[311,193,.8],[348,139,.8],[318,146,.95],[289,145,.7],[343,285,.75]];
- const trees=[[20,182],[42,196],[60,146],[97,96],[19,285],[224,286],[188,328],[134,307],[45,352],[369,216],[218,67]];
- return '<g>'+trees.map(([x,y])=>'<g transform="translate('+x+' '+y+') scale(.68)">'+pine+'</g>').join('')+buildings.map(([x,y,k])=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+townHouse+'</g>').join('')+
- '<path fill="#fff7df" stroke="#a7976b" d="M57 279L61 235H75L79 279Z"/><path fill="#c14d2c" d="M55 232L68 222 81 232Z M57 234H79V239H57Z M59 250H77V258H59Z"/><path fill="#ffd653" d="M62 233H74V236H62Z"/><path fill="#fff2c6" d="M319 389H359L348 396H326Z M338 384V357L322 384Z M341 384V364L355 384Z"/><path fill="none" stroke="#d6fff5" stroke-width="2" d="M309 400q16 4 25 0t21 0t20 0M97 439q12 4 20 0t20 0M261 444q15 4 25 0t25 0M130 391q13 4 22 0t18 0"/><g stroke="#edb48a" stroke-width="6"><path d="M248 377l21 24m-10-10 10-10"/></g></g>'
-}
-function town(){
-  return '<svg viewBox="0 0 400 780" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="780" fill="#5bbec4"/><path fill="#8ad6cb" d="M0 0H400V297Q317 286 298 365T109 421L0 385Z"/><path fill="#e7d4a0" stroke="#ffedc8" stroke-width="9" d="M0 0H400V273Q332 277 300 330T125 405L0 359Z"/><path fill="#9ab879" d="M0 95Q118 40 251 158T148 342L0 323Z"/><path fill="none" stroke="#ffffdb" stroke-width="12" d="M70 304Q159 260 132 223T193 140Q243 60 304 94T285 210Q237 250 305 342"/><path fill="none" stroke="#c28b4b" stroke-dasharray="4 7" stroke-width="3" d="M70 304Q159 260 132 223T193 140Q243 60 304 94T285 210Q237 250 305 342"/><text x="169" y="406" fill="#066471" font-size="16" font-family="Georgia" font-style="italic">Mar Tirreno</text>'+landmarks()+'</svg>'
-}
 function garden(){
-  show('garden');playing=false;busy=false;zoomed=false;setZoom();
-  const i=Math.floor(step/2),won=step%2,done=step===limit,high=!atlas&&i>=4;
-  $('progress').textContent='Villa  ·  '+i+' / '+stages.length+'    ★ '+won;
+  show('garden');playing=false;busy=false;zoomed=false;setZoom();stopAtlas();
+  const i=chapter(),done=step===limit,won=step-checkpoints[i],high=!atlas&&i>=4;
+  const a=stages[i],ready=!done&&won===a[5];
+  $('garden').classList.toggle('cartography',atlas);
+  $('progress').textContent=atlas?'Circeo  ·  '+i+'/6':'Villa  ·  '+i+'/6   ★ '+won;
   $('atlas').hidden=!atlas;$('estate').hidden=atlas;$('zoom').style.visibility=atlas?'hidden':'visible';
   $('changes').innerHTML='<svg viewBox="0 0 1024 1536" preserveAspectRatio="none">'+fixes.slice(0,i).join('')+'</svg>';
-  $('atlas').innerHTML=atlas?town():'';
+  $('atlas').replaceChildren();$('marks').replaceChildren();
   $('travel').textContent=atlas?'Torna alla villa':'Mappa del Circeo';
-  $('travel').classList.toggle('above',!high);
-  $('mission').classList.toggle('high',high);
-  const target=atlas?$('atlas'):$('marks');$('marks').replaceChildren();
-  stages.forEach((s,n)=>{
-    const [x,y]=atlas?route[n]:s.slice(3,5);if(!atlas&&n<i)return;
-    const pin=document.createElement('button');pin.className='pin '+(n<i?'done':n===i?'current':'');
-    pin.style.left=x+'%';pin.style.top=y+'%';
-    pin.textContent=(n<i?'✓':n+1)+(atlas?' '+names[n]:'');
-    pin.setAttribute('aria-label',s[1]);pin.onclick=()=>{
-      if(n===i)return mainAction();
-      if(n>i)return dialog(s[1],s[0]+' · Completa prima la missione '+(i+1)+'.','Va bene',()=>{});
-      dialog(s[1],s[7],'Rigioca',()=>begin(n,true),'Torna alla mappa',()=>{},'✓')
-    };target.append(pin)
+  $('travel').classList.toggle('above',!high);$('mission').classList.toggle('high',high);
+  function visit(n){
+    const s=stages[n];
+    if(n===i)return mainAction();
+    if(n>i)return dialog(s[1],s[0]+' · Completa prima la missione '+(i+1)+'.','Va bene',()=>{});
+    const d=$('popup');
+    d.innerHTML='<small>RIGIOCA SENZA SPENDERE STELLE</small><h2>'+s[1]+'</h2><p>'+s[6]+'</p><div id="worklist"></div><button class="exit">Torna alla mappa</button>';
+    for(let l=totals[n];l<totals[n+1];l++){
+     const btn=document.createElement('button');btn.textContent='Livello '+(l+1)+' · '+levels[l][0]+' mosse';
+     btn.onclick=()=>{d.close();begin(n,true,l)};$('worklist').append(btn)
+    }
+    d.querySelector('.exit').onclick=()=>d.close();d.oncancel=null;d.showModal()
+  }
+  if(!atlas)stages.forEach((s,n)=>{
+    if(n<i)return;
+    const pin=document.createElement('button');pin.className='pin '+(n===i?'current':'');
+    pin.style.left=s[3]+'%';pin.style.top=s[4]+'%';
+    pin.textContent=n+1;pin.setAttribute('aria-label',s[1]);pin.onclick=()=>visit(n);$('marks').append(pin)
   });
-  const a=stages[i];
-  $('mission').innerHTML=done?'<small>CAPITOLO COMPLETATO</small><h2>Una sera al Circeo</h2><p>La villa si è risvegliata. Puoi rigiocare le sei missioni toccando i luoghi sulla mappa.</p><button class="go">Torna alla copertina</button>':
-    '<small>'+a[0].toUpperCase()+' · MISSIONE '+(i+1)+'</small><h2>'+a[1]+'</h2><p>'+(won?'Hai guadagnato una stella. Usala per completare il lavoro.':a[2])+'</p><button class="go">'+(won?'Usa 1 ★':'Gioca il livello '+(i+1))+'</button>';
+  $('mission').innerHTML=done?'<small>CAPITOLO COMPLETATO</small><h2>Una sera al Circeo</h2><p>Tocca un luogo sulla mappa per rigiocare i suoi livelli.</p><button class="go">Torna alla copertina</button>':
+    '<small>'+a[0].toUpperCase()+' · '+won+' / '+a[5]+' ★</small><h2>'+a[1]+'</h2><p>'+a[2]+'</p><button class="go">'+(ready?'Completa il lavoro · '+won+' ★':'Gioca il livello '+(totals[i]+won+1))+'</button>';
   function mainAction(){
     if(done)return show('home');
-    if(!won)return begin(i,false);
-    advance(2*i+2);atlas=false;garden();
-    dialog('Lavoro completato!',a[7],i===stages.length-1?'Guarda la villa':'Prossima missione',()=>{},null,null,'★')
+    if(!ready)return begin(i,false,totals[i]+won);
+    doWork(i,()=>{
+      advance(checkpoints[i+1]);atlas=false;garden();
+      dialog('Lavoro completato!',a[6],i===stages.length-1?'Guarda la villa':'Prossima missione',()=>{},null,null,'★')
+    })
   }
-  $('mission').querySelector('button').onclick=mainAction
+  $('mission').querySelector('button').onclick=mainAction;
+  if(atlas)mountAtlas($('atlas'),i,visit)
 }
 const gems=[
   ['oro','#fff8a8','#ffb40a','#ae5503','M25 2L47 20 25 48 3 20Z','M14 19L25 10 36 19 25 36Z'],
   ['azzurra','#a5faff','#20a6ff','#124bac','M14 3H36L47 14V36L36 47H14L3 36V14Z','M15 14H35V35H15Z'],
   ['rosa','#ffc0df','#ff347a','#a00b47','M25 46C21 42 1 29 2 16C3 3 17 -1 25 10C34 -1 48 3 48 16C49 28 31 42 25 46Z','M25 36L12 21 15 13 25 18 35 13 38 21Z'],
   ['verde','#eaff94','#6fd539','#08714b','M25 2L48 42Q25 50 2 42Z','M25 14L37 36H13Z'],
+  ['rossa','#ffdab8','#ff5e30','#b21c18','M25 1L48 19 39 45H11L2 19Z','M25 12L37 22 32 36H18L13 22Z'],
   ['viola','#f9ccff','#b66aff','#5c1aaa','M25 2L45 13V37L25 48 5 37V13Z','M25 11L37 18V32L25 39 13 32V18Z']
 ];
 function jewel(t){
  const [,light,mid,deep,path,inside]=gems[t];
  return '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="'+path+'" stroke="'+deep+'" fill="'+deep+'" stroke-width="2.8" stroke-linejoin="round"/><path d="'+path+'" fill="'+mid+'" transform="translate(2 1) scale(.92 .86)"/><path d="'+inside+'" fill="'+light+'" opacity=".65"/><path d="M25 3L6 20 23 14 43 20Z" fill="white" opacity=".22"/><ellipse cx="17" cy="15" rx="5" ry="2.5" transform="rotate(-32 17 15)" fill="#fff" opacity=".9"/></svg>'
 }
-let cells=[],goals={},moves=0,selected=-1,down=null;
-const rnd=()=>Math.floor(Math.random()*5),adj=(a,b)=>a>=0&&b>=0&&a<49&&b<49&&Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7))===1;
+// Fixed seeds keep the same starting challenge after a retry.
+const levels=[
+ [18,13,11,0,5,0],[18,12,12,0,7,0],
+ [19,14,12,0,8,1],[20,12,10,8,8,1],[20,14,13,0,9,2],
+ [20,15,12,0,8,2],[20,12,11,9,10,2],[21,13,12,10,10,3],
+ [21,15,14,0,12,2],[21,13,13,10,12,3],[21,15,14,11,12,3],[22,14,14,12,13,4],
+ [21,17,15,0,14,4],[22,14,13,12,14,4],[22,16,14,12,15,5],[23,16,15,13,16,5],
+ [23,17,16,0,17,5],[22,17,14,13,16,6],[23,17,16,13,16,7],[24,18,16,14,18,7],[24,19,17,15,19,8]
+];
+const seeds=[11117,11502,11742,11837,12193,12114,12789,12536,13037,13190,13227,13496,13736,14092,14071,14340,15885,15371,15756,15416,15337];
+let cells=[],goals={},moves=0,selected=-1,down=null,ice=[],seed=0;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const rnd=()=>Math.floor(random()*6),adj=(a,b)=>a>=0&&b>=0&&a<49&&b<49&&Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7))===1;
 function swap(a,b){[cells[a],cells[b]]=[cells[b],cells[a]]}
 function lines(){
- let found=new Set();
- for(let i=0;i<49;i++)for(let d of [1,7]){
-   if((d===1&&i%7>4)||i+2*d>48)continue;
-   if(cells[i]===cells[i+d]&&cells[i]===cells[i+2*d]){found.add(i);found.add(i+d);found.add(i+2*d)}
+ const set=new Set();
+ for(let i=0;i<49;i++)for(const d of [1,7]){
+   if((d===1&&i%7>4)||i+2*d>48||cells[i]!==cells[i+d]||cells[i]!==cells[i+2*d])continue;
+   if((d===7||i%7)&&cells[i-d]===cells[i])continue;
+   let end=i,max=d===1?i+6-i%7:48;
+   while(end<=max&&cells[end]===cells[i]){set.add(end);end+=d}
+   const size=(end-i)/d;
+   if(size>=5){for(let j=0;j<49;j++)if(cells[j]===cells[i])set.add(j)}
+   else if(size===4)for(let j=i;j<=max;j+=d)set.add(j);
+   if(size===4)for(let j=i-d;j>=0&&(d===7||Math.floor(i/7)===Math.floor(j/7));j-=d)set.add(j)
  }
- return [...found]
+ return [...set]
 }
-function hint(){
- let pair=null,best=0;
+function possible(){
  for(let a=0;a<49;a++)for(const b of [a+1,a+7])if(adj(a,b)){
-   swap(a,b);const score=lines().reduce((s,k)=>s+(goals[cells[k]]>0?5:1),0);swap(a,b);
-   if(score>best){best=score;pair=[a,b]}
+   swap(a,b);const ok=lines().length;swap(a,b);if(ok)return true
  }
- return pair
+ return false
 }
 function deal(){
  do{
   cells=[];
   for(let i=0;i<49;i++){let t;do{t=rnd()}while(i%7>=2&&cells[i-1]===t&&cells[i-2]===t||i>=14&&cells[i-7]===t&&cells[i-14]===t);cells.push(t)}
- }while(!hint())
+ }while(!possible())
 }
-function begin(i,replay){
- active=i;practice=replay;playing=true;busy=false;selected=-1;down=null;
- const m=stages[i];moves=m[5];goals={...m[6]};deal();
- $('level').textContent='Livello '+(i+1)+' · '+m[0];
- $('tip').textContent='Scambia due gemme vicine per allinearne almeno tre uguali.';
+function setup(l){
+ const [turns,a,b,c,count,double]=levels[l];seed=seeds[l];moves=turns;goals={[l%6]:a,[(l+2)%6]:b};if(c)goals[(l+4)%6]=c;
+ const slots=Array.from({length:49},(_,j)=>j);ice=Array(49).fill(0);
+ for(let j=0;j<count;j++)ice[slots.splice(Math.floor(random()*slots.length),1)[0]]=j<double?2:1;
+ deal()
+}
+function strike(hits){
+ for(const i of hits){const t=cells[i];if(goals[t]>0)goals[t]--;if(ice[i])ice[i]--;cells[i]=-1}
+}
+function fall(){
+ const shift=[];
+ for(let c=0;c<7;c++){
+  let bottom=c+42;
+  for(let i=bottom;i>=0;i-=7)if(cells[i]>=0){shift[bottom]=(bottom-i)/7;cells[bottom]=cells[i];bottom-=7}
+  const gap=Math.floor(bottom/7)+1;
+  for(;bottom>=0;bottom-=7){shift[bottom]=gap;cells[bottom]=rnd()}
+ }
+ return shift
+}
+const cleared=()=>!ice.some(Boolean)&&Object.values(goals).every(v=>v===0);
+function begin(i,replay,l){
+ active=i;practice=replay;playing=true;busy=false;selected=-1;down=null;levelIndex=l;
+ setup(l);$('level').textContent='Livello '+(l+1)+' · '+stages[i][0];
+ $('tip').textContent='Raccogli i colori e libera le caselle bordate. Quelle dorate vanno colpite due volte.';
  show('puzzle');draw()
 }
 function draw(){
  $('moves').textContent=moves;
  $('goals').innerHTML=Object.keys(goals).map(t=>'<span aria-label="'+gems[t][0]+' '+goals[t]+'">'+jewel(t)+(goals[t]||'✓')+'</span>').join('');
- $('grid').innerHTML=cells.map((t,i)=>'<button data-idx="'+i+'" aria-label="Gemma '+gems[t][0]+', riga '+(1+Math.floor(i/7))+', colonna '+(i%7+1)+'" class="tile">'+jewel(t)+'</button>').join('');
+ $('goals').innerHTML+='<span id="iceLeft" aria-label="Caselle da liberare">▧ '+ice.filter(Boolean).length+'</span>';
+ $('grid').innerHTML=cells.map((t,i)=>'<button data-idx="'+i+'" aria-label="Gemma '+gems[t][0]+', riga '+(1+Math.floor(i/7))+', colonna '+(i%7+1)+'" class="tile'+(ice[i]===2?' ice double':ice[i]?' ice':'')+'">'+jewel(t)+'</button>').join('');
 }
 function tile(n){return $('grid').children[n]}
-function clearChoice(){selected=-1;for(let el of $('grid').children)el.className='tile'}
+function clearChoice(){selected=-1;for(let el of $('grid').children)el.classList.remove('selected')}
 function choose(i){
  if(busy||!playing)return;
  if(adj(selected,i)){attempt(selected,i);return}
@@ -168,30 +231,24 @@ async function attempt(a,b){
  if(busy||!playing||!adj(a,b))return;
  busy=true;clearChoice();down=null;
  await glide(a,b);let hits=lines();
- if(!hits.length){await glide(a,b);$('tip').textContent='Qui manca una terza gemma. Hai ancora tutte le tue mosse.';busy=false;return}
+ if(!hits.length){await glide(a,b);$('tip').textContent='Qui manca una terza gemma. Non hai perso la mossa.';busy=false;return}
  moves--;let combo=0;
  while(hits.length){
    combo++;$('tip').textContent=combo>1?'Cascata × '+combo+'!':'Ottimo, '+hits.length+' gemme!';
-   for(const i of hits){tile(i).classList.add('pop');const t=cells[i];if(goals[t]>0)goals[t]--;cells[i]=-1}
-   await wait(215);
-   const shift=[];
-   for(let c=0;c<7;c++){
-    let bottom=c+42;
-    for(let i=bottom;i>=0;i-=7)if(cells[i]>=0){shift[bottom]=(bottom-i)/7;cells[bottom]=cells[i];bottom-=7}
-    const gap=Math.floor(bottom/7)+1;
-    for(;bottom>=0;bottom-=7){shift[bottom]=gap;cells[bottom]=rnd()}
-   }
+   for(const i of hits)tile(i).classList.add('pop');
+   strike(hits);await wait(215);
+   const shift=fall();
    draw();shift.forEach((v,i)=>{if(v)tile(i).animate([{transform:'translateY(-'+100*v+'%)',opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})});
    await wait(220);hits=lines()
  }
  busy=false;
- if(Object.values(goals).every(v=>v===0)){
-   playing=false;if(!practice)advance(2*active+1);
-   dialog(practice?'Livello superato!':'Una stella per Cry!',practice?'Hai rigiocato la missione. I tuoi progressi sono al sicuro.':'Ora puoi completare il lavoro alla villa.',practice?'Torna alla villa':'Vai alla missione',()=>{atlas=false;garden()},null,null,'★')
+ if(cleared()){
+   playing=false;if(!practice)advance(checkpoints[active]+levelIndex-totals[active]+1);
+   dialog(practice?'Livello superato!':'Una stella per Cry!',practice?'Hai rigiocato la missione. I tuoi progressi sono al sicuro.':(levelIndex+1===totals[active+1]?'Hai tutte le stelle. Ora puoi completare il lavoro.':'Stella salvata. '+(totals[active+1]-levelIndex===2?'Ne manca una':'Ne mancano '+(totals[active+1]-levelIndex-1))+' per il lavoro.'),practice?'Torna alla villa':'Vai alla missione',()=>{atlas=false;garden()},null,null,'★')
  }else if(moves===0){
-   playing=false;dialog('Mosse finite','Puoi riprovare subito. I lavori già completati restano al loro posto.','Riprova',()=>begin(active,practice),'Torna alla villa',garden)
- }else if(!hint()){deal();draw();$('tip').textContent='Nessuno scambio possibile. Ho rimescolato le gemme.'}
- else $('tip').textContent='Raccogli le gemme indicate in alto.'
+   playing=false;dialog('Mosse finite','Puoi riprovare subito. I lavori già completati restano al loro posto.','Riprova',()=>begin(active,practice,levelIndex),'Torna alla villa',garden)
+ }else if(!possible()){deal();draw();$('tip').textContent='Nessuno scambio possibile. Ho rimescolato le gemme.'}
+ else $('tip').textContent='Completa i colori e libera tutte le caselle bordate.'
 }
 const grid=$('grid');
 grid.onpointerdown=e=>{
@@ -207,10 +264,6 @@ grid.onpointerup=e=>{
  else attempt(i,i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*7))
 };
 grid.onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))choose(Number(e.target.closest('.tile').dataset.idx))};
-$('hint').onclick=()=>{
- if(busy||!playing)return;
- clearChoice();const pair=hint();if(pair)pair.forEach(i=>tile(i).classList.add('suggest'));
- $('tip').textContent='Scambia le due gemme evidenziate.'
-};
-$('help').onclick=()=>{if(!busy)dialog('Come si gioca','Tocca due gemme vicine o trascina una gemma di una casella. Allineane almeno tre dello stesso colore, in verticale o in orizzontale. In alto vedi quante ne mancano. Le cascate sono gratis.','Ho capito',()=>{})};
+function rules(){if(!busy)dialog('Regole Pro','Scambia due gemme adiacenti e allineane almeno tre. Con quattro liberi la linea, con cinque elimini il colore. Raccogli le quantità indicate e fai scoppiare le gemme sulle caselle azzurre una volta, su quelle dorate due volte. Il contatore ▧ indica le caselle rimaste.','Ho capito',()=>{})}
+$('help').onclick=rules;
 document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Tornare alla villa?','Al tuo ritorno ricomincerai questo livello. Le missioni concluse sono già salvate.','Torna alla villa',garden,'Continua a giocare',()=>{})};

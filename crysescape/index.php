@@ -38,19 +38,26 @@ if(isset($_GET['progress'])){
         $db->exec('PRAGMA busy_timeout=3500');
         $db->exec('CREATE TABLE IF NOT EXISTS adventure (id INTEGER PRIMARY KEY, step INTEGER NOT NULL)');
         $db->exec('INSERT OR IGNORE INTO adventure VALUES(1,0)');
+        $pro=$_GET['progress']==='2';
+        $id=$pro?2:1;
+        if($pro){
+            $old=(int)$db->query('SELECT step FROM adventure WHERE id=1')->fetchColumn();
+            $initial=[0,3,7,11,16,21,27][intdiv($old,2)]+$old%2;
+            $db->prepare('INSERT OR IGNORE INTO adventure VALUES(2,?)')->execute([$initial]);
+        }
         if($post){
             $step=filter_var($_POST['step']??null,FILTER_VALIDATE_INT);
-            if($step===false||$step<0||$step>12)stopRequest(422);
-            $db->prepare('UPDATE adventure SET step=max(step,?) WHERE id=1 AND step < ?')->execute([$step,$step]);
+            if($step===false||$step<0||$step>($pro?27:12))stopRequest(422);
+            $db->prepare('UPDATE adventure SET step=? WHERE id=? AND step < ?')->execute([$step,$id,$step]);
         }
-        echo json_encode(['step'=>(int)$db->query('SELECT step FROM adventure WHERE id=1')->fetchColumn()]);
+        echo json_encode(['step'=>(int)$db->query('SELECT step FROM adventure WHERE id='.$id)->fetchColumn()]);
     }catch(Throwable $e){stopRequest(503);}
     exit;
 }
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=1">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=2">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
@@ -66,7 +73,7 @@ if(isset($_GET['progress'])){
 <div class="rail"><button class="round back" aria-label="Torna alla villa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
 <div id="table"><div id="stats"><div><small>MOSSE</small><strong id="moves"></strong></div><div><small>RACCOGLI</small><div id="goals"></div></div></div>
 <div id="grid" aria-label="Gemme da scambiare"></div>
-<div id="tip" role="status"></div><button id="hint" class="minor">Suggerisci una mossa</button></div></section>
+<div id="tip" role="status"></div></div></section>
 <dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="play.js?v=1"></script>
+<script src="circeo.js?v=2"></script><script src="atlas.js?v=2"></script><script src="play.js?v=2"></script>
 <?php endif; ?></body></html>
