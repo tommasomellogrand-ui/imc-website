@@ -259,7 +259,7 @@ function outingsPage(){
 }
 function inventory(tab='items'){
  const all=routesById.filter(completed).sort((a,b)=>state.solved.indexOf(b.id)-state.solved.indexOf(a.id));
- const b=sheet(all.length+' oggetti · '+balance()+' ★','La borsa di Cry');
+ const b=sheet((all.length+(window.interior?.done()?1:(window.interior?.count()||0)))+' oggetti · '+balance()+' ★','La borsa di Cry');
  const nav=el('div','bagNav6');b.append(nav);
  for(let [key,label] of [['items','Oggetti'],['pages','Ricordi'],['people','Aiutanti']])nav.append(button(label,()=>inventory(key),key===tab?'on':''));
  const list=el('div','places bagList6');b.append(list);
@@ -281,7 +281,8 @@ function inventory(tab='items'){
    else list.append(button('Riunisci gli oggetti · +1 aiuto',()=>{if(state.pages.includes(i))return;state.pages.push(i);state.bonus++;save();inventory('pages');notify('Ricordo sbloccato · un aiuto in più')}))
   });return
  }
- if(!all.length)list.append(el('p','','La borsa è vuota. Inizia da Via del Faro oppure esplora i posti del cuore. Gli oggetti che raccogli serviranno nelle prossime missioni.'));
+ window.interior?.bag(list);
+ if(!all.length&&!window.interior?.count())list.append(el('p','','La borsa è vuota. Inizia da Via del Faro oppure esplora i posti del cuore. Gli oggetti che raccogli serviranno nelle prossime missioni.'));
  const needs=requires[current()?.id]||[];
  for(const j of all){
   const next=mainJobs.find(t=>!completed(t)&&requires[t.id]?.includes(j.id));

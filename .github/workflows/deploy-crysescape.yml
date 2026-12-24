@@ -31,7 +31,7 @@ jobs:
           node --check atlas.js
           node --check circeo.js
           node --check login.js
-          test -s cover.bin && test -s map.bin
+          test -s episode.bin && test -s cover.bin && test -s map.bin
       - name: Deploy /crysescape only, preserving saves
         working-directory: crysescape
         env:
@@ -87,10 +87,12 @@ jobs:
                   if f.getvalue()!=Path('release.txt').read_bytes(): raise RuntimeError('Different application')
               send('release.txt')
               send('.htaccess')
-              for name in ['cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','world.js','atlas.js','games.js','tide.js','diary.js','places.js','visit.js','style.css','play.js','login.js']:
+              for name in ['episode.bin','cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','world.js','atlas.js','games.js','tide.js','diary.js','places.js','visit.js','style.css','play.js','login.js']:
                   send(name)
               send('index.php')
               check('',200)
+              check('episode.bin',403)
+              check('index.php?episode=7',403)
               check('cover.bin',403)
               check('map.bin',403)
               check('index.php?art=cover',403)
