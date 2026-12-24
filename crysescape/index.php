@@ -30,6 +30,26 @@ if(isset($_GET['art'])){
     if($pic===false)stopRequest(500);
     header('Content-Type: image/webp');echo $pic;exit;
 }
+if(isset($_GET['album'])){
+    if(!$key)stopRequest(403);
+    header('Content-Type: application/json');
+    try{
+        $db=new PDO('sqlite:'.__DIR__.'/villa.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        $db->exec('PRAGMA busy_timeout=3500');
+        $db->exec('CREATE TABLE IF NOT EXISTS stamps (id INTEGER PRIMARY KEY)');
+        if($post){
+            $ids=json_decode($_POST['wins']??'[]',true);
+            if(!is_array($ids)||count($ids)>1200)stopRequest(422);
+            foreach($ids as $v)if(!is_int($v)||$v<0||$v>=1200)stopRequest(422);
+            $db->beginTransaction();
+            $stmt=$db->prepare('INSERT OR IGNORE INTO stamps VALUES(?)');
+            foreach($ids as $v)$stmt->execute([$v]);
+            $db->commit();
+        }
+        echo json_encode(array_map('intval',$db->query('SELECT id FROM stamps')->fetchAll(PDO::FETCH_COLUMN)));
+    }catch(Throwable $e){stopRequest(503);}
+    exit;
+}
 if(isset($_GET['progress'])){
     if(!$key)stopRequest(403);
     header('Content-Type: application/json');
@@ -57,23 +77,24 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=3">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=3"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=4"></script>
 <?php else: ?>
-<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>GIOCA PRO<span id="resume">21 livelli</span></button><button id="openAtlas" class="minor" disabled>Mappa del Circeo</button></div></section>
+<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>GIOCA PRO<span id="resume">21 livelli</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section hidden id="garden"><div id="estate"><img src="index.php?art=map" alt="La villa sul promontorio, dal cancello alla caletta"><div id="changes"></div><div id="marks"></div></div>
-<div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Mappa del Circeo</button><div id="mission" class="card"></div></section>
+<div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Esplora il Circeo</button><div id="mission" class="card"></div></section>
 <section hidden id="puzzle">
 <div class="rail"><button class="round back" aria-label="Torna alla villa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
 <div id="table"><div id="stats"><div><small>MOSSE</small><strong id="moves"></strong></div><div><small>RACCOGLI</small><div id="goals"></div></div></div>
 <div id="grid" aria-label="Gemme da scambiare"></div>
 <div id="tip" role="status"></div></div></section>
-<dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=3"></script><script src="atlas.js?v=3"></script><script src="play.js?v=3"></script>
+<section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
+<dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
+<script src="circeo.js?v=4"></script><script src="world.js?v=4"></script><script src="atlas.js?v=4"></script><script src="games.js?v=4"></script><script src="play.js?v=4"></script>
 <?php endif; ?></body></html>

@@ -21,6 +21,8 @@ jobs:
         working-directory: crysescape
         run: |
           php -l index.php
+          node --check games.js
+          node --check world.js
           node --check play.js
           node --check atlas.js
           node --check circeo.js
@@ -81,7 +83,7 @@ jobs:
                   if f.getvalue()!=Path('release.txt').read_bytes(): raise RuntimeError('Different application')
               send('release.txt')
               send('.htaccess')
-              for name in ['cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','atlas.js','style.css','play.js','login.js']:
+              for name in ['cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','world.js','atlas.js','games.js','style.css','play.js','login.js']:
                   send(name)
               send('index.php')
               check('',200)
@@ -89,6 +91,7 @@ jobs:
               check('map.bin',403)
               check('index.php?art=cover',403)
               check('index.php?progress=1',403)
+              check('index.php?album=1',403)
               check('app.webmanifest',200)
               print('Verified private entry and protected assets')
           PY

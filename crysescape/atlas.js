@@ -13,14 +13,14 @@ function outline(q){
  const p=new Path2D();q.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));return p
 }
 const seaEdge=outline(circeo.coast),land=new Path2D(seaEdge);
-land.lineTo(50000,-55000);land.lineTo(-55000,-55000);land.closePath();
+land.lineTo(190000,-220000);land.lineTo(-170000,-220000);land.closePath();
 const layers={};
 for(const [id,lines] of Object.entries(circeo)){
  if(['dem','coast'].includes(id))continue;
  const p=new Path2D();for(const q of lines)p.addPath(outline(q));layers[id]=p
 }
-function relief(){
- const img=document.createElement('canvas'),rows=circeo.dem;
+function relief(rows=circeo.dem){
+ const img=document.createElement('canvas');
  img.width=rows[0].length;img.height=rows.length;
  const cx=img.getContext('2d'),buf=cx.createImageData(img.width,img.height);
  const palette=[[0,208,222,170],[30,166,200,137],[75,113,174,113],[180,70,139,92],[330,54,112,83],[600,158,174,123]];
@@ -34,37 +34,34 @@ function relief(){
  }));
  cx.putImageData(buf,0,0);return img
 }
-let terrain,stopAtlas=()=>{};
+let terrain,wide,view=null,flyTo,stopAtlas=()=>{};
 function mountAtlas(host,mission,go){
- host.innerHTML='<div id="geo"><canvas aria-label="San Felice Circeo, nord in alto"></canvas><div id="spots"></div><div class="geoZoom"><button id="plus" aria-label="Ingrandisci">+</button><button id="minus" aria-label="Riduci">−</button></div><div class="geoTabs"><button id="all">Circeo</button><button id="near">Zona villa</button></div><div class="north">▲<br>N</div><div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen</a></div></div>';
+ host.innerHTML='<div id="geo"><canvas aria-label="San Felice Circeo, nord in alto"></canvas><div id="spots"></div><div class="geoZoom"><button id="plus" aria-label="Ingrandisci">+</button><button id="minus" aria-label="Riduci">−</button></div><div class="geoTabs"><button id="all">Tutto</button><button id="near">Zona villa</button></div><div class="north">▲<br>N</div><div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen</a></div></div>';
  const wrap=$('geo'),cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d');
- terrain=terrain||relief();
+ terrain=terrain||relief();wide=wide||relief(wideDem);
  let W,H,scale,base,X,Y,raf,mode='all';
- const pins=sites.map(([pos,name,missions])=>{
-   const el=document.createElement('button');el.className='spot';
-   const current=missions.includes(mission),won=missions.every(i=>i<mission);
-   el.classList.toggle('now',current);el.classList.toggle('visited',won);
-   el.textContent=(won?'✓ ':'')+name;
-   el.onclick=()=>{
-    if(missions.length===1)return go(missions[0]);
-    if(mission===0||mission===3)return go(mission);
-    dialog('Villa di Cry','La casa si trova sul mare, fra le due discese della Grotta delle Capre.','Il cancello',()=>go(0),'La piscina',()=>go(3));
-    const close=document.createElement('button');close.className='exit';close.textContent='Chiudi';close.onclick=()=>$('popup').close();$('popup').append(close);$('popup').oncancel=null
-   };
-   $('spots').append(el);return el
+ const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[51,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca']];
+ const pins=markers.map(([id,title])=>{
+   const el=document.createElement('button');el.className='spot';el.textContent=title;
+   el.onclick=()=>flyTo(id);$('spots').append(el);return el
  });
+ flyTo=(i,close=true)=>{
+  chosen=i;X=landmarks[i][1];Y=landmarks[i][2];mode='custom';
+  if(close)scale=.043;
+  exploreCard();schedule()
+ };
  function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
  function focus(id){
    mode=id;
-   if(id==='all'){scale=base;X=3700;Y=Math.max(1150,H/(2*base)-17750)}
-   if(id==='near'){scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
+   if(id==='all'){scale=base;X=10300;Y=-28000}
+   if(id==='near'){chosen=0;exploreCard();scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
    schedule()
  }
  function resize(){
   W=wrap.clientWidth;H=wrap.clientHeight;if(!W||!H)return;
-  base=Math.min(W/38300,Math.max(145,H-152)/25800);
+  base=Math.min(W/125000,Math.max(155,H-125)/94000);
   const px=Math.min(2.5,devicePixelRatio||1);cv.width=W*px;cv.height=H*px;
-  focus(mode==='near'?'near':'all')
+  if(view&&view.mode==='custom'){({X,Y,scale,mode}=view);scale=Math.max(base,scale);schedule()}else focus(view?.mode||'all')
  }
  function change(m,x=W/2,y=H/2){
    const ns=Math.max(base,Math.min(.24,scale*m));
@@ -73,8 +70,8 @@ function mountAtlas(host,mission,go){
  }
  function paint(){
   raf=0;if(!W||!H||!wrap.isConnected)return;
-  const s=scale,r=s/base,d=cv.width/W;
-  X=Math.min(34500,Math.max(-29600,X));Y=Math.min(14800,Math.max(-14500,Y));
+  const s=scale,r=s/.010,d=cv.width/W;
+  X=Math.min(68500,Math.max(-43700,X));Y=Math.min(15000,Math.max(-75300,Y));view={X,Y,mode,scale};
   const xy=([x,y])=>[W/2+(x-X)*s,H/2+(y-Y)*s];
   ctx.setTransform(d,0,0,d,0,0);
   const blue=ctx.createLinearGradient(0,0,W,H);blue.addColorStop(0,'#83decd');blue.addColorStop(1,'#11799b');
@@ -86,10 +83,10 @@ function mountAtlas(host,mission,go){
   for(let i=8;i>0;i--)stroke(seaEdge,'rgba(109,234,216,.17)',i*8);
   stroke(seaEdge,'#e1fff6',3);
   ctx.save();ctx.clip(land);fill(land,'#d7e2bb');ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(terrain,-32625,-18375,70250,38000);ctx.restore();
-  fill(layers.green,'#90bd87');fill(layers.field,'#c7cd9f');fill(layers.sand,'#ffe6ac');
+  ctx.drawImage(wide,-52250,-80250,126500,100500);ctx.drawImage(terrain,-32625,-18375,70250,38000);ctx.restore();
+  stroke(layers.river,'#4ba7bf',1.8);fill(layers.water,'#50abc1');fill(layers.green,'#90bd87');fill(layers.field,'#c7cd9f');fill(layers.sand,'#ffe6ac');
   fill(layers.pier,'#a69b83');stroke(layers.pier,'#e1d6b7',1.45);
-  const k=Math.min(4,Math.sqrt(r));
+  const k=Math.min(5,Math.sqrt(r));
   stroke(layers.small,'#fff7dd',Math.max(.7,23*s));
   stroke(layers.road,'#c1a577',1.95*k);
   stroke(layers.road,'#fff9e3',1.4*k);
@@ -97,7 +94,7 @@ function mountAtlas(host,mission,go){
   stroke(layers.main,'#fff4c4',2.4*k);
   if(r>1.3)fill(layers.pool,'#51bfd0');
   if(r>2){ctx.save();ctx.translate(5,9);fill(layers.house,'#57432760');ctx.restore()}
-  fill(layers.house,r>2?'#ce8663':'#bd8462');
+  if(s>.0045)fill(layers.house,r>2?'#ce8663':'#bd8462');
   if(r>2)stroke(layers.house,'#a3694b',.5);
   ctx.setLineDash([2.4,3.8].map(x=>x/s));stroke(layers.path,'#805d39ab',.95*k);
   ctx.setLineDash([]);stroke(layers.zei,'#fffae8',1.6*k);
@@ -109,12 +106,23 @@ function mountAtlas(host,mission,go){
     used.push([x,y,w,h]);return true
   }
   used.push([W-31,68,58,121],[93,H-30,186,55],[W-73,H-10,146,21],[26,28,52,56]);
-  for(let j=0;j<sites.length;j++){
-    const [x,y]=xy(sites[j][0]),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
+  for(let i=0;i<landmarks.length;i++){
+    let [x,y]=xy(landmarks[i].slice(1));if(x<0||y<0||x>W||y>H)continue;
+    ctx.beginPath();ctx.arc(x,y,s>.018?6:s>.006?4:2.7,0,Math.PI*2);
+    ctx.fillStyle=countAt(i)?'#008867':'#b85026';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
+  }
+  const [tx,ty]=xy(landmarks[chosen].slice(1));
+  ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.strokeStyle='#074457';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffc136';ctx.lineWidth=4;ctx.stroke();if(s<.006)used.push([tx,ty,21,21]);
+  if(s>.05){let [vx,vy]=xy(villaSite);ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ Villa di Cry',vx,vy+22);ctx.fillText('⌂ Villa di Cry',vx,vy+22)}
+  for(let j=0;j<markers.length;j++){
+    const [x,y]=xy(landmarks[markers[j][0]].slice(1)),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
     el.style.visibility='hidden';
+    el.classList.toggle('now',markers[j][0]===chosen);
+    if((s>.056&&j===0)||(s<.0055&&[0,10,11,12,13].includes(j)))continue;
     if(x<0||x>W||y<0||y>H)continue;
-    const px=Math.max(w/2+5,Math.min(W-w/2-5,x));
-    let dy=(j===0||j===3||j===4)?31:-30,py;
+    const dx=s<.006?({7:-49,8:51,9:28,4:-31,3:0,5:14}[j]||0):0;
+    const px=Math.max(w/2+5,Math.min(W-w/2-5,x+dx));
+    let dy=s<.006&&j===7?-13:s<.006&&j===8?-25:([0,6,9,13].includes(j))?31:-29,py;
     for(const delta of [dy,-dy,dy*1.65,-dy*1.65]){
      if(occupy(px,y+delta,w,h)){py=y+delta;break}
     }
@@ -146,7 +154,7 @@ function mountAtlas(host,mission,go){
     note('Via del Faro',13.08162,41.22508,12,.17);
     note('Strada del Sole',13.08167,41.22628,11,.11);
     sea('Mar Tirreno',13.0818,41.22303,17)
-  }else{
+  }else if(s<.006){sea('Mar Tirreno',13.134,41.2205,18)}else{
     note('Via del Faro',13.0766,41.22499,11,-.16);
     note('Via Roma',13.09045,41.2381,11,-1.11);
     note('Via Sabaudia',13.08,41.24485,11,.05);
@@ -174,17 +182,27 @@ function mountAtlas(host,mission,go){
   const p=[...presses.values()],a=p[0],b=p[1]||a;
   return !a?null:[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]
  }
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);presses.set(e.pointerId,[e.offsetX,e.offsetY]);previous=gesture()};
- cv.onpointerup=cv.onpointercancel=e=>{presses.delete(e.pointerId);previous=gesture()};
+ let tap=null;
+ cv.onpointerdown=e=>{tap=presses.size?null:[e.offsetX,e.offsetY];cv.setPointerCapture(e.pointerId);presses.set(e.pointerId,[e.offsetX,e.offsetY]);previous=gesture()};
+ cv.onpointerup=cv.onpointercancel=e=>{
+   presses.delete(e.pointerId);previous=gesture();
+   if(tap&&e.type==='pointerup'){
+    let nearest=0,min=Infinity;
+    landmarks.forEach(([,x,y],i)=>{const dist=Math.hypot((x-X)*scale+W/2-tap[0],(y-Y)*scale+H/2-tap[1]);if(dist<min){min=dist;nearest=i}});
+    flyTo(nearest,scale<.011)
+   }
+   tap=null
+ };
  cv.onpointermove=e=>{
    if(!presses.has(e.pointerId)||!previous)return;
+   if(tap&&Math.hypot(e.offsetX-tap[0],e.offsetY-tap[1])<7)return;tap=null;
    presses.set(e.pointerId,[e.offsetX,e.offsetY]);const p=gesture();
    X-=(p[0]-previous[0])/scale;Y-=(p[1]-previous[1])/scale;mode='custom';
    if(previous[2]&&p[2])change(p[2]/previous[2],p[0],p[1]);
    previous=p;schedule()
  };
  cv.onwheel=e=>{e.preventDefault();change(e.deltaY<0?1.35:1/1.35,e.offsetX,e.offsetY)};
- cv.ondblclick=e=>change(2,e.offsetX,e.offsetY);
+ 
  $('all').onclick=()=>focus('all');$('near').onclick=()=>focus('near');
  $('plus').onclick=()=>change(1.7);$('minus').onclick=()=>change(1/1.7);
  const obs=new ResizeObserver(resize);obs.observe(wrap);resize();stopAtlas=()=>{obs.disconnect();cancelAnimationFrame(raf)}
