@@ -242,10 +242,11 @@ function visit(j,replay=false){
   submit.onclick=check
  }
 }
-function heartCount(){return state.side.filter(n=>n>=100).length}
+function heartCount(){return state.side.filter(n=>n>=100).length+Number(!!window.interior?.done())}
+function heartTotal(){return stops.length+Number(!!window.interior)}
 function outingsPage(){
- const b=sheet(heartCount()+'/16 tappe · Accesso libero','I posti del cuore');
- const list=el('div','places trips6');b.append(list);
+ const b=sheet(heartCount()+'/'+heartTotal()+' tappe · Accesso libero','I posti del cuore');
+ const list=el('div','places trips6');b.append(list);window.interior?.add(list);
  for(const [index,[title,numbers,memory]] of outings.entries()){
   const jobs=numbers.map(n=>byPlace[100+n]),count=jobs.filter(completed).length;
   list.append(el('h3','',title+' · '+count+'/4'));
@@ -255,7 +256,7 @@ function outingsPage(){
   }
   if(count===4)list.append(button(state.pages.includes(index)?'Leggi il ricordo ›':'Apri il ricordo nella borsa ›',()=>inventory('pages'),'unlock6'))
  }
- b.append(button('Tutti i 116 luoghi',()=>directory(),'small6'))
+ b.append(button('Tutti i '+(byPlace.length+Number(!!window.interior))+' luoghi',()=>directory(),'small6'))
 }
 function inventory(tab='items'){
  const all=routesById.filter(completed).sort((a,b)=>state.solved.indexOf(b.id)-state.solved.indexOf(a.id));

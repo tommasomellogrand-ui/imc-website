@@ -41,9 +41,12 @@ function mountAtlas(host,mission,go){
  terrain=terrain||relief();wide=wide||relief(wideDem);
  let W,H,scale,base,X,Y,raf,mode='all',ready=false;
  const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[50,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca'],...stops.map(([name],i)=>[100+i,name])];
- const pins=markers.map(([id,title])=>{
+ const extra=markers.length;
+ if(window.interior)markers.push([interior.spot,'⌂ '+interior.title]);
+ const pins=markers.map(([id,title],i)=>{
    const el=document.createElement('button');el.className=id>=100?'spot lovePin':'spot';el.textContent=title;
-   el.onclick=()=>flyTo(id);$('spots').append(el);return el
+   if(i===extra)el.className='spot private8';
+   el.onclick=i===extra?interior.open:()=>flyTo(id);$('spots').append(el);return el
  });
  flyTo=(i,close=true)=>{
   chosen=i;X=landmarks[i][1];Y=landmarks[i][2];mode='custom';
@@ -118,17 +121,18 @@ function mountAtlas(host,mission,go){
   for(let j of priority){
     const [x,y]=xy(landmarks[markers[j][0]].slice(1)),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
     el.style.visibility='hidden';
-    el.classList.toggle('now',markers[j][0]===chosen);
+    if(j===extra&&s<.04)continue;
+    el.classList.toggle('now',j!==extra&&markers[j][0]===chosen);
     if(j>=14&&s<.006&&markers[j][0]!==chosen&&![107,109].includes(markers[j][0]))continue;
     if((s>.056&&j===0)||(s<.0055&&[0,10,11,12,13].includes(j)))continue;
     if(x<0||x>W||y<0||y>H)continue;
     const dx=s<.006?({7:-49,8:51,9:28,4:-31,3:0,5:14}[j]||0):0;
     const px=Math.max(w/2+5,Math.min(W-w/2-5,x+dx));
-    let dy=s<.006&&j===7?-13:s<.006&&j===8?-25:([0,6,9,13].includes(j))?31:-29,py;
+    let dy=j===extra?-64:s<.006&&j===7?-13:s<.006&&j===8?-25:([0,6,9,13].includes(j))?31:-29,py;
     for(const delta of [dy,-dy,dy*1.65,-dy*1.65]){
      if(occupy(px,y+delta,w,h)){py=y+delta;break}
     }
-    const ink=el.classList.contains('now')?'#f68a19':j>=14?'#bd1766':'#063f51';
+    const ink=j===extra?'#096153':el.classList.contains('now')?'#f68a19':j>=14?'#bd1766':'#063f51';
     if(py!==undefined){
      el.style.left=px+'px';el.style.top=py+'px';el.style.visibility='visible';
      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(px,py);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();

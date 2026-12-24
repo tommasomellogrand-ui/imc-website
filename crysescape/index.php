@@ -123,14 +123,14 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=7">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=8">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=7"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=8"></script>
 <?php else: ?>
 <main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La villa sul mare</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section id="journal" hidden><div id="diaryhead"></div><div id="paper"></div><nav id="journeys"></nav></section>
@@ -144,5 +144,5 @@ if(isset($_GET['progress'])){
 <div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=7"></script><script src="world.js?v=7"></script><script src="atlas.js?v=7"></script><script src="games.js?v=7"></script><script src="diary.js?v=7"></script><script src="tide.js?v=7"></script><script src="places.js?v=7"></script><script src="visit.js?v=7"></script><script src="index.php?episode=7"></script><script src="play.js?v=7"></script>
+<script src="circeo.js?v=8"></script><script src="world.js?v=8"></script><script src="atlas.js?v=8"></script><script src="games.js?v=8"></script><script src="diary.js?v=8"></script><script src="tide.js?v=8"></script><script src="places.js?v=8"></script><script src="visit.js?v=8"></script><script src="index.php?episode=8"></script><script src="play.js?v=8"></script>
 <?php endif; ?></body></html>

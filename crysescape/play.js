@@ -92,7 +92,7 @@ async function load(){
  $('start').disabled=$('openAtlas').disabled=false;
  $('start').onclick=()=>journal();$('openAtlas').onclick=()=>map();
  resume();
- if(direct==='casa'&&window.interior)interior.open();else if(direct==='diario')journal();else if(direct==='mappa')map();else if(direct==='posti'){journal();outingsPage()}
+ if(direct==='casa'&&window.interior)interior.open();else if(direct==='luoghi'){journal();directory()}else if(direct==='diario')journal();else if(direct==='mappa')map();else if(direct==='posti'){journal();outingsPage()}
 }
 function resume(){$('resume').textContent=(current()?projects[chapter()]:'La villa sul mare')+' · '+balance()+' ★'}
 function clearView(){
@@ -124,22 +124,26 @@ function journal(ch=Math.min(5,chapter())){
   a.append(el('b','jobNumber',ok?'✓':j.n+1),info,el('b','price',ok?'Fatto':j.cost?j.cost+' ★':'Inizia'));list.append(a)
  }
  const hearts=button('',outingsPage,'hearts6');
- hearts.append(el('b','','♥'),el('strong','','I posti del cuore'),el('span','',heartCount()+'/16  ›'));
+ hearts.append(el('b','','♥'),el('strong','','I posti del cuore'),el('span','',heartCount()+'/'+heartTotal()+'  ›'));
  const links=el('div','shortcuts7');links.append(hearts);if(window.interior)links.append(interior.link());
  paper.replaceChildren(hero,quote,links,tabs,list);
  if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
- paper.append(button('Album del Circeo · '+state.side.length+'/95 incarichi extra',()=>directory(true),'album5'));
+ paper.append(button('Album del Circeo · '+placeProgress(true)+' incarichi extra',()=>directory(true),'album5'));
  paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
  paper.scrollTop=0;
  nav.replaceChildren(navButton('Villa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gemme '+(state.level<320?'Liv. '+(state.level+1):'Fine'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'),navButton('Borsa',()=>inventory(),'▣'))
 }
+function placeProgress(extras=false){
+ const entries=extras?byPlace.filter(j=>j.side):byPlace;
+ return (entries.filter(completed).length+Number(!!window.interior?.done()))+'/'+(entries.length+Number(!!window.interior))
+}
 function directory(extras=false){
- const b=sheet(byPlace.filter(completed).length+'/116 tappe completate',extras?'Incarichi extra':'I luoghi del Circeo');
+ const b=sheet(placeProgress(extras)+' tappe completate',extras?'Incarichi extra':'I luoghi del Circeo');
  const input=el('input');input.placeholder='Cerca luogo, zona o incarico';input.type='search';input.setAttribute('aria-label',input.placeholder);
  const list=el('div','places');b.append(input,list);
  function update(){
   list.replaceChildren();let zone=-1;
-  if(!extras)window.interior?.add(list,input.value);
+  list.scrollTop=0;window.interior?.add(list,input.value);
   byPlace.forEach((job,i)=>{
    const z=Math.min(10,Math.floor(i/10)),name=landmarks[i][0];
    if(extras&&!job.side||!(name+' '+zones[z]+' '+job.title+' '+(job.address||'')+' '+(tags[i-100]||'')+' '+spec(job).person).toLowerCase().includes(input.value.toLowerCase().trim()))return;
