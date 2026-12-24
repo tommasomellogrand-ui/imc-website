@@ -39,8 +39,8 @@ function mountAtlas(host,mission,go){
  host.innerHTML='<div id="geo"><canvas aria-label="San Felice Circeo, nord in alto"></canvas><div id="spots"></div><div class="geoZoom"><button id="plus" aria-label="Ingrandisci">+</button><button id="minus" aria-label="Riduci">−</button></div><div class="geoTabs"><button id="all">Tutto</button><button id="near">Zona villa</button></div><div class="north">▲<br>N</div><div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen</a></div></div>';
  const wrap=$('geo'),cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d');
  terrain=terrain||relief();wide=wide||relief(wideDem);
- let W,H,scale,base,X,Y,raf,mode='all';
- const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[51,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca']];
+ let W,H,scale,base,X,Y,raf,mode='all',ready=false;
+ const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[50,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca']];
  const pins=markers.map(([id,title])=>{
    const el=document.createElement('button');el.className='spot';el.textContent=title;
    el.onclick=()=>flyTo(id);$('spots').append(el);return el
@@ -54,14 +54,14 @@ function mountAtlas(host,mission,go){
  function focus(id){
    mode=id;
    if(id==='all'){scale=base;X=10300;Y=-28000}
-   if(id==='near'){chosen=0;exploreCard();scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
+   if(id==='near'){chosen=-1;exploreCard();scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
    schedule()
  }
  function resize(){
   W=wrap.clientWidth;H=wrap.clientHeight;if(!W||!H)return;
   base=Math.min(W/125000,Math.max(155,H-125)/94000);
   const px=Math.min(2.5,devicePixelRatio||1);cv.width=W*px;cv.height=H*px;
-  if(view&&view.mode==='custom'){({X,Y,scale,mode}=view);scale=Math.max(base,scale);schedule()}else focus(view?.mode||'all')
+  if(ready){schedule();return}ready=true; if(view&&view.mode==='custom'){({X,Y,scale,mode}=view);scale=Math.max(base,scale);schedule()}else focus(view?.mode||'all')
  }
  function change(m,x=W/2,y=H/2){
    const ns=Math.max(base,Math.min(.24,scale*m));
@@ -109,9 +109,9 @@ function mountAtlas(host,mission,go){
   for(let i=0;i<landmarks.length;i++){
     let [x,y]=xy(landmarks[i].slice(1));if(x<0||y<0||x>W||y>H)continue;
     ctx.beginPath();ctx.arc(x,y,s>.018?6:s>.006?4:2.7,0,Math.PI*2);
-    ctx.fillStyle=countAt(i)?'#008867':'#b85026';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
+    ctx.fillStyle=countAt(i)?'#008867':byPlace[i].id===state.next?'#ffcd31':byPlace[i].side?'#b85026':'#697883';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
   }
-  const [tx,ty]=xy(landmarks[chosen].slice(1));
+  const [tx,ty]=xy(chosen<0?villaSite:landmarks[chosen].slice(1));
   ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.strokeStyle='#074457';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffc136';ctx.lineWidth=4;ctx.stroke();if(s<.006)used.push([tx,ty,21,21]);
   if(s>.05){let [vx,vy]=xy(villaSite);ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ Villa di Cry',vx,vy+22);ctx.fillText('⌂ Villa di Cry',vx,vy+22)}
   for(let j=0;j<markers.length;j++){
@@ -189,7 +189,9 @@ function mountAtlas(host,mission,go){
    if(tap&&e.type==='pointerup'){
     let nearest=0,min=Infinity;
     landmarks.forEach(([,x,y],i)=>{const dist=Math.hypot((x-X)*scale+W/2-tap[0],(y-Y)*scale+H/2-tap[1]);if(dist<min){min=dist;nearest=i}});
-    flyTo(nearest,scale<.011)
+    const villaDist=Math.hypot((villaSite[0]-X)*scale+W/2-tap[0],(villaSite[1]-Y)*scale+H/2-tap[1]);
+    if(villaDist<18&&villaDist<min){estate();return}
+    if(min<32)flyTo(nearest,scale<.011)
    }
    tap=null
  };

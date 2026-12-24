@@ -227,3 +227,87 @@ dialog::backdrop{background:#022a3cb8;backdrop-filter:blur(4px)}
 .kinds .wanted strong,.kinds .wanted small{color:#71421b}
 .postcard{padding:0 6px 12px;color:#365754;font:italic 600 15px/1.26 Georgia}
 @media(max-height:720px){.kinds button{min-height:63px}.postcard{font-size:14px}.bookTitle{padding-bottom:8px}#book p{margin:12px auto 8px;font-size:13px}}
+/* Diario */
+#journal{display:flex;flex-direction:column;background:#fff7e2}
+#diaryhead,#journeys{background:linear-gradient(115deg,#075863,#033c50);color:#fff6da;display:flex;align-items:center;justify-content:space-between;flex:none;position:relative;z-index:2;box-shadow:0 0 14px #00253850}
+#diaryhead{padding:max(9px,env(safe-area-inset-top)) 14px 10px}
+#diaryhead h1{font-size:clamp(23px,6.6vw,32px);margin:0;text-shadow:0 2px #092c3a}
+.wallet{border-radius:24px;padding:8px 11px;color:#ffe36e;background:#00374b;border:1.5px solid #f7ce73;font-weight:900;font-size:17px}
+#paper{overflow-y:auto;overscroll-behavior:contain;flex:1;padding-bottom:24px;min-height:0;background:linear-gradient(90deg,#f6e5bb66,transparent 5%,transparent 95%,#f6e5bb66)}
+.dhero{height:clamp(115px,20dvh,210px);display:flex;justify-content:flex-end;align-items:start;flex-flow:column;padding:14px 19px;background:linear-gradient(transparent 8%,#03273737 35%,#012f3fea 100%),url('index.php?art=map') center 17%/cover;color:#fff9de}
+.dhero small{font-size:11px;font-weight:900;letter-spacing:.13em;color:#ffdd85;text-shadow:0 1px 3px #332512}
+.dhero h2{margin-top:5px;font-size:clamp(24px,6.8vw,33px);text-shadow:0 2px 6px #002124}
+.quote{margin:14px 17px 10px;border-left:3px solid #d99047;padding:0 0 0 12px;font:italic 600 16px/1.26 Georgia;color:#2e5559}
+.quote strong{font:800 13px system-ui;color:#9e4f20;margin-right:6px}
+.chapters{margin:12px 16px 13px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.chapters button{border:1px solid #dcbc81;background:#faedc9;border-radius:20px;padding:7px 0;color:#7a541c;font-weight:800;font-size:15px;min-height:37px}
+.chapters .chosenTab{background:#096370;border-color:#096370;color:#fff}
+.jobs{padding:0 12px;display:grid;gap:8px}
+.job{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border-radius:17px;padding:12px 10px;background:#fffdf5;border:1px solid #e3cda0;box-shadow:0 2px 2px #5e461113}
+.job.now{border:2px solid #eda33c;background:linear-gradient(120deg,#fffcf0,#ffefbe);box-shadow:0 3px #efcc84;margin-bottom:3px}
+.jobNumber{display:grid;place-items:center;flex:none;color:#fff;border-radius:50%;background:#688387;font-weight:900;width:30px;height:30px}
+.finished .jobNumber{background:#3d9660}.now .jobNumber{background:#c66b14}
+.info5{display:grid;gap:3px;text-align:left;flex:1}
+.info5 small{color:#85572e;letter-spacing:0;font:700 12px system-ui}
+.info5 strong{line-height:1.18;font-weight:800;font-size:15px}
+.now .info5 strong{font-size:17px}
+.info5 span{font-size:13px;font-weight:800;color:#147260}
+.price{flex:none;padding:5px 8px;border-radius:14px;background:#ffe5a0;color:#874310;font-size:14px}
+.finished .price{background:#dff0d7;color:#287349}
+.future{color:#45646b}
+.album5,.return5{display:block;margin:12px auto 0}
+.album5{color:#0a5864;background:none;font-size:14px;font-weight:800;text-decoration:underline;padding:7px 10px}
+.save5{text-align:center;font-size:12px;color:#6b6a51;margin-top:8px}
+#journeys{padding:8px 12px max(11px,env(safe-area-inset-bottom));gap:7px}
+.tab{background:none;color:#fff8df;text-align:center;padding:0;min-width:42px}
+.tab b{display:block;font:800 27px/1.1 system-ui;color:#ffdf8a}
+.tab span{font-size:12px;display:block;margin-top:2px;font-weight:800}
+#journeys .go{font-size:clamp(14px,4vw,19px);padding:10px 12px;flex:1;max-width:210px;margin:0 4px 5px}
+#journal button{touch-action:manipulation}
+.places .info5 small{font-size:12px;margin:0;line-height:1.18}
+.places button>span{white-space:nowrap;flex:none}
+.description5{font-size:14px;margin-top:6px}
+#garden .exploreBtns{margin-bottom:10px}
+#garden:not(.cartography) #mission{padding-bottom:10px}
+#garden:not(.cartography) .exploreBtns button{font-size:15px;padding:8px 15px}
+#garden.cartography #mission h2{margin:0}
+#garden.cartography #mission small{letter-spacing:.06em}
+.designs{display:grid;gap:9px}
+.designs button{display:flex;align-items:center;gap:12px;border:1px solid #d7bc94;background:#fffefa;padding:9px 16px;border-radius:15px}
+.designs b{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 1px 6px #0005}
+#homeActions #start{font-size:clamp(20px,3.3dvh,27px);width:min(78%,330px)}
+#homeActions #resume{font-size:14px}
+#puzzle .rail b{font-size:clamp(13px,3.6vw,17px);padding:8px 11px}
+#table{width:min(94%,55dvh,520px)}
+#stats>div:first-child{max-width:24%}
+#stats{gap:7px}
+#goals{gap:3px}
+#goals span{font-size:clamp(13px,3.9vw,17px);white-space:nowrap}
+#goals svg{width:clamp(18px,5.7vw,26px)}
+.counter5{color:#fff7d5;background:#176575;border-radius:8px;padding:3px 4px}
+#tools5{display:flex;justify-content:center;align-items:center;gap:8px;margin:15px auto 0}
+#tools5:before{content:attr(data-left);color:#fff4bb;font-size:14px}
+#tools5 button{font-size:14px;padding:8px 12px}
+#tools5 button:disabled{opacity:.52}
+#tip{font-size:14px;min-height:2.6em;margin:10px auto 4px}
+#grid{grid-template-rows:repeat(7,1fr);isolation:isolate}
+#grid .tile{min-height:0;min-width:0;display:grid;place-items:center}
+#grid .tile svg{max-height:100%}
+#grid .obj2{opacity:0}
+#grid .tile i{display:block;width:93%;height:93%;box-shadow:0 2px 3px #02233480}
+#grid .obj3 i{border-radius:16%;border:4px ridge #ffc676;background:linear-gradient(45deg,transparent 43%,#84441c 44%,#ffb75a 49% 56%,transparent 57%),linear-gradient(-45deg,transparent 42%,#914c21 44%,#ffb75a 49% 55%,transparent 56%),repeating-linear-gradient(90deg,#b65b2a 0 20%,#733816 21% 25%)}
+#grid .obj4 i{clip-path:polygon(25% 7%,67% 4%,89% 19%,99% 63%,70% 91%,19% 96%,2% 60%);background:conic-gradient(from 25deg at 44% 34%,#9fb5c3,#69757e 20%,#526171 21% 40%,#687886 41% 60%,#a4b8c2 61% 83%,#dce4e4 84%)}
+#grid .obj5 i{width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 30% 26%,#fff 6%,#fffae5 16%,#c4f6ff 40%,#b1bde8 62%,#ffe6f4 75%);box-shadow:0 0 8px #fff,0 3px 0 #806ca5}
+#grid .tile.grass{background:repeating-linear-gradient(115deg,#79af37 0 5px,#509229 6px 10px);box-shadow:inset 0 0 0 3px #aee255}
+#grid .tile.linked:after,#grid .tile.linked:before{content:'';position:absolute;left:1%;width:98%;height:12%;border-radius:7px;background:repeating-linear-gradient(90deg,#687580 0 5px,#dae5ec 5px 10px);border:1px solid #142b39;transform:rotate(40deg)}
+#grid .tile.linked:after{transform:rotate(-40deg)}
+.tile b{position:absolute;background:linear-gradient(#fff9bc,#ffb72b);border:2px solid white;color:#733012;border-radius:50%;width:70%;height:70%;display:grid;place-items:center;line-height:1;font-size:clamp(16px,5vw,25px);box-shadow:0 0 8px #ffe793,0 1px 3px #3009;z-index:1}
+.power2 b{transform:rotate(90deg)}
+.tile.power3 b{background:#312754;color:#ffde81}
+.tile.power4 b{background:conic-gradient(#db386d,#ffbb22,#71cf5b,#45add9,#a457e7,#db386d);color:white}
+.flare{position:absolute;inset:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fffbe9,#ffd15590 42%,transparent 65%);z-index:4}
+#grid.aiming{border-color:#ff8b21;box-shadow:0 0 18px #ffba22}
+.manual{text-align:left}.manual strong{color:#99521a}
+@media(max-height:640px) and (orientation:portrait){#table{width:min(92%,51dvh)}#tools5{margin-top:11px}#tools5 button{padding:6px 10px}#tip{font-size:12px}}
+@media(max-width:355px){.job{gap:7px}.price{font-size:12px;padding:4px 5px}#journeys{gap:4px}#journeys .go{padding:10px 4px}#tools5 button{font-size:12px;padding:6px 9px}#garden .exploreBtns button{font-size:14px;padding:7px 10px}.tab span{font-size:11px}}
+@media(orientation:landscape) and (max-height:520px){#table{width:94%;grid-template-columns:1fr 69dvh 1fr}#stats>div:first-child{max-width:none}#tools5{flex-wrap:wrap;margin:0}#tip{font-size:12px}.dhero{height:110px}.gamebar{margin-top:8px}#garden.cartography #mission .exploreBtns{display:flex;gap:6px;flex-wrap:wrap}#garden.cartography #mission .exploreBtns button{font-size:13px;padding:5px 8px;min-height:34px}}

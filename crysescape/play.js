@@ -1,50 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const directMap=new URLSearchParams(location.search).get('vista')==='mappa';
-if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-const stages=[
- ['La villa','Apri il cancello','Il cancello è bloccato. Libera il vialetto per far passare l’auto e trova la chiave nel baule.',50,8,2,'Con il vialetto libero e la chiave ritrovata, il cancello si apre. Dal vialetto si vede la fontana asciutta.'],
- ['La Cona','Ripara la fontana','Dal raccordo della fontana gocciola acqua. Cry va a La Cona a prendere i nuovi tubi.',52,14,3,'I tubi combaciano. Dopo la prova di tenuta, la fontana riprende a zampillare.'],
- ['Paese vecchio','Una sera in terrazza','In Piazza Vittorio Veneto, Domy mostra a Cry la foto della loro tavolata. Aiutale a preparare la terrazza per un’altra cena insieme.',61,32,3,'Il pergolato è illuminato proprio come nella foto. Domy ha già scelto il suo posto.'],
- ['La villa','Recupera il mosaico','Le foglie nascondono alcune tessere rotte. Cry organizza il ripristino della piscina prima del riempimento.',15,47,4,'Riparata la vasca, il mosaico torna a brillare sott’acqua. Dalla terrazza si vede la scogliera.'],
- ['Capo Circeo','Luci sul sentiero','Di ritorno dal faro lungo Via del Faro, Cry sceglie come illuminare i gradini del giardino verso il mare.',49,69,4,'Le lanterne segnano la scala della villa. Ora si vede anche la vecchia rimessa.'],
- ['Il porto','Il ritorno del gozzo','Alla darsena, in fondo a Via Ammiraglio Bergamini, il cantiere prepara il gozzo per il varo.',70,83,5,'Dal mare Cry guarda la villa accesa. «Domy, vieni a vedere!»']
-];
-function doWork(i,finish){
- const kind=[8,1,7,2,1,6][i];
- const tips=['La chiave è nel baule. Scopri il codice per aprirlo.','Ricollega i tubi della fontana.','Trova le coppie per preparare la terrazza.','Ricomponi il mosaico della vasca.','Ricollega il circuito delle luci.','Libera il passaggio per il carrello del gozzo.'];
- dialog(stages[i][1],tips[i],'Inizia · '+types[kind][0],()=>launch(kind,701+i,stages[i][1],finish,garden),'Più tardi',()=>{})
-}
-const checkpoints=[0],totals=[0];
-for(const a of stages){checkpoints.push(checkpoints.at(-1)+a[5]+1);totals.push(totals.at(-1)+a[5])}
-const limit=checkpoints.at(-1);
-const saved='circeo-pro-1';
-const legacy=v=>checkpoints[Math.floor(v/2)]+v%2;
-let step=0,atlas=false,zoomed=false,active=0,playing=false,practice=false,busy=false,levelIndex=0;
-function local(){try{const old=Number(localStorage.getItem('circeo-progress-1'));return Math.max(0,Math.min(limit,parseInt(localStorage.getItem(saved))||0),Number.isInteger(old)&&old>=0&&old<=12?legacy(old):0)}catch{return 0}}
-function chapter(){return checkpoints.filter(n=>step>=n).length-1}
-function keep(){try{localStorage.setItem(saved,step)}catch{}}
 function notify(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(notify.timeout);notify.timeout=setTimeout(()=>$('notice').hidden=true,3600)}
-async function sync(write){
-  let res=await fetch('index.php?progress=2',{...(write?{method:'POST',headers:{'X-Cry':'1'},body:new URLSearchParams({step})}:{}),signal:AbortSignal.timeout(6000)});
-  if(!res.ok)throw Error('offline');
-  let data=await res.json();
-  if(!Number.isInteger(data.step)||data.step>limit)throw Error('data');
-  return data.step
-}
-async function load(){
-  step=local();const stamps=syncBook();
-  try{const cloud=await sync(false);if(cloud<step)await sync(true);step=Math.max(step,cloud);keep()}
-  catch{notify('Salvataggio sul dispositivo. Riproverò a collegarmi.')}
-  await stamps;resumeLabel();
-  $('start').disabled=$('openAtlas').disabled=false;
-  if(directMap){atlas=true;garden();history.replaceState(null,'',location.pathname+'?v=4')}
-}
-function resumeLabel(){
-  const i=chapter(),stars=step-i;
-  $('resume').textContent=step===limit?'Capitolo completato':stars===totals[i+1]?'Completa il lavoro '+(i+1)+'/6':'Livello '+(stars+1)+' di 21'
-}
-function advance(n){step=Math.min(limit,Math.max(step,n));keep();resumeLabel();sync(true).catch(()=>notify('Progresso locale. Sincronizzo alla prossima apertura.'))}
 function show(id){for(let el of document.querySelectorAll('section'))el.hidden=el.id!==id}
 function dialog(title,description,ok,action,alt,cancel,icon=''){
   const d=$('popup');d.innerHTML='<div class="trophy">'+icon+'</div><h2>'+title+'</h2><p>'+description+'</p><button class="go">'+ok+'</button>'+(alt?'<button class="exit">'+alt+'</button>':'');
@@ -52,17 +8,6 @@ function dialog(title,description,ok,action,alt,cancel,icon=''){
   if(alt)d.querySelector('.exit').onclick=()=>{d.close();cancel()};
   d.oncancel=e=>{e.preventDefault();if(alt){d.close();cancel()}};
   d.showModal()
-}
-$('openAtlas').onclick=()=>{atlas=true;garden()};
-$('start').onclick=()=>{atlas=false;garden()};
-document.querySelector('#garden .back').onclick=()=>{if(atlas){atlas=false;garden()}else show('home')};
-$('travel').onclick=()=>{atlas=!atlas;garden()};
-$('zoom').onclick=()=>{zoomed=!zoomed;setZoom()};
-function setZoom(){
-  let [, , ,x,y]=stages[Math.min(stages.length-1,chapter())];
-  $('estate').style.transformOrigin=x+'% '+y+'%';
-  $('estate').style.transform=zoomed?'scale(1.65)':'none';$('zoom').textContent=zoomed?'−':'＋';
-  $('zoom').setAttribute('aria-label',zoomed?'Riduci mappa':'Ingrandisci mappa')
 }
 const lights=points=>points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#ffb534" opacity=".55"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#fffaca"/>').join('');
 const fixes=[
@@ -73,48 +18,6 @@ const fixes=[
   lights([[550,862],[430,934],[550,1006],[385,1108],[473,1181],[394,1230],[465,1293]]),
   '<g transform="translate(689,1394) rotate(-17)"><ellipse rx="87" ry="35" fill="#066a77" opacity=".6"/><path d="M-76 0Q-48 61 73 4Q0 -46 -76 0Z" fill="#c8833d" stroke="#fffbc9" stroke-width="8"/><path d="M-39 -8V16M-6 -15V17M27 -12V13" stroke="#703f28" stroke-width="7"/></g>'
 ];
-function garden(){
-  show('garden');playing=false;busy=false;zoomed=false;setZoom();stopAtlas();
-  const i=chapter(),done=step===limit,won=step-checkpoints[i],high=!atlas&&i>=4;
-  const a=stages[i],ready=!done&&won===a[5];
-  $('garden').classList.toggle('cartography',atlas);
-  $('progress').textContent=atlas?'Circeo Pro · '+i+'/6':'Villa Pro · '+i+'/6   ★ '+won;
-  $('atlas').hidden=!atlas;$('estate').hidden=atlas;$('zoom').style.visibility=atlas?'hidden':'visible';
-  $('changes').innerHTML='<svg viewBox="0 0 1024 1536" preserveAspectRatio="none">'+fixes.slice(0,i).join('')+'</svg>';
-  $('atlas').replaceChildren();$('marks').replaceChildren();
-  $('travel').textContent=atlas?'Villa':'Esplora il Circeo';
-  $('travel').classList.toggle('above',!high);$('mission').classList.toggle('high',high);
-  function visit(n){
-    const s=stages[n];
-    if(n===i)return mainAction();
-    if(n>i)return dialog(s[1],s[0]+' · Completa prima la missione '+(i+1)+'.','Va bene',()=>{});
-    const d=$('popup');
-    d.innerHTML='<small>RIGIOCA SENZA SPENDERE STELLE</small><h2>'+s[1]+'</h2><p>'+s[6]+'</p><div id="worklist"></div><button class="exit">Torna alla villa</button>';
-    for(let l=totals[n];l<totals[n+1];l++){
-     const btn=document.createElement('button');btn.textContent='Livello '+(l+1)+' · '+types[story[l]][0];
-     btn.onclick=()=>{d.close();campaign(n,true,l)};$('worklist').append(btn)
-    }
-    d.querySelector('.exit').onclick=()=>d.close();d.oncancel=null;d.showModal()
-  }
-  if(!atlas)stages.forEach((s,n)=>{
-    
-    const pin=document.createElement('button');pin.className='pin '+(n===i?'current':'');
-    pin.style.left=s[3]+'%';pin.style.top=s[4]+'%';
-    if(n<i)pin.classList.add('done');pin.textContent=n<i?'✓':n+1;pin.setAttribute('aria-label',s[1]);pin.onclick=()=>visit(n);$('marks').append(pin)
-  });
-  $('mission').innerHTML=done?'<small>CAPITOLO COMPLETATO</small><h2>Una sera al Circeo</h2><p>Tocca un segno di spunta per rigiocare o esplora il Circeo per trovare altre stelle.</p><button class="go">Torna alla copertina</button>':
-    '<small>'+a[0].toUpperCase()+' · '+won+' / '+a[5]+' ★'+(ready?'':' · '+types[nextType()][0])+'</small><h2>'+a[1]+'</h2><p>'+a[2]+'</p><button class="go">'+(ready?'Completa il lavoro · '+won+' ★':'Gioca il livello '+(totals[i]+won+1))+'</button>';
-  function mainAction(){
-    if(done)return show('home');
-    if(!ready)return campaign(i,false,totals[i]+won);
-    doWork(i,()=>{
-      advance(checkpoints[i+1]);atlas=false;garden();
-      dialog('Lavoro completato!',a[6],i===stages.length-1?'Guarda la villa':'Prossima missione',()=>{},null,null,'★')
-    })
-  }
-  $('mission').querySelector('button').onclick=mainAction;
-  if(atlas){exploreCard();mountAtlas($('atlas'),i,visit)}
-}
 const gems=[
   ['oro','#fff8a8','#ffb40a','#ae5503','M25 2L47 20 25 48 3 20Z','M14 19L25 10 36 19 25 36Z'],
   ['azzurra','#a5faff','#20a6ff','#124bac','M14 3H36L47 14V36L36 47H14L3 36V14Z','M15 14H35V35H15Z'],
@@ -127,116 +30,337 @@ function jewel(t){
  const [,light,mid,deep,path,inside]=gems[t];
  return '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="'+path+'" stroke="'+deep+'" fill="'+deep+'" stroke-width="2.8" stroke-linejoin="round"/><path d="'+path+'" fill="'+mid+'" transform="translate(2 1) scale(.92 .86)"/><path d="'+inside+'" fill="'+light+'" opacity=".65"/><path d="M25 3L6 20 23 14 43 20Z" fill="white" opacity=".22"/><ellipse cx="17" cy="15" rx="5" ry="2.5" transform="rotate(-32 17 15)" fill="#fff" opacity=".9"/></svg>'
 }
-// Fixed seeds keep the same starting challenge after a retry.
-const levels=[
- [18,13,11,0,5,0],[18,12,12,0,7,0],
- [19,14,12,0,8,1],[20,12,10,8,8,1],[20,14,13,0,9,2],
- [20,15,12,0,8,2],[20,12,11,9,10,2],[21,13,12,10,10,3],
- [21,15,14,0,12,2],[21,13,13,10,12,3],[21,15,14,11,12,3],[22,14,14,12,13,4],
- [21,17,15,0,14,4],[22,14,13,12,14,4],[22,16,14,12,15,5],[23,16,15,13,16,5],
- [23,17,16,0,17,5],[22,17,14,13,16,6],[23,17,16,13,16,7],[24,18,16,14,18,7],[24,19,17,15,19,8]
-];
-const seeds=[11117,11502,11742,11837,12193,12114,12789,12536,13037,13190,13227,13496,13736,14092,14071,14340,15885,15371,15756,15416,15337];
-let cells=[],goals={},moves=0,selected=-1,down=null,ice=[],seed=0;
-function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-const rnd=()=>Math.floor(random()*6),adj=(a,b)=>a>=0&&b>=0&&a<49&&b<49&&Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7))===1;
-function swap(a,b){[cells[a],cells[b]]=[cells[b],cells[a]]}
-function lines(){
- const set=new Set();
- for(let i=0;i<49;i++)for(const d of [1,7]){
-   if((d===1&&i%7>4)||i+2*d>48||cells[i]!==cells[i+d]||cells[i]!==cells[i+2*d])continue;
-   if((d===7||i%7)&&cells[i-d]===cells[i])continue;
-   let end=i,max=d===1?i+6-i%7:48;
-   while(end<=max&&cells[end]===cells[i]){set.add(end);end+=d}
-   const size=(end-i)/d;
-   if(size>=5){for(let j=0;j<49;j++)if(cells[j]===cells[i])set.add(j)}
-   else if(size===4)for(let j=i;j<=max;j+=d)set.add(j);
-   if(size===4)for(let j=i-d;j>=0&&(d===7||Math.floor(i/7)===Math.floor(j/7));j-=d)set.add(j)
+let state,chosen=0,archive=[],mapMode=false,lastPage='journal',target=null,selectedChapter=0;
+const storage='cry-diary-5',api='index.php?diary=1';
+const direct=new URLSearchParams(location.search).get('vista');
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+const completed=j=>j.side?state.side.includes(j.place):j.id<state.next;
+const countAt=i=>completed(byPlace[i]);
+const current=()=>mainJobs[state.next];
+const chapter=()=>current()?.ch??6;
+const totalStars=n=>n+2*Math.floor(n/10);
+const balance=()=>state.credit+totalStars(state.level)-mainJobs.slice(0,state.next).reduce((a,t)=>a+t.cost,0)-state.side.reduce((a,p)=>a+byPlace[p].cost,0);
+const toolsLeft=()=>1+Math.floor(state.level/3)+state.bonus+Math.floor(state.side.length/3)-state.spent;
+const where=j=>j.place<0?'Villa · '+parts[-1-j.place]:landmarks[j.place][0];
+const tiers=['Classico','Difficile','Molto difficile','Sfida'];
+const reward=n=>(n+1)%10?1:3;
+const oldSteps=[0,3,7,11,16,21,27];
+function migrate(previous){
+ try{
+  const v=Number(localStorage.getItem('circeo-progress-1')),pro=Number(localStorage.getItem('circeo-pro-1'));
+  if(Number.isInteger(v)&&v>=0&&v<=12)previous=Math.max(previous,oldSteps[Math.floor(v/2)]+v%2);
+  if(Number.isInteger(pro)&&pro>=0&&pro<=27)previous=Math.max(previous,pro)
+ }catch{}
+ const ch=oldSteps.filter(x=>x<=previous).length-1,next=mainJobs.filter(j=>j.ch<ch).length;
+ return {rev:0,next,level:0,credit:mainJobs.slice(0,next).reduce((a,j)=>a+j.cost,0)+previous-oldSteps[ch],spent:0,bonus:0,styles:[0,0,0,0,0,0],side:[],trials:[]}
+}
+let saving=false,dirty=false,connected=false;
+function localCopy(){try{localStorage.setItem(storage,JSON.stringify({data:state,dirty}))}catch{}}
+function save(){dirty=true;localCopy();flush()}
+async function flush(){
+ if(saving||!dirty)return;saving=true;
+ try{
+  while(dirty){
+   const data=JSON.stringify(state);dirty=false;
+   const res=await fetch(api,{method:'POST',headers:{'X-Cry':'1','Content-Type':'application/json'},body:data,signal:AbortSignal.timeout(10000),keepalive:true});
+   if(res.status===409){
+    const cloud=await res.json();
+    if(JSON.stringify({...cloud,rev:0})!==JSON.stringify({...JSON.parse(data),rev:0})){
+      dirty=false;connected=false;try{localStorage.setItem(storage+'-backup',JSON.stringify(state));localStorage.removeItem(storage)}catch{}
+      dialog('Partita aggiornata','La partita su Aruba è cambiata in un’altra finestra. Riaprila per ripartire dal salvataggio più recente.','Riapri',()=>location.reload());break
+    }
+    state.rev=cloud.rev
+   }else{if(!res.ok)throw Error();const ack=await res.json();if(ack.rev!==state.rev+1)throw Error();state.rev=ack.rev}
+   connected=true;localCopy()
+  }
+ }catch{dirty=true;connected=false;localCopy();notify('Salvato qui. Riprovo a sincronizzare con Aruba.')}
+ finally{saving=false}
+}
+addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
+async function load(){
+ let local;
+ try{local=JSON.parse(localStorage.getItem(storage))}catch{}
+ const old=fetch('index.php?album=1',{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(data=>{archive=data}).catch(()=>{});
+ try{
+  const res=await fetch(api,{signal:AbortSignal.timeout(8500)});if(!res.ok)throw Error();
+  const cloud=await res.json();connected=true;
+  if(local?.dirty&&local.data.rev===cloud.rev){state=local.data;dirty=true}
+  else {
+   if(local?.dirty&&local.data.rev!==cloud.rev){
+    try{localStorage.setItem(storage+'-backup',JSON.stringify(local.data))}catch{}
+    notify('Partita aggiornata da Aruba. Copia locale conservata.')
+   }
+   state=cloud.rev?cloud:migrate(cloud.previous||0)
+  }
+  localCopy();flush()
+ }catch{
+  if(!local?.data){$('resume').textContent='Riprova il collegamento';$('start').disabled=false;$('start').onclick=()=>location.reload();notify('Connessione assente. Ricontrollo il salvataggio prima di iniziare.');return}
+  state=local.data;dirty=local.dirty;notify('Partita locale. Sincronizzo appena possibile.')
  }
- return [...set]
+ await old;
+ try{archive=[...new Set(archive.concat(JSON.parse(localStorage.getItem('cry-landmarks-v1')||'[]')))]}catch{}
+ $('start').disabled=$('openAtlas').disabled=false;
+ $('start').onclick=()=>journal();$('openAtlas').onclick=()=>map();
+ resume();
+ if(direct==='diario')journal();else if(direct==='mappa')map();
 }
-function possible(){
- for(let a=0;a<49;a++)for(const b of [a+1,a+7])if(adj(a,b)){
-   swap(a,b);const ok=lines().length;swap(a,b);if(ok)return true
+function resume(){$('resume').textContent=(current()?projects[chapter()]:'La villa sul mare')+' · '+balance()+' ★'}
+function clearView(){
+ stopAtlas();if($('book').open)$('book').close();
+ if($('popup').open)$('popup').close();resume()
+}
+function navButton(name,fn,icon,active=false){
+ const e=button('',fn,active?'tab active':'tab');e.append(el('b','',icon),el('span','',name));return e
+}
+function journal(ch=Math.min(5,chapter())){
+ clearView();show('journal');lastPage='journal';selectedChapter=ch;
+ const head=$('diaryhead'),paper=$('paper'),nav=$('journeys');
+ head.replaceChildren(button('‹',()=>show('home'),'round back'),el('h1','','Diario di Cry'),button('★ '+balance(),()=>startMatch(current()),'wallet'));
+ head.firstChild.setAttribute('aria-label','Copertina');
+ head.lastChild.setAttribute('aria-label','Gioca per ottenere stelle');
+ const jobs=mainJobs.filter(t=>t.ch===ch),done=jobs.filter(completed).length;
+ const hero=el('div','dhero');
+ hero.append(el('small','','CAPITOLO '+(ch+1)+' DI 6   ·   '+done+'/'+jobs.length+' FATTI'),el('h2','',projects[ch]));
+ const quote=el('div','quote');quote.append(el('strong','','Domy'),el('span','',plots[ch]));
+ const tabs=el('div','chapters');
+ for(let i=0;i<6;i++)tabs.append(button((i<chapter()?'✓ ':'')+(i+1),()=>journal(i),i===ch?'chosenTab':''));
+ const list=el('div','jobs');
+ const ordered=jobs.slice(done).concat(jobs.slice(0,done));
+ for(const j of ordered){
+  const isNow=j.id===state.next,ok=completed(j);
+  const a=button('',()=>openJob(j),'job '+(isNow?'now':ok?'finished':'future'));
+  const info=el('div','info5');info.append(el('small','',where(j)),el('strong','',j.title));
+  if(isNow)info.append(el('span','',balance()>=j.cost?'Pronta · Vai alla tappa ›':'Ti '+(j.cost-balance()===1?'manca 1 stella':'mancano '+(j.cost-balance())+' stelle')+'  ›'));
+  a.append(el('b','jobNumber',ok?'✓':j.n+1),info,el('b','price',ok?'Fatto':j.cost+' ★'));list.append(a)
  }
- return false
+ paper.replaceChildren(hero,quote,tabs,list);
+ if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
+ paper.append(button('Album del Circeo · '+state.side.length+'/79 incarichi extra',()=>directory(true),'album5'));
+ if(archive.length)paper.append(button('Ricordi delle prime sfide · '+archive.length+' ★',oldAlbum,'album5'));
+ paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
+ paper.scrollTop=0;
+ nav.replaceChildren(navButton('Villa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gioca · '+(state.level<320?'Liv. '+(state.level+1):'Fine'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'))
 }
-function deal(){
- do{
-  cells=[];
-  for(let i=0;i<49;i++){let t;do{t=rnd()}while(i%7>=2&&cells[i-1]===t&&cells[i-2]===t||i>=14&&cells[i-7]===t&&cells[i-14]===t);cells.push(t)}
- }while(!possible())
+function oldAlbum(){
+ const b=sheet(archive.length+' stelle archiviate','Prime sfide');
+ const list=el('div','places');for(const id of archive)if(landmarks[Math.floor(id/12)])list.append(el('p','',landmarks[Math.floor(id/12)][0]+' · '+types[id%12][0]+' ★'));b.append(list)
 }
-function setup(l){
- const [turns,a,b,c,count,double]=levels[l];seed=seeds[l];moves=turns;goals={[l%6]:a,[(l+2)%6]:b};if(c)goals[(l+4)%6]=c;
- const slots=Array.from({length:49},(_,j)=>j);ice=Array(49).fill(0);
- for(let j=0;j<count;j++)ice[slots.splice(Math.floor(random()*slots.length),1)[0]]=j<double?2:1;
- deal()
-}
-function strike(hits){
- for(const i of hits){const t=cells[i];if(goals[t]>0)goals[t]--;if(ice[i])ice[i]--;cells[i]=-1}
-}
-function fall(){
- const shift=[];
- for(let c=0;c<7;c++){
-  let bottom=c+42;
-  for(let i=bottom;i>=0;i-=7)if(cells[i]>=0){shift[bottom]=(bottom-i)/7;cells[bottom]=cells[i];bottom-=7}
-  const gap=Math.floor(bottom/7)+1;
-  for(;bottom>=0;bottom-=7){shift[bottom]=gap;cells[bottom]=rnd()}
+function directory(extras=false){
+ const b=sheet(byPlace.filter(completed).length+'/100 tappe completate',extras?'Incarichi extra':'I luoghi del Circeo');
+ const input=el('input');input.placeholder='Cerca luogo, zona o incarico';input.type='search';input.setAttribute('aria-label',input.placeholder);
+ const list=el('div','places');b.append(input,list);
+ function update(){
+  list.replaceChildren();let zone=-1;
+  byPlace.forEach((job,i)=>{
+   const z=Math.floor(i/10),name=landmarks[i][0];
+   if(extras&&!job.side||!(name+' '+zones[z]+' '+job.title).toLowerCase().includes(input.value.toLowerCase().trim()))return;
+   if(z!==zone){list.append(el('h3','',zones[z]));zone=z}
+   const a=button('',()=>{b.close();map(job,true)});
+   const group=el('div','info5');group.append(el('strong','',name),el('small','',job.title));
+   a.append(group,el('span','',completed(job)?'✓':job.side?job.cost+' ★':'Cap. '+(job.ch+1)));list.append(a)
+  });
+  if(!list.children.length)list.append(el('p','','Prova con un altro nome.'))
  }
- return shift
+ input.oninput=update;update()
 }
-const cleared=()=>!ice.some(Boolean)&&Object.values(goals).every(v=>v===0);
-function begin(i,replay,l){
- active=i;practice=replay;playing=true;busy=false;selected=-1;down=null;levelIndex=l;
- setup(l);$('level').textContent='Livello '+(l+1)+' · '+stages[i][0];
- $('tip').textContent='Raccogli i colori e libera le caselle bordate. Quelle dorate vanno colpite due volte.';
- show('puzzle');draw()
+function openJob(j){
+ if(completed(j))return memoryPage(j);
+ if(!j.side&&j.id!==state.next)return dialog(j.title,where(j)+' · Prima completa «'+current().title+'».','Missione attiva',()=>openJob(current()),'Chiudi',()=>{});
+ if(j.place<0)estate();else map(j,true)
 }
-function draw(){
- $('moves').textContent=moves;
- $('goals').innerHTML=Object.keys(goals).map(t=>'<span aria-label="'+gems[t][0]+' '+goals[t]+'">'+jewel(t)+(goals[t]||'✓')+'</span>').join('');
- $('goals').innerHTML+='<span id="iceLeft" aria-label="Caselle da liberare">▧ '+ice.filter(Boolean).length+'</span>';
- $('grid').innerHTML=cells.map((t,i)=>'<button data-idx="'+i+'" aria-label="Gemma '+gems[t][0]+', riga '+(1+Math.floor(i/7))+', colonna '+(i%7+1)+'" class="tile'+(ice[i]===2?' ice double':ice[i]?' ice':'')+'">'+jewel(t)+'</button>').join('');
+function memoryPage(j){
+ const label=j.final?' · '+choices[j.ch][state.styles[j.ch]]:'';
+ dialog(j.title,where(j)+label+'. '+j.result,'Chiudi',()=>{},null,null,'✓')
 }
-function tile(n){return $('grid').children[n]}
-function clearChoice(){selected=-1;for(let el of $('grid').children)el.classList.remove('selected')}
+function map(j=current(),focus=false){
+ clearView();show('garden');lastPage='map';mapMode=true;
+ chosen=j&&j.place>=0?j.place:-1;
+ $('garden').classList.add('cartography');$('mission').classList.remove('high');
+ $('estate').hidden=true;$('atlas').hidden=false;$('travel').textContent='Diario';$('travel').classList.remove('above');
+ $('travel').onclick=()=>journal();$('zoom').style.visibility='hidden';
+ document.querySelector('#garden .back').onclick=()=>journal();
+ view=null;exploreCard();mountAtlas($('atlas'));if(focus)flyTo(chosen)
+}
+function exploreCard(){
+ const j=chosen<0?current():byPlace[chosen];
+ $('progress').textContent='Circeo · '+balance()+' ★';
+ if(chosen<0&&(!j||j.place>=0)){
+  const m=$('mission');m.replaceChildren(el('small','','Via del Faro'),el('h2','','La villa di Cry'));
+  const row=el('div','exploreBtns');row.append(button('Luoghi',()=>directory(),'minor'),button('Entra nella villa',estate,'go'));m.append(row);
+ }else taskCard(j,true)
+}
+function taskCard(j,onMap){
+ const m=$('mission');m.replaceChildren();
+ if(!j){m.append(el('small','','6 CAPITOLI COMPLETATI'),el('h2','','La villa è tornata a vivere'),button('Apri il diario',()=>journal(),'go'));return}
+ const done=completed(j),locked=!done&&!j.side&&j!==current(),away=!onMap&&j.place>=0,rich=balance()>=j.cost;
+ const sub=(j.side?'Extra':'Cap. '+(j.ch+1))+' · '+where(j);
+ const desc=done?'Completato · '+projects[j.ch]:locked?'Si sblocca dopo «'+mainJobs[j.id-1].title+'»':j.side?'Per «'+projects[j.ch]+'» · '+j.cost+' ★':projects[j.ch]+' · '+j.cost+' ★';
+ const btn=onMap&&j.place<0?'Vai alla villa':done?'Ricordo':locked?'Vai alla storia':away?'Vai al luogo':rich?'Usa '+j.cost+' ★':'Gioca per le ★';
+ m.append(el('small','',sub),el('h2','',j.title),el('div','description5',desc));
+ const row=el('div','exploreBtns');
+ row.append(button(onMap?'Luoghi':'Diario',()=>onMap?directory():journal(),'minor'),button(btn,()=>{
+  if(onMap&&j.place<0)return estate();
+  if(done)return memoryPage(j);
+  if(locked)return openJob(current());
+  if(away)return openJob(j);
+  if(!rich)return startMatch(j);
+  offer(j)
+ },'go'));m.append(row);
+ if(onMap)m.append(el('div','mapHint',j.side?'Ogni 3 incarichi extra guadagni un aiuto.':'Punti arancio per gli extra, verde per le tappe fatte.'))
+}
+function estate(){
+ clearView();show('garden');lastPage='estate';mapMode=false;
+ $('garden').classList.remove('cartography');$('atlas').hidden=true;$('estate').hidden=false;
+ $('travel').textContent='Mappa';$('travel').onclick=()=>map();$('travel').classList.toggle('above',chapter()<4);
+ $('mission').classList.toggle('high',chapter()>=4);
+ $('progress').textContent='Villa · '+chapter()+'/6 · '+balance()+' ★';
+ document.querySelector('#garden .back').onclick=()=>journal();
+ $('zoom').style.visibility='visible';$('zoom').textContent='＋';$('estate').style.transform='none';
+ const points=[[50,8],[52,14],[61,32],[15,47],[49,69],[70,83]];
+ $('zoom').onclick=()=>{const z=$('zoom').textContent==='＋';$('zoom').textContent=z?'−':'＋';$('estate').style.transformOrigin=points[Math.min(chapter(),5)].join('% ')+'%';$('estate').style.transform=z?'scale(1.6)':'none'};
+ $('marks').replaceChildren();
+ const base=['#273531','#61d6d7','#ffb534','#29d0d5','#ffb534','#c8833d'];
+ const art=fixes.slice(0,chapter()).map((s,i)=>s.replaceAll(base[i],tints[i][state.styles[i]])).join('');
+ $('changes').innerHTML='<svg viewBox="0 0 1024 1536" preserveAspectRatio="none">'+art+'</svg>';
+ points.forEach(([x,y],i)=>{
+   const pin=button(i<chapter()?'✓':String(i+1),()=>i<chapter()?design(i,false):journal(i),'pin '+(i===chapter()?'current':i<chapter()?'done':''));
+   pin.style.left=x+'%';pin.style.top=y+'%';pin.setAttribute('aria-label',projects[i]);$('marks').append(pin)
+ });
+ taskCard(current(),false)
+}
+function design(ch,first){
+ const b=sheet(parts[ch],first?'Scegli la finitura':'Cambia la finitura');
+ const list=el('div','designs');
+ choices[ch].forEach((label,i)=>{
+  const a=button(label,()=>{
+   b.close();state.styles[ch]=i;
+   if(first)complete(current());else{save();estate()}
+  });const swatch=el('b');swatch.style.background=tints[ch][i];a.prepend(swatch);list.append(a)
+ });
+ b.append(list)
+}
+function complete(j){
+ if(!j||completed(j)||(!j.side&&current()!==j)||balance()<j.cost)return;
+ if(j.side)state.side.push(j.place);else state.next++;
+ save();if(j.side)map(j,true);else estate();
+ const extra=j.side&&state.side.length%3===0?' Hai guadagnato un aiuto.':'';
+ dialog(j.final?'Lavoro completato!':j.title,j.result+extra,j.final?'Guarda la villa':j.side?'Continua a esplorare':'Prossimo incarico',()=>{if(!j.final&&!j.side)journal()},'Diario',()=>journal(),'✓')
+}
+function offer(j){
+ const finish=()=>j.final?design(j.ch,true):complete(j);
+ if(j.mini&&!state.trials.includes(j.id)){
+  dialog('Una prova in più',types[j.mini][0]+' · '+j.title+'. Se superi la prova ottieni un aiuto. Puoi anche saltarla e usare le stelle.', 'Prova',()=>launch(j.mini,j.id+211,where(j),()=>{
+   state.trials.push(j.id);state.bonus++;save();returnTo(j);
+   dialog('Un aiuto per Cry','Puoi usarlo nel Match-3 come martello o per tre mosse in più.','Continua',finish)
+  },()=>returnTo(j)),'Salta e continua',finish)
+ }else finish()
+}
+function returnTo(j){
+ if(j?.place>=0)return map(j,true);
+ if(j)return estate();journal()
+}
+let puzzle,selected=-1,down=null,busy=false,playing=false,hammer=false,extraUsed=false;
+const grid=$('grid'),tile=i=>grid.children[i];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const powerText=['','Razzo orizzontale','Razzo verticale','Bomba','Prisma'];
+function startMatch(job){
+ if(state.level>=boards.length){dialog('Percorso completato','Hai superato tutti i livelli. Puoi usare le stelle che restano nel diario.','Diario',()=>journal());return}
+ target=job;clearView();show('puzzle');playing=true;busy=false;selected=-1;down=null;hammer=false;extraUsed=false;
+ puzzle=Tide.create(state.level,...boards[state.level]);
+ $('level').textContent='Liv. '+(state.level+1)+' · '+tiers[puzzle.tier]+' · '+reward(state.level)+' ★';
+ draw(puzzle);tip()
+}
+function tip(){
+ const s=puzzle;
+ $('tip').textContent=hammer?'Tocca una gemma o un ostacolo per colpirlo.':s.a.some(v=>v>=10)?'Scambia un potere con una gemma o un altro potere.':s.a.includes(-5)?'Fai scendere le perle fino al fondo della colonna.':s.a.some(v=>v===-3||v===-4)?'Abbina accanto alle casse e alle rocce per romperle.':s.floor.includes(4)?'Abbina le gemme incatenate per liberarle.':s.floor.includes(3)?'Fai scoppiare le gemme sulle caselle verdi.':'Raccogli i colori e libera il ghiaccio. Oro = due colpi.'
+}
+function draw(s){
+ $('moves').textContent=s.turns;
+ const counts=[s.floor.filter(Boolean).length,s.a.filter(v=>v===-4||v===-3).length,s.a.filter(v=>v===-5).length];
+ $('goals').innerHTML=s.goal.map((n,t)=>n?'<span>'+jewel(t)+n+'</span>':'').join('')+
+ counts.map((n,i)=>n?'<span class="counter5" aria-label="'+['Caselle','Ostacoli','Perle'][i]+'">'+['▧','▣','⚪'][i]+n+'</span>':'').join('')||'✓';
+ grid.innerHTML=s.a.map((v,i)=>{
+  const k=Math.floor(v/10),f=s.floor[i],t=v%10;
+  const desc=v===-2?'Vuoto':v===-3?'Cassa':v===-4?'Roccia':v===-5?'Perla':powerText[k]||gems[t][0];
+  const art=v<0?(v===-2?'':'<i></i>'):jewel(t)+(k?'<b>'+['','➜','➜','✹','✦'][k]+'</b>':'');
+  return '<button data-idx="'+i+'" aria-label="'+desc+['',', ghiaccio',', ghiaccio doppio',', erba',', catena'][f]+' '+(1+Math.floor(i/7))+','+(i%7+1)+'" class="tile '+(v<0?'obj'+(-v):'power'+k)+' '+['','ice','ice double','grass','linked'][f]+'">'+art+'</button>'
+ }).join('');
+ const n=toolsLeft();
+ $('hammer').disabled=!n;$('extra').disabled=!n||extraUsed;
+ $('hammer').textContent=hammer?'Annulla':'Martello';$('extra').textContent='+3 mosse';
+ $('tools5').dataset.left=n+' '+(n===1?'aiuto':'aiuti');
+ grid.classList.toggle('aiming',hammer)
+}
+function clearChoice(){selected=-1;for(const e of grid.children)e.classList.remove('selected')}
 function choose(i){
  if(busy||!playing)return;
- if(adj(selected,i)){attempt(selected,i);return}
- let deselect=selected===i;clearChoice();if(!deselect){selected=i;tile(i).classList.add('selected')}
-}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function glide(a,b){
- const dx=(b%7-a%7)*100,dy=(Math.floor(b/7)-Math.floor(a/7))*100;
- for(let [i,k] of [[a,1],[b,-1]])tile(i).animate([{transform:'none'},{transform:'translate('+k*dx+'%,'+k*dy+'%)'}],{duration:145,fill:'forwards'});
- await wait(146);swap(a,b);draw()
-}
-async function attempt(a,b){
- if(busy||!playing||!adj(a,b))return;
- busy=true;clearChoice();down=null;
- await glide(a,b);let hits=lines();
- if(!hits.length){await glide(a,b);$('tip').textContent='Qui manca una terza gemma. Non hai perso la mossa.';busy=false;return}
- moves--;let combo=0;
- while(hits.length){
-   combo++;$('tip').textContent=combo>1?'Cascata × '+combo+'!':'Ottimo, '+hits.length+' gemme!';
-   for(const i of hits)tile(i).classList.add('pop');
-   strike(hits);await wait(215);
-   const shift=fall();
-   draw();shift.forEach((v,i)=>{if(v)tile(i).animate([{transform:'translateY(-'+100*v+'%)',opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})});
-   await wait(220);hits=lines()
+ if(hammer)return attempt(i,-1);
+ if(puzzle.a[i]<0||puzzle.floor[i]===4){
+  $('tip').textContent=puzzle.a[i]===-5?'Libera le gemme sotto la perla.':puzzle.floor[i]===4?'Crea un tris con questa gemma senza spostarla.':'Rompi l’ostacolo con un abbinamento vicino.';return
  }
- busy=false;
- if(cleared()){
-   if(gemRun){playing=false;const end=gemRun.win;gemRun=null;end();return}
-   playing=false;if(!practice)advance(checkpoints[active]+levelIndex-totals[active]+1);
-   dialog(practice?'Livello superato!':'Una stella per Cry!',practice?'Hai rigiocato la missione. I tuoi progressi sono al sicuro.':(levelIndex+1===totals[active+1]?'Hai tutte le stelle. Ora puoi completare il lavoro.':'Stella salvata. '+(totals[active+1]-levelIndex===2?'Ne manca una':'Ne mancano '+(totals[active+1]-levelIndex-1))+' per il lavoro.'),practice?'Torna alla villa':'Vai alla missione',()=>{atlas=false;garden()},null,null,'★')
- }else if(moves===0){
-   playing=false;dialog('Mosse finite','Puoi riprovare subito. I lavori già completati restano al loro posto.','Riprova',retryGems,gemRun?'Esci':'Torna alla villa',leaveGems)
- }else if(!possible()){deal();draw();$('tip').textContent='Nessuno scambio possibile. Ho rimescolato le gemme.'}
- else $('tip').textContent='Completa i colori e libera tutte le caselle bordate.'
+ if(selected>=0&&Tide.adj(selected,i))return attempt(selected,i);
+ const same=i===selected;clearChoice();if(!same){selected=i;tile(i).classList.add('selected')}
 }
-const grid=$('grid');
+function fx(indices,kind){
+ for(const i of indices){
+  const e=tile(i);if(e.classList.contains('obj2'))continue;
+  e.classList.add('pop');
+  if(kind){
+   const spark=el('span','flare');e.append(spark);
+   spark.animate([{opacity:1,transform:'scale(.25)'},{opacity:0,transform:'scale(1.7) rotate(60deg)'}],{duration:245})
+  }
+ }
+}
+async function attempt(i,j){
+ if(!playing||busy||i<0||i>48||(!hammer&&!Tide.adj(i,j)))return;
+ if(hammer){if(!toolsLeft())return;j=-1}
+ clearChoice();busy=true;down=null;
+ const result=Tide.move(puzzle,i,j,true);
+ if(!result){tile(i).animate([{transform:'translateX(0)'},{transform:'translateX(5px)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:180});$('tip').textContent='Scambio impossibile. Hai ancora tutte le tue mosse.';busy=false;return}
+ if(j===-1){hammer=false;state.spent++;save()}
+ else{
+  const x=(j%7-i%7)*100,y=(Math.floor(j/7)-Math.floor(i/7))*100;
+  for(const [a,d] of [[i,1],[j,-1]])tile(a).animate([{transform:'none'},{transform:'translate('+d*x+'%,'+d*y+'%)'}],{duration:130,fill:'forwards'});
+  await wait(132)
+ }
+ let c=0;
+ for(const f of result.frames){
+  c++;
+  $('tip').textContent=(c>1?'Cascata × '+c+' · ':'')+(f.wave[0]|| (f.newPower.length?powerText[f.newPower[0]/10]+' pronto!':f.hits.length+' caselle colpite'));
+  fx(f.hits,f.wave.length||f.newPower.length||c>1);await wait(f.wave.length?245:175);draw(f.state);
+  f.shift.forEach((v,n)=>{if(v)tile(n).animate([{transform:'translateY(-'+100*v+'%)',opacity:.25},{transform:'none',opacity:1}],{duration:185,easing:'ease-out'})});
+  await wait(190)
+ }
+ busy=false;draw(puzzle);
+ if(Tide.won(puzzle)){
+  playing=false;const stars=reward(state.level);state.level++;save();
+  const enough=target&&balance()>=target.cost;
+  dialog('Livello superato!',(stars===1?'Una stella guadagnata.':'Tre stelle guadagnate.')+(state.level%3===0?' Hai ottenuto anche un aiuto.':'')+' Ora hai '+balance()+' ★.'+(target?' '+target.title+' richiede '+target.cost+' ★.':''),enough?'Vai all’incarico':state.level<boards.length?'Prossimo livello':'Diario',()=>enough?returnTo(target):state.level<boards.length?startMatch(target):journal(),'Diario',()=>journal(),'★')
+ }else if(!puzzle.turns){
+  if(toolsLeft()&&!extraUsed)dialog('Mosse finite','Usa un aiuto per aggiungere tre mosse o riprova gratuitamente.','+3 mosse',addTurns,'Altre opzioni',retry);
+  else retry()
+ }else if(result.mixed)$('tip').textContent='Nessuna mossa possibile. Griglia rimescolata.';
+ else tip()
+}
+function retry(){playing=false;dialog('Mosse finite','La sfida ricomincia con lo stesso schema. Le stelle già ottenute restano nel diario.','Riprova',()=>startMatch(target),'Esci',()=>returnTo(target))}
+function addTurns(){if(!playing||busy||extraUsed||!toolsLeft())return;state.spent++;save();puzzle.turns+=3;extraUsed=true;hammer=false;clearChoice();draw(puzzle);tip()}
+$('hammer').onclick=()=>{if(busy||!playing||!toolsLeft())return;hammer=!hammer;clearChoice();draw(puzzle);tip()};
+$('extra').onclick=()=>{if(!busy&&playing)dialog('Tre mosse in più','Vuoi usare un aiuto in questo livello?','Aggiungi 3 mosse',addTurns,'Annulla',()=>{})};
+$('help').onclick=()=>{
+ if(busy)return;
+ const b=sheet('Match-3 · Livello '+(state.level+1),'Come si gioca');
+ const list=el('div','manual');
+ for(const [a,t] of [
+ ['Vinci le stelle','Scambia due gemme vicine con un tocco su ciascuna o scorri. Raccogli i colori richiesti e azzera tutti gli obiettivi entro le mosse disponibili. Ogni decimo livello vale 3 stelle.'],
+ ['Razzi, bombe e prismi','Allinea 4 gemme per un razzo. Forma una L o una T per una bomba. Con 5 in fila crei un prisma che elimina il colore scambiato.'],
+ ['Attiva e combina','Scambia il potere con una gemma vicina per attivarlo. Unisci due poteri per una grande esplosione. Con un prisma colpisci l’intera griglia.'],
+ ['▧ Superfici e catene','Abbina sulle caselle di ghiaccio o erba. Il bordo oro richiede due colpi. Una gemma incatenata va abbinata sul posto.'],
+ ['▣ Ostacoli e perle','Colpisci una cassa con un tris adiacente. Le rocce richiedono due colpi. Fai scendere le perle bianche fino al fondo.'],
+ ['Aiuti','Ogni tre livelli o tre incarichi extra guadagni un aiuto. Usalo per un colpo di martello senza spendere mosse o per tre mosse in più una volta nel livello. Un aiuto usato resta speso anche dopo un tentativo fallito.']
+ ])list.append(el('strong','',a),el('p','',t));
+ b.append(list,button('Ho capito',()=>b.close(),'minor'))
+};
+document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Uscire dal livello?','Ripartirai dall’inizio del livello. Gli aiuti usati restano spesi.','Esci',()=>{playing=false;returnTo(target)},'Continua a giocare',()=>{})};
 grid.onpointerdown=e=>{
  const b=e.target.closest('.tile');if(!b||busy||!e.isPrimary)return;
  down={i:Number(b.dataset.idx),x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -250,8 +374,4 @@ grid.onpointerup=e=>{
  else attempt(i,i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*7))
 };
 grid.onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))choose(Number(e.target.closest('.tile').dataset.idx))};
-function rules(){if(!busy)dialog('Regole Pro','Scambia due gemme adiacenti e allineane almeno tre. Con quattro liberi la linea, con cinque elimini il colore. Raccogli le quantità indicate e fai scoppiare le gemme sulle caselle azzurre una volta, su quelle dorate due volte. Il contatore ▧ indica le caselle rimaste.','Ho capito',()=>{})}
-$('help').onclick=rules;
-document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Uscire dal livello?','Al tuo ritorno ricomincerai questo livello. Le missioni concluse sono già salvate.','Esci',leaveGems,'Continua a giocare',()=>{})};
-
 load();
