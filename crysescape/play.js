@@ -30,8 +30,8 @@ function jewel(t){
  const [,light,mid,deep,path,inside]=gems[t];
  return '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="'+path+'" stroke="'+deep+'" fill="'+deep+'" stroke-width="2.8" stroke-linejoin="round"/><path d="'+path+'" fill="'+mid+'" transform="translate(2 1) scale(.92 .86)"/><path d="'+inside+'" fill="'+light+'" opacity=".65"/><path d="M25 3L6 20 23 14 43 20Z" fill="white" opacity=".22"/><ellipse cx="17" cy="15" rx="5" ry="2.5" transform="rotate(-32 17 15)" fill="#fff" opacity=".9"/></svg>'
 }
-let state,chosen=0,archive=[],mapMode=false,lastPage='journal',target=null,selectedChapter=0;
-const storage='cry-diary-5',api='index.php?diary=1';
+let state,chosen=0,mapMode=false,lastPage='journal',target=null,selectedChapter=0;
+const storage='cry-journey-fresh-6',api='index.php?journey=6';
 const direct=new URLSearchParams(location.search).get('vista');
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const completed=j=>j.side?state.side.includes(j.place):j.id<state.next;
@@ -44,15 +44,8 @@ const toolsLeft=()=>1+Math.floor(state.level/3)+state.bonus+Math.floor(state.sid
 const where=j=>j.place<0?'Villa · '+parts[-1-j.place]:landmarks[j.place][0];
 const tiers=['Classico','Difficile','Molto difficile','Sfida'];
 const reward=n=>(n+1)%10?1:3;
-const oldSteps=[0,3,7,11,16,21,27];
-function migrate(previous){
- try{
-  const v=Number(localStorage.getItem('circeo-progress-1')),pro=Number(localStorage.getItem('circeo-pro-1'));
-  if(Number.isInteger(v)&&v>=0&&v<=12)previous=Math.max(previous,oldSteps[Math.floor(v/2)]+v%2);
-  if(Number.isInteger(pro)&&pro>=0&&pro<=27)previous=Math.max(previous,pro)
- }catch{}
- const ch=oldSteps.filter(x=>x<=previous).length-1,next=mainJobs.filter(j=>j.ch<ch).length;
- return {rev:0,next,level:0,credit:mainJobs.slice(0,next).reduce((a,j)=>a+j.cost,0)+previous-oldSteps[ch],spent:0,bonus:0,styles:[0,0,0,0,0,0],side:[],trials:[]}
+function newGame(){
+ return {rev:0,next:0,level:0,credit:0,spent:0,bonus:0,styles:[0,0,0,0,0,0],side:[],trials:[],solved:[],pages:[]}
 }
 let saving=false,dirty=false,connected=false;
 function localCopy(){try{localStorage.setItem(storage,JSON.stringify({data:state,dirty}))}catch{}}
@@ -80,7 +73,6 @@ addEventListener('online',flush);setInterval(()=>{if(dirty)flush()},20000);
 async function load(){
  let local;
  try{local=JSON.parse(localStorage.getItem(storage))}catch{}
- const old=fetch('index.php?album=1',{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(data=>{archive=data}).catch(()=>{});
  try{
   const res=await fetch(api,{signal:AbortSignal.timeout(8500)});if(!res.ok)throw Error();
   const cloud=await res.json();connected=true;
@@ -90,19 +82,17 @@ async function load(){
     try{localStorage.setItem(storage+'-backup',JSON.stringify(local.data))}catch{}
     notify('Partita aggiornata da Aruba. Copia locale conservata.')
    }
-   state=cloud.rev?cloud:migrate(cloud.previous||0)
+   state=cloud.rev?cloud:newGame()
   }
   localCopy();flush()
  }catch{
   if(!local?.data){$('resume').textContent='Riprova il collegamento';$('start').disabled=false;$('start').onclick=()=>location.reload();notify('Connessione assente. Ricontrollo il salvataggio prima di iniziare.');return}
   state=local.data;dirty=local.dirty;notify('Partita locale. Sincronizzo appena possibile.')
  }
- await old;
- try{archive=[...new Set(archive.concat(JSON.parse(localStorage.getItem('cry-landmarks-v1')||'[]')))]}catch{}
  $('start').disabled=$('openAtlas').disabled=false;
  $('start').onclick=()=>journal();$('openAtlas').onclick=()=>map();
  resume();
- if(direct==='diario')journal();else if(direct==='mappa')map();
+ if(direct==='diario')journal();else if(direct==='mappa')map();else if(direct==='posti'){journal();outingsPage()}
 }
 function resume(){$('resume').textContent=(current()?projects[chapter()]:'La villa sul mare')+' · '+balance()+' ★'}
 function clearView(){
@@ -130,34 +120,31 @@ function journal(ch=Math.min(5,chapter())){
   const isNow=j.id===state.next,ok=completed(j);
   const a=button('',()=>openJob(j),'job '+(isNow?'now':ok?'finished':'future'));
   const info=el('div','info5');info.append(el('small','',where(j)),el('strong','',j.title));
-  if(isNow)info.append(el('span','',balance()>=j.cost?'Pronta · Vai alla tappa ›':'Ti '+(j.cost-balance()===1?'manca 1 stella':'mancano '+(j.cost-balance())+' stelle')+'  ›'));
-  a.append(el('b','jobNumber',ok?'✓':j.n+1),info,el('b','price',ok?'Fatto':j.cost+' ★'));list.append(a)
+  if(isNow)info.append(el('span','',!localDone(j)?'Vai alla prova ›':balance()>=j.cost?'Concludi la missione ›':'Ti '+(j.cost-balance()===1?'manca 1 stella':'mancano '+(j.cost-balance())+' stelle')+'  ›'));
+  a.append(el('b','jobNumber',ok?'✓':j.n+1),info,el('b','price',ok?'Fatto':j.cost?j.cost+' ★':'Inizia'));list.append(a)
  }
- paper.replaceChildren(hero,quote,tabs,list);
+ const hearts=button('',outingsPage,'hearts6');
+ hearts.append(el('b','','♥'),el('strong','','I posti del cuore'),el('span','',heartCount()+'/16  ›'));
+ paper.replaceChildren(hero,quote,hearts,tabs,list);
  if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
- paper.append(button('Album del Circeo · '+state.side.length+'/79 incarichi extra',()=>directory(true),'album5'));
- if(archive.length)paper.append(button('Ricordi delle prime sfide · '+archive.length+' ★',oldAlbum,'album5'));
+ paper.append(button('Album del Circeo · '+state.side.length+'/95 incarichi extra',()=>directory(true),'album5'));
  paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
  paper.scrollTop=0;
- nav.replaceChildren(navButton('Villa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gioca · '+(state.level<320?'Liv. '+(state.level+1):'Fine'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'))
-}
-function oldAlbum(){
- const b=sheet(archive.length+' stelle archiviate','Prime sfide');
- const list=el('div','places');for(const id of archive)if(landmarks[Math.floor(id/12)])list.append(el('p','',landmarks[Math.floor(id/12)][0]+' · '+types[id%12][0]+' ★'));b.append(list)
+ nav.replaceChildren(navButton('Villa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gemme '+(state.level<320?'Liv. '+(state.level+1):'Fine'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'),navButton('Borsa',()=>inventory(),'▣'))
 }
 function directory(extras=false){
- const b=sheet(byPlace.filter(completed).length+'/100 tappe completate',extras?'Incarichi extra':'I luoghi del Circeo');
+ const b=sheet(byPlace.filter(completed).length+'/116 tappe completate',extras?'Incarichi extra':'I luoghi del Circeo');
  const input=el('input');input.placeholder='Cerca luogo, zona o incarico';input.type='search';input.setAttribute('aria-label',input.placeholder);
  const list=el('div','places');b.append(input,list);
  function update(){
   list.replaceChildren();let zone=-1;
   byPlace.forEach((job,i)=>{
-   const z=Math.floor(i/10),name=landmarks[i][0];
-   if(extras&&!job.side||!(name+' '+zones[z]+' '+job.title).toLowerCase().includes(input.value.toLowerCase().trim()))return;
+   const z=Math.min(10,Math.floor(i/10)),name=landmarks[i][0];
+   if(extras&&!job.side||!(name+' '+zones[z]+' '+job.title+' '+(job.address||'')+' '+(tags[i-100]||'')+' '+spec(job).person).toLowerCase().includes(input.value.toLowerCase().trim()))return;
    if(z!==zone){list.append(el('h3','',zones[z]));zone=z}
    const a=button('',()=>{b.close();map(job,true)});
    const group=el('div','info5');group.append(el('strong','',name),el('small','',job.title));
-   a.append(group,el('span','',completed(job)?'✓':job.side?job.cost+' ★':'Cap. '+(job.ch+1)));list.append(a)
+   a.append(group,el('span','',completed(job)?'✓':job.outing?'Libera':job.side?job.cost+' ★':'Cap. '+(job.ch+1)));list.append(a)
   });
   if(!list.children.length)list.append(el('p','','Prova con un altro nome.'))
  }
@@ -170,7 +157,7 @@ function openJob(j){
 }
 function memoryPage(j){
  const label=j.final?' · '+choices[j.ch][state.styles[j.ch]]:'';
- dialog(j.title,where(j)+label+'. '+j.result,'Chiudi',()=>{},null,null,'✓')
+ dialog(j.title,where(j)+label+'. '+j.result,'Rigioca la prova',()=>visit(j,true),'Chiudi',()=>{},'✓')
 }
 function map(j=current(),focus=false){
  clearView();show('garden');lastPage='map';mapMode=true;
@@ -179,7 +166,7 @@ function map(j=current(),focus=false){
  $('estate').hidden=true;$('atlas').hidden=false;$('travel').textContent='Diario';$('travel').classList.remove('above');
  $('travel').onclick=()=>journal();$('zoom').style.visibility='hidden';
  document.querySelector('#garden .back').onclick=()=>journal();
- view=null;exploreCard();mountAtlas($('atlas'));if(focus)flyTo(chosen)
+ view=null;exploreCard();mountAtlas($('atlas'));if(focus&&chosen>=0)flyTo(chosen)
 }
 function exploreCard(){
  const j=chosen<0?current():byPlace[chosen];
@@ -193,9 +180,9 @@ function taskCard(j,onMap){
  const m=$('mission');m.replaceChildren();
  if(!j){m.append(el('small','','6 CAPITOLI COMPLETATI'),el('h2','','La villa è tornata a vivere'),button('Apri il diario',()=>journal(),'go'));return}
  const done=completed(j),locked=!done&&!j.side&&j!==current(),away=!onMap&&j.place>=0,rich=balance()>=j.cost;
- const sub=(j.side?'Extra':'Cap. '+(j.ch+1))+' · '+where(j);
- const desc=done?'Completato · '+projects[j.ch]:locked?'Si sblocca dopo «'+mainJobs[j.id-1].title+'»':j.side?'Per «'+projects[j.ch]+'» · '+j.cost+' ★':projects[j.ch]+' · '+j.cost+' ★';
- const btn=onMap&&j.place<0?'Vai alla villa':done?'Ricordo':locked?'Vai alla storia':away?'Vai al luogo':rich?'Usa '+j.cost+' ★':'Gioca per le ★';
+ const sub=(j.outing?'♥':j.side?'Extra':'Cap. '+(j.ch+1))+' · '+where(j);
+ const desc=j.outing?j.address:!done&&!locked&&!localDone(j)?spec(j).person+' · '+(j.cost?j.cost+' ★ alla fine':'Prova gratuita'):done?'Completato · '+projects[j.ch]:locked?'Si sblocca dopo «'+mainJobs[j.id-1].title+'»':j.side?'Per «'+projects[j.ch]+'» · '+j.cost+' ★':projects[j.ch]+' · '+j.cost+' ★';
+ const btn=onMap&&j.place<0?'Vai alla villa':done?'Ricordo':locked?'Vai alla storia':away?'Vai al luogo':!localDone(j)?(j.outing?'Entra':'Inizia prova'):rich?'Usa '+j.cost+' ★':'Gioca per le ★';
  m.append(el('small','',sub),el('h2','',j.title),el('div','description5',desc));
  const row=el('div','exploreBtns');
  row.append(button(onMap?'Luoghi':'Diario',()=>onMap?directory():journal(),'minor'),button(btn,()=>{
@@ -203,10 +190,12 @@ function taskCard(j,onMap){
   if(done)return memoryPage(j);
   if(locked)return openJob(current());
   if(away)return openJob(j);
+  if(!localDone(j))return visit(j);
   if(!rich)return startMatch(j);
   offer(j)
  },'go'));m.append(row);
- if(onMap)m.append(el('div','mapHint',j.side?'Ogni 3 incarichi extra guadagni un aiuto.':'Punti arancio per gli extra, verde per le tappe fatte.'))
+ if(onMap&&j.outing)m.append(button('♥ Tutti i posti del cuore',outingsPage,'backHearts6'));
+ else if(onMap)m.append(el('div','mapHint',j.side?'Ogni 3 incarichi extra guadagni un aiuto.':'Rosa · posti del cuore  —  Arancio · extra  —  Verde · fatti'))
 }
 function estate(){
  clearView();show('garden');lastPage='estate';mapMode=false;
@@ -240,11 +229,13 @@ function design(ch,first){
  b.append(list)
 }
 function complete(j){
- if(!j||completed(j)||(!j.side&&current()!==j)||balance()<j.cost)return;
+ if(!j||!localDone(j)||completed(j)||(!j.side&&current()!==j)||balance()<j.cost)return;
  if(j.side)state.side.push(j.place);else state.next++;
  save();if(j.side)map(j,true);else estate();
  const extra=j.side&&state.side.length%3===0?' Hai guadagnato un aiuto.':'';
- dialog(j.final?'Lavoro completato!':j.title,j.result+extra,j.final?'Guarda la villa':j.side?'Continua a esplorare':'Prossimo incarico',()=>{if(!j.final&&!j.side)journal()},'Diario',()=>journal(),'✓')
+ const page=j.outing&&outings.find(([,ns])=>ns.includes(j.place-100)&&ns.every(n=>completed(byPlace[100+n])));
+ const msg=j.result+' In borsa · '+spec(j).item+'.'+extra+(page?' Hai i quattro oggetti per un ricordo!':'');
+ dialog(j.final?'Lavoro completato!':j.title,msg,page?'Apri i ricordi':j.outing?'Altri posti':j.final?'Guarda la villa':j.side?'Continua a esplorare':'Prossimo incarico',()=>{if(page)inventory('pages');else if(j.outing)outingsPage();else if(!j.final&&!j.side)journal()},'Diario',()=>journal(),'✓')
 }
 function offer(j){
  const finish=()=>j.final?design(j.ch,true):complete(j);
@@ -335,7 +326,7 @@ async function attempt(i,j){
  if(Tide.won(puzzle)){
   playing=false;const stars=reward(state.level);state.level++;save();
   const enough=target&&balance()>=target.cost;
-  dialog('Livello superato!',(stars===1?'Una stella guadagnata.':'Tre stelle guadagnate.')+(state.level%3===0?' Hai ottenuto anche un aiuto.':'')+' Ora hai '+balance()+' ★.'+(target?' '+target.title+' richiede '+target.cost+' ★.':''),enough?'Vai all’incarico':state.level<boards.length?'Prossimo livello':'Diario',()=>enough?returnTo(target):state.level<boards.length?startMatch(target):journal(),'Diario',()=>journal(),'★')
+  dialog('Livello superato!',(stars===1?'Una stella guadagnata.':'Tre stelle guadagnate.')+(state.level%3===0?' Hai ottenuto anche un aiuto.':'')+' Ora hai '+balance()+' ★.'+(target&&target.cost?' '+target.title+' richiede '+target.cost+' ★.':''),enough?'Vai all’incarico':state.level<boards.length?'Prossimo livello':'Diario',()=>enough?returnTo(target):state.level<boards.length?startMatch(target):journal(),'Diario',()=>journal(),'★')
  }else if(!puzzle.turns){
   if(toolsLeft()&&!extraUsed)dialog('Mosse finite','Usa un aiuto per aggiungere tre mosse o riprova gratuitamente.','+3 mosse',addTurns,'Altre opzioni',retry);
   else retry()

@@ -40,26 +40,26 @@ function mountAtlas(host,mission,go){
  const wrap=$('geo'),cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d');
  terrain=terrain||relief();wide=wide||relief(wideDem);
  let W,H,scale,base,X,Y,raf,mode='all',ready=false;
- const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[50,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca']];
+ const markers=[[0,'Grotta delle Capre'],[90,'Borgo Montenero'],[80,'Sisto'],[25,'Monte Circeo'],[60,'Mezzomonte'],[70,'Torre Olevola'],[10,'Faro'],[30,'Paese vecchio'],[50,'La Cona'],[40,'Porto'],[20,'Acropoli'],[49,'Lungomare'],[27,'Torre Paola'],[14,'Batteria Moresca'],...stops.map(([name],i)=>[100+i,name])];
  const pins=markers.map(([id,title])=>{
-   const el=document.createElement('button');el.className='spot';el.textContent=title;
+   const el=document.createElement('button');el.className=id>=100?'spot lovePin':'spot';el.textContent=title;
    el.onclick=()=>flyTo(id);$('spots').append(el);return el
  });
  flyTo=(i,close=true)=>{
   chosen=i;X=landmarks[i][1];Y=landmarks[i][2];mode='custom';
-  if(close)scale=.043;
+  if(close)scale=i===109?.015:i>=100?.089:.043;
   exploreCard();schedule()
  };
  function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
  function focus(id){
    mode=id;
-   if(id==='all'){scale=base;X=10300;Y=-28000}
+   if(id==='all'){scale=base;X=500;Y=-31500}
    if(id==='near'){chosen=-1;exploreCard();scale=Math.min(W/2860,(H-92)/2410);X=-140;Y=10630}
    schedule()
  }
  function resize(){
   W=wrap.clientWidth;H=wrap.clientHeight;if(!W||!H)return;
-  base=Math.min(W/125000,Math.max(155,H-125)/94000);
+  base=Math.min(W/145000,Math.max(155,H-125)/94000);
   const px=Math.min(2.5,devicePixelRatio||1);cv.width=W*px;cv.height=H*px;
   if(ready){schedule();return}ready=true; if(view&&view.mode==='custom'){({X,Y,scale,mode}=view);scale=Math.max(base,scale);schedule()}else focus(view?.mode||'all')
  }
@@ -71,7 +71,7 @@ function mountAtlas(host,mission,go){
  function paint(){
   raf=0;if(!W||!H||!wrap.isConnected)return;
   const s=scale,r=s/.010,d=cv.width/W;
-  X=Math.min(68500,Math.max(-43700,X));Y=Math.min(15000,Math.max(-75300,Y));view={X,Y,mode,scale};
+  X=Math.min(68500,Math.max(-68800,X));Y=Math.min(15000,Math.max(-81000,Y));view={X,Y,mode,scale};
   const xy=([x,y])=>[W/2+(x-X)*s,H/2+(y-Y)*s];
   ctx.setTransform(d,0,0,d,0,0);
   const blue=ctx.createLinearGradient(0,0,W,H);blue.addColorStop(0,'#83decd');blue.addColorStop(1,'#11799b');
@@ -108,16 +108,18 @@ function mountAtlas(host,mission,go){
   used.push([W-31,68,58,121],[93,H-30,186,55],[W-73,H-10,146,21],[26,28,52,56]);
   for(let i=0;i<landmarks.length;i++){
     let [x,y]=xy(landmarks[i].slice(1));if(x<0||y<0||x>W||y>H)continue;
-    ctx.beginPath();ctx.arc(x,y,s>.018?6:s>.006?4:2.7,0,Math.PI*2);
-    ctx.fillStyle=countAt(i)?'#008867':byPlace[i].id===state.next?'#ffcd31':byPlace[i].side?'#b85026':'#697883';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
+    ctx.beginPath();ctx.arc(x,y,s>.018?6:s>.006?4:i>=100?4:2.7,0,Math.PI*2);
+    ctx.fillStyle=countAt(i)?'#008867':byPlace[i].id===state.next?'#ffcd31':i>=100?'#bd1766':byPlace[i].side?'#b85026':'#697883';ctx.fill();ctx.strokeStyle='#fff9ce';ctx.lineWidth=1.2;ctx.stroke()
   }
   const [tx,ty]=xy(chosen<0?villaSite:landmarks[chosen].slice(1));
   ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.strokeStyle='#074457';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffc136';ctx.lineWidth=4;ctx.stroke();if(s<.006)used.push([tx,ty,21,21]);
   if(s>.05){let [vx,vy]=xy(villaSite);ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ Villa di Cry',vx,vy+22);ctx.fillText('⌂ Villa di Cry',vx,vy+22)}
-  for(let j=0;j<markers.length;j++){
+  const priority=markers.map(([p],i)=>i).sort((a,b)=>Number(markers[b][0]===chosen)-Number(markers[a][0]===chosen));
+  for(let j of priority){
     const [x,y]=xy(landmarks[markers[j][0]].slice(1)),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
     el.style.visibility='hidden';
     el.classList.toggle('now',markers[j][0]===chosen);
+    if(j>=14&&s<.006&&markers[j][0]!==chosen&&![107,109].includes(markers[j][0]))continue;
     if((s>.056&&j===0)||(s<.0055&&[0,10,11,12,13].includes(j)))continue;
     if(x<0||x>W||y<0||y>H)continue;
     const dx=s<.006?({7:-49,8:51,9:28,4:-31,3:0,5:14}[j]||0):0;
@@ -126,7 +128,7 @@ function mountAtlas(host,mission,go){
     for(const delta of [dy,-dy,dy*1.65,-dy*1.65]){
      if(occupy(px,y+delta,w,h)){py=y+delta;break}
     }
-    const ink=el.classList.contains('now')?'#f68a19':'#063f51';
+    const ink=el.classList.contains('now')?'#f68a19':j>=14?'#bd1766':'#063f51';
     if(py!==undefined){
      el.style.left=px+'px';el.style.top=py+'px';el.style.visibility='visible';
      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(px,py);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();

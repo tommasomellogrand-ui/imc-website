@@ -30,14 +30,14 @@ if(isset($_GET['art'])){
     if($pic===false)stopRequest(500);
     header('Content-Type: image/webp');echo $pic;exit;
 }
-if(isset($_GET['diary'])){
+if(isset($_GET['journey'])){
     if(!$key)stopRequest(403);
     header('Content-Type: application/json');
     try{
         $db=new PDO('sqlite:'.__DIR__.'/villa.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
         $db->exec('PRAGMA busy_timeout=3500');
-        $db->exec('CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT)');
-        $db->exec('INSERT OR IGNORE INTO journal VALUES(1,0,NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS journey6 (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT)');
+        $db->exec('INSERT OR IGNORE INTO journey6 VALUES(1,0,NULL)');
         if($post){
             $raw=file_get_contents('php://input',false,null,0,12001);
             $s=json_decode($raw,true);
@@ -45,27 +45,25 @@ if(isset($_GET['diary'])){
             foreach(['rev'=>2147483646,'next'=>31,'level'=>320,'credit'=>500,'spent'=>500,'bonus'=>200] as $k=>$max){
                 if(!isset($s[$k])||!is_int($s[$k])||$s[$k]<0||$s[$k]>$max)stopRequest(422);
             }
-            foreach(['styles'=>2,'side'=>99,'trials'=>199] as $k=>$max){
+            foreach(['styles'=>2,'side'=>115,'trials'=>215,'solved'=>215,'pages'=>3] as $k=>$max){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            if(count($s['styles'])!==6)stopRequest(422);
-            $st=$db->prepare('UPDATE journal SET rev=rev+1,payload=? WHERE id=1 AND rev=?');
+            if(count($s['styles'])!==6||$s['credit']!==0)stopRequest(422);
+            foreach(['styles','side','trials','solved','pages'] as $k){
+                if(array_values($s[$k])!==$s[$k])stopRequest(422);
+                if($k!=='styles'&&count(array_unique($s[$k]))!==count($s[$k]))stopRequest(422);
+            }
+            for($i=0;$i<$s['next'];$i++)if(!in_array($i,$s['solved'],true))stopRequest(422);
+            foreach($s['side'] as $v)if(!in_array(100+$v,$s['solved'],true))stopRequest(422);
+            if($s['spent']>1+intdiv($s['level'],3)+$s['bonus']+intdiv(count($s['side']),3))stopRequest(422);
+            $st=$db->prepare('UPDATE journey6 SET rev=rev+1,payload=? WHERE id=1 AND rev=?');
             $st->execute([$raw,$s['rev']]);
             if(!$st->rowCount())http_response_code(409);
         }
-        $r=$db->query('SELECT rev,payload FROM journal WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+        $r=$db->query('SELECT rev,payload FROM journey6 WHERE id=1')->fetch(PDO::FETCH_ASSOC);
         $data=json_decode($r['payload']??'{}',true);
         $data['rev']=(int)$r['rev'];
-        if(!$r['rev']){
-            $db->exec('CREATE TABLE IF NOT EXISTS adventure (id INTEGER PRIMARY KEY, step INTEGER NOT NULL)');
-            $old=$db->query('SELECT step FROM adventure WHERE id=2')->fetchColumn();
-            if($old===false){
-                $v=(int)$db->query('SELECT step FROM adventure WHERE id=1')->fetchColumn();
-                $old=[0,3,7,11,16,21,27][intdiv($v,2)]+$v%2;
-            }
-            $data['previous']=(int)$old;
-        }
         echo json_encode($data);
     }catch(Throwable $e){stopRequest(503);}
     exit;
@@ -117,17 +115,18 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=5">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=6">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
 <img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=5"></script>
+<button class="go">Entra</button></form></main><script src="login.js?v=6"></script>
 <?php else: ?>
 <main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La villa sul mare</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section id="journal" hidden><div id="diaryhead"></div><div id="paper"></div><nav id="journeys"></nav></section>
+<section hidden id="visit"></section>
 <section hidden id="garden"><div id="estate"><img src="index.php?art=map" alt="La villa sul promontorio, dal cancello alla caletta"><div id="changes"></div><div id="marks"></div></div>
 <div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Esplora il Circeo</button><div id="mission" class="card"></div></section>
 <section hidden id="puzzle">
@@ -137,5 +136,5 @@ if(isset($_GET['progress'])){
 <div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=5"></script><script src="world.js?v=5"></script><script src="atlas.js?v=5"></script><script src="games.js?v=5"></script><script src="diary.js?v=5"></script><script src="tide.js?v=5"></script><script src="play.js?v=5"></script>
+<script src="circeo.js?v=6"></script><script src="world.js?v=6"></script><script src="atlas.js?v=6"></script><script src="games.js?v=6"></script><script src="diary.js?v=6"></script><script src="tide.js?v=6"></script><script src="places.js?v=6"></script><script src="visit.js?v=6"></script><script src="play.js?v=6"></script>
 <?php endif; ?></body></html>
