@@ -1,0 +1,93 @@
+name: Publish Cry’s Escape to Aruba
+on:
+  push:
+    branches: [main]
+    paths: ['crysescape/**','.github/workflows/deploy-crysescape.yml']
+permissions:
+  contents: read
+concurrency:
+  group: crysescape-aruba
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: crysescape
+      - name: Check adventure
+        working-directory: crysescape
+        run: |
+          php -l index.php
+          node --check play.js
+          node --check login.js
+          test -s cover.bin && test -s map.bin
+      - name: Deploy /crysescape only, preserving saves
+        working-directory: crysescape
+        env:
+          FTP_USER: ${{ secrets.ARUBA_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.ARUBA_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import io, os, ssl, time, ftplib, urllib.request, urllib.error
+          from pathlib import Path
+          ctx = ssl.create_default_context()
+          # Aruba uses a shared FTPS server certificate. Validate the CA and provider hostname.
+          class Client(ftplib.FTP_TLS):
+              def auth(self):
+                  if isinstance(self.sock,ssl.SSLSocket): raise RuntimeError('TLS already enabled')
+                  response=self.voidcmd('AUTH TLS')
+                  self.sock=self.context.wrap_socket(self.sock,server_hostname=self.host)
+                  self.file=self.sock.makefile(mode='r',encoding=self.encoding)
+                  names=[v.lower() for t,v in self.sock.getpeercert().get('subjectAltName',[]) if t=='DNS']
+                  if not any(n=='ftp.italianmastersclub.it' or n.endswith(('.aruba.it','.arubabusiness.it','.italianmastersclub.it','.aruba.cloud')) for n in names):
+                      raise RuntimeError('Unexpected FTPS certificate '+str(names))
+                  return response
+          ctx.check_hostname=False
+          def check(path,expected):
+              for i in range(5):
+                  url='https://www.italianmastersclub.it/crysescape/'+path+'?verify='+str(time.time_ns())
+                  try:
+                      with urllib.request.urlopen(url,timeout=20) as res: status=res.status
+                  except urllib.error.HTTPError as ex: status=ex.code
+                  if status==expected: return
+                  time.sleep(3)
+              raise RuntimeError(path+' returned '+str(status))
+          with Client(context=ctx,timeout=45) as ftp:
+              ftp.connect('ftp.italianmastersclub.it',21)
+              ftp.login(os.environ['FTP_USER'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/www.italianmastersclub.it')
+              def enter(name):
+                  try: ftp.cwd(name)
+                  except ftplib.error_perm as e:
+                      if not str(e).startswith('550'): raise
+                      ftp.mkd(name)
+                      ftp.cwd(name)
+              def send(name):
+                  data=Path(name).read_bytes()
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  if ftp.size(name)!=len(data): raise ValueError(name)
+              enter('crysescape')
+              names=[x.split('/')[-1] for x in ftp.nlst() if x not in ('.','..')]
+              if names and 'release.txt' not in names: raise RuntimeError('Existing folder, stopping')
+              if 'release.txt' in names:
+                  f=io.BytesIO()
+                  ftp.retrbinary('RETR release.txt',f.write)
+                  if f.getvalue()!=Path('release.txt').read_bytes(): raise RuntimeError('Different application')
+              send('release.txt')
+              send('.htaccess')
+              for name in ['cover.bin','map.bin','icon.png','app.webmanifest','style.css','play.js','login.js']:
+                  send(name)
+              send('index.php')
+              check('',200)
+              check('cover.bin',403)
+              check('map.bin',403)
+              check('index.php?art=cover',403)
+              check('index.php?progress=1',403)
+              check('app.webmanifest',200)
+              print('Verified private entry and protected assets')
+          PY
+

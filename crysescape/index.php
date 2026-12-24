@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+ini_set('display_errors','0');
+header('Cache-Control: no-store, private');
+header('Vary: Cookie');
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+header('Referrer-Policy: no-referrer');
+header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'");
+function stopRequest(int $status):void {http_response_code($status);exit;}
+function invite($code) {
+    if(!is_string($code)||!preg_match('/^[a-zA-Z0-9_-]{22}$/D',$code))return false;
+    $key=base64_decode(strtr($code,'-_','+/').'==',true);
+    return $key!==false && hash_equals('fae8c873cab64603714cc990eb3ce351414ab8a07ca3047c311a43436ff3a891',hash('sha256',$key))?$key:false;
+}
+$post=$_SERVER['REQUEST_METHOD']==='POST';
+if($post && ($_SERVER['HTTP_X_CRY']??'')!=='1')stopRequest(403);
+if(isset($_GET['enter'])){
+    if(!$post || invite($_POST['key']??'')===false)stopRequest(403);
+    setcookie('ce_v1',$_POST['key'],['expires'=>time()+86400*180,'path'=>'/crysescape/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
+    stopRequest(204);
+}
+$key=invite($_COOKIE['ce_v1']??'');
+if(isset($_GET['art'])){
+    if(!$key)stopRequest(403);
+    $name=$_GET['art'];
+    if(!in_array($name,['cover','map'],true))stopRequest(404);
+    $data=file_get_contents(__DIR__.'/'.$name.'.bin');
+    $pic=openssl_decrypt(substr($data,12,-16),'aes-128-gcm',$key,OPENSSL_RAW_DATA,substr($data,0,12),substr($data,-16));
+    if($pic===false)stopRequest(500);
+    header('Content-Type: image/webp');echo $pic;exit;
+}
+if(isset($_GET['progress'])){
+    if(!$key)stopRequest(403);
+    header('Content-Type: application/json');
+    try{
+        $db=new PDO('sqlite:'.__DIR__.'/villa.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        $db->exec('PRAGMA busy_timeout=3500');
+        $db->exec('CREATE TABLE IF NOT EXISTS adventure (id INTEGER PRIMARY KEY, step INTEGER NOT NULL)');
+        $db->exec('INSERT OR IGNORE INTO adventure VALUES(1,0)');
+        if($post){
+            $step=filter_var($_POST['step']??null,FILTER_VALIDATE_INT);
+            if($step===false||$step<0||$step>12)stopRequest(422);
+            $db->prepare('UPDATE adventure SET step=max(step,?) WHERE id=1 AND step < ?')->execute([$step,$step]);
+        }
+        echo json_encode(['step'=>(int)$db->query('SELECT step FROM adventure WHERE id=1')->fetchColumn()]);
+    }catch(Throwable $e){stopRequest(503);}
+    exit;
+}
+?><!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=1">
+</head><body>
+<?php if(!$key): ?>
+<main class="locked"><form id="invitation" class="card">
+<img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
+<p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare nella villa.</p>
+<input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
+<button class="go">Entra</button></form></main><script src="login.js?v=1"></script>
+<?php else: ?>
+<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><button id="start" class="go" disabled>GIOCA</button></section>
+<section hidden id="garden"><div id="estate"><img src="index.php?art=map" alt="La villa sul promontorio, dal cancello alla caletta"><div id="changes"></div><div id="marks"></div></div>
+<div class="rail"><button class="round back" aria-label="Copertina">‹</button><b id="progress"></b><button id="zoom" class="round" aria-label="Ingrandisci mappa">＋</button></div><div id="atlas" hidden></div><button id="travel" class="minor">Mappa del Circeo</button><div id="mission" class="card"></div></section>
+<section hidden id="puzzle">
+<div class="rail"><button class="round back" aria-label="Torna alla villa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
+<div id="table"><div id="stats"><div><small>MOSSE</small><strong id="moves"></strong></div><div><small>RACCOGLI</small><div id="goals"></div></div></div>
+<div id="grid" aria-label="Gemme da scambiare"></div>
+<div id="tip" role="status"></div><button id="hint" class="minor">Suggerisci una mossa</button></div></section>
+<dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
+<script src="play.js?v=1"></script>
+<?php endif; ?></body></html>

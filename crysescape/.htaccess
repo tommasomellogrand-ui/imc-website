@@ -1,0 +1,6 @@
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "(?i)\.(bin|sqlite.*|db.*)$">
+Require all denied
+</FilesMatch>
+AddType application/manifest+json .webmanifest
