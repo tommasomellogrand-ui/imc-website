@@ -35,7 +35,7 @@ for(const j of byPlace)j.cost=0;
 // Keep optional bonus games in town, including the ones formerly attached to renovations.
 for(const [place,mini] of [[52,8],[50,1],[30,4],[90,3],[79,2],[19,9],[89,4]])byPlace[place].mini=mini;
 const balance=()=>totalStars(state.level)+(state.encore||0)+stars10()+Crew.net()+(state.repeats||0)-
- mainJobs.slice(0,state.next).reduce((a,t)=>a+t.cost,0)-Furnish.cost(state);
+ mainJobs.slice(0,state.next).reduce((a,t)=>a+t.cost,0)-Furnish.cost(state)-(state.starCost16||0);
 const toolsLeft=()=>1+Math.floor(state.level/3)+state.bonus+Math.floor(state.side.length/3)-state.spent;
 const where=j=>j.place<0?'Casa · '+parts[-1-j.place]:landmarks[j.place][0];
 const tiers=['Classico','Difficile','Molto difficile','Sfida'];
@@ -109,7 +109,7 @@ function confirmRestart(){
  const cancel=button('Annulla',()=>d.close(),'minor');
  const erase=button('Cancella tutto e ricomincia',restart,'erase14');
  d.replaceChildren(el('small','','CASA BARCA'),el('h2','','Ricomincia da capo?'),
-  el('p','','Perderai tutti i progressi su tutti i dispositivi, inclusi stelle, missioni, arredi, ricordi e personaggi creati. Cry ripartirà da sola a Casa Barca con 0 stelle.'),
+  el('p','','Perderai tutti i progressi su tutti i dispositivi, inclusi monete, stelle, missioni, arredi, ricordi e personaggi creati. Cry ripartirà da sola a Casa Barca con 0 stelle.'),
   el('strong','warn14','Questa scelta è definitiva.'),cancel,erase);
  d.oncancel=null;d.showModal();cancel.focus();d.scrollTop=0;
  async function restart(){
@@ -181,7 +181,7 @@ function journal(ch=Math.min(5,chapter())){
   const j=byPlace[added?firstShop13+Math.floor((saved-firstKey13)/5):saved<133?saved:Math.floor((saved-152)/4)];
   paper.append(button('◆  Riprendi il Match-3 · '+where(j),()=>{map(j,true);stage10(j,n)},'resume10'))
  }
- paper.append(tabs,list);
+ paper.append(el('div','money16',coins16()+' monete per i poteri'),tabs,list);
  if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
  paper.append(button('Album del Circeo · '+placeProgress(true)+' incarichi extra',()=>directory(true),'album5'));
  paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
@@ -332,11 +332,11 @@ function choose10(k,title,leave,win,lead='Prova risolta',full=false){
   goal.append(el('span','','▧ '+sample.floor.filter(Boolean).length));
   if(obstacles)goal.append(el('span','','▣ '+obstacles));
   const a=button('',()=>{
-   startMatch({custom:true,header:difficulty10[d]+' · '+prize+' ★',build,leave:again,mission:true,finish:()=>win(prize)})
+   startMatch({custom:true,header:difficulty10[d]+' · '+prize+' ★',build,leave:again,mission:true,stars16:prize,finish:()=>win(prize)})
   },'rank10 tier10-'+d);
   const label=el('b','',difficulty10[d]);
   label.append(el('small','',args[2]+' mosse'));
-  const paid=el('strong','',prize+' ★');
+  const paid=el('strong','',prize+' ★');paid.append(el('small','',10*prize+' monete'));
   if(old&&!full)paid.append(el('small','',prize>old?'+'+(prize-old)+' ★':'Allenati'));
   a.append(label,paid,goal);panel.append(a)
  }
@@ -370,7 +370,7 @@ function startMatch(job){
    state.encore=(state.encore||0)+1;save();dialog('Una stella in più','Ora hai '+balance()+' ★.','Vai a casa',estate,'Altra sfida',()=>startMatch(null),'★')
   }})
  }
- target=job;clearView();show('puzzle');playing=true;busy=false;selected=-1;down=null;hammer=false;extraUsed=false;
+ target=job;clearView();show('puzzle');playing=true;busy=false;selected=-1;down=null;hammer=false;bomb16=false;extraUsed=false;
  puzzle=job?.custom?job.build():Tide.create(state.level,...boards[state.level]);
  $('level').textContent=job?.custom?job.header:'Liv. '+(state.level+1)+' · '+tiers[puzzle.tier]+' · '+reward(state.level)+' ★';
  $('level').classList.toggle('pair12',!!job?.repair);
@@ -379,6 +379,9 @@ function startMatch(job){
 }
 function tip(){
  const s=puzzle;
+ if(bomb16){$('tip').textContent='Tocca il centro della bomba 3 × 3. Poi scegli come pagare.';return}
+ if(!hammer&&!s.turns){$('tip').textContent='Mosse finite. Usa +3, una bomba o un aiuto.';return}
+ if(!hammer&&!Tide.choices(s,true).length){$('tip').textContent='Nessuno scambio. Mescola, usa una bomba o un aiuto.';return}
  $('tip').textContent=hammer?'Tocca una gemma o un ostacolo per colpirlo.':s.a.some(v=>v>=10)?'Scambia un potere con una gemma o un altro potere.':s.a.includes(-5)?'Fai scendere le perle fino al fondo della colonna.':s.a.some(v=>v===-3||v===-4)?'Abbina accanto alle casse e alle rocce per romperle.':s.floor.includes(4)?'Abbina le gemme incatenate per liberarle.':s.floor.includes(3)?'Fai scoppiare le gemme sulle caselle verdi.':'Raccogli i colori e libera il ghiaccio. Oro = due colpi.'
 }
 function draw(s){
@@ -392,16 +395,15 @@ function draw(s){
   const art=v<0?(v===-2?'':'<i></i>'):jewel(t)+(k?'<b>'+['','➜','➜','✹','✦'][k]+'</b>':'');
   return '<button data-idx="'+i+'" aria-label="'+desc+['',', ghiaccio',', ghiaccio doppio',', erba',', catena'][f]+' '+(1+Math.floor(i/7))+','+(i%7+1)+'" class="tile '+(v<0?'obj'+(-v):'power'+k)+' '+['','ice','ice double','grass','linked'][f]+'">'+art+'</button>'
  }).join('');
- const n=toolsLeft();
- $('hammer').disabled=!n;$('extra').disabled=!n||extraUsed;
- $('hammer').textContent=hammer?'Annulla':'Martello';$('extra').textContent='+3 mosse';
- $('tools5').dataset.left=n+' '+(n===1?'aiuto':'aiuti');
- grid.classList.toggle('aiming',hammer)
+ status16(s)
 }
 function clearChoice(){selected=-1;for(const e of grid.children)e.classList.remove('selected')}
 function choose(i){
  if(busy||!playing)return;
+ removeHint16();
+ if(bomb16)return buy16('bomb',i);
  if(hammer)return attempt(i,-1);
+ if(!puzzle.turns||!Tide.choices(puzzle,true).length)return blocked16();
  if(puzzle.a[i]<0||puzzle.floor[i]===4){
   $('tip').textContent=puzzle.a[i]===-5?'Libera le gemme sotto la perla.':puzzle.floor[i]===4?'Crea un tris con questa gemma senza spostarla.':'Rompi l’ostacolo con un abbinamento vicino.';return
  }
@@ -420,7 +422,10 @@ function fx(indices,kind){
 }
 async function attempt(i,j){
  if(!playing||busy||i<0||i>48||(!hammer&&!Tide.adj(i,j)))return;
+ if(bomb16)return;
+ removeHint16();
  if(hammer){if(!toolsLeft())return;j=-1}
+ else if(!puzzle.turns||!Tide.choices(puzzle,true).length)return blocked16();
  clearChoice();busy=true;down=null;
  const result=Tide.move(puzzle,i,j,true);
  if(!result){tile(i).animate([{transform:'translateX(0)'},{transform:'translateX(5px)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:180});$('tip').textContent='Scambio impossibile. Hai ancora tutte le tue mosse.';busy=false;return}
@@ -430,6 +435,9 @@ async function attempt(i,j){
   for(const [a,d] of [[i,1],[j,-1]])tile(a).animate([{transform:'none'},{transform:'translate('+d*x+'%,'+d*y+'%)'}],{duration:130,fill:'forwards'});
   await wait(132)
  }
+ await animate16(result)
+}
+async function animate16(result){
  let c=0;
  for(const f of result.frames){
   c++;
@@ -441,21 +449,154 @@ async function attempt(i,j){
  busy=false;draw(puzzle);
  if(Tide.won(puzzle)){
   playing=false;
+  const gain=earn16();
   if(!target?.repair)Repairs.onWin();
-  if(target?.custom){target.finish();Repairs.announce();return}
+  if(target?.custom){target.finish();showEarnings16(gain);Repairs.announce();return}
   const stars=reward(state.level);state.level++;save();
   dialog('Livello superato!',(stars===1?'Una stella guadagnata.':'Tre stelle guadagnate.')+(state.level%3===0?' Hai ottenuto anche un aiuto.':'')+' Ora hai '+balance()+' ★.'+(target&&target.cost?' '+target.title+' richiede '+target.cost+' ★.':''),'Vai a casa',estate,'Altro livello',()=>startMatch(target),'★')
-  Repairs.announce();
- }else if(!puzzle.turns){
-  if(toolsLeft()&&!extraUsed)dialog('Mosse finite','Usa un aiuto per aggiungere tre mosse o riprova gratuitamente.','+3 mosse',addTurns,'Altre opzioni',retry);
-  else retry()
- }else if(result.mixed)$('tip').textContent='Nessuna mossa possibile. Griglia rimescolata.';
+  showEarnings16(gain);Repairs.announce();
+ }else if(!puzzle.turns||result.blocked)blocked16();
  else tip()
 }
-function retry(){playing=false;if(target?.repair)return dialog('Mosse finite','Riprova insieme a '+Crew.name()+'. Le vittorie precedenti restano valide.','Riprova',()=>startMatch(target),'Pausa',()=>returnTo(target));dialog('Mosse finite','La sfida ricomincia con lo stesso schema. Le stelle già ottenute restano nel diario.','Riprova',()=>startMatch(target),target?.mission?'Cambia difficoltà':'Esci',()=>returnTo(target))}
-function addTurns(){if(!playing||busy||extraUsed||!toolsLeft())return;state.spent++;save();puzzle.turns+=3;extraUsed=true;hammer=false;clearChoice();draw(puzzle);tip()}
-$('hammer').onclick=()=>{if(busy||!playing||!toolsLeft())return;hammer=!hammer;clearChoice();draw(puzzle);tip()};
-$('extra').onclick=()=>{if(!busy&&playing)dialog('Tre mosse in più','Vuoi usare un aiuto in questo livello?','Aggiungi 3 mosse',addTurns,'Annulla',()=>{})};
+const coins16=()=>state.coins16||0;
+const prices16={coin:50,star:1};
+const canBuy16=()=>coins16()>=prices16.coin||balance()>=prices16.star;
+let bomb16=false;
+function status16(s){
+ const n=toolsLeft();
+ $('purse16').textContent=coins16()+' monete';
+ $('stars16').textContent=balance()+' ★';
+ $('helps16').textContent=n+' '+(n===1?'aiuto':'aiuti');
+ $('hammer').disabled=n<1;
+ $('hammer').lastElementChild.textContent=hammer?'Annulla':'Martello';
+ $('bomb16').lastElementChild.textContent=bomb16?'Annulla':'Bomba';
+ $('bomb16').setAttribute('aria-pressed',String(bomb16));
+ $('hammer').setAttribute('aria-pressed',String(hammer));
+ $('hint16').disabled=s.turns===0;
+ $('mix16').disabled=s.turns===0;
+ grid.classList.toggle('aiming',hammer||bomb16)
+}
+function earn16(){
+ const gain=10*(target?.stars16||(target?.custom?1:reward(state.level)));
+ state.coins16=coins16()+gain;
+ return gain
+}
+function showEarnings16(gain){
+ const d=$('popup').open?$('popup'):$('book').open?$('book'):null;
+ const label='+'+gain+' monete · Saldo '+coins16();
+ if(!d)return notify(label);
+ (d.querySelector('h2')||d.firstChild).after(el('div','gain16',label))
+}
+function removeHint16(){
+ for(const e of grid.querySelectorAll('.suggest'))e.classList.remove('suggest')
+}
+function resetTools16(){
+ hammer=false;bomb16=false;clearChoice();down=null;draw(puzzle);tip()
+}
+function buy16(kind,i){
+ if(!playing||busy)return;
+ const board=puzzle,d=$('popup'),isBomb=kind==='bomb',mix=kind==='mix';
+ if(isBomb&&(!Number.isInteger(i)||i<0||i>48||puzzle.a[i]===-2)){
+  $('tip').textContent='Scegli una casella del tabellone.';return
+ }
+ if(isBomb)for(const v of Tide.area(i))tile(v).classList.add('blast16');
+ const name=isBomb?'Bomba':mix?'Rimescola':'+3 mosse';
+ const text=isBomb?'Colpisci l’area 3 × 3 intorno alla casella scelta. Le perle devono scendere.':mix?'Mescola le gemme libere mantenendo mosse, ostacoli e obiettivi.':'Continua da qui con altre tre mosse.';
+ const info=el('p','',text),choices=el('div','pay16');
+ d.replaceChildren(el('small','','POTERI DI CRY'),el('h2','',name),info);
+ if(isBomb){
+  const area=el('div','mini16');
+  const inside=Tide.area(i);
+  puzzle.a.forEach((v,j)=>area.append(el('i',v===-2?'gap16':j===i?'center16':inside.includes(j)?'hot16':'')));
+  area.setAttribute('aria-label','Centro alla riga '+(1+Math.floor(i/7))+', colonna '+(i%7+1));
+  d.append(area)
+ }
+ d.append(el('strong','funds16','Hai '+coins16()+' monete e '+balance()+' ★'),choices);
+ let paid=false;
+ function spend(cur){
+  if(paid||!playing||busy||board!==puzzle||!d.open)return;
+  if((cur==='coin'?coins16():balance())<prices16[cur])return;
+  const trial=Tide.clone(board);
+  let result;
+  if(isBomb){
+   result=Tide.move(trial,i,-2,true);
+   if(!result||!result.frames[0]?.hits.length){info.textContent='Scegli un’altra casella. Non hai speso nulla.';return}
+  }else if(mix){
+   if(!Tide.shuffle(trial)){info.textContent='Qui non posso mescolare. Non hai speso nulla.';return}
+  }else trial.turns+=3;
+  paid=true;
+  if(cur==='coin')state.coins16=coins16()-prices16.coin;
+  else state.starCost16=(state.starCost16||0)+prices16.star;
+  puzzle=trial;d.close();save();hammer=false;bomb16=false;down=null;clearChoice();
+  if(isBomb){busy=true;animate16(result);return}
+  draw(puzzle);
+  if(mix){
+   for(const e of grid.children)if(puzzle.a[+e.dataset.idx]>=0)e.animate([{transform:'scale(.42) rotate(-35deg)'},{transform:'none'}],{duration:280});
+   $('tip').textContent='Gemme rimescolate. Hai ancora '+puzzle.turns+' mosse.'
+  }else $('tip').textContent='Hai aggiunto 3 mosse. Continua da qui!'
+ }
+ for(const [cur,label,value] of [['coin','50 monete',coins16()],['star','1 stella',balance()]]){
+  const b=button(label,()=>spend(cur),'pay-'+cur);
+  b.disabled=value<prices16[cur];b.setAttribute('aria-label','Paga con '+label);choices.append(b)
+ }
+ const cancel=()=>{d.close();resetTools16()};
+ if(!canBuy16())d.append(el('p','empty16','Saldo insufficiente. Vinci altri Match-3 per guadagnare monete.'));
+ d.append(button('Annulla',cancel,'exit'));
+ d.oncancel=e=>{e.preventDefault();cancel()};d.showModal();d.scrollTop=0
+}
+function blocked16(){
+ if(!playing||busy)return;
+ const zero=!puzzle.turns,d=$('popup'),free=toolsLeft()>0&&!extraUsed,stuck=!Tide.choices(puzzle,true).length;
+ const msg=zero&&stuck?'Non restano mosse né scambi validi. Puoi usare la bomba sul tabellone o riprovare gratis.':zero?'Puoi continuare da questo punto o ricominciare il livello.':'Non ci sono scambi validi. Puoi usare un potere o ricominciare il livello.';
+ d.replaceChildren(el('small','',coins16()+' MONETE · '+balance()+' ★'),el('h2','',zero?'Mosse finite':'Nessuno scambio'),el('p','',msg));
+ if(zero&&free&&!stuck)d.append(button('+3 mosse · 1 aiuto',()=>{d.close();addTurns()},'go'));
+ else if(!(zero&&stuck)){
+  if(canBuy16())d.append(button(zero?'+3 mosse':'Rimescola',()=>{d.close();buy16(zero?'moves':'mix')},'go'),el('p','price16','50 monete oppure 1 stella'))
+ }
+ const replay=()=>{d.close();startMatch(target)};
+ const close=()=>{d.close();resetTools16()};
+ d.append(button('Riprova gratis',replay,'minor retry16'),button('Torna al tabellone',close,'exit'));
+ d.oncancel=e=>{e.preventDefault();close()};d.showModal();d.scrollTop=0
+}
+function addTurns(){
+ if(!playing||busy||extraUsed||!toolsLeft())return;
+ state.spent++;save();puzzle.turns+=3;extraUsed=true;resetTools16()
+}
+$('hammer').onclick=()=>{
+ if(!playing||busy||!toolsLeft())return;
+ bomb16=false;hammer=!hammer;clearChoice();draw(puzzle);tip()
+};
+$('bomb16').onclick=()=>{
+ if(!playing||busy)return;
+ if(!canBuy16()){resetTools16();$('tip').textContent='Per una bomba servono 50 monete o 1 stella.';return}
+ hammer=false;bomb16=!bomb16;clearChoice();draw(puzzle);tip()
+};
+$('mix16').onclick=()=>{
+ if(!busy&&playing&&puzzle.turns){resetTools16();buy16('mix')}
+};
+$('extra').onclick=()=>{
+ if(busy||!playing)return;
+ resetTools16();
+ if(!Tide.choices(puzzle,true).length)return blocked16();
+ if(toolsLeft()&&!extraUsed)dialog('Tre mosse in più','Usi un aiuto. Conservi tutte le monete e le stelle.','Aggiungi 3 mosse',addTurns,'Annulla',()=>{});
+ else buy16('moves')
+};
+$('hint16').onclick=()=>{
+ if(busy||!playing||!puzzle.turns)return;
+ resetTools16();
+ const choices=Tide.choices(puzzle);
+ if(!choices.length)return blocked16();
+ // Prefer moves that advance current goals. Simulations don't change the board seed.
+ const left=s=>s.goal.reduce((a,b)=>a+b,0)+s.floor.reduce((a,b)=>a+(b===2?2:b?1:0),0)+s.a.reduce((a,b)=>a+(b===-5?6:b===-4?2:b===-3?1:0),0);
+ let best=Infinity,move;
+ for(const pair of choices){
+  const test=Tide.clone(puzzle),r=Tide.move(test,...pair);
+  const score=left(test)-r.boosts*.6;
+  if(score<best){best=score;move=pair}
+ }
+ for(const i of move)tile(i).classList.add('suggest');
+ $('tip').textContent='Scambia le due gemme evidenziate. Indizio gratuito.'
+};
 $('help').onclick=()=>{
  if(busy)return;
  const b=sheet(target?.custom?target.header:'Match-3 · Livello '+(state.level+1),'Come si gioca');
@@ -466,11 +607,13 @@ $('help').onclick=()=>{
  ['Attiva e combina','Scambia il potere con una gemma vicina per attivarlo. Unisci due poteri per una grande esplosione. Con un prisma colpisci l’intera griglia.'],
  ['▧ Superfici e catene','Abbina sulle caselle di ghiaccio o erba. Il bordo oro richiede due colpi. Una gemma incatenata va abbinata sul posto.'],
  ['▣ Ostacoli e perle','Colpisci una cassa con un tris adiacente. Le rocce richiedono due colpi. Fai scendere le perle bianche fino al fondo.'],
+ ['Monete e poteri','Vinci 10 monete per stella di difficoltà, anche se ripeti una sfida. Una riparazione vale 10 monete per livello. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.'],
+ ['Indizio gratuito','Tocca Indizio per vedere uno scambio possibile. Con Mescola cambi la disposizione delle gemme libere. La bomba colpisce una zona di 3 × 3 caselle e può attivare altri poteri.'],
  ['Aiuti','Ogni tre livelli o tre incarichi extra guadagni un aiuto. Usalo per un colpo di martello senza spendere mosse o per tre mosse in più una volta nel livello. Un aiuto usato resta speso anche dopo un tentativo fallito.']
  ])list.append(el('strong','',a),el('p','',t));
  b.append(list,button('Ho capito',()=>b.close(),'minor'))
 };
-document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Uscire dal livello?','Ripartirai dall’inizio del livello. Gli aiuti usati restano spesi.','Esci',()=>{playing=false;returnTo(target)},'Continua a giocare',()=>{})};
+document.querySelector('#puzzle .back').onclick=()=>{if(!busy)dialog('Uscire dal livello?','Ripartirai dall’inizio del livello. Gli aiuti e i poteri usati restano spesi.','Esci',()=>{playing=false;returnTo(target)},'Continua a giocare',()=>{})};
 grid.onpointerdown=e=>{
  const b=e.target.closest('.tile');if(!b||busy||!e.isPrimary)return;
  down={i:Number(b.dataset.idx),x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -480,7 +623,7 @@ grid.onpointercancel=()=>{down=null};
 grid.onpointerup=e=>{
  if(!down||e.pointerId!==down.id||busy)return;
  const {x,y,i}=down;down=null;let dx=e.clientX-x,dy=e.clientY-y;
- if(Math.max(Math.abs(dx),Math.abs(dy))<grid.clientWidth/18)choose(i);
+ if(bomb16||Math.max(Math.abs(dx),Math.abs(dy))<grid.clientWidth/18)choose(i);
  else attempt(i,i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*7))
 };
 grid.onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))choose(Number(e.target.closest('.tile').dataset.idx))};

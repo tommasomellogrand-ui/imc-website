@@ -57,7 +57,7 @@ if(isset($_GET['journey'])){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            foreach(['untilRepair'=>8,'lastRepair'=>5,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
+            foreach(['untilRepair'=>8,'lastRepair'=>5,'coins16'=>1000000000,'starCost16'=>100000000,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
             foreach(['casa'=>[27,3,8,20,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
@@ -172,7 +172,7 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=14">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=16">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
@@ -190,8 +190,16 @@ if(isset($_GET['progress'])){
 <div class="rail"><button class="round back" aria-label="Torna a casa">‹</button><b id="level"></b><button class="round" id="help" aria-label="Come si gioca">?</button></div>
 <div id="table"><div id="stats"><div><small>MOSSE</small><strong id="moves"></strong></div><div><small>OBIETTIVI</small><div id="goals"></div></div></div>
 <div id="grid" aria-label="Gemme da scambiare"></div>
-<div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
+<div id="tools5">
+<div class="funds16"><span id="purse16"></span><span id="stars16"></span><span id="helps16"></span></div>
+<button id="hint16" title="Indizio gratuito"><b>?</b><span>Indizio</span></button>
+<button id="hammer"><b>⚒︎</b><span>Martello</span></button>
+<button id="extra"><b>+3</b><span>Mosse</span></button>
+<button id="bomb16"><b>✹</b><span>Bomba</span></button>
+<button id="mix16"><b>⤨</b><span>Mescola</span></button>
+</div>
+<div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=11"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=14"></script><script src="play.js?v=14"></script>
+<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=14"></script><script src="play.js?v=16"></script>
 <?php endif; ?></body></html>
