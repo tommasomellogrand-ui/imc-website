@@ -272,7 +272,7 @@ function inventory(tab='items'){
  for(let [key,label] of [['items','Oggetti'],['pages','Ricordi'],['people','Aiutanti']])nav.append(button(label,()=>inventory(key),key===tab?'on':''));
  const list=el('div','places bagList6');b.append(list);
  if(tab==='people'){
-  list.append(Crew.link(),el('p','','Incontra i compagni nei luoghi del Circeo. Il primo incontro con ognuno vale da 2 a 4 stelle.'));
+  list.append(Crew.link(),el('p','','Puoi portare un familiare ovunque. Solo gli amici regalano da 2 a 4 stelle alla prima scelta.'));
   for(const [i,name] of helpers.entries()){
    list.append(el('h3','',name),el('p','',i?'«Mi occupo del cancello, del parcheggio e del gozzo. Se qualcosa si blocca, ci penso io.»':'«Per tubi, fontana e piscina chiama me. Ti do una mano anche a risolvere gli enigmi del paese.»'));
    const task=mainJobs.find(j=>!completed(j)&&assist(j)===name);

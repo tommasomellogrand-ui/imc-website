@@ -103,6 +103,44 @@ async function load(){
  else if(direct==='nuovi'){journal();directory(false,true)}
  else if(direct==='arreda'||direct==='feste')Furnish.open(4,direct==='feste');else if(direct==='gemme-casa'&&window.interior)interior.games();else if(direct==='casa'&&window.interior)interior.open();else if(direct==='luoghi'){journal();directory()}else if(direct==='diario')journal();else if(direct==='mappa')map();else if(direct==='posti'){journal();outingsPage()}else interior.open()
 }
+// A restart uses the same revision check as any save, without a queued offline write.
+function confirmRestart(){
+ const d=$('popup');
+ const cancel=button('Annulla',()=>d.close(),'minor');
+ const erase=button('Cancella tutto e ricomincia',restart,'erase14');
+ d.replaceChildren(el('small','','CASA BARCA'),el('h2','','Ricomincia da capo?'),
+  el('p','','Perderai tutti i progressi su tutti i dispositivi, inclusi stelle, missioni, arredi, ricordi e personaggi creati. Cry ripartirà da sola a Casa Barca con 0 stelle.'),
+  el('strong','warn14','Questa scelta è definitiva.'),cancel,erase);
+ d.oncancel=null;d.showModal();cancel.focus();d.scrollTop=0;
+ async function restart(){
+  if(erase.disabled)return;
+  erase.disabled=cancel.disabled=true;
+  d.oncancel=e=>e.preventDefault();
+  const fail=(msg,refresh=false)=>{
+   d.replaceChildren(el('h2','','Controlla la partita'),el('p','',msg),button(refresh?'Riapri la partita':'Torna al diario',()=>refresh?location.reload():d.close(),'minor'));
+   d.oncancel=refresh?e=>e.preventDefault():null
+  };
+  erase.textContent='Attendi…';
+  // If a write is in flight, let it finish before comparing revisions.
+  for(let n=0;saving&&n<120;n++)await wait(100);
+  if(saving||dirty)return fail('Sincronizzazione in sospeso. Riprova quando la partita è salvata su Aruba.');
+  const clean=newGame();clean.rev=state.rev;
+  try{
+   const res=await fetch(api,{method:'POST',headers:{'X-Cry':'1','Content-Type':'application/json'},body:JSON.stringify(clean),signal:AbortSignal.timeout(20000)});
+   if(res.status===409)return fail('La partita è cambiata su un altro dispositivo. Riaprila prima di ricominciare.',true);
+   if(!res.ok)throw Error();
+   const ack=await res.json();
+   if(ack.rev!==clean.rev+1||ack.started!==0)throw Error();
+   state=ack;dirty=false;connected=true;unconfirmed=null;
+   try{localStorage.removeItem(storage+'-backup')}catch{}
+   localCopy();
+   location.replace(location.pathname+'?vista=casa&v=14')
+  }catch{
+   fail('Non ho ricevuto conferma da Aruba. Riapri la partita per verificarne lo stato.',true)
+  }
+ }
+}
+
 function resume(){$('resume').textContent=(current()?projects[chapter()]:'Casa sul Circeo')+' · '+balance()+' ★'}
 function clearView(){
  stopAtlas();if($('book').open)$('book').close();
@@ -147,6 +185,7 @@ function journal(ch=Math.min(5,chapter())){
  if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
  paper.append(button('Album del Circeo · '+placeProgress(true)+' incarichi extra',()=>directory(true),'album5'));
  paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
+ paper.append(button('Ricomincia da capo',confirmRestart,'restart14'));
  paper.scrollTop=0;
  nav.replaceChildren(navButton('Casa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gemme '+(state.level<320?'Liv. '+(state.level+1) :'Bis'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'),navButton('Borsa',()=>inventory(),'▣'))
 }
@@ -335,7 +374,7 @@ function startMatch(job){
  puzzle=job?.custom?job.build():Tide.create(state.level,...boards[state.level]);
  $('level').textContent=job?.custom?job.header:'Liv. '+(state.level+1)+' · '+tiers[puzzle.tier]+' · '+reward(state.level)+' ★';
  $('level').classList.toggle('pair12',!!job?.repair);
- if(job?.repair)$('level').append(el('small','','Con '+Crew.name()+' · +2 mosse'));
+ if(job?.repair)$('level').append(el('small','','Con '+Crew.name()+(Crew.family(state.friend)?'':' · +2 mosse')));
  draw(puzzle);tip()
 }
 function tip(){

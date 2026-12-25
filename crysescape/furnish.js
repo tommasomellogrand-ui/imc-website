@@ -9,7 +9,7 @@ const Furnish=(()=>{
   const strip=el('div','links9');strip.append(button('Arreda casa',estate),button('In famiglia',()=>album13()),button('Feste e serate',()=>open(4,true)));return strip
  }
  const cast=()=>{
-  const roster=guests.concat(Crew.all().slice(2));
+  const roster=guests.concat(Crew.all().slice(2,69));
   guestNames13().forEach((n,i)=>{roster[75+i]=n});
   return roster
  };

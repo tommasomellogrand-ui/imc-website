@@ -453,3 +453,11 @@ dialog::backdrop{background:#022a3cb8;backdrop-filter:blur(4px)}
 .ranks10 .rank10>b{font-size:16px}.ranks10 .rank10 small{margin-left:5px;font-size:12px}
 .hint11{max-width:57%;overflow-wrap:anywhere}.guests9 b{max-width:48%;overflow-wrap:anywhere}.pick9 button{overflow-wrap:anywhere}
 @media(max-height:650px){.ranks10 .rank10{padding-block:5px}.ranks10 .rank10>b{font-size:14px}.activity11{padding-block:7px}}
+#friends11 .group14{margin:14px 0 4px;color:#0a5360;font:700 19px Georgia}
+#friends11 .kin14{margin:8px 0 12px}
+#friends11 .kin14 button:not(.with11){background:#fff2df;border-color:#e8bc78}
+#friends11 .kin14 button{padding:9px 5px}
+#friends11 .gift11+.crew11{margin-top:8px}
+#paper .restart14{display:block;min-height:44px;margin:12px auto 4px;border:1px solid #dcb4a2;background:#fffbf1;color:#923727;border-radius:16px;padding:8px 18px;font-size:15px;font-weight:700}
+#popup .warn14{display:block;color:#9e3422;margin:16px 0}
+#popup .erase14{display:block;background:#9c3523;color:#fffaf0;width:100%;margin:16px auto 0;border-radius:22px;padding:14px 9px;font-size:16px;font-weight:800}
