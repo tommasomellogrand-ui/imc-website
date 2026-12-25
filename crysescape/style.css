@@ -506,3 +506,35 @@ dialog::backdrop{background:#022a3cb8;backdrop-filter:blur(4px)}
 .tray17{display:grid;gap:4px;background:#e5f4e9;border:1px solid #99c9b8;border-radius:16px;padding:6px 12px 12px;margin:12px auto 16px;font-size:15px;line-height:1.3}
 .tray17 strong{font:700 18px Georgia;color:#0b625f;margin-top:6px}
 #book .memory9 .saved17{display:block;color:#07695e;margin-top:5px;font-size:13px;font-weight:700}
+
+/* Casa Barca · the evening bar */
+.mix18{display:grid;gap:8px;justify-items:stretch}
+.hero18{display:flex;align-items:center;gap:19px;text-align:left;background:radial-gradient(ellipse at 12% 8%,#318883,#075665 65%,#093d4c);color:#fffcef;padding:15px 20px;border:2px solid #e6bb65;border-radius:20px;box-shadow:inset 0 -7px #00334233}
+.hero18 strong,.hero18 span{display:block}
+.hero18 strong{font:700 23px/1.1 Georgia;color:#fff4cd}
+.hero18 span{margin-top:5px;font-size:13px;font-weight:700}
+.glass18{width:53px;height:66px;flex:none;border:3px solid #ddffff;border-bottom-width:6px;border-radius:5px 5px 13px 13px;transform:rotate(-6deg);background:linear-gradient(100deg,#ffffff70,transparent 35%,#ffffff24);position:relative;box-shadow:0 6px 6px #00283b66}
+.glass18:before{content:"";position:absolute;inset:auto 0 0;height:var(--fill);background:linear-gradient(#fff5,transparent 32%,#8d370023),var(--drink);border-radius:1px 1px 8px 8px;transition:height .25s}
+.glass18 i{position:absolute;background:#fff5;border:1px solid #fffa;width:17px;height:16px;border-radius:5px;left:5px;bottom:6px;transform:rotate(12deg)}
+.glass18 i+i{bottom:15px;left:25px;transform:rotate(-20deg)}
+.glass18 i:last-child{bottom:30px;left:9px}
+.status18,.guide18{font-size:14px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+.status18{min-height:40px;display:grid;align-content:center}
+.guide18{background:#daefe5;padding:9px;border-radius:12px}
+.items18{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.items18 button{border:1px solid #d69f59;background:#fffcf2;color:#144c56;font-size:15px;min-height:46px;padding:6px;border-radius:12px;font-weight:800;line-height:1.15;box-shadow:0 2px #e4cba3}
+.items18 button:disabled{opacity:1}
+.items18 .ok18{background:#d2f3dd;color:#126447;border-color:#65ac8e;box-shadow:0 2px #98ccad}
+.items18 .ok18:before{content:'✓ '}
+.items18 .wrong18{background:#fae3d5;color:#8e4839;text-decoration:line-through}
+.mix18 .go{font-size:16px;justify-self:center;margin:3px 0 5px}
+.mix18 .go:disabled{opacity:1;background:#e3ddc9;color:#6b6656;box-shadow:none;border:2px solid #c8bfa9;text-shadow:none}
+.mix18 .later10{padding:6px 8px}
+.total18{display:block;color:#07695e;margin:10px auto 15px;font-size:15px}
+#book .resume18{margin-bottom:8px;background:#d9f3e5;border:1px solid #489e8c;color:#084e4d}
+#book .drinks18>strong{font-size:16px}
+#book .drinks18 .rank10>strong{min-width:61px}
+#book .drinks18 .rank10 small{display:block;margin-left:0}
+#book .drinks18 .rank10 b{line-height:1.15}
+#book .instructions18{font-size:14px;line-height:1.3;margin:10px auto 13px}
+@media(max-height:650px){.hero18{padding:9px 16px}.items18 button{min-height:42px;font-size:14px}.mix18{gap:6px}}

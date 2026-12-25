@@ -324,6 +324,13 @@ function choose10(k,title,leave,win,lead='Prova risolta',full=false){
  const panel=el('div','ranks10'),message=full?'Vinci il Match-3 e guadagni il premio intero, anche quando torni.':old?'Record di '+old+' ★. Guadagni solo le stelle in più.':'Vinci il Match-3 per ricevere le stelle. Puoi cambiare difficoltà se riprovi.';
  panel.append(el('strong','',title),el('p','',message));
  const again=()=>{leave();choose10(k,title,leave,win,lead,full)};
+ rankButtons18(panel,k,old,full,false,(d,prize,build)=>{
+  startMatch({custom:true,header:difficulty10[d]+' · '+prize+' ★',build,leave:again,mission:true,stars16:prize,finish:()=>win(prize)})
+ });
+ panel.append(button('Più tardi',()=>b.close(),'later10'));
+ b.append(panel)
+}
+function rankButtons18(panel,k,old,full,coinsOnly,start){
  for(const [d,prize] of prizes10.entries()){
   const rank=[0,1,2,4,3][d],args=decks10[k*5+rank],build=()=>challenge(k,rank,...args),sample=build();
   const goal=el('div','goals10');
@@ -331,17 +338,13 @@ function choose10(k,title,leave,win,lead='Prova risolta',full=false){
   const obstacles=sample.a.filter(v=>v<-2).length;
   goal.append(el('span','','▧ '+sample.floor.filter(Boolean).length));
   if(obstacles)goal.append(el('span','','▣ '+obstacles));
-  const a=button('',()=>{
-   startMatch({custom:true,header:difficulty10[d]+' · '+prize+' ★',build,leave:again,mission:true,stars16:prize,finish:()=>win(prize)})
-  },'rank10 tier10-'+d);
+  const a=button('',()=>start(d,prize,build),'rank10 tier10-'+d);
   const label=el('b','',difficulty10[d]);
   label.append(el('small','',args[2]+' mosse'));
-  const paid=el('strong','',prize+' ★');paid.append(el('small','',10*prize+' monete'));
+  const paid=el('strong','',coinsOnly?10*prize:prize+' ★');paid.append(el('small','',coinsOnly?'monete':10*prize+' monete'));
   if(old&&!full)paid.append(el('small','',prize>old?'+'+(prize-old)+' ★':'Allenati'));
   a.append(label,paid,goal);panel.append(a)
  }
- panel.append(button('Più tardi',()=>b.close(),'later10'));
- b.append(panel)
 }
 function challenge(place,tier,l,seed,moves){
  const s=Tide.create(l,seed,moves);
@@ -449,6 +452,8 @@ async function animate16(result){
  busy=false;draw(puzzle);
  if(Tide.won(puzzle)){
   playing=false;
+  // The host settles this order and credits its coins in a single save.
+  if(target?.party18){target.finish();return}
   const gain=earn16();
   if(!target?.repair)Repairs.onWin();
   if(target?.custom){target.finish();showEarnings16(gain);Repairs.announce();return}
@@ -556,6 +561,7 @@ function blocked16(){
  const replay=()=>{d.close();startMatch(target)};
  const close=()=>{d.close();resetTools16()};
  d.append(button('Riprova gratis',replay,'minor retry16'),button('Torna al tabellone',close,'exit'));
+ if(target?.party18)d.append(button('Cambia difficoltà',()=>{d.close();playing=false;returnTo(target)},'exit change18'));
  d.oncancel=e=>{e.preventDefault();close()};d.showModal();d.scrollTop=0
 }
 function addTurns(){
@@ -602,12 +608,12 @@ $('help').onclick=()=>{
  const b=sheet(target?.custom?target.header:'Match-3 · Livello '+(state.level+1),'Come si gioca');
  const list=el('div','manual');
  for(const [a,t] of [
- ['Vinci le stelle','Scambia due gemme vicine con un tocco su ciascuna o scorri. Raccogli i colori richiesti e azzera tutti gli obiettivi entro le mosse disponibili. Nelle missioni il premio dipende dalla difficoltà che scegli.'],
+ target?.party18?['Servi il drink','Scambia due gemme vicine per creare file di almeno tre. Completa gli obiettivi entro le mosse indicate. Ogni ordine vale da 10 a 50 monete. Se riprovi puoi cambiare difficoltà.']:['Vinci le stelle','Scambia due gemme vicine con un tocco su ciascuna o scorri. Raccogli i colori richiesti e azzera tutti gli obiettivi entro le mosse disponibili. Nelle missioni il premio dipende dalla difficoltà che scegli.'],
  ['Razzi, bombe e prismi','Allinea 4 gemme per un razzo. Forma una L o una T per una bomba. Con 5 in fila crei un prisma che elimina il colore scambiato.'],
  ['Attiva e combina','Scambia il potere con una gemma vicina per attivarlo. Unisci due poteri per una grande esplosione. Con un prisma colpisci l’intera griglia.'],
  ['▧ Superfici e catene','Abbina sulle caselle di ghiaccio o erba. Il bordo oro richiede due colpi. Una gemma incatenata va abbinata sul posto.'],
  ['▣ Ostacoli e perle','Colpisci una cassa con un tris adiacente. Le rocce richiedono due colpi. Fai scendere le perle bianche fino al fondo.'],
- ['Monete e poteri','Vinci 10 monete per stella di difficoltà, anche se ripeti una sfida. Una riparazione vale 10 monete per livello. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.'],
+ target?.party18?['Monete e poteri','Il premio è solo in monete. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.']:['Monete e poteri','Vinci 10 monete per stella di difficoltà, anche se ripeti una sfida. Una riparazione vale 10 monete per livello. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.'],
  ['Indizio gratuito','Tocca Indizio per vedere uno scambio possibile. Con Mescola cambi la disposizione delle gemme libere. La bomba colpisce una zona di 3 × 3 caselle e può attivare altri poteri.'],
  ['Aiuti','Ogni tre livelli o tre incarichi extra guadagni un aiuto. Usalo per un colpo di martello senza spendere mosse o per tre mosse in più una volta nel livello. Un aiuto usato resta speso anche dopo un tentativo fallito.']
  ])list.append(el('strong','',a),el('p','',t));

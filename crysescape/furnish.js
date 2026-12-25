@@ -60,6 +60,122 @@ const Furnish=(()=>{
   if(bits!==undefined)box.append(el('strong','','Da bere'),el('div','',service17(row)));
   return box
  }
+ // Each new party stores the guests' orders, then one result per served drink.
+ // A trailing zero means the drink is ready and its Match-3 is still open.
+ const menu18=drinks17.concat('Acqua fresca');
+ const recipes18=[
+  ['#ff7728','Prosecco','Bitter arancione','Soda','Arancia'],
+  ['#99dfed','Gin','Acqua tonica','Lime'],
+  ['#c4412e','Gin','Vermouth rosso','Bitter rosso','Arancia'],
+  ['#c5de69','Rum bianco','Menta','Lime','Zucchero','Soda'],
+  ['#f3d366','Vino bianco','Calice da bianco'],
+  ['#972443','Vino rosso','Calice ampio'],
+  ['#ff949a','Rosé','Calice da rosé'],
+  ['#f6d46e','Prosecco','Flûte'],
+  ['#eaa126','Birra','Boccale'],
+  ['#f9d025','Limoncello','Bicchierino freddo'],
+  ['#ffe374','Limone','Acqua','Zucchero'],
+  ['#ffa337','Arancia','Acqua frizzante','Zucchero'],
+  ['#ff8855','Bitter analcolico','Soda','Arancia'],
+  ['#7bd8e7','Acqua','Ghiaccio']
+ ];
+ const soft18=['Acqua','Menta','Lime','Zucchero','Fragola','Arancia','Limone','Soda','Ghiaccio','Acqua frizzante'];
+ function mix18(items){
+  const pool=items.slice();
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [pool[i],pool[j]]=[pool[j],pool[i]]
+  }
+  return pool
+ }
+ function orders18(mask,bits){
+  const list=drinks17.map((_,id)=>id).filter(id=>bits&(1<<id));
+  const child=list.find(id=>id>=10)??10;
+  const pool=mix18(list.length?list:[13]);
+  let n=0;
+  return mask.map(id=>id===77?child:pool[n++%pool.length])
+ }
+ const served18=row=>row[7].filter(Boolean).length;
+ const pending18=row=>row.length===8&&served18(row)<row[6].length;
+ const winnings18=row=>row[7].reduce((sum,d)=>sum+d*10,0);
+ function return18(row){interior.floor(row[1]===4?2:0)}
+ function order18(row){
+  if(!pending18(row))return playParty(row);
+  const i=served18(row),id=row[6][i],who=nameList(row[2])[i],drink=menu18[id];
+  const count='Ordine '+(i+1)+' di '+row[6].length;
+  if(row[7][i]===0)return ranks18(row,i);
+  const b=sheet(count+' · '+zones9[row[1]],who+' ordina');
+  const box=el('div','mix18'),hero=el('div','hero18'),glass=el('div','glass18');
+  const [color,...recipe]=recipes18[id];
+  glass.style.setProperty('--drink',color);
+  glass.setAttribute('aria-hidden','true');
+  glass.append(el('i'),el('i'),el('i'));
+  const words=el('div'),level=el('span');
+  words.append(el('strong','',drink),level);
+  hero.append(glass,words);
+  const picks=el('div','items18'),status=el('div','status18'),guide=el('div','guide18');
+  status.setAttribute('role','status');
+  const prompt='Scegli '+recipe.length+' elementi. Puoi toccarli in qualsiasi ordine.';
+  status.textContent=prompt;
+  guide.hidden=true;guide.textContent=recipe.join(' · ');
+  const hint=button('Mostra ricetta',()=>{
+   guide.hidden=!guide.hidden;
+   hint.textContent=guide.hidden?'Mostra ricetta':'Nascondi ricetta';
+   hint.setAttribute('aria-expanded',String(!guide.hidden))
+  },'later10');
+  const done=button('Scegli il Match-3',()=>{
+   if(!done.disabled&&served18(row)===i&&row[7].length===i){
+    row[7].push(0);save();ranks18(row,i)
+   }
+  },'go');
+  const taken=new Set();
+  function update(){
+   level.textContent=taken.size+' su '+recipe.length+' nel vassoio';
+   glass.style.setProperty('--fill',Math.round(84*taken.size/recipe.length)+'%');
+   done.disabled=taken.size!==recipe.length;
+   if(!done.disabled)status.textContent='Tutto pronto! Vinci il Match-3 per servire '+who+'.'
+  }
+  const decoys=id>=10?soft18:id>=4?['Calice da bianco','Flûte','Boccale','Calice ampio','Calice da rosé','Bicchierino freddo','Birra','Prosecco']:['Gin','Menta','Rum bianco','Acqua tonica','Arancia','Zucchero','Limone','Soda'];
+  const options=mix18(recipe.concat(mix18(decoys.filter(t=>!recipe.includes(t))).slice(0,recipe.length>4?3:6-recipe.length)));
+  for(const item of options){
+   const a=button(item,()=>{
+    if(taken.has(item)||taken.size===recipe.length)return;
+    if(!recipe.includes(item)){
+     status.textContent='Qui non serve. Prova con '+recipe.find(t=>!taken.has(t))+'.';
+     a.classList.add('wrong18');a.disabled=true;return
+    }
+    taken.add(item);a.classList.add('ok18');a.disabled=true;
+    status.textContent='Hai aggiunto '+item.toLowerCase()+'.';update()
+   });
+   picks.append(a)
+  }
+  update();box.append(hero,status,picks,hint,guide,done);b.append(box)
+ }
+ function ranks18(row,i){
+  const id=row[6][i],who=nameList(row[2])[i];
+  const b=sheet('Match-3 · Ordine '+(i+1)+' di '+row[6].length,'Servi '+who);
+  const panel=el('div','ranks10 drinks18');
+  panel.append(el('strong','',menu18[id]+' · Solo monete'),el('p','','Scegli il premio. Se perdi, il drink resta pronto e puoi riprovare gratis.'));
+  const key=(id*7+i*11+row[0]*5+(state.partySpend||0))%Math.floor(decks10.length/5);
+  const again=()=>{return18(row);ranks18(row,i)};
+  rankButtons18(panel,key,0,true,true,(d,prize,build)=>{
+   const gain=prize*10;
+   startMatch({custom:true,party18:true,header:difficulty10[d]+' · '+gain+' monete',build,leave:again,finish(){
+    if(!state.parties.includes(row)||row[7][i]!==0)return;
+    row[7][i]=prize;state.coins16=coins16()+gain;save();
+    return18(row);
+    const win=sheet('Ordine '+(i+1)+' di '+row[6].length+' · '+menu18[id],who+' ha il suo drink');
+    const last=!pending18(row);
+    const line=partyLines13[who]||lines[guests.indexOf(who)]||'«Grazie, Cry! È proprio quello che volevo.»';
+    win.append(el('div','gain16','+'+gain+' monete · Saldo '+coins16()),el('blockquote','',line),
+     el('p','',last?parties[row[0]][3]:'Prossimo ordine per '+nameList(row[2])[i+1]+'.'),
+     el('strong','total18','Guadagno della serata · '+winnings18(row)+' monete'),
+     button(last?'Fine serata':'Prossimo ordine',()=>{if(last)win.close();else order18(row)},'go'))
+   }})
+  });
+  panel.append(button('Riprendi più tardi',()=>b.close(),'later10'));
+  b.append(panel)
+ }
  function open(zone=0,festive=false){interior.floor(festive?2:0);if(festive)plan()}
  function earn(){journal()}
   function plan(){
@@ -84,8 +200,8 @@ const Furnish=(()=>{
     const go=button(!mask.length?'Scegli almeno un ospite':rich?'Riepilogo · '+price+' ★':'Guadagna ★',()=>{
      if(!rich)return earn();
      if(!mask.length)return;
-     const row=[kind,where,mask.slice(),night,menu,drinks];
-     dialog(parties[kind][0],zones9[where]+' · '+(night?'Sera':'Tramonto')+' con '+nameList(mask).join(', ')+'. Spendi '+price+' ★ una sola volta. Te ne restano '+(balance()-price)+'. La serata resta nei ricordi.', 'Inizia · '+price+' ★',()=>{
+     const row=[kind,where,mask.slice(),night,menu,drinks,orders18(mask,drinks),[]];
+     dialog(parties[kind][0],zones9[where]+' · '+(night?'Sera':'Tramonto')+' con '+nameList(mask).join(', ')+'. Spendi '+price+' ★ una sola volta. Te ne restano '+(balance()-price)+'. Prepara un drink per ogni invitato e vinci da 10 a 50 monete per ogni Match-3.', 'Inizia · '+price+' ★',()=>{
       if(balance()<price)return;
       state.partySpend=(state.partySpend||0)+price;state.parties=[row,...(state.parties||[])].slice(0,20);save();playParty(row)
      },'Cambia',()=>{});
@@ -94,15 +210,22 @@ const Furnish=(()=>{
     go.disabled=!mask.length;
     body.append(el('small','',rich?'Cibo e bevande inclusi per tutti gli invitati.':'Ti mancano '+(price-balance())+' ★.'),go)
    }
-   if(state.parties?.length)b.querySelector('.bookTitle').after(button('Rivedi le serate · '+state.parties.length,memories,'history9'));
+   if(state.parties?.length){
+    const header=b.querySelector('.bookTitle'),row=state.parties.find(pending18);
+    header.after(button('Le mie serate · '+state.parties.length,memories,'history9'));
+    if(row)header.after(button('Riprendi '+parties[row[0]][0]+' · '+served18(row)+'/'+row[6].length+' serviti',()=>{return18(row);order18(row)},'work9 resume18'))
+   }
    refresh()
   }
   function memories(){
    const b=sheet('Ultime 20 · Rivedile gratis','Ricordi di Cry');
    for(const row of state.parties||[]){
-    const [k,z,mask,night]=row,a=button('',()=>playParty(row),'memory9');
+    const [k,z,mask,night]=row,a=button('',()=>{
+     if(pending18(row)){return18(row);order18(row)}else playParty(row)
+    },'memory9');
     a.append(el('b','',parties[k][0]+' · '+zones9[z]),el('small','',(night?'Sera':'Tramonto')+' con '+nameList(mask).join(', ')));
     if(row.length>5)a.append(el('span','saved17',service17(row)));
+    if(row.length===8)a.append(el('span','saved17',pending18(row)?'Riprendi · '+served18(row)+' su '+mask.length+' serviti':'Completata · '+winnings18(row)+' monete'));
     b.append(a)
    }
   }
@@ -115,10 +238,17 @@ const Furnish=(()=>{
    const b=sheet(zones9[z]+' · '+(night?'Sera':'Tramonto'),parties[k][0]);
    b.append(el('p','','Cry con '+names.join(', ')));
    if(!moment&&row.length>5){
+    if(pending18(row)){
+     b.append(tray17(row),el('p','instructions18','Prepara un drink per ogni ospite. Per servirlo vinci un Match-3 da 10 a 50 monete. Puoi riprendere la serata da Feste.'),button('Prendi il primo ordine',()=>order18(row),'go'));return
+    }
     b.append(tray17(row),button('A tavola',()=>{moment++;showParty()},'go'));return
    }
    const last=moment===names.length+1;
    let story=last?parties[k][3]:moment?names[moment-1]+' · '+(partyLines13[names[moment-1]]||lines[guests.indexOf(names[moment-1])]||'«Cry, grazie per avermi invitato!»'):food17(k,food,true);
+   if(row.length===8){
+    const text=last?'Totale della serata · '+winnings18(row)+' monete':menu18[row[6][moment-1]]+' · '+10*row[7][moment-1]+' monete';
+    b.append(el('strong','total18',text))
+   }
    b.append(el('blockquote','',story),button(last?'Fine serata':moment?'Avanti':'A tavola',()=>{if(last)b.close();else{moment++;showParty()}},'go'))
   }
   showParty()
