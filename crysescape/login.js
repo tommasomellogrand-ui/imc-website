@@ -11,4 +11,12 @@ async function enter(v){
   form.querySelector('button').disabled=false;
 }
 form.onsubmit=e=>{e.preventDefault();enter(field.value)};
+addEventListener('hashchange',()=>{if(location.hash.length>1)enter(location.hash)});
 if(location.hash.length>1)enter(location.hash);
+else if(location.pathname.startsWith('/cryescape/')&&!new URLSearchParams(location.search).has('migrated')){
+ // Safari sends the original path-scoped cookie only to the original path.
+ fetch('/crysescape/index.php?bridge=1',{method:'POST',headers:{'X-Cry':'1'},cache:'no-store'})
+  .then(r=>{if(r.status===204&&!field.value&&!form.querySelector('button').disabled){
+     const u=new URL(location.href);u.searchParams.set('migrated','1');location.replace(u.href)
+   }}).catch(()=>{})
+}

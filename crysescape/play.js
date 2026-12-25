@@ -24,7 +24,7 @@ function jewel(t){
 let state,chosen=0,mapMode=false,lastPage='journal',target=null,selectedChapter=0;
 const storage='cry-journey-barca-11',api='index.php?journey=11';
 const direct=new URLSearchParams(location.search).get('vista');
-if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(location.hash||location.search||location.pathname!=='/cryescape/')history.replaceState(null,'','/cryescape/');
 const completed=j=>j.side?state.side.includes(j.place):j.id<state.next;
 const countAt=i=>completed(byPlace[i]);
 const current=()=>mainJobs[state.next];
@@ -95,6 +95,7 @@ async function load(){
  $('start').onclick=()=>journal();$('openAtlas').onclick=()=>map();
  resume();
  if(!state.started)return Crew.begin();
+ if(updates21.restore())return;
  if(direct==='famiglia'){journal();album13()}
  else if(direct==='stiva'){map(byPlace[150],true);hub11(byPlace[150])}
  else if(direct==='tiki'){map(byPlace[105],true);hub11(byPlace[105])}
@@ -134,7 +135,7 @@ function confirmRestart(){
    state=ack;dirty=false;connected=true;unconfirmed=null;
    try{localStorage.removeItem(storage+'-backup')}catch{}
    localCopy();
-   location.replace(location.pathname+'?vista=casa&v=14')
+   location.replace('/cryescape/')
   }catch{
    fail('Non ho ricevuto conferma da Aruba. Riapri la partita per verificarne lo stato.',true)
   }
@@ -633,4 +634,76 @@ grid.onpointerup=e=>{
  else attempt(i,i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*7))
 };
 grid.onclick=e=>{if(e.detail===0&&e.target.closest('.tile'))choose(Number(e.target.closest('.tile').dataset.idx))};
+// Pick up a publication on the next quiet screen, never during an activity.
+const updates21=(()=>{
+ const version=document.documentElement.dataset.build,slot='cry-return-21';
+ let pending=false,loading=false,checking=false,last=Date.now(),lastPing=0;
+ const touches=new Set();
+ const touch=()=>{last=Date.now()};
+ addEventListener('pointerdown',e=>{touches.add(e.pointerId);touch()},true);
+ for(const name of ['pointerup','pointercancel'])addEventListener(name,e=>{touches.delete(e.pointerId);touch()},true);
+ for(const name of ['click','keydown','scroll','input'])addEventListener(name,touch,{capture:true,passive:true});
+ addEventListener('blur',()=>{touches.clear();touch()});
+ function screen(){
+  if(!state?.started||!connected||dirty||saving||unconfirmed||busy||playing||document.hidden||touches.size||
+    Date.now()-last<2500||document.querySelector('dialog[open],.cbLabel')||document.activeElement?.matches('input,textarea,[contenteditable=true]'))return;
+  if(!$('annex').hidden&&document.querySelector('#annex .cbTray')){
+   const floor=[...document.querySelectorAll('.cb3 nav button')].findIndex(a=>a.classList.contains('cbOn'));
+   const group=document.querySelector('.cbTabs .cbOn')?.textContent;
+   return {page:'house',floor,group,left:document.querySelector('.cbTray').scrollLeft}
+  }
+  if(!$('journal').hidden)return {page:'journal',chapter:selectedChapter,scroll:$('paper').scrollTop};
+  if(!$('garden').hidden&&!$('atlas').hidden)return {page:'map',chosen};
+  if(!$('home').hidden)return {page:'home'}
+ }
+ async function apply(){
+  if(!pending||loading||!screen())return;
+  loading=true;
+  try{
+   const revision=state.rev;
+   const r=await fetch(api,{cache:'no-store',signal:AbortSignal.timeout(7000)});
+   if(!r.ok)return;
+   const cloud=await r.json(),where=screen();
+   if(!where||state.rev!==revision||cloud.rev!==revision||!cloud.started)return;
+   const local=JSON.parse(localStorage.getItem(storage)||'null');
+   if(local?.dirty||local?.data?.rev>revision)return;
+   sessionStorage.setItem(slot,JSON.stringify({...where,version,revision,time:Date.now()}));
+   pending=false;location.replace('/cryescape/')
+  }catch{}finally{loading=false}
+ }
+ async function check(){
+  if(document.hidden||checking||loading||!navigator.onLine||!version||Date.now()-lastPing<1000)return;
+  checking=true;lastPing=Date.now();
+  try{
+   const r=await fetch('/crysescape/index.php?build=1',{cache:'no-store',signal:AbortSignal.timeout(6500)});
+   if(!r.ok)return;
+   const id=(await r.text()).trim();
+   if(/^[a-f0-9]{12,64}$/.test(id))pending=id!==version
+  }catch{}finally{checking=false}
+  apply()
+ }
+ function restore(){
+  let data;
+  try{data=JSON.parse(sessionStorage.getItem(slot));sessionStorage.removeItem(slot)}catch{return false}
+  if(!data||data.version===version||Date.now()-data.time>120000||data.revision!==state.rev||direct)return false;
+  if(data.page==='house'){
+   interior.floor([0,1,2].includes(data.floor)?data.floor:0);
+   const tab=Array.from(document.querySelectorAll('.cbTabs button')).find(e=>e.textContent===data.group);
+   if(tab&&!tab.classList.contains('cbOn'))tab.click();
+   const tray=document.querySelector('.cbTray');if(tray)tray.scrollLeft=data.left||0
+  }else if(data.page==='journal'){
+   journal(data.chapter);$('paper').scrollTop=data.scroll||0
+  }else if(data.page==='map')map(byPlace[data.chosen]||null,true);
+  else if(data.page==='home')show('home');
+  else return false;
+  notify('Cry’s Escape è aggiornato.');return true
+ }
+ setInterval(check,12000);
+ setInterval(()=>{if(pending&&!checking)apply()},1000);
+ addEventListener('online',check);
+ addEventListener('pageshow',e=>{if(e.persisted)check()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){touches.clear();check()}});
+ return {restore}
+})();
+
 load();

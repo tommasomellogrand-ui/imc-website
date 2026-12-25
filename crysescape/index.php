@@ -15,12 +15,54 @@ function invite($code) {
 }
 $post=$_SERVER['REQUEST_METHOD']==='POST';
 if($post && ($_SERVER['HTTP_X_CRY']??'')!=='1')stopRequest(403);
+// The deploy job stamps the page after all its dependencies are present.
+$build='000000000021';
+if(isset($_GET['build'])){
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $build;exit;
+}
+// The launcher may retrieve an icon without the Safari cookie. Only the small
+// icon and manifest get expiring URLs. Neither URL grants game access.
+function homeAsset(string $build,bool $signedIn):string {
+    $file=__DIR__.'/touch.bin';
+    if(!is_file($file))return '';
+    $asset=file_get_contents($file);
+    if($asset===false||strlen($asset)<64)return '';
+    $sign=static function(int $day) use ($asset,$build):string{
+        return hash_hmac('sha256','launcher-'.$build.'-'.$day,substr($asset,0,32));
+    };
+    $day=intdiv(time(),86400);
+    if(isset($_GET['touch'])||isset($_GET['launcher'])){
+        $v=$_GET['touch']??$_GET['launcher'];
+        if(!is_string($v)||(!hash_equals($sign($day),$v)&&!hash_equals($sign($day-1),$v)))stopRequest(403);
+        if(isset($_GET['touch'])){
+            header('Content-Type: image/png');echo substr($asset,32);exit;
+        }
+        $app=json_decode(file_get_contents(__DIR__.'/app.webmanifest'),true);
+        $app['icons']=[['src'=>'/crysescape/index.php?touch='.$v,'sizes'=>'180x180','type'=>'image/png','purpose'=>'any']];
+        header('Content-Type: application/manifest+json');echo json_encode($app);exit;
+    }
+    return $signedIn?$sign($day):'';
+}
+if(isset($_GET['touch'])||isset($_GET['launcher'])){
+    homeAsset($build,false);stopRequest(404);
+}
+function rememberCry(string $code):void {
+    foreach(['/crysescape/','/cryescape/'] as $path){
+        setcookie('ce_v1',$code,['expires'=>time()+86400*180,'path'=>$path,'secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
+    }
+}
 if(isset($_GET['enter'])){
     if(!$post || invite($_POST['key']??'')===false)stopRequest(403);
-    setcookie('ce_v1',$_POST['key'],['expires'=>time()+86400*180,'path'=>'/crysescape/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
+    rememberCry($_POST['key']);
     stopRequest(204);
 }
 $key=invite($_COOKIE['ce_v1']??'');
+if(isset($_GET['bridge'])){
+    if(!$post)stopRequest(405);
+    if(!$key)stopRequest(200);
+    rememberCry($_COOKIE['ce_v1']);stopRequest(204);
+}
 if(isset($_GET['episode'])){
     if(!$key)stopRequest(403);
     $cipher=file_get_contents(__DIR__.'/episode.bin');
@@ -191,19 +233,23 @@ if(isset($_GET['progress'])){
     }catch(Throwable $e){stopRequest(503);}
     exit;
 }
+$iconCode=$key?homeAsset($build,true):'';
+$iconUrl=$iconCode?'/crysescape/index.php?touch='.$iconCode:'/crysescape/icon.png?v='.$build;
+$manifestUrl=$iconCode?'/crysescape/index.php?launcher='.$iconCode:'/crysescape/app.webmanifest?v='.$build;
+if($key)rememberCry($_COOKIE['ce_v1']);
 ?><!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="it" data-build="<?=$build?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=18">
+<meta name="apple-mobile-web-app-title" content="Cry’s Escape"><link rel="manifest" href="<?=$manifestUrl?>"><link rel="apple-touch-icon" sizes="<?=$iconCode?'180x180':'512x512'?>" href="<?=$iconUrl?>"><link rel="icon" href="/crysescape/icon.png?v=<?=$build?>"><link rel="stylesheet" href="/crysescape/style.css?v=<?=$build?>">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
-<img src="icon.png" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
+<img src="/crysescape/icon.png?v=<?=$build?>" alt="" width="90" height="90"><h1>Cry’s Escape</h1>
 <p id="info" role="status">Apri il link privato o incolla qui l’invito per entrare in casa.</p>
 <input aria-label="Invito" type="password" id="invite" placeholder="Link o codice d’invito" required autocomplete="off">
-<button class="go">Entra</button></form></main><script src="login.js?v=11"></script>
+<button class="go">Entra</button></form></main><script src="/crysescape/login.js?v=<?=$build?>"></script>
 <?php else: ?>
-<main id="stage"><section id="home"><img id="art" src="index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La casa di Cry</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
+<main id="stage"><section id="home"><img id="art" src="/crysescape/index.php?art=cover" alt="Cry’s Escape"><div id="homeActions"><button id="start" class="go" disabled>DIARIO DI CRY<span id="resume">La casa di Cry</span></button><button id="openAtlas" class="minor" disabled>Esplora il Circeo</button></div></section>
 <section id="journal" hidden><div id="diaryhead"></div><div id="paper"></div><nav id="journeys"></nav></section>
 <section hidden id="studio"></section><section hidden id="annex"></section><section hidden id="visit"></section>
 <section hidden id="garden"><div id="estate" hidden></div>
@@ -223,5 +269,5 @@ if(isset($_GET['progress'])){
 <div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=20"></script><script src="furnish.js?v=19"></script><script src="play.js?v=18"></script>
+<script src="/crysescape/circeo.js?v=<?=$build?>"></script><script src="/crysescape/world.js?v=<?=$build?>"></script><script src="/crysescape/atlas.js?v=<?=$build?>"></script><script src="/crysescape/games.js?v=<?=$build?>"></script><script src="/crysescape/diary.js?v=<?=$build?>"></script><script src="/crysescape/tide.js?v=<?=$build?>"></script><script src="/crysescape/places.js?v=<?=$build?>"></script><script src="/crysescape/visit.js?v=<?=$build?>"></script><script src="/crysescape/index.php?episode=<?=$build?>"></script><script src="/crysescape/furnish.js?v=<?=$build?>"></script><script src="/crysescape/play.js?v=<?=$build?>"></script>
 <?php endif; ?></body></html>
