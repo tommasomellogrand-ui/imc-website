@@ -57,10 +57,10 @@ if(isset($_GET['journey'])){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            foreach(['untilRepair'=>8,'lastRepair'=>5,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
+            foreach(['untilRepair'=>8,'lastRepair'=>5,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
-            foreach(['casa'=>[27,3,7,19,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
+            foreach(['casa'=>[27,3,8,20,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
                 if(!array_key_exists($k,$s))continue;
                 $rows=$s[$k];
                 if(!is_array($rows)||array_values($rows)!==$rows||count($rows)>($k==='casa'?160:20))stopRequest(422);
@@ -71,7 +71,12 @@ if(isset($_GET['journey'])){
                         foreach($row[2] as $idx)if(!is_int($idx)||$idx<0||$idx>77)stopRequest(422);
                         $row[2]=0;
                     }
-                    foreach($limits as $i=>$max)if(!is_int($row[$i])||$row[$i]<0||$row[$i]>$max)stopRequest(422);
+                    foreach($limits as $i=>$max){
+                        $v=$row[$i];
+                        if($k==='casa'&&($i===2||$i===3)){
+                            if((!is_int($v)&&!is_float($v))||!is_finite($v)||$v<0||$v>=$max)stopRequest(422);
+                        }elseif(!is_int($v)||$v<0||$v>$max)stopRequest(422);
+                    }
                 }
             }
             foreach(['names'=>60,'gifts'=>69,'ready'=>798] as $k=>$max){
@@ -188,5 +193,5 @@ if(isset($_GET['progress'])){
 <div id="tools5"><button id="hammer" class="minor"></button><button id="extra" class="minor"></button></div><div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=11"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=14"></script><script src="furnish.js?v=14"></script><script src="play.js?v=14"></script>
+<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=11"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=14"></script><script src="play.js?v=14"></script>
 <?php endif; ?></body></html>
