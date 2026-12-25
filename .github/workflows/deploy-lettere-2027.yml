@@ -94,13 +94,15 @@ jobs:
               print("Recipient fingerprint",fingerprint)
               if Path("letters.bin").exists():
                   assert fingerprint==Path("recipient.sha256").read_text().strip()
-                  for p in ['letters.bin','OFL.txt','regular.woff2','italic.woff2','style.css','app.js']: send(p)
+                  for p in ['photo.bin','letters.bin','OFL.txt','regular.woff2','italic.woff2','style.css','app.js']: send(p)
               send('index.php')
               check('',200)
               check(private,403)
               check(pub,200)
               if Path("letters.bin").exists():
                   check('letters.bin',403)
+                  check('photo.bin',403)
+                  check('index.php?api=photo',403)
                   check('index.php?api=1',403)
                   for p in ['style.css','app.js','regular.woff2','italic.woff2']: check(p,200)
                   print("Verified website and protected files")

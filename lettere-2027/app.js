@@ -60,10 +60,33 @@ function tick(){
  const digits=[Math.floor(left/86400),Math.floor(left%86400/3600),Math.floor(left%3600/60),left%60];
  clock.querySelectorAll('strong').forEach((el,i)=>el.textContent=two(digits[i]));
 }
+let fetchingPhoto=false;
+async function loadPhoto(){
+ if(fetchingPhoto||$('photo').hasAttribute('src'))return;
+ fetchingPhoto=true;
+ try{
+  const response=await fetch('index.php?api=photo',{method:'POST',body:new URLSearchParams({invite:code}),cache:'no-store'});
+  if(!response.ok||!response.headers.get('content-type')?.includes('image/jpeg'))return;
+  const img=$('photo');
+  img.src=URL.createObjectURL(await response.blob());
+  await img.decode();
+  $('portrait').hidden=false;
+  $('keepsake').classList.add('family');
+ }catch{
+  $('photo').removeAttribute('src');
+ }finally{fetchingPhoto=false}
+}
+$('portrait').onclick=()=>{
+ show('PS: I Love You','Noi tre');
+ const full=$('photo').cloneNode();
+ full.removeAttribute('id');
+ full.className='fullPhoto';
+ content.append(full);
+};
 function display(){
  const n=data.opened.length;
  $('title').textContent='Per '+data.to;
- document.title='Per '+data.to+' · P.S. Ti amo';
+ loadPhoto();
  $('lead').textContent='Ogni venerdì, una lettera e un po’ di tempo per noi.';
  $('archive').hidden=$('dedication').hidden=false;
  $('envelope').disabled=false;
