@@ -99,7 +99,7 @@ if(isset($_GET['journey'])){
                 if(!isset($s[$k])||!is_array($s[$k])||count($s[$k])>200)stopRequest(422);
                 foreach($s[$k] as $v)if(!is_int($v)||$v<0||$v>$max)stopRequest(422);
             }
-            foreach(['untilRepair'=>8,'lastRepair'=>5,'coins16'=>1000000000,'starCost16'=>100000000,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
+            foreach(['gemLevel23'=>320,'gemBis23'=>1000000,'untilRepair'=>8,'lastRepair'=>5,'coins16'=>1000000000,'starCost16'=>100000000,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
             foreach(['casa'=>[59,3,8,20,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
@@ -177,7 +177,9 @@ if(isset($_GET['journey'])){
             }
             for($i=0;$i<$s['next'];$i++)if(!in_array($i,$s['solved'],true))stopRequest(422);
             foreach($s['side'] as $v)if(!in_array(100+$v,$s['solved'],true))stopRequest(422);
-            if($s['spent']>1+intdiv($s['level'],3)+$s['bonus']+intdiv(count($s['side']),3))stopRequest(422);
+            $legacyLevel=$s['gemLevel23']??$s['level'];
+            if($legacyLevel>$s['level']||($s['gemBis23']??0)>($s['encore']??0))stopRequest(422);
+            if($s['spent']>1+intdiv($legacyLevel,3)+$s['bonus']+intdiv(count($s['side']),3))stopRequest(422);
             $st=$db->prepare('UPDATE journey11 SET rev=rev+1,payload=? WHERE id=1 AND rev=?');
             $st->execute([$raw,$s['rev']]);
             if(!$st->rowCount())http_response_code(409);

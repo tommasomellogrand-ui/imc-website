@@ -29,19 +29,26 @@ const completed=j=>j.side?state.side.includes(j.place):j.id<state.next;
 const countAt=i=>completed(byPlace[i]);
 const current=()=>mainJobs[state.next];
 const chapter=()=>current()?.ch??projects.length;
-const totalStars=n=>n+2*Math.floor(n/10);
+// Before the coin-only track, stars and hammer credits were derived from the
+// number of wins. Keep that old contribution fixed, even for migrated saves.
+const legacyLevel23=()=>state.gemLevel23??state.level;
+function pastGems23(){
+ const n=legacyLevel23();
+ return n+2*Math.floor(n/10)+(state.gemBis23??state.encore??0)
+}
 // Off-site jobs pay once, including visits completed before this update.
 for(const j of byPlace)j.cost=0;
 // Keep optional bonus games in town, including the ones formerly attached to renovations.
 for(const [place,mini] of [[52,8],[50,1],[30,4],[90,3],[79,2],[19,9],[89,4]])byPlace[place].mini=mini;
-const balance=()=>totalStars(state.level)+(state.encore||0)+stars10()+Crew.net()+(state.repeats||0)-
+const balance=()=>pastGems23()+stars10()+Crew.net()+(state.repeats||0)-
  mainJobs.slice(0,state.next).reduce((a,t)=>a+t.cost,0)-Furnish.cost(state)-(state.starCost16||0);
-const toolsLeft=()=>1+Math.floor(state.level/3)+state.bonus+Math.floor(state.side.length/3)-state.spent;
+const toolsLeft=()=>1+Math.floor(legacyLevel23()/3)+state.bonus+Math.floor(state.side.length/3)-state.spent;
 const where=j=>j.place<0?'Casa · '+parts[-1-j.place]:landmarks[j.place][0];
 const tiers=['Classico','Difficile','Molto difficile','Sfida'];
-const reward=n=>(n+1)%10?1:3;
+const isBis23=()=>state.level>=boards.length;
+const gemCoins23=()=>!isBis23()&&(state.level+1)%10===0?30:10;
 function newGame(){
- return {started:0,friend:-1,met:3,nook:1,rev:0,next:0,level:0,credit:0,spent:0,bonus:0,styles:[0,0,0,0,0,0],side:[],trials:[],solved:[],pages:[]}
+ return {started:0,friend:-1,met:3,nook:1,rev:0,next:0,level:0,gemLevel23:0,gemBis23:0,credit:0,spent:0,bonus:0,styles:[0,0,0,0,0,0],side:[],trials:[],solved:[],pages:[]}
 }
 let saving=false,dirty=false,connected=false,unconfirmed=null;
 function localCopy(){try{localStorage.setItem(storage,JSON.stringify({data:state,dirty}))}catch{}}
@@ -173,7 +180,7 @@ function icon22(name){
 function navButton(name,fn){
  const a=button('',fn,'tab');
  a.append(icon22(name),el('span','',name));
- if(name==='Gemme'&&state)a.title=state.level<320?'Gemme · Livello '+(state.level+1):'Gemme · Bis';
+ if(name==='Gemme'&&state)a.title='Gemme · '+(isBis23()?'Bis '+((state.encore||0)+1):'Livello '+(state.level+1))+' · '+gemCoins23()+' monete';
  return a
 }
 for(const key of ['hint16','hammer','extra','bomb16','mix16'])$(key).querySelector('b').replaceChildren(icon22(key));
@@ -215,7 +222,7 @@ function shortcut22(name,label,caption,fn){
 function journal(ch=Math.min(projects.length-1,chapter())){
  clearView();show('journal');lastPage='journal';selectedChapter=ch;
  const head=$('diaryhead'),paper=$('paper'),nav=$('journeys');
- head.replaceChildren(button('‹',()=>show('home'),'round back'),el('h1','','Diario di Cry'),button('★ '+balance(),()=>startMatch(current()),'wallet'));
+ head.replaceChildren(button('‹',()=>show('home'),'round back'),el('h1','','Diario di Cry'),button('★ '+balance(),()=>directory(true),'wallet'));
  head.firstChild.setAttribute('aria-label','Copertina');
  head.lastChild.setAttribute('aria-label','Gioca per ottenere stelle');
  const jobs=mainJobs.filter(t=>t.ch===ch),{done,total,pct}=progress22(jobs);
@@ -253,7 +260,7 @@ function journal(ch=Math.min(projects.length-1,chapter())){
  paper.append(button('Ricomincia da capo',confirmRestart,'restart14'));
  paper.scrollTop=0;
  nav.setAttribute('aria-label','Menu del diario');
- nav.replaceChildren(navButton('Casa',()=>interior.open()),navButton('Mappa',()=>map()),navButton('Gemme',()=>startMatch(current())),navButton('Luoghi',()=>directory(false)),navButton('Borsa',()=>inventory()))
+ nav.replaceChildren(navButton('Casa',()=>interior.open()),navButton('Mappa',()=>map()),navButton('Gemme',()=>startMatch(null)),navButton('Luoghi',()=>directory(false)),navButton('Borsa',()=>inventory()))
 
 }
 function placeProgress(extras=false){
@@ -427,22 +434,44 @@ decks10.length=firstKey13*5;decks10.push(...[[0,113339028,13],[2,113343000,18],[
 function returnTo(j){
  if(j?.custom)return j.leave();
  if(j?.place>=0)return map(j,true);
- if(j)return estate();journal()
+ if(j||lastPage==='estate')return estate();
+ journal(selectedChapter)
 }
 let puzzle,selected=-1,down=null,busy=false,playing=false,hammer=false,extraUsed=false;
 const grid=$('grid'),tile=i=>grid.children[i];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const powerText=['','Razzo orizzontale','Razzo verticale','Bomba','Prisma'];
+// Count goal gems and each required hit. A pearl counts once, on delivery.
+function units23(s){
+ return s.goal.reduce((sum,n)=>sum+n,0)+
+  s.floor.reduce((sum,v)=>sum+(v===2?2:v?1:0),0)+
+  s.a.reduce((sum,v)=>sum+(v===-4?2:v===-3||v===-5?1:0),0)
+}
+function levelMeter23(s){
+ const meter=$('levelMeter23');
+ if(!meter)return;
+ const left=units23(s);
+ const pct=left?Math.max(0,Math.min(99,Math.round((1-left/s.initial23)*100))):100;
+ meter.setAttribute('aria-valuenow',pct);
+ meter.firstChild.firstChild.style.width=pct+'%';
+ meter.lastChild.textContent=pct+'%'
+}
 function startMatch(job){
- if(!job?.custom&&state.level>=boards.length){
-  const n=40+((state.encore||0)*17)%(boards.length-40);
-  return startMatch({custom:true,header:'Bis · '+((state.encore||0)+1)+' · 1 ★',build:()=>Tide.create(n,...boards[n]),leave:()=>journal(),finish(){
-   state.encore=(state.encore||0)+1;save();dialog('Una stella in più','Ora hai '+balance()+' ★.','Vai a casa',estate,'Altra sfida',()=>startMatch(null),'★')
-  }})
- }
  target=job;clearView();show('puzzle');playing=true;busy=false;selected=-1;down=null;hammer=false;bomb16=false;extraUsed=false;
- puzzle=job?.custom?job.build():Tide.create(state.level,...boards[state.level]);
- $('level').textContent=job?.custom?job.header:'Liv. '+(state.level+1)+' · '+tiers[puzzle.tier]+' · '+reward(state.level)+' ★';
+ if(job?.custom){
+  puzzle=job.build();$('level').textContent=job.header
+ }else{
+  const bis=isBis23(),index=bis?40+((state.encore||0)*17)%(boards.length-40):state.level;
+  puzzle=Tide.create(index,...boards[index]);
+  const label=bis?'Bis '+((state.encore||0)+1):'Liv. '+(state.level+1);
+  $('level').textContent=label+' · '+gemCoins23()+' monete';
+  puzzle.initial23=units23(puzzle);
+  const meter=el('span','levelMeter23'),track=el('span','track23');
+  meter.id='levelMeter23';meter.setAttribute('role','progressbar');
+  meter.setAttribute('aria-label','Obiettivi del livello completati');
+  track.append(el('span'));meter.append(track,el('span','pct23'));
+  $('level').append(meter)
+ }
  $('level').classList.toggle('pair12',!!job?.repair);
  if(job?.repair)$('level').append(el('small','','Con '+Crew.name()+(Crew.family(state.friend)?'':' · +2 mosse')));
  draw(puzzle);tip()
@@ -455,6 +484,7 @@ function tip(){
  $('tip').textContent=hammer?'Tocca una gemma o un ostacolo per colpirlo.':s.a.some(v=>v>=10)?'Scambia un potere con una gemma o un altro potere.':s.a.includes(-5)?'Fai scendere le perle fino al fondo della colonna.':s.a.some(v=>v===-3||v===-4)?'Abbina accanto alle casse e alle rocce per romperle.':s.floor.includes(4)?'Abbina le gemme incatenate per liberarle.':s.floor.includes(3)?'Fai scoppiare le gemme sulle caselle verdi.':'Raccogli i colori e libera il ghiaccio. Oro = due colpi.'
 }
 function draw(s){
+ levelMeter23(s);
  $('moves').textContent=s.turns;
  const counts=[s.floor.filter(Boolean).length,s.a.filter(v=>v===-4||v===-3).length,s.a.filter(v=>v===-5).length];
  $('goals').innerHTML=s.goal.map((n,t)=>n?'<span>'+jewel(t)+n+'</span>':'').join('')+
@@ -522,10 +552,17 @@ async function animate16(result){
   // The host settles this order and credits its coins in a single save.
   if(target?.party18){target.finish();return}
   const gain=earn16();
-  if(!target?.repair)Repairs.onWin();
-  if(target?.custom){target.finish();showEarnings16(gain);Repairs.announce();return}
-  const stars=reward(state.level);state.level++;save();
-  dialog('Livello superato!',(stars===1?'Una stella guadagnata.':'Tre stelle guadagnate.')+(state.level%3===0?' Hai ottenuto anche un aiuto.':'')+' Ora hai '+balance()+' ★.'+(target&&target.cost?' '+target.title+' richiede '+target.cost+' ★.':''),'Vai a casa',estate,'Altro livello',()=>startMatch(target),'★')
+  if(target?.custom){
+   if(!target.repair)Repairs.onWin();
+   target.finish();showEarnings16(gain);Repairs.announce();return
+  }
+  state.gemLevel23??=state.level;
+  state.gemBis23??=state.encore||0;
+  if(isBis23())state.encore=(state.encore||0)+1;
+  else state.level++;
+  Repairs.onWin(false);save();
+  const next=isBis23()?'Bis '+((state.encore||0)+1):'Livello '+(state.level+1);
+  dialog('Livello completato al 100%',next+' · '+gemCoins23()+' monete in palio','Continua',()=>startMatch(null),'Vai a casa',estate,'🪙');
   showEarnings16(gain);Repairs.announce();
  }else if(!puzzle.turns||result.blocked)blocked16();
  else tip()
@@ -549,7 +586,7 @@ function status16(s){
  grid.classList.toggle('aiming',hammer||bomb16)
 }
 function earn16(){
- const gain=10*(target?.stars16||(target?.custom?1:reward(state.level)));
+ const gain=target?.custom?10*(target.stars16||1):gemCoins23();
  state.coins16=coins16()+gain;
  return gain
 }
@@ -672,17 +709,22 @@ $('hint16').onclick=()=>{
 };
 $('help').onclick=()=>{
  if(busy)return;
- const b=sheet(target?.custom?target.header:'Match-3 · Livello '+(state.level+1),'Come si gioca');
+ const b=sheet(target?.custom?target.header:$('level').firstChild.textContent+' · '+tiers[puzzle.tier],'Come si gioca');
  const list=el('div','manual');
+ if(!target?.custom){
+  const percent=Math.floor(100*state.level/boards.length);
+  list.append(el('strong','','Percorso Gemme · '+percent+'%'),el('p','',state.level+' di '+boards.length+' livelli superati. La barra sul tabellone misura gli obiettivi del livello attuale. Le rocce e il ghiaccio doppio richiedono due colpi. Le perle contano quando escono dal fondo.'))
+ }
  for(const [a,t] of [
+ !target?.custom?['Gemme · Solo monete','Scambia due gemme vicine per allinearne almeno tre. Completa tutti gli obiettivi entro le mosse disponibili per passare al livello successivo. Vinci 10 monete a livello, 30 ogni decimo livello e 10 per ogni Bis. Per le stelle, gioca le missioni.']:
  target?.party18?['Servi il drink','Scambia due gemme vicine per creare file di almeno tre. Completa gli obiettivi entro le mosse indicate. Ogni ordine vale da 10 a 50 monete. Se riprovi puoi cambiare difficoltà.']:['Vinci le stelle','Scambia due gemme vicine con un tocco su ciascuna o scorri. Raccogli i colori richiesti e azzera tutti gli obiettivi entro le mosse disponibili. Nelle missioni il premio dipende dalla difficoltà che scegli.'],
  ['Razzi, bombe e prismi','Allinea 4 gemme per un razzo. Forma una L o una T per una bomba. Con 5 in fila crei un prisma che elimina il colore scambiato.'],
  ['Attiva e combina','Scambia il potere con una gemma vicina per attivarlo. Unisci due poteri per una grande esplosione. Con un prisma colpisci l’intera griglia.'],
  ['▧ Superfici e catene','Abbina sulle caselle di ghiaccio o erba. Il bordo oro richiede due colpi. Una gemma incatenata va abbinata sul posto.'],
  ['▣ Ostacoli e perle','Colpisci una cassa con un tris adiacente. Le rocce richiedono due colpi. Fai scendere le perle bianche fino al fondo.'],
- target?.party18?['Monete e poteri','Il premio è solo in monete. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.']:['Monete e poteri','Vinci 10 monete per stella di difficoltà, anche se ripeti una sfida. Una riparazione vale 10 monete per livello. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.'],
+ (!target?.custom||target.party18)?['Monete e poteri','Il premio è solo in monete. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.']:['Monete e poteri','Vinci 10 monete per stella di difficoltà, anche se ripeti una sfida. Una riparazione vale 10 monete per livello. Bomba, Mescola e 3 mosse extra costano 50 monete oppure 1 stella ciascuno. Gli acquisti valgono per il tentativo in corso.'],
  ['Indizio gratuito','Tocca Indizio per vedere uno scambio possibile. Con Mescola cambi la disposizione delle gemme libere. La bomba colpisce una zona di 3 × 3 caselle e può attivare altri poteri.'],
- ['Aiuti','Ogni tre livelli o tre incarichi extra guadagni un aiuto. Usalo per un colpo di martello senza spendere mosse o per tre mosse in più una volta nel livello. Un aiuto usato resta speso anche dopo un tentativo fallito.']
+ ['Aiuti','Ogni tre incarichi extra guadagni un aiuto. Usalo per un colpo di martello senza spendere mosse o per tre mosse in più una volta nel livello. Un aiuto usato resta speso anche dopo un tentativo fallito.']
  ])list.append(el('strong','',a),el('p','',t));
  b.append(list,button('Ho capito',()=>b.close(),'minor'))
 };
