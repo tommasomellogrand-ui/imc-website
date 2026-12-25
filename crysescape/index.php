@@ -60,7 +60,7 @@ if(isset($_GET['journey'])){
             foreach(['untilRepair'=>8,'lastRepair'=>5,'coins16'=>1000000000,'starCost16'=>100000000,'casa15'=>1,'lastPartner'=>72,'fixedCount'=>1000000,'started'=>1,'met'=>511,'repeats'=>10000000,'roomWins'=>4095,'clues'=>63,'encore'=>1000000,'partySpend'=>1000000] as $k=>$max){
                 if(array_key_exists($k,$s)&&(!is_int($s[$k])||$s[$k]<0||$s[$k]>$max))stopRequest(422);
             }
-            foreach(['casa'=>[27,3,8,20,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
+            foreach(['casa'=>[59,3,8,20,3,5],'parties'=>[3,4,255,1,2]] as $k=>$limits){
                 if(!array_key_exists($k,$s))continue;
                 $rows=$s[$k];
                 if(!is_array($rows)||array_values($rows)!==$rows||count($rows)>($k==='casa'?160:20))stopRequest(422);
@@ -223,5 +223,5 @@ if(isset($_GET['progress'])){
 <div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=19"></script><script src="play.js?v=18"></script>
+<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=20"></script><script src="furnish.js?v=19"></script><script src="play.js?v=18"></script>
 <?php endif; ?></body></html>
