@@ -156,7 +156,12 @@ const Furnish=(()=>{
   const b=sheet('Match-3 · Ordine '+(i+1)+' di '+row[6].length,'Servi '+who);
   const panel=el('div','ranks10 drinks18');
   panel.append(el('strong','',menu18[id]+' · Solo monete'),el('p','','Scegli il premio. Se perdi, il drink resta pronto e puoi riprovare gratis.'));
-  const key=(id*7+i*11+row[0]*5+(state.partySpend||0))%Math.floor(decks10.length/5);
+  // Some mission IDs were retired. Use only complete sets of five boards.
+  const sets=[];
+  for(let base=0;base+4<decks10.length;base+=5){
+   if([0,1,2,3,4].every(n=>decks10[base+n]))sets.push(base/5)
+  }
+  const key=sets[(id*7+i*11+row[0]*5+(state.partySpend||0))%sets.length];
   const again=()=>{return18(row);ranks18(row,i)};
   rankButtons18(panel,key,0,true,true,(d,prize,build)=>{
    const gain=prize*10;
