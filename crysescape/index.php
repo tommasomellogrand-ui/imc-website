@@ -65,7 +65,12 @@ if(isset($_GET['journey'])){
                 $rows=$s[$k];
                 if(!is_array($rows)||array_values($rows)!==$rows||count($rows)>($k==='casa'?160:20))stopRequest(422);
                 foreach($rows as $row){
-                    if(!is_array($row)||array_values($row)!==$row||count($row)!==count($limits))stopRequest(422);
+                    if(!is_array($row)||array_values($row)!==$row)stopRequest(422);
+                    if($k==='parties'&&count($row)===6){
+                        $drinks=array_pop($row);
+                        if(!is_int($drinks)||$drinks<0||$drinks>8191)stopRequest(422);
+                    }
+                    if(count($row)!==count($limits))stopRequest(422);
                     if($k==='parties'&&is_array($row[2])){
                         if(array_values($row[2])!==$row[2]||!count($row[2])||count($row[2])>8)stopRequest(422);
                         foreach($row[2] as $idx)if(!is_int($idx)||$idx<0||$idx>77)stopRequest(422);
@@ -172,7 +177,7 @@ if(isset($_GET['progress'])){
 ?><!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=16">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=17">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">
@@ -201,5 +206,5 @@ if(isset($_GET['progress'])){
 <div id="tip" role="status"></div></div></section>
 <section id="mini" hidden><div class="gamebar"><button class="round back" aria-label="Esci">‹</button><div><span id="where"></span><h2 id="kind"></h2></div><button class="round" id="resetGame" aria-label="Ricomincia">↻</button></div><div id="playArea"><p id="guide"></p><div id="board"></div><div id="gtools"></div><div id="message" role="status"></div></div></section>
 <dialog id="friends11" class="card"></dialog><dialog id="book" class="card"></dialog><dialog id="popup" class="card"></dialog><div role="status" hidden id="notice"></div></main>
-<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=14"></script><script src="play.js?v=16"></script>
+<script src="circeo.js?v=11"></script><script src="world.js?v=11"></script><script src="atlas.js?v=11"></script><script src="games.js?v=11"></script><script src="diary.js?v=11"></script><script src="tide.js?v=16"></script><script src="places.js?v=11"></script><script src="visit.js?v=14"></script><script src="index.php?episode=15"></script><script src="furnish.js?v=17"></script><script src="play.js?v=16"></script>
 <?php endif; ?></body></html>
