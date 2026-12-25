@@ -240,7 +240,7 @@ if($key)rememberCry($_COOKIE['ce_v1']);
 ?><!doctype html>
 <html lang="it" data-build="<?=$build?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cry’s Escape</title><meta name="theme-color" content="#064750"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cry’s Escape"><link rel="manifest" href="<?=$manifestUrl?>"><link rel="apple-touch-icon" sizes="<?=$iconCode?'180x180':'512x512'?>" href="<?=$iconUrl?>"><link rel="icon" href="/crysescape/icon.png?v=<?=$build?>"><link rel="stylesheet" href="/crysescape/style.css?v=<?=$build?>">
+<meta name="apple-mobile-web-app-title" content="Cry’s Escape"><link rel="manifest" href="<?=$manifestUrl?>"><link rel="apple-touch-icon" sizes="<?=$iconCode?'180x180':'512x512'?>" href="<?=$iconUrl?>"><link rel="icon" href="/crysescape/icon.png?v=<?=$build?>"><link rel="preload" href="/crysescape/inter-normal.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/crysescape/style.css?v=<?=$build?>">
 </head><body>
 <?php if(!$key): ?>
 <main class="locked"><form id="invitation" class="card">

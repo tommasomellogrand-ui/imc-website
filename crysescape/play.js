@@ -28,7 +28,7 @@ if(location.hash||location.search||location.pathname!=='/cryescape/')history.rep
 const completed=j=>j.side?state.side.includes(j.place):j.id<state.next;
 const countAt=i=>completed(byPlace[i]);
 const current=()=>mainJobs[state.next];
-const chapter=()=>current()?.ch??6;
+const chapter=()=>current()?.ch??projects.length;
 const totalStars=n=>n+2*Math.floor(n/10);
 // Off-site jobs pay once, including visits completed before this update.
 for(const j of byPlace)j.cost=0;
@@ -147,22 +147,87 @@ function clearView(){
  stopAtlas();if($('book').open)$('book').close();
  if($('popup').open)$('popup').close();resume()
 }
-function navButton(name,fn,icon,active=false){
- const e=button('',fn,active?'tab active':'tab');e.append(el('b','',icon),el('span','',name));return e
+// One set of icons for the diary, the house and the Match-3 controls.
+const symbols22={
+ Casa:'M2 10.5 12 2l10 8.5 M5 9v12h5v-7h4v7h5V9',
+ Mappa:'M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3Z M8 2v17 M16 5v17',
+ Gemme:'M2 9l5-6h10l5 6-10 12Z M2 9h20 M7 3l2 6 3 12 3-12 2-6 M9 9l3-6 3 6',
+ Luoghi:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ Borsa:'M7 8V6a5 4 0 0 1 10 0v2 M4 8h16l1.5 11a2 2 0 0 1-2 2.5h-15a2 2 0 0 1-2-2.5Z M8 12a4 3 0 0 0 8 0',
+ Diario:'M12 5Q8 2 2 4v15q6-2 10 1 4-3 10-1V4q-6-2-10 1v15 M5 8l4 .3 M5 12l4 .3 M15 8.3l4-.3 M15 12.3l4-.3',
+ Missioni:'M8 5H5v17h14V5h-3 M9 2h6l1 5H8Z M8.5 14l2.5 2.5 5-6',
+ Feste:'M2 22 7 7l10 10Z M5 13l6 6 M14 10l5-5 M11 7q3-3 0-5 M17 13q3-3 5 0 M18 2h.1 M22 8h.1 M7 3h.1',
+ Cuore:'M12 21C9 18 2 13.5 2 8a5.4 5.4 0 0 1 10-2.6A5.4 5.4 0 0 1 22 8c0 5.5-7 10-10 13Z',
+ Album:'M5 2h16v16H5Z M2 6v15h15 M5 14l5-5 5 5 3-3 3 3 M16 6.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z',
+ hint16:'M8 16c0-3-3-3.5-3-7a7 7 0 0 1 14 0c0 3.5-3 4-3 7Z M9 19h6 M11 22h2 M12 16v-5l-2-2 M12 11l2-2',
+ hammer:'M4 5q6-5 11 0l6 6-4 4-6-6q-3-3-7-4Z M11 9 2 19l3 3 9-10',
+ extra:'M2 12h8 M6 8v8 M13 6q10-2 7 4l-3 2q6 0 4 5-2 3-8 1',
+ bomb16:'M16 8a8 8 0 1 1-3-2l3-3 4 4-3 3 M18 5l3-3 M6 13q0-3 3-4',
+ mix16:'M3 6h2q3 0 6 5l2 3q2 4 5 4h3 M18 15l3 3-3 3 M3 18h2q2 0 4-3 M14 8q2-2 4-2h3 M18 3l3 3-3 3'
+};
+function icon22(name){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('glyph22');
+ path.setAttribute('d',symbols22[name]);svg.append(path);return svg
 }
-function journal(ch=Math.min(5,chapter())){
+function navButton(name,fn){
+ const a=button('',fn,'tab');
+ a.append(icon22(name),el('span','',name));
+ if(name==='Gemme'&&state)a.title=state.level<320?'Gemme · Livello '+(state.level+1):'Gemme · Bis';
+ return a
+}
+for(const key of ['hint16','hammer','extra','bomb16','mix16'])$(key).querySelector('b').replaceChildren(icon22(key));
+
+// Only finished story missions advance the story. Repeated games and extras are independent.
+function progress22(jobs){
+ const done=jobs.filter(completed).length,total=jobs.length;
+ const pct=!total?0:done===total?100:Math.min(99,Math.round(done*100/total));
+ return {done,total,pct}
+}
+function meter22(stats){
+ const track=el('span','meter22'),bar=el('span');
+ track.setAttribute('aria-hidden','true');bar.style.width=stats.pct+'%';track.append(bar);return track
+}
+function story22(stats){
+ const box=el('span','summary22');
+ box.append(el('strong','','Storia principale'),el('b','',stats.pct+'%'),meter22(stats),el('span','',stats.done+' di '+stats.total+' missioni completate'));
+ return box
+}
+function overview22(){
+ const b=sheet('Diario di Cry','Progressi della storia');
+ const panel=el('div','overview22');
+ panel.append(story22(progress22(mainJobs)));
+ for(const [i,title] of projects.entries()){
+  const stats=progress22(mainJobs.filter(j=>j.ch===i)),live=i===chapter();
+  const a=button('',()=>journal(i),'part22'+(live?' live22':''));
+  a.append(el('span','num22',stats.pct===100?'✓':i+1),el('strong','',title),el('b','',stats.pct+'%'),
+   el('span','sub22',(live?'In corso · ':'')+stats.done+'/'+stats.total+' missioni'),meter22(stats));
+  a.setAttribute('aria-label','Capitolo '+(i+1)+', '+title+', '+stats.pct+'%, '+stats.done+' su '+stats.total+' missioni');
+  panel.append(a)
+ }
+ b.append(panel,el('p','note22','Le attività extra del Circeo si contano a parte.'))
+}
+function shortcut22(name,label,caption,fn){
+ const a=button('',fn,'shortcut22 '+(name==='Album'?'album22':'heart22'));
+ a.append(icon22(name),el('strong','',label),el('span','',caption));
+ return a
+}
+function journal(ch=Math.min(projects.length-1,chapter())){
  clearView();show('journal');lastPage='journal';selectedChapter=ch;
  const head=$('diaryhead'),paper=$('paper'),nav=$('journeys');
  head.replaceChildren(button('‹',()=>show('home'),'round back'),el('h1','','Diario di Cry'),button('★ '+balance(),()=>startMatch(current()),'wallet'));
  head.firstChild.setAttribute('aria-label','Copertina');
  head.lastChild.setAttribute('aria-label','Gioca per ottenere stelle');
- const jobs=mainJobs.filter(t=>t.ch===ch),done=jobs.filter(completed).length;
+ const jobs=mainJobs.filter(t=>t.ch===ch),{done,total,pct}=progress22(jobs);
  const hero=el('div','dhero');
- hero.append(el('small','','CAPITOLO '+(ch+1)+' DI 6   ·   '+done+'/'+jobs.length+' FATTI'),el('h2','',projects[ch]));
+ const summary=button('',overview22,'open22');
+ summary.append(story22(progress22(mainJobs)));
+ summary.setAttribute('aria-haspopup','dialog');
+ hero.append(summary,el('small','','CAPITOLO '+(ch+1)+' DI '+projects.length+' · '+done+'/'+total+' MISSIONI · '+pct+'%'),el('h2','',projects[ch]));
  const cast13=familyQuotes13();
  const quote=el('div','quote');quote.append(el('strong','',cast13[ch][0]),el('span','',cast13[ch][1]));
  const tabs=el('div','chapters');
- for(let i=0;i<6;i++)tabs.append(button((i<chapter()?'✓ ':'')+(i+1),()=>journal(i),i===ch?'chosenTab':''));
+ for(let i=0;i<projects.length;i++)tabs.append(button((i<chapter()?'✓ ':'')+(i+1),()=>journal(i),i===ch?'chosenTab':''));
  const list=el('div','jobs');
  const ordered=jobs.slice(done).concat(jobs.slice(0,done));
  for(const j of ordered){
@@ -172,9 +237,9 @@ function journal(ch=Math.min(5,chapter())){
   if(isNow)info.append(el('span','',j.place>=0?(localDone(j)?'Scegli il Match-3 ›':'Vai alla tappa ›'):balance()>=j.cost?'Scegli il lavoro ›':'Ti '+(j.cost-balance()===1?'manca 1 stella':'mancano '+(j.cost-balance())+' stelle')+'  ›'));
   a.append(el('b','jobNumber',ok?'✓':j.n+1),info,el('b','price',ok?(j.place<0?'Fatto':record10(j.place)+' ★'):j.cost?j.cost+' ★':'1–5 ★'));list.append(a)
  }
- const hearts=button('',outingsPage,'hearts6');
- hearts.append(el('b','','♥'),el('strong','','I posti del cuore'),el('span','',heartCount()+'/'+heartTotal()+'  ›'));
- const links=el('div','shortcuts7');links.append(hearts);if(window.interior)links.append(interior.link());
+ const links=el('div','shortcuts7');
+ links.append(shortcut22('Cuore','I posti del cuore',heartCount()+'/'+heartTotal()+' tappe',outingsPage),
+  shortcut22('Album','Album del Circeo',placeProgress(true)+' incarichi extra',()=>directory(true)));
  paper.replaceChildren(hero,quote,links,Furnish.link(),Crew.link());if(Repairs.current())paper.prepend(Repairs.banner());
  const saved=state.ready?.find(k=>k<133||(k>=152&&k<684)||(k>=firstKey13&&k<medals13));
  if(saved!=null){
@@ -184,11 +249,12 @@ function journal(ch=Math.min(5,chapter())){
  }
  paper.append(el('div','money16',coins16()+' monete per i poteri'),tabs,list);
  if(ch!==chapter()&&current())paper.append(button('Torna alla missione attiva',()=>journal(),'minor return5'));
- paper.append(button('Album del Circeo · '+placeProgress(true)+' incarichi extra',()=>directory(true),'album5'));
  paper.append(el('div','save5',connected?'Progressi sincronizzati con Aruba':'Salvataggio sul dispositivo'));
  paper.append(button('Ricomincia da capo',confirmRestart,'restart14'));
  paper.scrollTop=0;
- nav.replaceChildren(navButton('Casa',()=>estate(),'⌂'),navButton('Mappa',()=>map(),'⌖'),button('Gemme '+(state.level<320?'Liv. '+(state.level+1) :'Bis'),()=>startMatch(current()),'go'),navButton('Luoghi',()=>directory(false),'☰'),navButton('Borsa',()=>inventory(),'▣'))
+ nav.setAttribute('aria-label','Menu del diario');
+ nav.replaceChildren(navButton('Casa',()=>interior.open()),navButton('Mappa',()=>map()),navButton('Gemme',()=>startMatch(current())),navButton('Luoghi',()=>directory(false)),navButton('Borsa',()=>inventory()))
+
 }
 function placeProgress(extras=false){
  const entries=extras?byPlace.filter(j=>j.side):byPlace;

@@ -538,3 +538,73 @@ dialog::backdrop{background:#022a3cb8;backdrop-filter:blur(4px)}
 #book .drinks18 .rank10 b{line-height:1.15}
 #book .instructions18{font-size:14px;line-height:1.3;margin:10px auto 13px}
 @media(max-height:650px){.hero18{padding:9px 16px}.items18 button{min-height:42px;font-size:14px}.mix18{gap:6px}}
+
+/* Inter is served from the same origin as the game. */
+@font-face{font-family:Inter;src:url('inter-normal.woff2?v=1') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url('inter-italic.woff2?v=1') format('woff2');font-style:italic;font-weight:100 900;font-display:swap}
+body,body *,body *::before,body *::after{font-family:Inter,system-ui,sans-serif!important}
+.glyph22{display:block;width:24px;height:24px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#journeys,#annex .cb3 footer:not(:empty){
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;
+ background:linear-gradient(115deg,#075863,#033c50);border-top:1px solid #ffc96c;
+ padding:3px 4px max(4px,env(safe-area-inset-bottom));box-shadow:0 -4px 12px #03374321
+}
+#annex .cb3 footer:not(:empty){padding-bottom:3px}
+#journeys button.tab,#annex .cb3 footer button.tab{
+ min-width:0;min-height:54px;padding:4px 0;margin:0;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ background:transparent;color:#ffe091;border:none;border-radius:12px;line-height:1.1
+}
+#journeys button.tab:active,#annex .cb3 footer button.tab:active{background:#ffffff24}
+#annex .cb3 footer .tab span,#journeys .tab span{display:block;color:#fffbed;font-weight:720;font-size:clamp(11px,3.15vw,14px);margin:0;letter-spacing:-.02em}
+#tools5 button b .glyph22{width:24px;height:24px;stroke-width:2}
+#tools5 button span{font-size:clamp(10px,3.1vw,13px);letter-spacing:-.025em}
+#paper .dhero{height:auto;min-height:0;padding:12px 14px 14px;gap:9px;background:linear-gradient(122deg,#075662,#0a7777)}
+.open22{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #ffc85d70;border-radius:15px;background:#023e4ab0;color:#fffbeb;padding:10px 12px;text-align:left}
+.open22:after{content:'';width:8px;height:8px;flex:none;border:solid #ffe192;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px}
+.summary22{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;flex:1;line-height:1.15;text-align:left;font-variant-numeric:tabular-nums}
+.summary22 strong{font-size:15px;letter-spacing:-.02em;font-weight:760}
+.summary22 b{font-size:21px;color:#ffe392;letter-spacing:-.04em}
+.summary22>span{grid-column:1/-1;font-size:12px}
+.meter22{display:block;position:relative;overflow:hidden;height:8px;background:#002f38;border-radius:10px;box-shadow:inset 0 1px 3px #001c2d30}
+.meter22 span{display:block;height:100%;border-radius:inherit;background:linear-gradient(#fff0a0,#ffb63c)}
+#paper .dhero small{font-size:11px;letter-spacing:.062em;line-height:1.2;color:#fff1b1}
+#paper .dhero h2{margin:0;letter-spacing:-.035em;font-weight:790;font-size:clamp(20px,5.6vw,27px);text-shadow:0 1px 3px #064653}
+#paper .quote{font-size:14px;line-height:1.32;margin:9px 14px 10px;padding-left:9px}
+#paper .shortcuts7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 13px 8px;gap:7px}
+.shortcut22{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;text-align:left;min-height:59px;border-radius:15px;padding:9px 8px;line-height:1.14;border:1px solid}
+.shortcut22 strong{font-weight:770;font-size:clamp(12px,3.45vw,15px);letter-spacing:-.035em}
+.shortcut22 span{font-size:clamp(11px,3vw,13px);font-weight:620;letter-spacing:-.02em}
+.shortcut22 svg{grid-row:1/3;align-self:center}
+.heart22{background:#ffe5d9;color:#923148;border-color:#eeae96}
+.heart22 svg{fill:#df5370;stroke:#b63453}
+.album22{background:#daf1e8;color:#075d60;border-color:#86c2b1}
+.album22 svg{color:#087c76}
+#paper .links9 button{line-height:1.18;font-weight:740;font-size:clamp(12px,3.3vw,14px)}
+#paper .chapters{grid-template-columns:repeat(auto-fit,minmax(36px,1fr))}
+#paper .chapters button{font-size:14px}
+.overview22{display:grid;gap:7px}
+.overview22 .summary22{padding:9px 14px 11px;background:#075561;border-radius:14px;color:#fffbea}
+.part22{display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:center;gap:3px 9px;padding:10px;text-align:left;background:#fffdf6;border:1px solid #e6cca1;border-radius:14px;line-height:1.16}
+.part22 strong{font-size:14px;letter-spacing:-.026em}
+.part22 b{font-size:15px;font-variant-numeric:tabular-nums}
+.part22 .num22{grid-row:1/4;display:grid;place-items:center;height:31px;background:#dcece7;color:#096b69;border-radius:50%;font-weight:800}
+.part22 .meter22,.part22 .sub22{grid-column:2/-1}
+.part22 .sub22{font-size:12px;color:#31646b}
+.part22 .meter22{height:5px;background:#e1ebe7;box-shadow:none;margin-top:3px}
+.part22 .meter22 span{background:#118679}
+.part22.live22{border-color:#d99432;background:#fff0c3}
+.live22 .num22{background:#ac5216;color:#fff}
+#book .note22{font-size:12px;margin:12px 0 0}
+@media(max-width:365px){
+ #paper .shortcuts7{margin-inline:9px;gap:5px}
+ .shortcut22{padding:8px 5px;column-gap:5px}
+ .shortcut22 svg{width:20px;height:20px}
+ .part22{padding:8px;gap:4px 6px}
+ #paper .chapters{margin-inline:9px;gap:4px}
+ #paper .dhero{padding-inline:10px}
+ #paper .dhero small{letter-spacing:.025em}
+}
+@media(max-height:670px) and (orientation:portrait){
+ #annex .cb3 footer button.tab,#journeys button.tab{min-height:48px;gap:2px}
+}

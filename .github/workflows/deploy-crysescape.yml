@@ -103,7 +103,7 @@ jobs:
               ftp.cwd('/www.italianmastersclub.it/crysescape')
               send('release.txt')
               send('.htaccess')
-              for name in ['touch.bin','episode.bin','cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','world.js','atlas.js','games.js','tide.js','diary.js','places.js','visit.js','furnish.js','style.css','play.js','login.js']:
+              for name in ['Inter-OFL.txt','inter-normal.woff2','inter-italic.woff2','touch.bin','episode.bin','cover.bin','map.bin','icon.png','app.webmanifest','circeo.js','world.js','atlas.js','games.js','tide.js','diary.js','places.js','visit.js','furnish.js','style.css','play.js','login.js']:
                   send(name)
               send('index.php')
               check('',200)

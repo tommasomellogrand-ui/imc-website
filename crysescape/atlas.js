@@ -109,7 +109,7 @@ function mountAtlas(host,mission,go){
   }
   const [tx,ty]=xy(chosen<0?homeSite():landmarks[chosen].slice(1));
   ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.strokeStyle='#074457';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='#ffc136';ctx.lineWidth=4;ctx.stroke();if(s<.006)used.push([tx,ty,21,21]);
-  if(s>.05){let [vx,vy]=xy(homeSite());ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.strokeText('⌂ '+interior.title+'',vx,vy+22);ctx.fillText('⌂ '+interior.title+'',vx,vy+22)}
+  if(s>.05){let [vx,vy]=xy(homeSite());ctx.fillStyle='#06384a';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.font='bold 12px Inter, sans-serif';ctx.textAlign='center';ctx.strokeText('⌂ '+interior.title+'',vx,vy+22);ctx.fillText('⌂ '+interior.title+'',vx,vy+22)}
   const priority=markers.map(([p],i)=>i).sort((a,b)=>Number(markers[b][0]===chosen)-Number(markers[a][0]===chosen));
   for(let j of priority){
     const [x,y]=xy(landmarks[markers[j][0]].slice(1)),el=pins[j],w=el.offsetWidth,h=el.offsetHeight;
@@ -133,7 +133,7 @@ function mountAtlas(host,mission,go){
     ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.fillStyle=ink;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
   }
   function note(str,lon,lat,size=11,angle=0,color='#344c37',kind=''){
-    const [x,y]=xy(geo(lon,lat));ctx.font=(kind==='sea'?'italic 500 ':'650 ')+size+'px '+(kind==='sea'?'Georgia':'system-ui');
+    const [x,y]=xy(geo(lon,lat));ctx.font=(kind==='sea'?'italic 500 ':'650 ')+size+'px '+'Inter, sans-serif';
     const tw=ctx.measureText(str).width;
     if(!occupy(x,y,Math.abs(Math.cos(angle)*tw)+10,Math.abs(Math.sin(angle)*tw)+size+3))return;
     ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.textAlign='center';ctx.textBaseline='middle';
@@ -145,7 +145,7 @@ function mountAtlas(host,mission,go){
     const cave=(lon,lat,str,dir)=>{
       const [x,y]=xy(geo(lon,lat));if(x<1||x>W)return;
       ctx.fillStyle='#15394a';ctx.strokeStyle='#fffded';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,5.5,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
-      let px=Math.min(W-39,Math.max(39,x+dir*22));ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#06384a';
+      let px=Math.min(W-39,Math.max(39,x+dir*22));ctx.font='700 11px Inter, sans-serif';ctx.textAlign='center';ctx.fillStyle='#06384a';
       for(const [j,l] of str.entries()){ctx.lineWidth=3;ctx.strokeStyle='#e2f9ef';ctx.strokeText(l,px,y+19+13*j);ctx.fillText(l,px,y+19+13*j)}
     };
     cave(13.0827789,41.2240598,['Grotta delle','Capre'],1);cave(13.080892,41.2237875,['Grotta','dell’Impiso'],-1);
@@ -170,7 +170,7 @@ function mountAtlas(host,mission,go){
     sea('Golfo di Gaeta',13.113,41.2348);
   }
   const meters=[10,20,50,100,200,500,1000].filter(v=>v*10*s<83).pop()||10;
-  ctx.strokeStyle='#fff';ctx.fillStyle='#063746';ctx.lineWidth=3;ctx.textAlign='center';ctx.font='bold 10px sans-serif';
+  ctx.strokeStyle='#fff';ctx.fillStyle='#063746';ctx.lineWidth=3;ctx.textAlign='center';ctx.font='bold 10px Inter, sans-serif';
   let len=meters*10*s,txt=meters+' m';const bx=W-12-len,by=H-34;
   ctx.strokeText(txt,bx+len/2,by-6);ctx.fillText(txt,bx+len/2,by-6);ctx.fillRect(bx,by,len,3);ctx.fillStyle='white';ctx.fillRect(bx,by,len/2,2);
   $('minus').disabled=s<=base;$('plus').disabled=s>=.24;
