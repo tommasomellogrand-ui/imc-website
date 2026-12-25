@@ -1,0 +1,5 @@
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "(?i)^(safe-key\.php|.*\.bin)$">
+Require all denied
+</FilesMatch>
